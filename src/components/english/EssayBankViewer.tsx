@@ -1,20 +1,11 @@
 import { useState, useMemo } from 'react'
 import {
-  BookOpen,
-  Filter,
   Search,
-  Sparkles,
   Award,
-  Layers,
   Copy,
   Check,
-  ChevronDown,
-  ChevronUp,
-  ArrowRight,
   Languages,
-  CheckCircle2,
 } from 'lucide-react'
-import { Card } from '../ui'
 import { cx } from '../../utils'
 import { playSound } from '../../utils/sound'
 import { haptic } from '../../utils/haptic'
@@ -124,6 +115,22 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
               {type}
             </button>
           ))}
+
+          <div className="text-[11px] font-bold text-muted ml-2 mr-1">Band:</div>
+          {(['All', '7.0', '7.5', '8.0+'] as const).map((b) => (
+            <button
+              key={b}
+              onClick={() => setSelectedBand(b)}
+              className={cx(
+                'rounded-xl px-2.5 py-1 text-xs font-bold transition-all cursor-pointer',
+                selectedBand === b
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'border border-line bg-card text-muted hover:text-ink'
+              )}
+            >
+              {b === 'All' ? 'Tất cả' : `Band ${b}`}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -194,6 +201,16 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
 
                 {/* Actions */}
                 <div className="flex items-center gap-2">
+                  {onLoadIntoEditor && (
+                    <button
+                      type="button"
+                      onClick={() => onLoadIntoEditor(activeEssay)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 transition-colors cursor-pointer"
+                    >
+                      <span>Nạp vào phòng viết</span>
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={handleCopyEssay}

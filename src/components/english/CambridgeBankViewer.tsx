@@ -1,23 +1,13 @@
 import { useState } from 'react'
 import {
-  BookOpen,
-  CheckCircle2,
-  AlertCircle,
-  HelpCircle,
   Languages,
-  ArrowRight,
   Sparkles,
-  FileText,
   Volume2,
 } from 'lucide-react'
-import { Card } from '../ui'
 import { cx } from '../../utils'
 import { speakEnglish } from '../../utils/speech'
-import { playSound } from '../../utils/sound'
-import { haptic } from '../../utils/haptic'
 import {
   CAMBRIDGE_READING_TESTS,
-  type CambridgeReadingTest,
 } from '../../services/english/cambridgeBank'
 
 export function CambridgeBankViewer() {

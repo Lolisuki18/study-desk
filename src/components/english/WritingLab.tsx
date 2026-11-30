@@ -1,28 +1,20 @@
 import { useState, useEffect, useRef } from 'react'
 import {
   PenTool,
-  Clock,
   Play,
   Pause,
   RotateCcw,
-  Sparkles,
   CheckCircle2,
   AlertTriangle,
-  Lightbulb,
-  BookOpen,
-  ArrowRight,
-  Flame,
   Award,
   Maximize2,
   Minimize2,
   Zap,
   Repeat,
-  Check,
 } from 'lucide-react'
 import { Card } from '../ui'
 import { cx, pct } from '../../utils'
 import { playSound } from '../../utils/sound'
-import { playMechSound } from '../../utils/mechSound'
 import { haptic } from '../../utils/haptic'
 import { fireConfetti } from '../../utils/confetti'
 import {
@@ -30,7 +22,6 @@ import {
   PARAPHRASE_DRILLS,
   analyzeWritingText,
   type WritingPrompt,
-  type ParaphraseDrill,
 } from '../../services/english/writingLab'
 
 export function WritingLab() {

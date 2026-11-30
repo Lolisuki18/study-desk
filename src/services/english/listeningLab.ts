@@ -163,7 +163,7 @@ export function normalizeListeningInput(str: string): string {
   return str
     .trim()
     .toLowerCase()
-    .replace(/[,\.!?]/g, '')
+    .replace(/[,.!?]/g, '')
     .replace(/\s+/g, ' ')
 }
 

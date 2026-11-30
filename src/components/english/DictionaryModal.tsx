@@ -4,14 +4,9 @@ import {
   Volume2,
   X,
   BookA,
-  Sparkles,
-  ArrowRight,
-  BookOpen,
-  Check,
 } from 'lucide-react'
 import { cx } from '../../utils'
 import { speakEnglish } from '../../utils/speech'
-import { playSound } from '../../utils/sound'
 import {
   searchDictionary,
   lookupWord,

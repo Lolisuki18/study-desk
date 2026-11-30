@@ -4,39 +4,30 @@ import {
   ArrowRight,
   BookA,
   BookOpen,
-  Check,
   CheckCircle2,
-  Clock,
   Flame,
   Headphones,
   Languages,
   Layers,
   Lightbulb,
-  ListChecks,
   Mic,
   PenLine,
   PenTool,
   Play,
-  RefreshCw,
   RotateCcw,
   Search,
   Sparkles,
   Target,
   Trash2,
-  Trophy,
   Volume2,
-  X,
-  Gauge,
   Zap,
   Award,
   FileText,
-  Compass,
 } from 'lucide-react'
-import { collections } from '../data'
 import { useProgress } from '../features/learning/ProgressContext'
-import { Card, Empty, PageHeader, ProgressBar } from '../components/ui'
+import { Card } from '../components/ui'
 import { cx, pct, shuffle } from '../utils'
-import { speakEnglish, stopSpeaking } from '../utils/speech'
+import { speakEnglish } from '../utils/speech'
 import { playSound } from '../utils/sound'
 import { playMechSound } from '../utils/mechSound'
 import { haptic } from '../utils/haptic'
@@ -55,10 +46,9 @@ import {
   recordSpellingMistake,
   removeSpellingMistake,
   type IeltsBandTarget,
-  type CollocationPair,
   type SpellingMistakeRecord,
 } from '../services/english/ielts'
-import type { Item, VocabularyContent } from '../types'
+import type { VocabularyContent } from '../types'
 import { ListeningLab } from '../components/english/ListeningLab'
 import { SpeakingLab } from '../components/english/SpeakingLab'
 import { ReadingLab } from '../components/english/ReadingLab'
@@ -151,6 +141,7 @@ export default function EnglishPage() {
       }, 400)
       return () => clearTimeout(timer)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dictIndex, activeTab])
 
   const checkDictation = () => {
@@ -778,7 +769,7 @@ export default function EnglishPage() {
                   {dictIndex + 1}
                 </span>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  / {dictationPool.length} từ
+                  / {dictationPool.length} từ (Đã đúng: {dictCompletedCount})
                 </span>
                 {dictStreak > 1 && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 dark:bg-orange-950/60 px-2 py-0.5 text-[10px] font-black text-orange-600 dark:text-orange-400 animate-bounce">
@@ -1036,7 +1027,7 @@ export default function EnglishPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="rounded-2xl border border-line bg-slate-50 dark:bg-slate-800 p-3">
                 <div className="text-[10px] font-bold uppercase text-muted">Thời gian</div>
                 <div
@@ -1055,6 +1046,13 @@ export default function EnglishPage() {
                 <div className="text-[10px] font-bold uppercase text-muted">Điểm số</div>
                 <div className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
                   {sprintScore}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-line bg-slate-50 dark:bg-slate-800 p-3">
+                <div className="text-[10px] font-bold uppercase text-muted">Chuỗi đúng</div>
+                <div className="text-2xl font-black font-mono text-indigo-600 dark:text-indigo-400">
+                  {sprintStreak}
                 </div>
               </div>
 

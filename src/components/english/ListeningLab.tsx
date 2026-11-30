@@ -1,19 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import {
   Volume2,
-  VolumeX,
   CheckCircle2,
   AlertCircle,
-  RotateCcw,
-  Sparkles,
-  ArrowRight,
   Headphones,
-  Check,
-  X,
   Lightbulb,
-  Radio,
   FileText,
-  Sliders,
   ShieldCheck,
 } from 'lucide-react'
 import { Card } from '../ui'
@@ -26,8 +18,6 @@ import {
   SECTION1_DRILLS,
   SENTENCE_DICTATIONS,
   isSection1AnswerCorrect,
-  type Section1Item,
-  type SentenceDictationItem,
 } from '../../services/english/listeningLab'
 import { computeSpellingDiff, type DiffPart } from '../../services/english/diff'
 
@@ -90,7 +80,7 @@ export function ListeningLab() {
       }, 400)
       return () => clearTimeout(t)
     }
-  }, [s1Index, mode])
+  }, [s1Index, mode, curS1])
 
   const handleS1Check = () => {
     if (!curS1 || !s1Input.trim()) return
@@ -143,7 +133,8 @@ export function ListeningLab() {
       }, 400)
       return () => clearTimeout(t)
     }
-  }, [sdIndex, mode])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sdIndex, mode, curSd])
 
   const handleSdCheck = () => {
     if (!curSd || !sdInput.trim()) return
@@ -312,7 +303,7 @@ export function ListeningLab() {
                   {isPlayingAudio ? 'Đang phát hội thoại (Giọng UK)...' : 'Bấm để nghe đoạn hội thoại'}
                 </div>
                 <div className="text-[11px] text-muted font-mono">
-                  Đã nghe: {s1PlayCount} lần {examSimulationMode ? '(Tối đa 1 lần)' : ''}
+                  Đúng: {s1Score} / {SECTION1_DRILLS.length} · Đã nghe: {s1PlayCount} lần {examSimulationMode ? '(Tối đa 1 lần)' : ''}
                 </div>
               </div>
             </div>
@@ -510,6 +501,23 @@ export function ListeningLab() {
                   <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
                     Đối chiếu với câu gốc:
                   </div>
+                  {sdDiff.length > 0 && (
+                    <div className="flex flex-wrap gap-1 font-mono text-xs p-3 rounded-xl bg-white dark:bg-card border border-line">
+                      {sdDiff.map((part, i) => (
+                        <span
+                          key={i}
+                          className={cx(
+                            'px-1 py-0.5 rounded',
+                            part.status === 'correct' && 'text-emerald-700 dark:text-emerald-300 font-bold',
+                            part.status === 'missing' && 'text-rose-600 line-through bg-rose-50 dark:bg-rose-950/40',
+                            part.status === 'extra' && 'text-amber-600 bg-amber-50 dark:bg-amber-950/40'
+                          )}
+                        >
+                          {part.char}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   <div className="text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
                     {curSd.targetText}
                   </div>

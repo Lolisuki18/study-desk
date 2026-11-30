@@ -2,21 +2,12 @@ import { useState } from 'react'
 import {
   Flame,
   Volume2,
-  Sparkles,
-  ArrowRight,
-  Award,
-  Layers,
-  HelpCircle,
   Lightbulb,
 } from 'lucide-react'
-import { Card } from '../ui'
 import { cx } from '../../utils'
 import { speakEnglish } from '../../utils/speech'
-import { playSound } from '../../utils/sound'
-import { haptic } from '../../utils/haptic'
 import {
   FORECAST_TOPICS,
-  type ForecastTopic,
 } from '../../services/english/forecastBank'
 
 export function ForecastBankViewer() {

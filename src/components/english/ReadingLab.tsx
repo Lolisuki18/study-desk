@@ -1,23 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
 import {
-  BookOpen,
   CheckCircle2,
   AlertCircle,
   Clock,
-  Sparkles,
   ArrowRight,
   RotateCcw,
   Check,
-  X,
   Gauge,
-  HelpCircle,
-  Type,
-  Maximize2,
-  FileText,
-  Sliders,
   Bookmark,
 } from 'lucide-react'
-import { Card } from '../ui'
 import { cx } from '../../utils'
 import { playSound } from '../../utils/sound'
 import { playMechSound } from '../../utils/mechSound'
@@ -29,7 +20,6 @@ import {
   computeReadingWpm,
   evaluateWpmBand,
   type TFNGChoice,
-  type ReadingDrillPassage,
   type SpeedReadingArticle,
 } from '../../services/english/readingLab'
 

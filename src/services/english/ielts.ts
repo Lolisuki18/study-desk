@@ -3,7 +3,7 @@
  */
 
 import { getLoadedCollections } from '../../data'
-import type { Collection, Entry, Item, VocabularyContent } from '../../types'
+import type { Collection, Entry } from '../../types'
 
 export type IeltsBandTarget = '6.0' | '6.5' | '7.0' | '7.5' | '8.0+'
 

@@ -5,24 +5,16 @@ import {
   Volume2,
   Clock,
   Play,
-  Pause,
   RotateCcw,
   Sparkles,
-  CheckCircle2,
-  AlertCircle,
-  HelpCircle,
-  ChevronRight,
-  Flame,
   Award,
   Layers,
   Info,
-  Sliders,
 } from 'lucide-react'
 import { Card } from '../ui'
 import { cx } from '../../utils'
 import { speakEnglish, stopSpeaking } from '../../utils/speech'
 import { playSound } from '../../utils/sound'
-import { playMechSound } from '../../utils/mechSound'
 import { haptic } from '../../utils/haptic'
 import {
   SPEAKING_PART1_TOPICS,
