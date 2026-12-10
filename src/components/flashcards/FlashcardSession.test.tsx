@@ -241,3 +241,77 @@ describe('flashcard session', () => {
     input.remove()
   })
 })
+
+describe('flashcard session, spelling mode', () => {
+  function makeVocab() {
+    const id = `test-vocab-${++seq}`
+    const items: Item[] = ['apple', 'banana'].map((term, i) => ({ id: `v${i + 1}`, type: 'vocabulary', content: { term, meaning: `nghĩa của ${term}` } }))
+    const collection: Collection = { id, title: 'Từ vựng thử', subject: 'Thử nghiệm', contentType: 'vocabulary', description: 'giả', items }
+    return { entries: items.map((item) => ({ collection, item })) as Entry[] }
+  }
+  const field = () => screen.getByPlaceholderText(/Gõ từ tiếng Anh/) as HTMLInputElement
+  const type = (v: string) => fireEvent.change(field(), { target: { value: v } })
+
+  beforeEach(() => localStorage.setItem('psh.flashcards.spelling_mode', 'true'))
+
+  it('shows the typing tray on a vocabulary card', async () => {
+    await mount(makeVocab().entries)
+    expect(field()).toBeTruthy()
+  })
+
+  it('a wrong spelling keeps the card closed and says so; typing again clears the message', async () => {
+    await mount(makeVocab().entries)
+    type('aple')
+    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }))
+    expect(screen.getByText(/Chưa đúng chính tả/)).toBeTruthy()
+    type('appl')
+    expect(screen.queryByText(/Chưa đúng chính tả/)).toBeNull()
+  })
+
+  it('the right word (any case, spaces around) is accepted and the card turns over', async () => {
+    await mount(makeVocab().entries)
+    type('  Apple ')
+    fireEvent.keyDown(field(), { key: 'Enter' })
+    expect(screen.getByText(/Chính xác/)).toBeTruthy()
+    await waitFor(() => expect(screen.queryByPlaceholderText(/Gõ từ tiếng Anh/)).toBeNull(), { timeout: 2500 })
+  })
+
+  it('typing in the field does not trigger card hotkeys', async () => {
+    await mount(makeVocab().entries)
+    fireEvent.keyDown(field(), { key: '1' })
+    expect(position()).toBe('1 / 2')
+  })
+})
+
+describe('flashcard session, feed mode', () => {
+  beforeEach(() => localStorage.setItem('psh.flashcards.view_mode', 'feed'))
+
+  it('lists every card instead of one at a time', async () => {
+    await mount(makeDeck('theory').entries)
+    expect(screen.getByText(/Chế độ cuộn liên tục/)).toBeTruthy()
+    for (const n of [1, 2, 3]) expect(screen.getAllByText(`Khái niệm ${n}`).length).toBeGreaterThan(0)
+  })
+
+  it('search narrows the list', async () => {
+    await mount(makeDeck('theory').entries)
+    fireEvent.change(screen.getByPlaceholderText('Tìm kiếm nội dung thẻ...'), { target: { value: 'Khái niệm 2' } })
+    expect(screen.queryByText('Khái niệm 1')).toBeNull()
+    expect(screen.getAllByText('Khái niệm 2').length).toBeGreaterThan(0)
+  })
+
+  it('"show all answers" reveals the definitions, and a grade is recorded', async () => {
+    const { id, entries } = makeDeck('theory')
+    const { api } = await mount(entries)
+    expect(screen.queryByText('Định nghĩa 1')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Hiện tất cả đáp án/ }))
+    expect(screen.getAllByText('Định nghĩa 1').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Quên' })[0])
+    expect(api().get(id, 't1')?.status).toBe('unknown')
+  })
+
+  it('the back arrow returns to the flip view', async () => {
+    await mount(makeDeck('theory').entries)
+    fireEvent.click(screen.getByTitle('Quay lại chế độ lật thẻ 3D'))
+    expect(position()).toBe('1 / 3')
+  })
+})

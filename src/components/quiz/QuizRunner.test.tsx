@@ -233,3 +233,22 @@ describe('quiz runner, exam mode', () => {
     expect(screen.queryByText('Kết quả bài làm')).toBeNull()
   })
 })
+
+describe('quiz runner, timed exam', () => {
+  it('shows the countdown and ends the exam by itself when the time is up', async () => {
+    const { c, qs } = makeQuestions()
+    const { api } = await mount(qs, 'exam', { exam: { title: 'Có hẹn giờ', collectionId: c, limitSec: 2 } })
+    expect(screen.getByText(/^00:0[12]$/)).toBeTruthy()
+    key('b') // one right answer before time runs out
+    await screen.findByText('Kết quả bài làm', {}, { timeout: 5000 })
+    await waitFor(() => expect(api().exams.some((e) => e.collectionId === c)).toBe(true))
+    const saved = api().exams.find((e) => e.collectionId === c)!
+    expect(saved).toMatchObject({ title: 'Có hẹn giờ', total: 3, correct: 1, limitSec: 2 })
+  }, 15000)
+
+  it('an exam without a limit shows no countdown', async () => {
+    const { c, qs } = makeQuestions()
+    await mount(qs, 'exam', { exam: { title: 'Không hẹn giờ', collectionId: c } })
+    expect(screen.queryByText(/^\d\d:\d\d$/)).toBeNull()
+  })
+})

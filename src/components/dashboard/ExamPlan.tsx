@@ -2,13 +2,10 @@ import { useMemo, useState } from 'react'
 import { CalendarDays, Target, PartyPopper, X } from 'lucide-react'
 import { collections, progressKey } from '../../data'
 import { useProgress } from '../../features/learning/ProgressContext'
-import { isMastered, reviewReasons } from '../../services/review/srs'
+import { buildExamPlan } from '../../services/examPlan'
 import { loadSettings, saveSettings } from '../../services/storage/settings'
 import { dayKey } from '../../utils'
 import { Card, ProgressBar } from '../ui'
-
-const DAY = 86_400_000
-const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 
 /** Study plan towards the exam date of each subject: how many items to learn per day and today's progress. */
 export default function ExamPlan() {
@@ -25,24 +22,11 @@ export default function ExamPlan() {
     saveSettings({ ...loadSettings(), examDates: next })
   }
 
-  const today = startOfDay(new Date())
   const todayKey = dayKey(new Date())
-
-  const rows = subjects
-    .filter((s) => dates[s])
-    .map((subject) => {
-      const items = collections.filter((c) => c.subject === subject).flatMap((c) => c.items.map((it) => ({ c, it })))
-      const notMastered = items.filter(({ c, it }) => !isMastered(progress.get(progressKey(c.id, it.id)))).length
-      const due = items.filter(({ c, it }) => reviewReasons(progress.get(progressKey(c.id, it.id))).includes('due')).length
-      const [y, m, d] = dates[subject].split('-').map(Number)
-      const exam = new Date(y, m - 1, d)
-      const daysLeft = Math.round((exam.getTime() - today.getTime()) / DAY)
-      const ids = new Set(collections.filter((c) => c.subject === subject).map((c) => c.id))
-      const doneToday = new Set(activity.filter((a) => ids.has(a.collectionId) && dayKey(a.ts) === todayKey).map((a) => `${a.collectionId}::${a.itemId}`)).size
-      const perDay = daysLeft > 0 ? Math.ceil(notMastered / daysLeft) : notMastered
-      return { subject, total: items.length, notMastered, due, daysLeft, perDay, doneToday }
-    })
-    .sort((a, b) => a.daysLeft - b.daysLeft)
+  const rows = useMemo(() => {
+    const doneToday = new Set(activity.filter((a) => dayKey(a.ts) === todayKey).map((a) => `${a.collectionId}::${a.itemId}`))
+    return buildExamPlan({ collections, examDates: dates, progress: (c, i) => progress.get(progressKey(c, i)), doneToday })
+  }, [dates, progress, activity, todayKey])
 
   return (
     <section>
@@ -88,7 +72,7 @@ export default function ExamPlan() {
       {rows.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {rows.map((r) => {
-            const left = Math.max(0, r.perDay - r.doneToday)
+            const left = r.left
             const over = r.daysLeft < 0
             return (
               <Card key={r.subject} className="p-5">
