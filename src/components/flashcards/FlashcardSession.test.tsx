@@ -1,0 +1,243 @@
+// @vitest-environment jsdom
+/**
+ * Behaviour tests for the flashcard session: what the learner sees and what gets recorded.
+ * The deck is made up here (not read from src/data), so the tests do not depend on bundled content.
+ */
+import 'fake-indexeddb/auto'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import FlashcardSession from './FlashcardSession'
+import { ProgressProvider, useProgress } from '../../features/learning/ProgressContext'
+import { ToastProvider } from '../ui'
+import { saveSettings, loadSettings } from '../../services/storage/settings'
+import type { Collection, Entry, Item } from '../../types'
+
+// sound, vibration, speech and confetti touch browser APIs jsdom does not have; the tests only care about the UI
+vi.mock('../../utils/sound', () => ({
+  isSoundEnabled: () => false,
+  setSoundEnabled: () => {},
+  getSoundVolume: () => 0,
+  setSoundVolume: () => {},
+  playSound: () => {},
+}))
+vi.mock('../../utils/mechSound', () => ({
+  isMechSoundEnabled: () => false,
+  setMechSoundEnabled: () => {},
+  playMechSound: () => {},
+  playLevelUp: () => {},
+  playPerfectScore: () => {},
+}))
+vi.mock('../../utils/haptic', () => ({ haptic: () => {}, isHapticEnabled: () => false, setHapticEnabled: () => {} }))
+vi.mock('../../utils/confetti', () => ({ fireConfetti: () => {} }))
+vi.mock('../../utils/speech', () => ({
+  isSpeaking: () => false,
+  stopSpeaking: () => {},
+  speakText: () => {},
+  speakEnglish: () => {},
+  isVietnameseText: () => false,
+}))
+
+beforeAll(() => {
+  window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false, onchange: null })) as never
+  window.scrollTo = (() => {}) as never
+  Element.prototype.scrollIntoView = () => {}
+})
+
+beforeEach(() => {
+  localStorage.clear()
+  // wrong cards come back later unless a test turns this off
+  saveSettings({ ...loadSettings(), learnUntilKnown: true })
+})
+afterEach(() => cleanup())
+
+let seq = 0
+/** A fresh deck per test: progress lives in IndexedDB, so ids must not repeat between tests. */
+function makeDeck(kind: 'theory' | 'mc', n = 3) {
+  const id = `test-deck-${++seq}`
+  const items: Item[] = Array.from({ length: n }, (_, i) =>
+    kind === 'theory'
+      ? { id: `t${i + 1}`, type: 'theory', content: { concept: `Khái niệm ${i + 1}`, definition: `Định nghĩa ${i + 1}` } }
+      : {
+          id: `q${i + 1}`,
+          type: 'multiple-choice',
+          content: {
+            question: `Câu hỏi ${i + 1}`,
+            options: [
+              { key: 'A', text: 'Phương án A' },
+              { key: 'B', text: 'Phương án B' },
+              { key: 'C', text: 'Phương án C' },
+              { key: 'D', text: 'Phương án D' },
+            ],
+            answer: 'B',
+          },
+        },
+  )
+  const collection: Collection = {
+    id,
+    title: `Bộ thử ${seq}`,
+    subject: 'Thử nghiệm',
+    contentType: kind === 'theory' ? 'theory' : 'multiple-choice',
+    description: 'bộ dữ liệu giả cho test',
+    items,
+  }
+  const entries: Entry[] = items.map((item) => ({ collection, item }))
+  return { id, entries }
+}
+
+type Api = ReturnType<typeof useProgress>
+
+async function mount(entries: Entry[], mode: 'study' | 'review' = 'study') {
+  let api!: Api
+  const Probe = () => {
+    api = useProgress()
+    return null
+  }
+  render(
+    <MemoryRouter>
+      <ToastProvider>
+        <ProgressProvider>
+          <Probe />
+          <FlashcardSession entries={entries} mode={mode} />
+        </ProgressProvider>
+      </ToastProvider>
+    </MemoryRouter>,
+  )
+  await waitFor(() => expect(api.loaded).toBe(true))
+  return { api: () => api }
+}
+
+const key = (k: string, init: KeyboardEventInit = {}) => fireEvent.keyDown(window, { key: k, ...init })
+const position = () => screen.getByText(/^\d+ \/ \d+$/).textContent
+
+describe('flashcard session', () => {
+  it('shows the first card and its position', async () => {
+    const { entries } = makeDeck('theory')
+    await mount(entries)
+    expect(screen.getAllByText('Khái niệm 1').length).toBeGreaterThan(0)
+    expect(position()).toBe('1 / 3')
+  })
+
+  it('rating a card "good" records it as known and moves to the next card', async () => {
+    const { id, entries } = makeDeck('theory')
+    const { api } = await mount(entries)
+    key(' ')
+    key('3')
+    expect(position()).toBe('2 / 3')
+    expect(api().get(id, 't1')?.status).toBe('known')
+    expect(screen.getAllByText('Khái niệm 2').length).toBeGreaterThan(0)
+  })
+
+  it('rating "again" records a miss and queues the card to come back (learn until known)', async () => {
+    const { id, entries } = makeDeck('theory')
+    const { api } = await mount(entries)
+    key('1')
+    expect(api().get(id, 't1')?.status).toBe('unknown')
+    // the deck grew by one repeat of the missed card
+    expect(position()).toBe('2 / 4')
+  })
+
+  it('does not repeat a missed card when learn-until-known is off', async () => {
+    saveSettings({ ...loadSettings(), learnUntilKnown: false })
+    const { entries } = makeDeck('theory')
+    await mount(entries)
+    key('1')
+    expect(position()).toBe('2 / 3')
+  })
+
+  it('finishing the last card shows the completion screen', async () => {
+    const { entries } = makeDeck('theory', 2)
+    await mount(entries)
+    key('3')
+    key('3')
+    expect(await screen.findByText(/Hoàn thành xuất sắc/)).toBeTruthy()
+    expect(screen.getByText(/2 thẻ/)).toBeTruthy()
+  })
+
+  it('arrow keys move between cards without recording anything', async () => {
+    const { id, entries } = makeDeck('theory')
+    const { api } = await mount(entries)
+    key('ArrowRight')
+    expect(position()).toBe('2 / 3')
+    key('ArrowLeft')
+    expect(position()).toBe('1 / 3')
+    key('ArrowLeft') // already at the first card
+    expect(position()).toBe('1 / 3')
+    expect(api().get(id, 't1')).toBeUndefined()
+  })
+
+  it('keys 1-4 answer a multiple-choice card on the front; a wrong pick is recorded as a miss', async () => {
+    const { id, entries } = makeDeck('mc')
+    const { api } = await mount(entries)
+    key('1') // option A, the correct answer is B
+    await waitFor(() => expect(api().get(id, 'q1')?.status).toBe('unknown'))
+    // answering did not skip the card: it is still on screen until the learner rates it
+    expect(position()).toBe('1 / 4')
+  })
+
+  it('a correct multiple-choice pick is recorded as known', async () => {
+    const { id, entries } = makeDeck('mc')
+    const { api } = await mount(entries)
+    key('b')
+    await waitFor(() => expect(api().get(id, 'q1')?.status).toBe('known'))
+  })
+
+  it('"?" opens the shortcut help and the button closes it', async () => {
+    const { entries } = makeDeck('theory')
+    await mount(entries)
+    key('?')
+    expect(await screen.findByText('Phím tắt nhanh')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Đã hiểu' }))
+    expect(screen.queryByText('Phím tắt nhanh')).toBeNull()
+  })
+
+  it('opens the card grid and jumps to the chosen card', async () => {
+    const { entries } = makeDeck('theory')
+    await mount(entries)
+    fireEvent.click(screen.getByTitle('Xem bảng danh sách thẻ trong phiên'))
+    const grid = await screen.findByText('Danh sách thẻ trong phiên')
+    expect(grid).toBeTruthy()
+    fireEvent.click(screen.getByTitle('Khái niệm 3'))
+    await waitFor(() => expect(position()).toBe('3 / 3'))
+  })
+
+  it('review mode keeps the given order and has no status filter', async () => {
+    const { entries } = makeDeck('theory')
+    await mount(entries, 'review')
+    expect(screen.queryByLabelText('Lọc theo trạng thái')).toBeNull()
+    expect(position()).toBe('1 / 3')
+  })
+
+  it('study mode filters the deck by status', async () => {
+    const { entries } = makeDeck('theory')
+    await mount(entries)
+    key('3') // card 1 becomes known
+    const select = screen.getByLabelText('Lọc theo trạng thái') as HTMLSelectElement
+    act(() => {
+      fireEvent.change(select, { target: { value: 'known' } })
+    })
+    await waitFor(() => expect(position()).toBe('1 / 1'))
+    expect(screen.getAllByText('Khái niệm 1').length).toBeGreaterThan(0)
+  })
+
+  it('shows an empty message when the filter matches nothing', async () => {
+    const { entries } = makeDeck('theory')
+    await mount(entries)
+    const select = screen.getByLabelText('Lọc theo trạng thái') as HTMLSelectElement
+    act(() => {
+      fireEvent.change(select, { target: { value: 'known' } })
+    })
+    expect(await screen.findByText(/Không có thẻ nào khớp/)).toBeTruthy()
+  })
+
+  it('does not react to keys while typing in an input', async () => {
+    const { id, entries } = makeDeck('theory')
+    const { api } = await mount(entries)
+    const input = document.createElement('input')
+    document.body.appendChild(input)
+    fireEvent.keyDown(input, { key: '3' })
+    expect(position()).toBe('1 / 3')
+    expect(api().get(id, 't1')).toBeUndefined()
+    input.remove()
+  })
+})

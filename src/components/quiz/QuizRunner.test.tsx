@@ -1,0 +1,235 @@
+// @vitest-environment jsdom
+/**
+ * Behaviour tests for the quiz runner: practice feedback, exam submission, the result screen and what gets recorded.
+ * Questions are made up here, so the tests do not depend on bundled content.
+ */
+import 'fake-indexeddb/auto'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import QuizRunner from './QuizRunner'
+import { ProgressProvider, useProgress } from '../../features/learning/ProgressContext'
+import { ToastProvider } from '../ui'
+import type { Question } from '../../services/quiz/generate'
+
+vi.mock('../../utils/sound', () => ({
+  isSoundEnabled: () => false,
+  setSoundEnabled: () => {},
+  getSoundVolume: () => 0,
+  setSoundVolume: () => {},
+  playSound: () => {},
+}))
+vi.mock('../../utils/mechSound', () => ({
+  isMechSoundEnabled: () => false,
+  setMechSoundEnabled: () => {},
+  playMechSound: () => {},
+  playLevelUp: () => {},
+  playPerfectScore: () => {},
+}))
+vi.mock('../../utils/haptic', () => ({ haptic: () => {}, isHapticEnabled: () => false, setHapticEnabled: () => {} }))
+vi.mock('../../utils/confetti', () => ({ fireConfetti: () => {} }))
+
+beforeAll(() => {
+  window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false, onchange: null })) as never
+  window.scrollTo = (() => {}) as never
+  Element.prototype.scrollIntoView = () => {}
+})
+beforeEach(() => localStorage.clear())
+afterEach(() => cleanup())
+
+let seq = 0
+/** Fresh question ids per test (progress is kept in IndexedDB). Question 1 is B, 2 is true, 3 is C. */
+function makeQuestions() {
+  const c = `quiz-test-${++seq}`
+  const opts = ['A', 'B', 'C', 'D'].map((key) => ({ key, text: `Phương án ${key}` }))
+  const qs: Question[] = [
+    { id: `${c}::m1`, collectionId: c, itemId: 'm1', kind: 'mc', prompt: 'Câu trắc nghiệm một', options: opts, answer: 'B', answerText: 'Phương án B', explanation: 'Vì B đúng.' },
+    { id: `${c}::t1`, collectionId: c, itemId: 't1', kind: 'tf', prompt: 'Câu đúng sai hai', answer: true },
+    { id: `${c}::m2`, collectionId: c, itemId: 'm2', kind: 'mc', prompt: 'Câu trắc nghiệm ba', options: opts, answer: 'C', answerText: 'Phương án C' },
+  ]
+  return { c, qs }
+}
+
+type Api = ReturnType<typeof useProgress>
+
+async function mount(qs: Question[], mode: 'practice' | 'exam', extra: Partial<Parameters<typeof QuizRunner>[0]> = {}) {
+  let api!: Api
+  const Probe = () => {
+    api = useProgress()
+    return null
+  }
+  const onExit = vi.fn()
+  const onRetry = vi.fn()
+  render(
+    <MemoryRouter>
+      <ToastProvider>
+        <ProgressProvider>
+          <Probe />
+          <QuizRunner questions={qs} mode={mode} onExit={onExit} onRetry={onRetry} {...extra} />
+        </ProgressProvider>
+      </ToastProvider>
+    </MemoryRouter>,
+  )
+  await waitFor(() => expect(api.loaded).toBe(true))
+  return { api: () => api, onExit, onRetry }
+}
+
+const key = (k: string) => fireEvent.keyDown(window, { key: k })
+const progressLabel = () => screen.getByText(/^\d+ \/ \d+$/).textContent
+
+describe('quiz runner, practice mode', () => {
+  it('shows the first question and its position', async () => {
+    const { qs } = makeQuestions()
+    await mount(qs, 'practice')
+    expect(screen.getByText('Câu trắc nghiệm một')).toBeTruthy()
+    expect(progressLabel()).toBe('1 / 3')
+  })
+
+  it('a right answer is checked at once and shows the explanation', async () => {
+    const { qs } = makeQuestions()
+    await mount(qs, 'practice')
+    key('b')
+    expect(await screen.findByText(/Vì B đúng/)).toBeTruthy()
+  })
+
+  it('a wrong answer shows the correct one', async () => {
+    const { qs } = makeQuestions()
+    await mount(qs, 'practice')
+    key('a')
+    expect(await screen.findByText(/Đáp án đúng: B\. Phương án B/)).toBeTruthy()
+  })
+
+  it('Enter moves on after a question has been checked', async () => {
+    const { qs } = makeQuestions()
+    await mount(qs, 'practice')
+    key('b')
+    key('Enter')
+    expect(progressLabel()).toBe('2 / 3')
+    expect(screen.getByText('Câu đúng sai hai')).toBeTruthy()
+  })
+
+  it('the arrow keys do not skip a question that has not been answered', async () => {
+    const { qs } = makeQuestions()
+    await mount(qs, 'practice')
+    key('ArrowRight')
+    expect(progressLabel()).toBe('1 / 3')
+  })
+
+  it('answering every question ends on the result screen, records each answer and offers a retry of the misses', async () => {
+    const { c, qs } = makeQuestions()
+    const { api, onRetry } = await mount(qs, 'practice')
+    key('b') // right
+    key('Enter')
+    key('2') // false: wrong
+    key('Enter')
+    key('c') // right
+    key('Enter') // last question: finishes
+    expect(await screen.findByText('Kết quả bài làm')).toBeTruthy()
+    expect(screen.getByText('67%')).toBeTruthy()
+    await waitFor(() => {
+      expect(api().get(c, 'm1')?.status).toBe('known')
+      expect(api().get(c, 't1')?.status).toBe('unknown')
+      expect(api().get(c, 'm2')?.status).toBe('known')
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Làm lại câu sai \(1\)/ }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
+    expect(onRetry.mock.calls[0][0].map((q: Question) => q.itemId)).toEqual(['t1'])
+  })
+
+  it('a perfect run has no retry button', async () => {
+    const { qs } = makeQuestions()
+    await mount(qs, 'practice')
+    key('b')
+    key('Enter')
+    key('1') // true
+    key('Enter')
+    key('c')
+    key('Enter')
+    expect(await screen.findByText('Kết quả bài làm')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Làm lại câu sai/ })).toBeNull()
+  })
+
+  it('the result screen can filter to the wrong answers only', async () => {
+    const { qs } = makeQuestions()
+    await mount(qs, 'practice')
+    key('a') // wrong
+    key('Enter')
+    key('1') // right
+    key('Enter')
+    key('c') // right
+    key('Enter')
+    await screen.findByText('Kết quả bài làm')
+    fireEvent.click(screen.getByRole('button', { name: /Câu sai \(1\)/ }))
+    expect(screen.getByText(/Đang hiển thị 1 câu/)).toBeTruthy()
+  })
+
+  it('"Bài mới" leaves the quiz', async () => {
+    const { qs } = makeQuestions()
+    const { onExit } = await mount(qs, 'practice')
+    key('b')
+    key('Enter')
+    key('1')
+    key('Enter')
+    key('c')
+    key('Enter')
+    await screen.findByText('Kết quả bài làm')
+    fireEvent.click(screen.getByRole('button', { name: 'Bài mới' }))
+    expect(onExit).toHaveBeenCalled()
+  })
+})
+
+describe('quiz runner, exam mode', () => {
+  it('gives no feedback while answering and lets the learner move freely', async () => {
+    const { qs } = makeQuestions()
+    await mount(qs, 'exam')
+    key('a')
+    expect(screen.queryByText(/Đáp án đúng/)).toBeNull()
+    key('ArrowRight')
+    expect(progressLabel()).toBe('2 / 3')
+    key('ArrowLeft')
+    expect(progressLabel()).toBe('1 / 3')
+  })
+
+  it('submitting scores out of 10, saves the exam and records every answer', async () => {
+    const { c, qs } = makeQuestions()
+    const { api } = await mount(qs, 'exam', { exam: { title: 'Thi thử thử', collectionId: c } })
+    key('b') // right
+    key('ArrowRight')
+    key('2') // wrong
+    key('ArrowRight')
+    key('c') // right
+    // everything answered and nothing flagged: no confirmation step
+    fireEvent.click(screen.getByRole('button', { name: /Nộp bài/ }))
+    expect(await screen.findByText('Kết quả bài làm')).toBeTruthy()
+    expect(screen.getByText(/\/ 10/)).toBeTruthy()
+    expect(screen.getByText('6.7')).toBeTruthy()
+    await waitFor(() => expect(api().exams.some((e) => e.collectionId === c)).toBe(true))
+    expect(api().exams.find((e) => e.collectionId === c)).toMatchObject({ title: 'Thi thử thử', total: 3, correct: 2 })
+    await waitFor(() => {
+      expect(api().get(c, 'm1')?.status).toBe('known')
+      expect(api().get(c, 't1')?.status).toBe('unknown')
+    })
+  })
+
+  it('asks for confirmation when questions are unanswered, and they count as wrong', async () => {
+    const { c, qs } = makeQuestions()
+    const { api } = await mount(qs, 'exam', { exam: { title: 'Bỏ trống', collectionId: c } })
+    key('b') // only the first question is answered
+    fireEvent.click(screen.getByRole('button', { name: /Nộp bài/ }))
+    const dialog = await screen.findByRole('dialog', { name: /Kiểm tra trước khi nộp bài/ })
+    fireEvent.click(within(dialog).getByRole('button', { name: /Nộp bài ngay/ }))
+    await screen.findByText('Kết quả bài làm')
+    await waitFor(() => expect(api().exams.some((e) => e.collectionId === c)).toBe(true))
+    expect(api().exams.find((e) => e.collectionId === c)).toMatchObject({ total: 3, correct: 1 })
+  })
+
+  it('going back from the confirmation keeps the exam open', async () => {
+    const { qs } = makeQuestions()
+    await mount(qs, 'exam')
+    fireEvent.click(screen.getByRole('button', { name: /Nộp bài/ }))
+    await screen.findByRole('dialog')
+    key('Escape')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(screen.queryByText('Kết quả bài làm')).toBeNull()
+  })
+})
