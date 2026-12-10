@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
-import { describe, expect, it } from 'vitest'
-import { act, render, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { collections } from '../data'
 import { ProgressProvider, useProgress } from '../features/learning/ProgressContext'
 import { getTwinIndex, refKey } from './twins'
@@ -9,6 +9,9 @@ import { getTwinIndex, refKey } from './twins'
 type Api = ReturnType<typeof useProgress>
 
 describe('progress is shared between twins', () => {
+  // unmount before the environment is torn down, or late async state updates hit a missing window
+  afterEach(cleanup)
+
   it('answering one copy of a question updates its twin in another deck, with one activity entry', async () => {
     const [key, others] = [...getTwinIndex(collections)][0]
     const [collectionId, itemId] = key.split('::')
@@ -54,5 +57,7 @@ describe('progress is shared between twins', () => {
     act(() => api.record([{ collectionId, itemId, correct: false }], 'quiz'))
     expect(api.progress.get(refKey(others[0]))?.status).toBe('unknown')
     expect(api.progress.get(refKey(others[0]))?.incorrect).toBeGreaterThanOrEqual(1)
+    // let the persisted write and its follow-up state update finish before the test ends
+    await waitFor(() => expect(api.activity.some((a) => a.itemId === itemId && a.collectionId === collectionId)).toBe(true))
   }, 30000)
 })
