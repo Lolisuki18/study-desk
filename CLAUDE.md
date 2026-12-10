@@ -94,6 +94,11 @@ only in production builds, so test offline with `npm run build && npm run previe
 ## Layout
 `src/data` loader + collections · `src/services/{storage,review,quiz}`, `src/services/stats.ts` · `src/features/learning` progress store ·
 `src/components/{layout,flashcards,quiz,dashboard,ui}` · `src/pages` routes · `src/types`, `src/utils`.
+Big screens are split into a thin shell plus parts: flashcards = `FlashcardSession` + `SessionParts` / `SessionDialogs` / `sessionHelpers` / `useFlashcardPrefs` / `useFlashcardInput` (card drag + hotkeys);
+card faces = `CardContent` + `VocabCard` + `cardShared`; quiz = `QuizRunner` + `quizParts` / `QuizResults`; `/import` = `ImportPage` + `src/pages/import/`
+(`useImportState` holds the state, one file per tab). Exam-date quotas: `src/services/examPlan.ts` (Dashboard `ExamPlan` and `/today`); backup nudge rules: `services/storage/backupStatus.ts`.
+Behaviour tests (`FlashcardSession.test.tsx`, `QuizRunner.test.tsx`, `useCardDrag.test.tsx`) use made-up decks; give each test its own collection id because fake-indexeddb persists inside a file,
+and call `cleanup` in `afterEach` (no vitest globals, so Testing Library does not do it itself; skipping it caused a CI-only `window is not defined` error).
 
 ## Commands
 `npm run dev` · `npm test` · `npm run build` · `npm run preview` (serve the built app, with offline support) · `npm run import:cnxhkh` / `npm run import:history` (regenerate the Lịch sử Đảng collections from `docs/`;
