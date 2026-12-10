@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CalendarClock, CheckCircle2, Layers, ListChecks, Sparkles, XCircle, PartyPopper, Lightbulb } from 'lucide-react'
 import type { Entry } from '../types'
-import { allEntries } from '../data'
+import { allEntries, collections, progressKey } from '../data'
+import { buildExamPlan } from '../services/examPlan'
 import { useProgress } from '../features/learning/ProgressContext'
 import { buildToday, REVIEW_CAP } from '../services/review/today'
 import { dailyActivity } from '../services/stats'
@@ -29,6 +30,12 @@ export default function TodayPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress, goalLeft],
   )
+  const examRows = useMemo(() => {
+    const todayKey = dayKey(new Date())
+    const doneSet = new Set(activity.filter((a) => dayKey(a.ts) === todayKey).map((a) => `${a.collectionId}::${a.itemId}`))
+    return buildExamPlan({ collections, examDates: settings.examDates, progress: (c, i) => progress.get(progressKey(c, i)), doneToday: doneSet }).filter((r) => r.daysLeft >= 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progress, activity])
   const total = plan.due.length + plan.wrong.length + plan.fresh.length
   const todayEntries = useMemo(() => [...plan.due, ...plan.wrong, ...plan.fresh], [plan])
 
@@ -119,6 +126,36 @@ export default function TodayPage() {
           </Link>
         </div>
       </Card>
+
+      {examRows.length > 0 && (
+        <Card className="p-5">
+          <div className="mb-3 flex items-center justify-between text-sm">
+            <span className="font-bold text-ink">Chỉ tiêu theo ngày thi</span>
+            <Link to="/" className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+              Đổi ngày thi
+            </Link>
+          </div>
+          <ul className="space-y-2.5">
+            {examRows.map((r) => (
+              <li key={r.subject} className="text-xs">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0 truncate font-semibold text-ink">{r.subject}</span>
+                  <span className={cx('shrink-0 font-bold', r.daysLeft <= 3 ? 'text-rose-600' : 'text-muted')}>
+                    {r.daysLeft === 0 ? 'Thi hôm nay' : `Còn ${r.daysLeft} ngày`}
+                  </span>
+                </div>
+                <div className="mt-1 text-muted">
+                  {r.left > 0 ? (
+                    <>Cần học thêm <b className="text-ink">{r.left}</b> câu hôm nay (chỉ tiêu {r.perDay}/ngày, chưa thuộc {r.notMastered}/{r.total}).</>
+                  ) : (
+                    <span className="font-semibold text-ok">Đã đủ chỉ tiêu hôm nay.</span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {/* Breakdown Rows */}
       <Card className="divide-y divide-line overflow-hidden shadow-xs">
