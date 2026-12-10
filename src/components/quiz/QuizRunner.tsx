@@ -144,11 +144,15 @@ export default function QuizRunner({
     if (remaining === 0 && !finished) finishRef.current()
   }, [remaining, finished])
 
-  const next = useCallback(() => {
+  // `next` keeps one identity (it is a dependency of the key handler), but must always see the latest answers:
+  // a frozen copy would record the answer the learner just gave as blank, i.e. wrong.
+  const nextRef = useRef<() => void>(() => {})
+  nextRef.current = () => {
     if (mode === 'practice') commit([q], committed)
     if (i < questions.length - 1) setI(i + 1)
     else finish()
-  }, [mode, q, committed, i, questions.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  }
+  const next = useCallback(() => nextRef.current(), [])
 
   const locked = mode === 'practice' && !!checked[q?.id]
   const answered = answers[q?.id] !== undefined && answers[q?.id] !== ''

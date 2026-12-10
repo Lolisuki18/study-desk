@@ -34,6 +34,9 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
           className,
         )}
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={typeof title === 'string' ? title : undefined}
       >
         {title && (
           <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
