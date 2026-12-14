@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Check, Clock, FileCheck2, Settings2, Sparkles, Zap } from 'lucide-react'
 import { allEntries, collections, examCollections, standaloneCollections } from '../data'
 import { useProgress } from '../features/learning/ProgressContext'
 import { availableKinds, buildQuiz, type Question } from '../services/quiz/generate'
 import { allocate, chapterGroups, sampleExam, subjectExamId } from '../services/quiz/exam'
 import { loadSettings, saveSettings } from '../services/storage/settings'
+import { loadCustom, saveCustom, type PoolType } from '../services/quiz/examCustom'
 import { useStarred } from '../services/storage/starred'
 import QuizRunner from '../components/quiz/QuizRunner'
 import ExamHistory from '../components/quiz/ExamHistory'
@@ -19,8 +20,6 @@ const PRESETS_LIST = [
   { label: 'Tổng ôn Marathon', sub: '60 câu · 75 phút', count: 60, minutes: 75, icon: Sparkles },
 ]
 
-type PoolType = 'all' | 'unseen' | 'weak' | 'starred'
-
 /** Mock exam with standard whole-subject mode and custom midterm/chapter builder mode. */
 export default function ExamPage() {
   const { exams, get } = useProgress()
@@ -32,10 +31,15 @@ export default function ExamPage() {
   const [run, setRun] = useState<{ qs: Question[]; n: number; limitSec?: number; title: string } | null>(null)
 
   // Custom mode states
-  const [selectedChapters, setSelectedChapters] = useState<string[]>([])
-  const [poolType, setPoolType] = useState<PoolType>('all')
-  const [customCount, setCustomCount] = useState(25)
-  const [customMinutes, setCustomMinutes] = useState(30)
+  // remembered per subject, so the exam you built for a midterm is still there next time
+  const [saved0] = useState(() => loadCustom(subject))
+  const [selectedChapters, setSelectedChapters] = useState<string[]>(saved0.chapters)
+  const [poolType, setPoolType] = useState<PoolType>(saved0.pool)
+  const [customCount, setCustomCount] = useState(saved0.count)
+  const [customMinutes, setCustomMinutes] = useState(saved0.minutes)
+  useEffect(() => {
+    saveCustom(subject, { chapters: selectedChapters, pool: poolType, count: customCount, minutes: customMinutes })
+  }, [subject, selectedChapters, poolType, customCount, customMinutes])
 
   const rawEntries = useMemo(() => allEntries(examCollections(subject)), [subject])
   const left = standaloneCollections(subject)
@@ -43,7 +47,8 @@ export default function ExamPage() {
 
   // Reset selected chapters when subject changes
   const allChapterLabels = useMemo(() => groups.map((g) => g.label), [groups])
-  const activeChapters = selectedChapters.length > 0 ? selectedChapters : allChapterLabels
+  const validChapters = selectedChapters.filter((c) => allChapterLabels.includes(c))
+  const activeChapters = validChapters.length > 0 ? validChapters : allChapterLabels
 
   const preset = presets[subject] ?? DEFAULT
   const n = Math.min(preset.count, rawEntries.length)
@@ -173,8 +178,12 @@ export default function ExamPage() {
           <button
             key={s}
             onClick={() => {
+              const c = loadCustom(s)
               setSubject(s)
-              setSelectedChapters([])
+              setSelectedChapters(c.chapters)
+              setPoolType(c.pool)
+              setCustomCount(c.count)
+              setCustomMinutes(c.minutes)
             }}
             className={cx(
               'rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer',

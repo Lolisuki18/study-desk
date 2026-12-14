@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import AppIcon from '../components/ui/AppIcon'
 import { ArrowLeft, Layers, ListChecks, NotebookPen, Printer, Target, Zap, Tag, Sparkles, X } from 'lucide-react'
 import type { Entry } from '../types'
@@ -216,6 +217,9 @@ export default function MistakesPage() {
           subtitle="Tự động phân tích điểm yếu kiến thức, gắn nhãn nguyên nhân sai và luyện tập cấp tốc"
           actions={
             <div className="flex items-center gap-2">
+              <Link to="/confusing" className="rounded-xl border border-line px-3 py-2 text-xs font-bold text-indigo-600 transition-colors hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/40">
+                Câu dễ nhầm
+              </Link>
               <select
                 value={subject}
                 onChange={(e) => {
