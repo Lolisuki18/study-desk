@@ -93,35 +93,35 @@ export default function SettingsPage() {
       <PageHeader title="Cài đặt hệ thống" subtitle="Tùy chỉnh thói quen học tập, âm thanh và sao lưu an toàn" />
 
       <div>
-        <h2 className="mb-2 text-sm font-bold text-ink">Tùy chọn học tập</h2>
+        <h2 className="mb-3 text-lg font-semibold text-ink">Tùy chọn học tập</h2>
         <Card className="divide-y divide-line overflow-hidden">
-          <label className="flex items-center justify-between p-4 text-sm font-medium hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors cursor-pointer">
+          <label className="flex items-center justify-between p-4 text-sm font-medium hover:bg-surface-low transition-colors cursor-pointer">
             Trộn thẻ Flashcard ngẫu nhiên mặc định
             <input
               type="checkbox"
               checked={settings.shuffleFlashcards}
               onChange={(e) => update({ shuffleFlashcards: e.target.checked })}
-              className="accent-indigo-600 h-4 w-4 rounded cursor-pointer"
+              className="accent-primary h-4 w-4 rounded cursor-pointer"
             />
           </label>
 
-          <label className="flex items-center justify-between p-4 text-sm font-medium hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors cursor-pointer">
+          <label className="flex items-center justify-between p-4 text-sm font-medium hover:bg-surface-low transition-colors cursor-pointer">
             Quiz mặc định ở chế độ Luyện tập (Practice)
             <input
               type="checkbox"
               checked={settings.quizPracticeDefault}
               onChange={(e) => update({ quizPracticeDefault: e.target.checked })}
-              className="accent-indigo-600 h-4 w-4 rounded cursor-pointer"
+              className="accent-primary h-4 w-4 rounded cursor-pointer"
             />
           </label>
 
-          <label className="flex items-center justify-between p-4 text-sm font-medium hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors cursor-pointer">
+          <label className="flex items-center justify-between p-4 text-sm font-medium hover:bg-surface-low transition-colors cursor-pointer">
             Học đến khi thuộc (lặp lại câu sai trong cùng phiên)
             <input
               type="checkbox"
               checked={settings.learnUntilKnown}
               onChange={(e) => update({ learnUntilKnown: e.target.checked })}
-              className="accent-indigo-600 h-4 w-4 rounded cursor-pointer"
+              className="accent-primary h-4 w-4 rounded cursor-pointer"
             />
           </label>
 
@@ -131,7 +131,7 @@ export default function SettingsPage() {
               <select
                 value={settings.scheduler ?? 'leitner'}
                 onChange={(e) => update({ scheduler: e.target.value as 'leitner' | 'fsrs' })}
-                className="cursor-pointer rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink outline-none focus:border-indigo-500"
+                className="cursor-pointer rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink outline-none focus:border-primary"
               >
                 <option value="leitner">Leitner 5 hộp (mặc định)</option>
                 <option value="fsrs">FSRS (thử nghiệm)</option>
@@ -143,24 +143,24 @@ export default function SettingsPage() {
           </div>
 
           <div className="p-4 space-y-3">
-            <label className="flex items-center justify-between text-sm font-medium hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors cursor-pointer">
+            <label className="flex items-center justify-between text-sm font-medium hover:bg-surface-low transition-colors cursor-pointer">
               <span className="flex items-center gap-2">
-                <Volume2 size={16} className="text-indigo-600 dark:text-indigo-400" />
+                <Volume2 size={16} className="text-primary" />
                 <span>Bật âm thanh hiệu ứng (Web Audio sound)</span>
               </span>
               <input
                 type="checkbox"
                 checked={sound}
                 onChange={(e) => toggleSoundOption(e.target.checked)}
-                className="accent-indigo-600 h-4 w-4 rounded cursor-pointer"
+                className="accent-primary h-4 w-4 rounded cursor-pointer"
               />
             </label>
 
             {sound && (
-              <div className="rounded-2xl border border-line bg-slate-50/60 dark:bg-slate-900/40 p-3.5 space-y-3 animate-in fade-in duration-150">
+              <div className="rounded-2xl border border-line bg-surface-low p-3.5 space-y-3 animate-in fade-in duration-150">
                 <div className="flex items-center justify-between text-xs font-semibold text-muted">
                   <span>Âm lượng hiệu ứng</span>
-                  <span className="font-mono text-ink font-bold">{volume}%</span>
+                  <span className="font-mono text-ink font-semibold">{volume}%</span>
                 </div>
                 <input
                   type="range"
@@ -172,36 +172,36 @@ export default function SettingsPage() {
                     setVolume(v)
                     setSoundVolume(v / 100)
                   }}
-                  className="w-full accent-indigo-600 cursor-pointer h-1.5 rounded-lg bg-slate-200 dark:bg-slate-700"
+                  className="w-full accent-primary cursor-pointer h-1.5 rounded-lg bg-surface-hover"
                 />
                 <div className="pt-1">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-muted mb-2">Nghe thử âm thanh</div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Nghe thử âm thanh</div>
                   <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
                       onClick={() => playSound('correct')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:border-emerald-300 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:border-emerald-600/50 cursor-pointer"
                     >
                       <Check size={13} /> Đúng
                     </button>
                     <button
                       type="button"
                       onClick={() => playSound('wrong')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-400 hover:border-rose-300 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-400 hover:border-red-600/50 cursor-pointer"
                     >
                       <X size={13} /> Sai
                     </button>
                     <button
                       type="button"
                       onClick={() => playSound('flip')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-400 hover:border-indigo-300 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-primary hover:border-primary/50 cursor-pointer"
                     >
                       <RefreshCw size={13} /> Lật thẻ
                     </button>
                     <button
                       type="button"
                       onClick={() => playSound('bell')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:border-amber-300 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:border-amber-600/50 cursor-pointer"
                     >
                       <Bell size={13} /> Chuông
                     </button>
@@ -218,7 +218,7 @@ export default function SettingsPage() {
             )}
           </div>
 
-          <label className="flex items-center justify-between p-4 text-sm font-medium hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors cursor-pointer">
+          <label className="flex items-center justify-between p-4 text-sm font-medium hover:bg-surface-low transition-colors cursor-pointer">
             <span>Hiệu ứng gõ phím cơ khi bấm đáp án / phím tắt</span>
             <input
               type="checkbox"
@@ -229,11 +229,11 @@ export default function SettingsPage() {
                 setMechSoundEnabled(next)
                 if (next) playMechSound('keydown')
               }}
-              className="accent-indigo-600 h-4 w-4 rounded cursor-pointer"
+              className="accent-primary h-4 w-4 rounded cursor-pointer"
             />
           </label>
 
-          <label className="flex items-center justify-between p-4 text-sm font-medium hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors cursor-pointer">
+          <label className="flex items-center justify-between p-4 text-sm font-medium hover:bg-surface-low transition-colors cursor-pointer">
             <span>Rung phản hồi xúc giác (điện thoại Android; iPhone không hỗ trợ)</span>
             <input
               type="checkbox"
@@ -244,7 +244,7 @@ export default function SettingsPage() {
                 setHapticEnabled(next)
                 if (next) haptic('success')
               }}
-              className="accent-indigo-600 h-4 w-4 rounded cursor-pointer"
+              className="accent-primary h-4 w-4 rounded cursor-pointer"
             />
           </label>
 
@@ -256,7 +256,7 @@ export default function SettingsPage() {
               max={200}
               value={settings.quizCount}
               onChange={(e) => update({ quizCount: Math.max(1, Number(e.target.value) || 1) })}
-              className="w-20 rounded-xl border border-line bg-card px-2.5 py-1 text-right font-semibold text-ink outline-none focus:border-indigo-500"
+              className="w-20 rounded-xl border border-line bg-card px-2.5 py-1 text-right font-semibold text-ink outline-none focus:border-primary"
             />
           </div>
 
@@ -362,22 +362,22 @@ export default function SettingsPage() {
               max={999}
               value={settings.dailyGoal}
               onChange={(e) => update({ dailyGoal: Math.max(1, Math.min(999, Number(e.target.value) || 1)) })}
-              className="w-20 rounded-xl border border-line bg-card px-2.5 py-1 text-right font-semibold text-ink outline-none focus:border-indigo-500"
+              className="w-20 rounded-xl border border-line bg-card px-2.5 py-1 text-right font-semibold text-ink outline-none focus:border-primary"
             />
           </div>
         </Card>
       </div>
 
       <div>
-        <h2 className="mb-2 text-sm font-bold text-ink">Quản lý & Sao lưu tiến độ</h2>
+        <h2 className="mb-3 text-lg font-semibold text-ink">Quản lý & Sao lưu tiến độ</h2>
         <Card className="p-5 space-y-4">
           <p className="text-xs text-muted leading-relaxed">
             Dữ liệu được lưu trong trình duyệt (IndexedDB) hoàn toàn offline trên máy bạn. File sao lưu gồm tiến độ, ghi chú, đánh dấu bôi màu, bộ học tự tải lên và kỷ lục Sinh tồn. Hãy sao lưu định kỳ để tránh mất dữ liệu khi dọn dẹp trình duyệt.
             {backup.lastAt && ` Lần sao lưu gần nhất: ${new Date(backup.lastAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}.`}
           </p>
 
-          <div className="rounded-2xl border border-line bg-slate-50/70 dark:bg-slate-900/40 p-4 text-sm">
-            <div className="font-bold text-ink">Sao lưu tự động ra file máy tính</div>
+          <div className="rounded-2xl border border-line bg-surface-low p-4 text-sm">
+            <div className="font-semibold text-ink">Sao lưu tự động ra file máy tính</div>
             {!backup.supported ? (
               <p className="mt-1 text-xs text-muted">
                 Trình duyệt này không hỗ trợ ghi file tự động (khuyên dùng Chrome hoặc Edge trên máy tính).
@@ -431,7 +431,7 @@ export default function SettingsPage() {
       </div>
 
       <div>
-        <h2 className="mb-2 text-sm font-bold text-ink">Câu trùng giữa các bộ</h2>
+        <h2 className="mb-3 text-lg font-semibold text-ink">Câu trùng giữa các bộ</h2>
         <Card className="space-y-3 p-5">
           <p className="text-xs leading-relaxed text-muted">
             Nhiều bộ lặp lại cùng một câu hỏi (ví dụ bản "Full" và bản theo chương). Từ giờ, trả lời một câu sẽ cập nhật cả các bản trùng nội dung và cùng đáp án, nên bạn không phải học lại. Câu trùng nhưng khác đáp án được giữ riêng. Hiện có{' '}
@@ -449,7 +449,7 @@ export default function SettingsPage() {
       </div>
 
       <div>
-        <h2 className="mb-2 text-sm font-bold text-ink">Bộ nhớ trên máy</h2>
+        <h2 className="mb-3 text-lg font-semibold text-ink">Bộ nhớ trên máy</h2>
         <Card className="space-y-3 p-5">
           {!store?.supported ? (
             <p className="text-xs text-muted">Trình duyệt này không báo được thông tin bộ nhớ.</p>
@@ -481,13 +481,13 @@ export default function SettingsPage() {
       </div>
 
       <div>
-        <h2 className="mb-2 text-sm font-bold text-ink">Trạng thái nạp ngân hàng câu hỏi</h2>
+        <h2 className="mb-3 text-lg font-semibold text-ink">Trạng thái nạp ngân hàng câu hỏi</h2>
         <Card className="divide-y divide-line overflow-hidden">
           {loadReports.map((r) => (
             <div key={r.file} className="p-4 text-xs">
               <div className="flex items-center gap-2">
                 {r.ok ? <CheckCircle2 size={15} className="text-ok shrink-0" /> : <AlertTriangle size={15} className="text-err shrink-0" />}
-                <span className="font-bold text-ink">{r.file}</span>
+                <span className="font-semibold text-ink">{r.file}</span>
                 <span className="text-muted">({r.id})</span>
               </div>
               {[...r.errors.map((e) => ['text-err font-medium', e]), ...r.warnings.map((w) => ['text-muted', w])].map(([cls, t], i) => (
