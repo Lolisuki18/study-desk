@@ -449,12 +449,12 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
       ? 'bg-[#faf6ed] dark:bg-[#1a1917] border-[#e8dfcf] dark:border-[#2e2c28] text-[#2c2825] dark:text-[#ede7de] shadow-[0_12px_32px_-6px_rgba(180,160,120,0.18)]'
       : cardTheme === 'midnight'
       ? 'bg-[#030712] border-slate-800 text-slate-100 shadow-[0_12px_32px_-6px_rgba(0,0,0,0.6)] ring-1 ring-indigo-500/10'
-      : 'bg-card border-slate-200/90 dark:border-slate-800 text-ink shadow-[0_10px_28px_-6px_rgba(15,23,42,0.08),0_3px_8px_-2px_rgba(15,23,42,0.04)]'
+      : 'bg-card border-line text-ink shadow-[0_1px_3px_rgba(11,28,48,0.05)]'
 
   const fontClass = cardFont === 'serif' ? 'font-serif' : cardFont === 'mono' ? 'font-mono' : 'font-sans'
 
   const cardFace = cx(
-    'flip-face flex min-h-[250px] flex-col justify-between rounded-3xl border p-4 sm:min-h-[290px] sm:p-8 transition-shadow',
+    'flip-face flex min-h-[250px] flex-col justify-between rounded-2xl border p-4 sm:min-h-[320px] sm:p-8 transition-shadow',
     themeClass,
     fontClass,
   )
@@ -550,21 +550,21 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
                 <RotateCw size={12} />
                 <span>Chạm thẻ</span>
                 <span className="hidden items-center gap-1.5 sm:inline-flex">
-                  hoặc nhấn <kbd className="rounded-md border border-line bg-slate-50 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] font-bold text-ink">Space</kbd>
+                  hoặc nhấn <kbd className="rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink">Space</kbd>
                 </span>
                 <span>để lật</span>
               </div>
             </div>
 
             {/* Mặt sau */}
-            <div className={cx(cardFace, zoomClass, 'flip-back', !flipped && 'pointer-events-none absolute inset-0 overflow-hidden')}>
+            <div className={cx(cardFace, zoomClass, 'flip-back', cardTheme === 'default' && 'border-2 !border-primary', !flipped && 'pointer-events-none absolute inset-0 overflow-hidden')}>
               <div className="flex flex-1 flex-col justify-center">{backContent}</div>
               <div className="mt-6 hidden items-center justify-center gap-1.5 text-[11px] font-medium text-muted sm:flex">
                 <span>Đánh giá:</span>
-                <kbd className="rounded-md bg-rose-50 dark:bg-rose-950/60 px-1.5 py-0.5 font-mono text-[10px] font-bold text-rose-600 dark:text-rose-300">1 Quên</kbd>
-                <kbd className="rounded-md bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-700 dark:text-amber-300">2 Khó</kbd>
-                <kbd className="rounded-md bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">3 Được</kbd>
-                <kbd className="rounded-md bg-sky-50 dark:bg-sky-950/60 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-700 dark:text-sky-300">4 Dễ</kbd>
+                <kbd className="rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink">1 Quên</kbd>
+                <kbd className="rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink">2 Khó</kbd>
+                <kbd className="rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink">3 Được</kbd>
+                <kbd className="rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink">4 Dễ</kbd>
               </div>
             </div>
           </div>

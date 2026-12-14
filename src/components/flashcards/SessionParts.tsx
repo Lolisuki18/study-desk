@@ -53,7 +53,7 @@ export function SessionToolbar({
 const pill = (active: boolean) =>
   cx(
     'inline-flex min-h-9 items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer select-none sm:min-h-0',
-    active ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700',
+    active ? 'bg-primary text-white dark:text-indigo-950' : 'bg-surface-low text-muted hover:bg-surface-hover hover:text-ink',
   )
 
   return (
@@ -256,7 +256,7 @@ export function SessionHud({ known, again, streak, idx, total }: { known: number
   return (
     <>
     {/* Live Session HUD */}
-    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 dark:border-line bg-card/80 px-3.5 py-2 backdrop-blur-md shadow-2xs text-xs font-semibold">
+    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-card px-3.5 py-2 text-[13px] font-medium">
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400" title="Số thẻ đã đánh giá thuộc trong phiên này">
           <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -287,7 +287,7 @@ export function SessionHud({ known, again, streak, idx, total }: { known: number
     </div>
 
     {/* Thanh tiến độ */}
-    <div className="mb-2 px-1">
+    <div className="mb-3 px-1">
       <ProgressBar value={((idx + 1) / total) * 100} className="h-2" />
     </div>
     </>
@@ -505,7 +505,7 @@ export function ActionDock({ idx, total, go, grade }: { idx: number; total: numb
         onClick={() => go(-1)}
         disabled={idx === 0}
         aria-label="Thẻ trước"
-        className="inline-flex h-12 items-center justify-center gap-1 rounded-xl bg-slate-50 dark:bg-slate-800 px-3 text-sm font-semibold text-slate-700 dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 sm:px-4 cursor-pointer"
+        className="inline-flex h-12 items-center justify-center gap-1 rounded-xl bg-surface-low px-3 text-sm font-semibold text-ink transition hover:bg-surface-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 sm:px-4 cursor-pointer"
       >
         <ChevronLeft size={18} /> <span className="hidden sm:inline">Trước</span>
       </button>
@@ -522,13 +522,13 @@ export function ActionDock({ idx, total, go, grade }: { idx: number; total: numb
             }}
             title={`${hint} (phím ${k})`}
             className={cx(
-              'inline-flex h-12 items-center justify-center gap-1 rounded-xl px-1 text-sm font-bold transition active:scale-95 sm:gap-1.5 cursor-pointer shadow-2xs select-none',
+              'inline-flex h-14 items-center justify-center gap-1 rounded-xl px-1 text-[15px] font-semibold transition active:scale-95 sm:gap-1.5 cursor-pointer select-none',
               cls,
             )}
           >
             {Icon && <Icon size={16} strokeWidth={2.75} className="hidden sm:block" />}
             <span>{label}</span>
-            <kbd className="hidden rounded bg-white/40 dark:bg-slate-900/40 px-1.5 font-mono text-[10px] md:inline">{k}</kbd>
+            <kbd className="hidden rounded bg-black/10 dark:bg-white/15 px-1.5 font-mono text-[10px] md:inline">{k}</kbd>
           </button>
         ))}
       </div>
@@ -537,7 +537,7 @@ export function ActionDock({ idx, total, go, grade }: { idx: number; total: numb
         onClick={() => go(1)}
         disabled={idx >= total - 1}
         aria-label="Thẻ sau"
-        className="inline-flex h-12 items-center justify-center gap-1 rounded-xl bg-slate-50 dark:bg-slate-800 px-3 text-sm font-semibold text-slate-700 dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 sm:px-4 cursor-pointer"
+        className="inline-flex h-12 items-center justify-center gap-1 rounded-xl bg-surface-low px-3 text-sm font-semibold text-ink transition hover:bg-surface-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 sm:px-4 cursor-pointer"
       >
         <span className="hidden sm:inline">Sau</span> <ChevronRight size={18} />
       </button>
@@ -552,42 +552,42 @@ export function HotkeysBar() {
     return (
       <div className="mt-3 flex items-center justify-center gap-2 text-[11px] text-muted">
         <span>
-          Phím tắt: nhấn <kbd className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono font-bold text-ink dark:bg-slate-800">?</kbd> để xem tất cả
+          Phím tắt: nhấn <kbd className="rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono font-medium text-ink">?</kbd> để xem tất cả
         </span>
-        <button type="button" onClick={() => setFull(true)} className="cursor-pointer font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+        <button type="button" onClick={() => setFull(true)} className="cursor-pointer font-semibold text-primary hover:underline">
           Hiện đầy đủ
         </button>
       </div>
     )
   return (
     <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono font-bold text-ink">
+      <span className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono font-medium text-ink">
         Space
       </span>
       <span>Lật mặt</span>
       <span className="text-slate-300 dark:text-slate-700">·</span>
 
-      <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 dark:bg-rose-950/60 px-1.5 py-0.5 font-mono font-bold text-rose-700 dark:text-rose-300">
+      <span className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono font-medium text-ink">
         1 Quên
       </span>
-      <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 dark:bg-amber-950/60 px-1.5 py-0.5 font-mono font-bold text-amber-800 dark:text-amber-300">
+      <span className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono font-medium text-ink">
         2 Khó
       </span>
-      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 px-1.5 py-0.5 font-mono font-bold text-emerald-800 dark:text-emerald-300">
+      <span className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono font-medium text-ink">
         3 Được
       </span>
-      <span className="inline-flex items-center gap-1 rounded-md bg-sky-100 dark:bg-sky-950/60 px-1.5 py-0.5 font-mono font-bold text-sky-800 dark:text-sky-300">
+      <span className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono font-medium text-ink">
         4 Dễ
       </span>
       <span className="text-slate-300 dark:text-slate-700">·</span>
 
-      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono font-bold text-ink">
+      <span className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono font-medium text-ink">
         ← →
       </span>
       <span>Trước/Sau</span>
       <span className="text-slate-300 dark:text-slate-700">·</span>
 
-      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono font-bold text-ink">
+      <span className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono font-medium text-ink">
         S
       </span>
       <span>Đọc to</span>

@@ -11,10 +11,10 @@ export const FILTERS: { v: Filter; label: string }[] = [
 ]
 
 export const GRADES: { g: Grade; label: string; hint: string; k: string; cls: string; icon?: typeof Check }[] = [
-  { g: 'again', label: 'Quên', hint: 'Chưa nhớ: về hộp 1, ôn lại ngay', k: '1', cls: 'bg-rose-100 text-rose-700 hover:bg-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-900/60', icon: X },
-  { g: 'hard', label: 'Khó', hint: 'Nhớ nhưng chật vật: giữ nguyên hộp, ôn lại sớm hơn', k: '2', cls: 'bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60' },
-  { g: 'good', label: 'Được', hint: 'Nhớ đúng: lên 1 hộp', k: '3', cls: 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20 hover:bg-emerald-600', icon: Check },
-  { g: 'easy', label: 'Dễ', hint: 'Nhớ ngay lập tức: lên 2 hộp', k: '4', cls: 'bg-sky-100 text-sky-800 hover:bg-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/60' },
+  { g: 'again', label: 'Quên', hint: 'Chưa nhớ: về hộp 1, ôn lại ngay', k: '1', cls: 'bg-[#ffdad6] text-[#93000b] hover:brightness-95 dark:bg-[#93000b] dark:text-[#ffdad6] dark:hover:brightness-110', icon: X },
+  { g: 'hard', label: 'Khó', hint: 'Nhớ nhưng chật vật: giữ nguyên hộp, ôn lại sớm hơn', k: '2', cls: 'bg-[#ffdbca] text-[#331200] hover:brightness-95 dark:bg-[#763300] dark:text-[#ffdbca] dark:hover:brightness-110' },
+  { g: 'good', label: 'Được', hint: 'Nhớ đúng: lên 1 hộp', k: '3', cls: 'bg-primary text-white hover:opacity-90 dark:text-indigo-950', icon: Check },
+  { g: 'easy', label: 'Dễ', hint: 'Nhớ ngay lập tức: lên 2 hộp', k: '4', cls: 'bg-[#95f8a7] text-[#00210a] hover:brightness-95 dark:bg-[#005323] dark:text-[#95f8a7] dark:hover:brightness-110' },
 ]
 
 /** How many cards the learner has graded with the number keys; once it is high the hint bar shrinks to a line. */

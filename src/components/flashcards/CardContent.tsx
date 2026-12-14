@@ -92,7 +92,7 @@ export function CardFront({
                   >
                     {done && right ? <Check size={16} strokeWidth={3} /> : wrongPick ? <X size={16} strokeWidth={3} /> : o.key}
                   </span>
-                  <span className="flex-1 text-[15px] font-medium leading-relaxed text-slate-800 dark:text-ink">{o.text}</span>
+                  <span className="flex-1 text-[15px] font-medium leading-relaxed text-ink">{o.text}</span>
                 </button>
               )
             })}
@@ -123,7 +123,7 @@ export function CardFront({
                 {allRight ? 'Chính xác!' : `Chưa đúng — đáp án đúng là ${[...item.content.answer].join(', ')}`}
               </div>
               {item.content.explanation ? (
-                <p className="mt-1.5 leading-relaxed text-slate-700">{item.content.explanation}</p>
+                <p className="mt-1.5 leading-relaxed text-ink">{item.content.explanation}</p>
               ) : (
                 !item.enrichment && <p className="mt-1.5 text-muted">Tài liệu gốc chưa có giải thích.</p>
               )}
@@ -209,11 +209,11 @@ export function CardBack({ item, itemKey }: { item: Item; itemKey?: string }) {
                   text={c.explanation}
                   itemKey={itemKey}
                   field="e"
-                  className="text-[14.5px] leading-relaxed text-slate-700 dark:text-slate-200"
+                  className="text-[14.5px] leading-relaxed text-ink"
                   as="p"
                 />
               ) : (
-                <p className={cx('text-[14.5px] leading-relaxed', c.explanation ? 'text-slate-700 dark:text-slate-200' : 'italic text-muted')}>
+                <p className={cx('text-[14.5px] leading-relaxed', c.explanation ? 'text-ink' : 'italic text-muted')}>
                   {c.explanation ?? 'Tài liệu gốc chưa có giải thích cho câu này.'}
                 </p>
               )}
@@ -238,7 +238,7 @@ export function CardBack({ item, itemKey }: { item: Item; itemKey?: string }) {
           {item.content.explanation && (
             <div className="rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-card p-4">
               <Label>Giải thích</Label>
-              <p className="text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">{item.content.explanation}</p>
+              <p className="text-[15px] leading-relaxed text-ink">{item.content.explanation}</p>
             </div>
           )}
           <Enrichment item={item} />
@@ -250,12 +250,12 @@ export function CardBack({ item, itemKey }: { item: Item; itemKey?: string }) {
         <div className="space-y-4 text-[15px]">
           <div>
             <Label>Định nghĩa chuẩn</Label>
-            <p className="text-xl font-bold leading-relaxed text-slate-900 dark:text-ink">{item.content.definition}</p>
+            <p className="text-xl font-bold leading-relaxed text-ink">{item.content.definition}</p>
           </div>
           {!!item.content.points?.length && (
             <div className="rounded-2xl border border-slate-200 dark:border-line bg-slate-50/70 dark:bg-slate-800/40 p-4">
               <Label>Ý chính cần nhớ</Label>
-              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-slate-800 dark:text-slate-200">
+              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-ink">
                 {item.content.points.map((p, i) => (
                   <li key={i}>{p}</li>
                 ))}
@@ -265,7 +265,7 @@ export function CardBack({ item, itemKey }: { item: Item; itemKey?: string }) {
           {item.content.explanation && (
             <div>
               <Label>Giải thích</Label>
-              <p className="leading-relaxed text-slate-700 dark:text-slate-300">{item.content.explanation}</p>
+              <p className="leading-relaxed text-ink">{item.content.explanation}</p>
             </div>
           )}
           <Enrichment item={item} />
@@ -277,7 +277,7 @@ export function CardBack({ item, itemKey }: { item: Item; itemKey?: string }) {
         <div className="space-y-4 text-[15px]">
           <div>
             <Label>Định nghĩa</Label>
-            <p className="text-xl font-bold leading-relaxed text-slate-900 dark:text-ink">{item.content.definition}</p>
+            <p className="text-xl font-bold leading-relaxed text-ink">{item.content.definition}</p>
           </div>
           {item.content.code && (
             <div>
@@ -290,13 +290,13 @@ export function CardBack({ item, itemKey }: { item: Item; itemKey?: string }) {
           {item.content.explanation && (
             <div>
               <Label>Giải thích</Label>
-              <p className="leading-relaxed text-slate-700 dark:text-slate-300">{item.content.explanation}</p>
+              <p className="leading-relaxed text-ink">{item.content.explanation}</p>
             </div>
           )}
           {item.content.application && (
             <div>
               <Label>Ứng dụng thực tế</Label>
-              <p className="leading-relaxed text-slate-700">{item.content.application}</p>
+              <p className="leading-relaxed text-ink">{item.content.application}</p>
             </div>
           )}
           <Enrichment item={item} />
