@@ -56,7 +56,7 @@ export default function ReviewPage() {
   if (category)
     return (
       <div className="mx-auto max-w-3xl">
-        <Link to={`/review${cid ? `?c=${cid}` : ''}`} className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+        <Link to={`/review${cid ? `?c=${cid}` : ''}`} className="mb-3 inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
           <ArrowLeft size={14} /> Ôn tập
         </Link>
         <PageHeader title={`Ôn tập · ${CATS.find((c) => c.id === category)?.label ?? category}`} subtitle="Đã nhớ → lên hộp Leitner; Quên → về hộp 1" />
@@ -65,15 +65,15 @@ export default function ReviewPage() {
     )
 
   return (
-    <div>
+    <div className="mx-auto max-w-[1040px] space-y-6">
       <PageHeader
-        title="Ôn tập"
-        subtitle="Ôn tập tập trung, ưu tiên các mục khó (Leitner 5 hộp: 1 · 3 · 7 · 14 · 30 ngày)"
+        title="Ôn tập ngắt quãng (SRS)"
+        subtitle="Chọn chế độ ôn tập phù hợp với mục tiêu hiện tại (Leitner 5 hộp: 1 · 3 · 7 · 14 · 30 ngày)"
         actions={
           <select
             value={cid}
             onChange={(e) => nav(e.target.value ? `/review?c=${e.target.value}` : '/review')}
-            className="rounded-lg border border-line bg-card px-3 py-2 text-sm"
+            className="min-h-[44px] rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink"
           >
             <option value="">Tất cả bộ học</option>
             {collections.map((c) => (
@@ -89,16 +89,18 @@ export default function ReviewPage() {
           <Empty>Chưa có mục nào cần ôn. Hãy học Flashcards hoặc làm Quiz — các mục sai/chưa biết sẽ xuất hiện ở đây.</Empty>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {CATS.map(({ id, label, hint, icon: Icon }) => (
           <Link key={id} to={counts[id] ? `/review/${id}${cid ? `?c=${cid}` : ''}` : '#'} className={counts[id] ? '' : 'pointer-events-none opacity-50'}>
-            <Card className="flex items-center gap-4 p-4 hover:bg-bg">
-              <Icon size={20} className="text-muted" />
+            <Card className="flex h-full items-center gap-4 p-5 transition-colors hover:border-primary">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Icon size={20} />
+              </span>
               <div className="flex-1">
-                <div className="font-medium">{label}</div>
+                <div className="text-base font-semibold text-ink">{label}</div>
                 <div className="text-sm text-muted">{hint}</div>
               </div>
-              <div className="text-2xl font-semibold">{counts[id]}</div>
+              <div className="text-3xl font-bold tabular-nums text-ink">{counts[id]}</div>
             </Card>
           </Link>
         ))}

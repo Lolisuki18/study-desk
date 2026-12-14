@@ -141,45 +141,45 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
     <div className="space-y-6 pb-12">
       {/* 1. Header KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/90 dark:border-line bg-card p-3.5 sm:p-4 shadow-2xs">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-card p-3.5 sm:p-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Library size={20} />
           </div>
           <div>
-            <div className="text-xl sm:text-2xl font-black text-ink">{summary.collections}</div>
+            <div className="text-xl sm:text-2xl font-bold text-ink">{summary.collections}</div>
             <div className="text-xs font-semibold text-muted">Bộ môn học</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/90 dark:border-line bg-card p-3.5 sm:p-4 shadow-2xs">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-card p-3.5 sm:p-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
             <BookOpen size={20} />
           </div>
           <div>
-            <div className="text-xl sm:text-2xl font-black text-ink">{summary.items.toLocaleString()}</div>
+            <div className="text-xl sm:text-2xl font-bold text-ink">{summary.items.toLocaleString()}</div>
             <div className="text-xs font-semibold text-muted">Tổng câu hỏi</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/90 dark:border-line bg-card p-3.5 sm:p-4 shadow-2xs">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-card p-3.5 sm:p-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 size={20} />
           </div>
           <div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">{summary.mastered}</span>
-              <span className="text-xs font-bold text-muted font-mono">({overallPercent}%)</span>
+              <span className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">{summary.mastered}</span>
+              <span className="text-xs font-semibold text-muted font-mono">({overallPercent}%)</span>
             </div>
             <div className="text-xs font-semibold text-muted">Đã thuộc vững</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/90 dark:border-line bg-card p-3.5 sm:p-4 shadow-2xs">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-card p-3.5 sm:p-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
             <RefreshCw size={20} className={summary.needReview > 0 ? 'animate-spin-slow' : ''} />
           </div>
           <div>
-            <div className="text-xl sm:text-2xl font-black text-rose-600 dark:text-rose-400">{summary.needReview}</div>
+            <div className="text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400">{summary.needReview}</div>
             <div className="text-xs font-semibold text-muted">Cần ôn tập SRS</div>
           </div>
         </div>
@@ -188,32 +188,32 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
       {/* 2. Hero All-in-One Comprehensive Practice Card */}
       {allowAll && (
         <Link to={`${base}/all`} className="block group">
-          <div className="relative overflow-hidden rounded-3xl border border-indigo-100/90 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50/80 via-white to-sky-50/40 dark:from-slate-900/90 dark:via-slate-900 dark:to-indigo-950/40 p-5 sm:p-6 shadow-[0_4px_20px_rgba(99,102,241,0.06)] dark:shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-800">
+          <div className="relative overflow-hidden rounded-3xl border border-line bg-card p-5 sm:p-6 transition-colors hover:border-primary">
             {/* Ambient Background Glows */}
-            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-indigo-400/10 dark:bg-indigo-500/10 blur-3xl" />
+            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary/5 blur-3xl" />
             <div className="pointer-events-none absolute -left-12 -bottom-12 h-48 w-48 rounded-full bg-sky-400/10 dark:bg-sky-500/10 blur-2xl" />
 
             <div className="relative z-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start sm:items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-white dark:text-indigo-950">
                   <Sparkles size={22} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white">
+                    <h2 className="text-lg sm:text-xl font-bold tracking-tight text-ink">
                       Tất cả bộ học (Ôn luyện toàn diện)
                     </h2>
-                    <span className="inline-flex items-center rounded-full border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 shadow-2xs">
+                    <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">
                       Toàn kho đề
                     </span>
                   </div>
-                  <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-                    Trộn toàn bộ <b className="text-slate-900 dark:text-white font-bold">{summary.items.toLocaleString()}</b> câu hỏi từ <b className="text-slate-900 dark:text-white font-bold">{summary.collections}</b> bộ học để luyện phản xạ ngẫu nhiên không giới hạn theo từng chương.
+                  <p className="mt-1 text-xs sm:text-sm text-muted leading-relaxed max-w-xl">
+                    Trộn toàn bộ <b className="text-ink font-bold">{summary.items.toLocaleString()}</b> câu hỏi từ <b className="text-ink font-bold">{summary.collections}</b> bộ học để luyện phản xạ ngẫu nhiên không giới hạn theo từng chương.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 self-start sm:self-center shrink-0 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/25 transition-all group-hover:shadow-lg group-hover:shadow-indigo-500/35 group-hover:translate-x-0.5">
+              <div className="flex items-center gap-2 self-start sm:self-center shrink-0 rounded-2xl min-h-[44px] bg-primary text-white dark:text-indigo-950 px-5 sm:px-6 py-2.5 sm:py-3 text-sm font-semibold transition-all group-hover:opacity-90">
                 <span>{isFlashcard ? 'Lật thẻ toàn bộ' : 'Bắt đầu làm bài'}</span>
                 <ArrowRight size={15} />
               </div>
@@ -223,7 +223,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
       )}
 
       {/* 3. Search, Filter & Control Toolbar */}
-      <div className="space-y-3 rounded-3xl border border-slate-200/90 dark:border-line bg-card p-4 shadow-xs">
+      <div className="space-y-3 rounded-3xl border border-line bg-card p-4 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Search Bar */}
           <div className="relative flex-1">
@@ -233,7 +233,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm kiếm bộ học theo tên, môn, chương..."
-              className="w-full rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/60 py-2.5 pl-10 pr-9 text-xs font-medium text-ink outline-none transition-colors focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-800"
+              className="w-full rounded-2xl border border-line bg-surface-low py-2.5 pl-10 pr-9 text-xs font-medium text-ink outline-none transition-colors focus:border-primary focus:bg-white dark:focus:bg-slate-800"
             />
             {search && (
               <button
@@ -252,7 +252,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-              className="rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-ink outline-none hover:bg-slate-100 cursor-pointer"
+              className="rounded-xl border border-line bg-surface-low px-3 py-2 text-xs font-semibold text-ink outline-none hover:bg-slate-100 cursor-pointer"
               aria-label="Lọc theo trạng thái học"
             >
               <option value="all">Tất cả tiến độ</option>
@@ -265,7 +265,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
             <select
               value={sortOption}
               onChange={(e) => setSortOption(e.target.value as SortOption)}
-              className="rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-ink outline-none hover:bg-slate-100 cursor-pointer"
+              className="rounded-xl border border-line bg-surface-low px-3 py-2 text-xs font-semibold text-ink outline-none hover:bg-slate-100 cursor-pointer"
               aria-label="Sắp xếp danh sách"
             >
               <option value="default">Thứ tự mặc định</option>
@@ -276,14 +276,14 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
             </select>
 
             {/* View Mode Toggle */}
-            <div className="flex items-center rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/60 p-0.5">
+            <div className="flex items-center rounded-xl border border-line bg-surface-low p-0.5">
               <button
                 type="button"
                 onClick={() => setViewModeAndSave('grid')}
                 className={cx(
                   'flex h-7 w-7 items-center justify-center rounded-lg transition-colors cursor-pointer',
                   viewMode === 'grid'
-                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-2xs font-bold'
+                    ? 'bg-card text-primary font-semibold'
                     : 'text-muted hover:text-ink'
                 )}
                 title="Hiển thị dạng thẻ lưới (Grid)"
@@ -296,7 +296,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
                 className={cx(
                   'flex h-7 w-7 items-center justify-center rounded-lg transition-colors cursor-pointer',
                   viewMode === 'list'
-                    ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-2xs font-bold'
+                    ? 'bg-card text-primary font-semibold'
                     : 'text-muted hover:text-ink'
                 )}
                 title="Hiển thị dạng danh sách gọn (List)"
@@ -313,10 +313,10 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
             type="button"
             onClick={() => setSelectedSubject('all')}
             className={cx(
-              'rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all cursor-pointer',
+              'rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer',
               selectedSubject === 'all'
-                ? 'bg-indigo-600 text-white shadow-2xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-muted hover:text-ink hover:bg-slate-200/70'
+                ? 'bg-primary text-white dark:text-indigo-950'
+                : 'bg-surface-hover text-muted hover:text-ink'
             )}
           >
             Tất cả môn ({collections.length})
@@ -332,10 +332,10 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
                 type="button"
                 onClick={() => setSelectedSubject(s)}
                 className={cx(
-                  'rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all cursor-pointer',
+                  'rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer',
                   isSelected
-                    ? 'bg-indigo-600 text-white shadow-2xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-muted hover:text-ink hover:bg-slate-200/70'
+                    ? 'bg-primary text-white dark:text-indigo-950'
+                    : 'bg-surface-hover text-muted hover:text-ink'
                 )}
               >
                 {s} ({count})
@@ -347,7 +347,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
 
       {/* 4. Grouped Collections Display */}
       {groupedCollections.size === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-200 dark:border-line p-12 text-center">
+        <div className="rounded-3xl border border-dashed border-line p-12 text-center">
           <Filter size={32} className="mx-auto text-muted mb-3" />
           <h3 className="font-bold text-ink text-base">Không tìm thấy bộ học nào</h3>
           <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
@@ -360,7 +360,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
               setStatusFilter('all')
               setSortOption('default')
             }}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 px-4 py-2 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors cursor-pointer"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary/10 px-4 py-2 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors cursor-pointer"
           >
             <RefreshCw size={13} />
             <span>Đặt lại bộ lọc</span>
@@ -384,18 +384,18 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
                 {/* Subject Section Header */}
                 <div
                   onClick={() => toggleSubjectCollapse(subj)}
-                  className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-line hover:border-slate-300 dark:hover:border-slate-700 transition-colors cursor-pointer"
+                  className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface-low border border-line hover:border-primary/50 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white font-black text-xs">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary text-white dark:text-indigo-950 font-semibold text-xs">
                       {subj.slice(0, 1).toUpperCase()}
                     </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-ink uppercase truncate">
+                        <h2 className="text-sm sm:text-base font-bold tracking-tight text-ink uppercase truncate">
                           {subj}
                         </h2>
-                        <span className="rounded-full bg-slate-200 dark:bg-slate-700 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-300">
+                        <span className="rounded-full bg-slate-200 dark:bg-slate-700 px-2 py-0.5 text-[10px] font-bold text-ink">
                           {list.length} bộ học
                         </span>
                       </div>
@@ -408,7 +408,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="hidden sm:flex items-center gap-2 w-28">
                       <ProgressBar value={subjectPercent} className="h-1.5 flex-1" />
-                      <span className="font-mono text-xs font-bold text-muted">{subjectPercent}%</span>
+                      <span className="font-mono text-xs font-semibold text-muted">{subjectPercent}%</span>
                     </div>
 
                     <button
@@ -434,7 +434,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
 
                           return (
                             <Link key={c.id} to={`${base}/${c.id}`} className="block group">
-                              <Card className="flex flex-col justify-between h-full p-4 sm:p-5 transition-all duration-200 hover:-translate-y-1 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-md">
+                              <Card className="flex flex-col justify-between h-full p-4 sm:p-5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/60 hover:shadow-md">
                                 <div>
                                   {/* Top Badges */}
                                   <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -460,7 +460,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
                                   </div>
 
                                   {/* Title & Desc */}
-                                  <h3 className="text-sm sm:text-base font-bold text-ink group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">
+                                  <h3 className="text-sm sm:text-base font-bold text-ink group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                                     {c.title}
                                   </h3>
                                   {c.description && (
@@ -481,7 +481,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
 
                                   <ProgressBar value={st.percent} className="h-2" />
 
-                                  <div className="mt-3.5 flex items-center justify-between pt-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                                  <div className="mt-3.5 flex items-center justify-between pt-1 text-xs font-semibold text-primary">
                                     <span>{isFlashcard ? 'Lật thẻ học' : 'Làm trắc nghiệm'}</span>
                                     <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />
                                   </div>
@@ -501,7 +501,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
 
                           return (
                             <Link key={c.id} to={`${base}/${c.id}`} className="block group">
-                              <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 transition-all duration-150 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-xs">
+                              <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 transition-all duration-150 hover:border-primary/60 hover:shadow-xs">
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center gap-2 mb-1">
                                     <span
@@ -515,12 +515,12 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
                                     </span>
                                     <span className="text-xs text-muted font-medium">· {c.items.length} mục</span>
                                     {st.need > 0 && (
-                                      <span className="text-xs font-bold text-rose-600 dark:text-rose-400">
+                                      <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
                                         · {st.need} cần ôn
                                       </span>
                                     )}
                                   </div>
-                                  <div className="text-sm font-bold text-ink group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
+                                  <div className="text-sm font-bold text-ink group-hover:text-primary transition-colors line-clamp-1">
                                     {c.title}
                                   </div>
                                 </div>
@@ -534,7 +534,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
                                     <ProgressBar value={st.percent} className="h-1.5" />
                                   </div>
 
-                                  <div className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 group-hover:text-indigo-600 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-950/60 transition-colors">
+                                  <div className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 group-hover:text-primary group-hover:bg-primary/10 transition-colors">
                                     <ChevronRight size={18} className="group-hover:translate-x-0.5 transition-transform" />
                                   </div>
                                 </div>

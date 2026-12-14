@@ -12,7 +12,7 @@ export default function FlashcardsPage() {
   if (!id)
     return (
       <div>
-        <PageHeader title="Thẻ ghi nhớ" subtitle="Chọn bộ học để bắt đầu" />
+        <PageHeader title="Chọn bộ Thẻ ghi nhớ" subtitle="Chọn bộ thẻ trước khi vào phiên lật thẻ" />
         <CollectionPicker base="/flashcards" />
       </div>
     )

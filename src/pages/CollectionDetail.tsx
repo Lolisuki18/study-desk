@@ -77,11 +77,11 @@ export default function CollectionDetail() {
       </Link>
 
       {/* Collection Header */}
-      <div className="mb-6 rounded-3xl border border-line bg-card p-6 md:p-8 shadow-xs">
+      <div className="mb-6 rounded-2xl border border-line bg-card p-6 md:p-8 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span
             className={cx(
-              'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider',
+              'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider',
               subjectStyle,
             )}
           >
@@ -99,9 +99,9 @@ export default function CollectionDetail() {
           <span className="text-xs text-muted font-medium">· {c.items.length} mục kiến thức</span>
         </div>
 
-        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-ink">{c.title}</h1>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-ink">{c.title}</h1>
         {c.description && (
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">{c.description}</p>
+          <p className="mt-2 text-sm text-muted leading-relaxed max-w-3xl">{c.description}</p>
         )}
         {c.source?.document && (
           <p className="mt-3 text-xs text-muted italic">Nguồn tài liệu: {c.source.document}</p>
@@ -111,30 +111,30 @@ export default function CollectionDetail() {
         <div className="mt-6 flex flex-wrap gap-2.5">
           <Link
             to={`/flashcards/${c.id}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-line bg-white dark:bg-card px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-300 active:scale-[0.98] transition-all"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-card min-h-[44px] px-4 py-2.5 text-sm font-semibold text-ink hover:border-primary/60 hover:bg-surface-low active:scale-[0.98] transition-all"
           >
-            <Layers size={15} className="text-indigo-600 dark:text-indigo-400" />
+            <Layers size={15} className="text-primary" />
             <span>Học thẻ ghi nhớ</span>
           </Link>
           <Link
             to={`/review?c=${c.id}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-line bg-white dark:bg-card px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-amber-300 dark:hover:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-300 active:scale-[0.98] transition-all"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-300 dark:hover:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-300 active:scale-[0.98] transition-all"
           >
             <RefreshCw size={15} className="text-amber-600 dark:text-amber-400" />
             <span>Ôn tập ({st.need})</span>
           </Link>
           <Link
             to={`/quiz/${c.id}`}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-2xs hover:bg-indigo-700 active:scale-[0.98] transition-all"
+            className="inline-flex items-center gap-2 min-h-[44px] rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white dark:text-indigo-950 hover:opacity-90 active:scale-[0.98] transition-all"
           >
             <ListChecks size={15} />
             <span>Làm trắc nghiệm</span>
           </Link>
           <button
             onClick={() => setShowCram(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/40 px-4 py-2.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 shadow-2xs hover:bg-indigo-100 hover:border-indigo-300 active:scale-[0.98] transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[44px] rounded-xl border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink hover:bg-surface-low hover:border-primary/60 active:scale-[0.98] transition-all cursor-pointer"
           >
-            <BookOpen size={15} className="text-indigo-600 dark:text-indigo-400" />
+            <BookOpen size={15} className="text-primary" />
             <span>Lướt nhanh (Cram)</span>
           </button>
           <button
@@ -146,7 +146,7 @@ export default function CollectionDetail() {
               )
                 await resetCollection(c.id)
             }}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-line bg-white dark:bg-card px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-muted shadow-2xs hover:border-rose-300 dark:hover:border-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300 active:scale-[0.98] transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-xs font-semibold text-slate-500 dark:text-muted hover:border-rose-300 dark:hover:border-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300 active:scale-[0.98] transition-all cursor-pointer"
             title="Xoá tiến độ của riêng bộ này để học lại"
           >
             <RotateCcw size={15} />
@@ -178,8 +178,8 @@ export default function CollectionDetail() {
           <button
             onClick={() => setFilter('all')}
             className={cx(
-              'rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors',
-              filter === 'all' ? 'bg-slate-900 text-white' : 'border border-line bg-card text-muted hover:text-ink',
+              'min-h-[36px] rounded-full px-4 py-1 text-xs font-semibold transition-colors',
+              filter === 'all' ? 'bg-primary text-white dark:text-indigo-950' : 'border border-line bg-card text-muted hover:text-ink',
             )}
           >
             Tất cả ({c.items.length})
@@ -188,7 +188,7 @@ export default function CollectionDetail() {
             <button
               onClick={() => setFilter('need')}
               className={cx(
-                'rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors',
+                'min-h-[36px] rounded-full px-4 py-1 text-xs font-semibold transition-colors',
                 filter === 'need' ? 'bg-rose-600 text-white' : 'border border-line bg-card text-rose-600 hover:bg-rose-50',
               )}
             >
@@ -198,7 +198,7 @@ export default function CollectionDetail() {
           <button
             onClick={() => setFilter('mastered')}
             className={cx(
-              'rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors',
+              'min-h-[36px] rounded-full px-4 py-1 text-xs font-semibold transition-colors',
               filter === 'mastered' ? 'bg-emerald-600 text-white' : 'border border-line bg-card text-emerald-600 hover:bg-emerald-50',
             )}
           >
@@ -212,7 +212,7 @@ export default function CollectionDetail() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Tìm câu hỏi…"
-            className="w-52 rounded-lg border border-line bg-card pl-8 pr-7 py-1.5 text-xs outline-none focus:border-indigo-500"
+            className="w-52 rounded-lg border border-line bg-card pl-8 pr-7 py-1.5 text-xs outline-none focus:border-primary"
           />
           {q && (
             <button onClick={() => setQ('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink">
@@ -232,13 +232,13 @@ export default function CollectionDetail() {
             return (
               <div
                 key={it.id}
-                className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-slate-50/70 transition-colors"
+                className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-surface-low transition-colors"
               >
-                <span className="w-8 shrink-0 font-mono text-xs font-bold text-slate-400">
+                <span className="w-8 shrink-0 font-mono text-xs font-semibold text-slate-400">
                   {originalIdx + 1}
                 </span>
 
-                <span className="min-w-0 flex-1 font-medium text-slate-800 truncate">
+                <span className="min-w-0 flex-1 font-medium text-ink truncate">
                   {itemTitle(it)}
                 </span>
 
@@ -256,7 +256,7 @@ export default function CollectionDetail() {
 
                 <span
                   className={cx(
-                    'w-20 shrink-0 text-right text-xs font-bold',
+                    'w-20 shrink-0 text-right text-xs font-semibold',
                     p?.status === 'known' ? 'text-emerald-600' : p?.status === 'unknown' ? 'text-rose-600' : 'text-slate-400',
                   )}
                 >

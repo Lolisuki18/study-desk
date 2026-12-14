@@ -54,7 +54,7 @@ export default function TodayPage() {
       <div className="mx-auto max-w-3xl">
         <button
           onClick={() => setRun(null)}
-          className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold text-muted hover:text-ink transition-colors cursor-pointer"
+          className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink transition-colors cursor-pointer"
         >
           <ArrowLeft size={14} /> Quay lại kế hoạch học hôm nay
         </button>
@@ -75,21 +75,21 @@ export default function TodayPage() {
   const rows = [
     {
       icon: CalendarClock,
-      iconColor: 'text-amber-500 bg-amber-50 dark:bg-amber-950/40',
+      iconColor: 'bg-[#ffdea5] text-[#5d4200] dark:bg-[#5d4200] dark:text-[#ffdea5]',
       label: 'Thẻ đến hạn ôn tập SRS',
       hint: 'Đã hết khoảng nghỉ của hộp Leitner (1, 3, 7, 14, 30 ngày)',
       n: plan.due.length,
     },
     {
       icon: XCircle,
-      iconColor: 'text-rose-500 bg-rose-50 dark:bg-rose-950/40',
+      iconColor: 'bg-[#ffdad6] text-[#93000b] dark:bg-[#93000b] dark:text-[#ffdad6]',
       label: 'Câu từng trả lời sai / đã đánh dấu',
       hint: 'Lần gần nhất làm sai hoặc bạn chủ động gắn cờ ôn lại',
       n: plan.wrong.length,
     },
     {
       icon: Sparkles,
-      iconColor: 'text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40',
+      iconColor: 'bg-primary/10 text-primary',
       label: 'Thẻ kiến thức mới',
       hint: 'Ưu tiên môn có ngày thi gần nhất để lấp đầy chỉ tiêu ngày',
       n: plan.fresh.length,
@@ -100,21 +100,22 @@ export default function TodayPage() {
   const backlog = summary.needReview - plan.due.length - plan.wrong.length
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-[1040px] space-y-8">
       <PageHeader
-        title="Phiên học hôm nay"
+        title="Kế hoạch học hôm nay"
         subtitle="Hệ thống tự động ghép phiên tối ưu: thẻ đến hạn trước, câu sai, rồi thẻ mới cho đủ mục tiêu ngày"
       />
 
+      <div className="grid items-stretch gap-5 lg:grid-cols-12">
       {/* Progress towards Daily Goal Card */}
-      <Card className="p-5">
-        <div className="flex items-center justify-between text-sm mb-2">
-          <span className="font-bold text-ink">Mục tiêu học hôm nay</span>
-          <span className="font-mono text-xs font-bold text-muted">
+      <Card className={cx("p-5 sm:p-6", examRows.length > 0 ? "lg:col-span-5" : "lg:col-span-12")}>
+        <div className="flex items-center justify-between text-sm mb-3">
+          <span className="text-lg font-semibold text-ink">Tiến độ mục tiêu ngày</span>
+          <span className="text-base font-semibold text-primary tabular-nums">
             {doneToday} / {settings.dailyGoal} câu ({Math.min(100, Math.round((doneToday / settings.dailyGoal) * 100))}%)
           </span>
         </div>
-        <ProgressBar value={(doneToday / settings.dailyGoal) * 100} className="h-2.5" />
+        <ProgressBar value={(doneToday / settings.dailyGoal) * 100} className="h-3" />
         <div className="mt-2 text-xs text-muted flex justify-between items-center">
           <span>
             {goalLeft > 0 ? (
@@ -123,26 +124,26 @@ export default function TodayPage() {
               <span className="text-ok font-semibold">Đã hoàn thành mục tiêu ngày hôm nay <PartyPopper size={15} className="ml-1 inline" /></span>
             )}
           </span>
-          <Link to="/settings" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+          <Link to="/settings" className="font-semibold text-primary hover:underline">
             Chỉnh mục tiêu
           </Link>
         </div>
       </Card>
 
       {examRows.length > 0 && (
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6 lg:col-span-7">
           <div className="mb-3 flex items-center justify-between text-sm">
-            <span className="font-bold text-ink">Chỉ tiêu theo ngày thi</span>
-            <Link to="/" className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+            <span className="text-lg font-semibold text-ink">Hạn mức theo ngày thi</span>
+            <Link to="/" className="text-xs font-semibold text-primary hover:underline">
               Đổi ngày thi
             </Link>
           </div>
-          <ul className="space-y-2.5">
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {examRows.map((r) => (
-              <li key={r.subject} className="text-xs">
+              <li key={r.subject} className="rounded-xl border border-line bg-surface-low p-3 text-xs">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="min-w-0 truncate font-semibold text-ink">{r.subject}</span>
-                  <span className={cx('shrink-0 font-bold', r.daysLeft <= 3 ? 'text-rose-600' : 'text-muted')}>
+                  <span className={cx('shrink-0 font-semibold tabular-nums', r.daysLeft <= 3 ? 'text-amber-700 dark:text-amber-400' : 'text-primary')}>
                     {r.daysLeft === 0 ? 'Thi hôm nay' : `Còn ${r.daysLeft} ngày`}
                   </span>
                 </div>
@@ -158,22 +159,42 @@ export default function TodayPage() {
           </ul>
         </Card>
       )}
+      </div>
 
-      {/* Breakdown Rows */}
-      <Card className="divide-y divide-line overflow-hidden shadow-xs">
-        {rows.map(({ icon: Icon, iconColor, label, hint, n }) => (
-          <div key={label} className={cx('flex items-center gap-4 p-4 sm:p-5 transition-colors', n === 0 && 'opacity-50')}>
-            <div className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl', iconColor)}>
-              <Icon size={20} />
+      {/* Ordered queue: due → wrong → new */}
+      <section aria-label="Thứ tự học được đề xuất" className="space-y-3">
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Thứ tự học được đề xuất</h2>
+        {rows.map(({ icon: Icon, iconColor, label, hint, n }, i) => {
+          const current = n > 0 && rows.findIndex((r) => r.n > 0) === i
+          return (
+            <div
+              key={label}
+              className={cx(
+                'flex items-center gap-4 rounded-2xl border bg-card p-4 sm:p-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none',
+                current ? 'border-2 border-primary' : 'border-line',
+                n === 0 && 'opacity-60',
+              )}
+            >
+              <span
+                className={cx(
+                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-semibold tabular-nums',
+                  current ? 'bg-primary text-white dark:text-indigo-950' : 'bg-surface-hover text-ink',
+                )}
+              >
+                {i + 1}
+              </span>
+              <div className={cx('hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl sm:flex', iconColor)}>
+                <Icon size={20} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-base font-semibold text-ink">{label}</div>
+                <div className="mt-0.5 text-sm leading-relaxed text-muted">{hint}</div>
+              </div>
+              <div className="text-2xl font-bold tabular-nums text-ink">{n}</div>
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="font-bold text-ink text-sm sm:text-base">{label}</div>
-              <div className="text-xs text-muted mt-0.5 leading-relaxed">{hint}</div>
-            </div>
-            <div className="text-2xl font-black font-mono text-ink">{n}</div>
-          </div>
-        ))}
-      </Card>
+          )
+        })}
+      </section>
 
       {soon[1] + soon[2] > 0 && (
         <p className="text-xs text-muted">
@@ -189,7 +210,7 @@ export default function TodayPage() {
       )}
 
       {resuming && (
-        <p className="rounded-xl bg-indigo-50 px-3.5 py-2.5 text-xs text-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">
+        <p className="rounded-xl bg-primary/10 px-3.5 py-2.5 text-sm text-ink">
           Bạn đã học <b>{doneToday}</b> câu hôm nay. Thẻ đã chấm không lặp lại: phiên này tiếp tục từ phần còn lại, nên bạn có thể thoát giữa chừng và quay lại bất cứ lúc nào.
         </p>
       )}
@@ -205,7 +226,7 @@ export default function TodayPage() {
         <Button
           variant="primary"
           disabled={!total}
-          className="px-6 py-3 text-sm sm:text-base font-bold shadow-md shadow-indigo-500/20 cursor-pointer"
+          className="px-6 py-3 text-sm sm:text-base font-semibold cursor-pointer"
           onClick={() => setRun({ kind: 'cards', entries: todayEntries })}
         >
           <Layers size={18} />
@@ -214,7 +235,7 @@ export default function TodayPage() {
 
         <Button
           disabled={!total}
-          className="px-6 py-3 text-sm sm:text-base font-bold border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer"
+          className="px-6 py-3 text-sm sm:text-base font-semibold text-primary hover:bg-primary/5 cursor-pointer"
           onClick={startTodayQuiz}
         >
           <ListChecks size={18} />

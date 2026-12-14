@@ -54,21 +54,21 @@ export default function QuizResults({ questions, answers, result, score, elapsed
 
   const rankBadge =
     score10 >= 9
-      ? { label: 'Xuất sắc', cls: 'bg-emerald-50 text-emerald-700 border-emerald-300' }
+      ? { label: 'Xuất sắc', cls: 'bg-emerald-100 text-emerald-800 border-transparent dark:bg-emerald-900/40 dark:text-emerald-300' }
       : score10 >= 8
-      ? { label: 'Giỏi', cls: 'bg-emerald-50 text-emerald-700 border-emerald-300' }
+      ? { label: 'Giỏi', cls: 'bg-emerald-100 text-emerald-800 border-transparent dark:bg-emerald-900/40 dark:text-emerald-300' }
       : score10 >= 6.5
-      ? { label: 'Khá', cls: 'bg-indigo-50 text-indigo-700 border-indigo-300' }
+      ? { label: 'Khá', cls: 'bg-primary/10 text-primary border-transparent' }
       : score10 >= 5
-      ? { label: 'Đạt yêu cầu', cls: 'bg-amber-50 text-amber-700 border-amber-300' }
-      : { label: 'Cần ôn thêm', cls: 'bg-rose-50 text-rose-700 border-rose-300' }
+      ? { label: 'Đạt yêu cầu', cls: 'bg-[#ffdea5] text-[#5d4200] border-transparent dark:bg-[#5d4200] dark:text-[#ffdea5]' }
+      : { label: 'Cần ôn thêm', cls: 'bg-[#ffdad6] text-[#93000b] border-transparent dark:bg-[#93000b] dark:text-[#ffdad6]' }
 
   return (
-    <div className="mx-auto max-w-3xl py-2">
+    <div className="mx-auto max-w-[960px] py-2">
       {/* Result Card */}
       <Card className="mb-6 p-7 sm:p-9 text-center overflow-hidden relative">
         <div className="mb-3 flex justify-center">
-          <span className={cx('inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider', rankBadge.cls)}>
+          <span className={cx('inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider', rankBadge.cls)}>
             <Sparkles size={13} /> {rankBadge.label}
           </span>
         </div>
@@ -101,7 +101,7 @@ export default function QuizResults({ questions, answers, result, score, elapsed
         {/* Pacing Analysis */}
         {elapsed > 0 && (
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 pt-2 border-t border-line/60 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-1 font-semibold text-ink shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-1 font-semibold text-ink">
               <Clock size={13} className="text-primary" />
               <span>Nhịp độ: <b>{avgSec}s</b> / câu</span>
             </span>
@@ -129,6 +129,36 @@ export default function QuizResults({ questions, answers, result, score, elapsed
           </Button>
         </div>
       </Card>
+
+      {/* Time per question: bar height = seconds spent, green right / red wrong */}
+      {questions.some((x) => (timeSpent[x.id] ?? 0) > 0) && (() => {
+        const secs = questions.map((x) => timeSpent[x.id] ?? 0)
+        const maxSec = Math.max(1, ...secs)
+        const slowest = secs.indexOf(maxSec)
+        return (
+          <Card className="mb-6 p-5 sm:p-6">
+            <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Thời gian làm từng câu</h2>
+                <p className="text-sm text-muted">Xanh: đúng · Đỏ: sai · Chiều cao thể hiện số giây suy nghĩ</p>
+              </div>
+              <span className="font-mono text-xs text-muted tabular-nums">
+                Chậm nhất: Câu {slowest + 1} ({fmtTime(maxSec)})
+              </span>
+            </div>
+            <div className="flex h-[120px] items-end gap-1 overflow-x-auto pt-2" role="img" aria-label="Thời gian làm từng câu">
+              {questions.map((x, i) => (
+                <div
+                  key={x.id}
+                  title={`Câu ${i + 1}: ${fmtTime(secs[i])} · ${result(x) ? 'đúng' : 'sai'}`}
+                  className={cx('min-w-[6px] flex-1 rounded-t-sm', result(x) ? 'bg-emerald-600' : 'bg-red-600')}
+                  style={{ height: `${Math.max(4, (secs[i] / maxSec) * 100)}%` }}
+                />
+              ))}
+            </div>
+          </Card>
+        )
+      })()}
 
       {/* Chapter Breakdown */}
       {byChapter.length > 1 && (
@@ -162,7 +192,7 @@ export default function QuizResults({ questions, answers, result, score, elapsed
             onClick={() => setResultFilter('all')}
             className={cx(
               'rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
-              resultFilter === 'all' ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900' : 'border border-line bg-card text-muted hover:text-ink',
+              resultFilter === 'all' ? 'bg-primary text-white dark:text-indigo-950' : 'border border-line bg-card text-muted hover:text-ink',
             )}
           >
             Tất cả ({questions.length})
