@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react'
 import Pomodoro from './Pomodoro'
+import PageSkeleton from '../ui/PageSkeleton'
 import ThemeToggle from './ThemeToggle'
 import CommandPalette from './CommandPalette'
 import ShortcutsModal from './ShortcutsModal'
@@ -191,7 +192,7 @@ export default function Layout() {
               </div>
               <button
                 onClick={toggleCollapsed}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-ink cursor-pointer transition-colors"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-ink cursor-pointer transition-colors"
                 title="Mở rộng thanh điều hướng"
                 aria-label="Mở rộng thanh điều hướng"
               >
@@ -216,7 +217,7 @@ export default function Layout() {
 
               <button
                 onClick={toggleCollapsed}
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-ink transition-colors cursor-pointer"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-ink transition-colors cursor-pointer"
                 title="Thu gọn thanh điều hướng"
                 aria-label="Thu gọn thanh điều hướng"
               >
@@ -241,7 +242,7 @@ export default function Layout() {
               className="mb-5 flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-600 dark:text-muted transition-all hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-ink cursor-pointer shadow-2xs"
             >
               <div className="flex items-center gap-2">
-                <Search size={14} className="text-slate-400 dark:text-slate-500" />
+                <Search size={14} className="text-slate-500 dark:text-slate-400" />
                 <span>Tìm kiếm nhanh…</span>
               </div>
               <kbd className="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300 shadow-2xs">
@@ -255,7 +256,7 @@ export default function Layout() {
             {navGroups.map((group) => (
               <div key={group.groupName} className={collapsed ? 'w-full flex flex-col items-center' : ''}>
                 {!collapsed && (
-                  <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {group.groupName}
                   </div>
                 )}
@@ -280,7 +281,7 @@ export default function Layout() {
                     >
                       {({ isActive }) => (
                         <>
-                          <Icon size={collapsed ? 19 : 17} strokeWidth={isActive ? 2.3 : 1.9} className={isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 dark:text-slate-500'} />
+                          <Icon size={collapsed ? 19 : 17} strokeWidth={isActive ? 2.3 : 1.9} className={isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'} />
                           {!collapsed && <span className="flex-1 truncate">{label}</span>}
                           {badge && summary.needReview > 0 && (
                             collapsed ? (
@@ -316,17 +317,17 @@ export default function Layout() {
               {/* Utility action footer */}
               <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 dark:border-line/60 pt-2 px-1">
                 <div className="flex items-center gap-1">
-                  <ThemeToggle className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-ink transition-colors cursor-pointer" />
+                  <ThemeToggle className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-ink transition-colors cursor-pointer" />
                   <button
                     onClick={() => setShortcutsOpen(true)}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-ink transition-colors cursor-pointer"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-ink transition-colors cursor-pointer"
                     title="Phím tắt học tập (?)"
                     aria-label="Phím tắt học tập"
                   >
                     <Keyboard size={15} />
                   </button>
                 </div>
-                <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 select-none">
+                <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 select-none">
                   v1.2 · Offline
                 </span>
               </div>
@@ -352,7 +353,7 @@ export default function Layout() {
             {/* a page that crashes shows an error card here; the menu stays usable and another page clears it */}
             <ErrorBoundary resetKey={location.pathname}>
               {loaded ? (
-                <Suspense fallback={<p className="text-sm text-slate-500 dark:text-muted">Đang tải trang…</p>}>
+                <Suspense fallback={<PageSkeleton />}>
                   <Outlet />
                 </Suspense>
               ) : (
@@ -446,12 +447,12 @@ export default function Layout() {
             >
               <div className="mb-4 flex items-center justify-between border-b border-slate-100 dark:border-line pb-3">
                 <div className="flex items-center gap-2">
-                  <Menu size={18} className="text-slate-400 dark:text-slate-500" />
+                  <Menu size={18} className="text-slate-500 dark:text-slate-400" />
                   <span className="font-extrabold text-slate-900 dark:text-ink text-base">Tính năng & Chế độ học</span>
                 </div>
                 <button
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
                   aria-label="Đóng"
                 >
                   <X size={20} />

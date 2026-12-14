@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  ChevronDown,
   CloudRain,
   Coffee,
   Headphones,
@@ -80,6 +81,24 @@ export default function Pomodoro({ compact = false }: { compact?: boolean }) {
       stopAmbient()
     } else {
       startAmbient(type)
+    }
+  }
+
+  const [soundsPref, setSoundsPref] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('psh.pomodoro.sounds_open') === 'true'
+    } catch {
+      return false
+    }
+  })
+  const soundsOpen = soundsPref || ambientPlaying
+  const toggleSounds = () => {
+    const next = !soundsOpen
+    setSoundsPref(next)
+    try {
+      localStorage.setItem('psh.pomodoro.sounds_open', String(next))
+    } catch {
+      /* ignore */
     }
   }
 
@@ -222,11 +241,17 @@ export default function Pomodoro({ compact = false }: { compact?: boolean }) {
 
       {/* Ambient Soundscapes quick toolbar */}
       <div className="mt-2.5 pt-2 border-t border-slate-200/80 dark:border-line/60">
-        <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-muted mb-1.5">
-          <span className="inline-flex items-center gap-1">
+        <div className={cx('flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-muted', soundsOpen && 'mb-1.5')}>
+          <button
+            type="button"
+            onClick={toggleSounds}
+            aria-expanded={soundsOpen}
+            className="inline-flex cursor-pointer items-center gap-1 hover:text-ink"
+          >
             <Headphones size={12} className={ambientPlaying ? 'text-indigo-500 animate-pulse' : ''} />
             <span>Âm thanh tập trung</span>
-          </span>
+            <ChevronDown size={12} className={cx('transition-transform', soundsOpen && 'rotate-180')} />
+          </button>
           {ambientPlaying && (
             <button
               onClick={stopAmbient}
@@ -237,6 +262,7 @@ export default function Pomodoro({ compact = false }: { compact?: boolean }) {
           )}
         </div>
 
+        {soundsOpen && (
         <div className="grid grid-cols-4 gap-1">
           {[
             { id: 'rain', label: 'Mưa', icon: CloudRain, title: 'Tiếng mưa rơi' },
@@ -263,8 +289,9 @@ export default function Pomodoro({ compact = false }: { compact?: boolean }) {
             )
           })}
         </div>
+        )}
 
-        {ambientPlaying && <VolumeSlider vol={vol} onChange={changeVolume} />}
+        {soundsOpen && ambientPlaying && <VolumeSlider vol={vol} onChange={changeVolume} />}
       </div>
     </div>
   )

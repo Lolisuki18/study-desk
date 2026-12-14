@@ -20,6 +20,7 @@ const STATIC_NAV = [
   { label: 'Thi thử (Tính giờ & chấm điểm)', path: '/exam', icon: FileCheck2, category: 'Điều hướng' },
   { label: 'Ôn tập SRS (Leitner 5 hộp)', path: '/review', icon: RefreshCw, category: 'Điều hướng' },
   { label: 'Sổ câu sai (Notebook & In PDF)', path: '/mistakes', icon: NotebookPen, category: 'Điều hướng' },
+  { label: 'Câu dễ nhầm (các cặp giống nhau)', path: '/confusing', icon: NotebookPen, category: 'Điều hướng' },
   { label: 'Thống kê & Biểu đồ học tập', path: '/statistics', icon: CalendarCheck2, category: 'Điều hướng' },
   { label: 'Cài đặt & Sao lưu dữ liệu', path: '/settings', icon: Settings, category: 'Điều hướng' },
 ]
