@@ -14,7 +14,7 @@ import { Card, PageHeader, ProgressBar, Stat } from '../components/ui'
 import { cx, dayKey, pct } from '../utils'
 
 const WEEKS = 18
-const heat = (n: number) => (n === 0 ? 'bg-slate-100 dark:bg-slate-800' : n < 10 ? 'bg-emerald-200 dark:bg-emerald-900/60' : n < 30 ? 'bg-emerald-400 dark:bg-emerald-700' : 'bg-emerald-600 dark:bg-emerald-500')
+const heat = (n: number) => (n === 0 ? 'bg-surface-hover' : n < 10 ? 'bg-primary/25' : n < 30 ? 'bg-primary/55' : 'bg-primary')
 
 export default function StatsPage() {
   const { summary, progress, activity, exams } = useProgress()
@@ -83,11 +83,11 @@ export default function StatsPage() {
       </div>
 
       {/* Huy hiệu & Cột mốc */}
-      <div className="mb-3 mt-8 flex items-center justify-between">
-        <h2 className="text-lg font-semibold flex items-center gap-2">
-          <Medal size={18} className="text-amber-500" />
+      <div className="mb-3 mt-10 flex items-center justify-between">
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink flex items-center gap-2">
+          <Medal size={20} className="text-primary" />
           <span>Huy hiệu & Cột mốc học tập</span>
-          <span className="rounded-full bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 px-2 py-0.5 text-xs font-bold text-amber-700 dark:text-amber-300">
+          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary tabular-nums">
             {unlockedBadges}/{badges.length} đã mở khóa
           </span>
         </h2>
@@ -99,20 +99,20 @@ export default function StatsPage() {
             className={cx(
               'p-4 transition-all relative overflow-hidden',
               b.unlocked
-                ? 'border-amber-300/80 dark:border-amber-700/60 bg-gradient-to-br from-amber-50/50 via-card to-card dark:from-amber-950/20 shadow-xs'
-                : 'opacity-70 border-line bg-card/60',
+                ? 'border-primary/40 bg-primary/5'
+                : 'opacity-70',
             )}
           >
             <div className="flex items-start gap-3">
-              <span className={cx('shrink-0 rounded-2xl p-2.5', b.unlocked ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400' : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500')}>
+              <span className={cx('shrink-0 rounded-2xl p-2.5', b.unlocked ? 'bg-primary/10 text-primary' : 'bg-surface-hover text-slate-500 dark:text-slate-400')}>
                 <AppIcon name={b.icon} size={22} />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className={cx('font-bold text-xs sm:text-sm', b.unlocked ? 'text-amber-900 dark:text-amber-200' : 'text-ink')}>
+                  <span className={cx('font-semibold text-sm', 'text-ink')}>
                     {b.title}
                   </span>
-                  {b.unlocked && <Check size={13} className="text-amber-600 dark:text-amber-400" />}
+                  {b.unlocked && <Check size={14} className="text-primary" />}
                 </div>
                 <p className="mt-0.5 text-[11px] text-muted leading-snug">{b.desc}</p>
                 <div className="mt-2.5">
@@ -128,23 +128,23 @@ export default function StatsPage() {
         ))}
       </div>
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">Hoạt động 7 ngày</h2>
+      <h2 className="mb-3 mt-10 text-[22px] font-semibold leading-[30px] text-ink">Hoạt động 7 ngày</h2>
       <Card className="flex h-40 items-end gap-3 p-4">
         {days.map((d) => (
           <div key={d.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <span className="text-xs text-muted">{d.n || ''}</span>
-            <div className="w-full max-w-10 rounded-t bg-ok/80" style={{ height: `${(d.n / maxN) * 100}%`, minHeight: d.n ? 3 : 0 }} />
+            <span className="font-mono text-xs tabular-nums text-ink">{d.n || ''}</span>
+            <div className="w-full max-w-10 rounded-t bg-emerald-600/80" style={{ height: `${(d.n / maxN) * 100}%`, minHeight: d.n ? 3 : 0 }} />
             <span className="text-xs text-muted">{d.label}</span>
           </div>
         ))}
       </Card>
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">Thời gian học 7 ngày (ước tính)</h2>
+      <h2 className="mb-3 mt-10 text-[22px] font-semibold leading-[30px] text-ink">Thời gian học 7 ngày (ước tính)</h2>
       <Card className="flex h-40 items-end gap-3 p-4">
         {days.map((d) => (
           <div key={d.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <span className="text-xs text-muted">{d.min ? `${d.min}p` : ''}</span>
-            <div className="w-full max-w-10 rounded-t bg-indigo-400/80" style={{ height: `${(d.min / maxMin) * 100}%`, minHeight: d.min ? 3 : 0 }} />
+            <span className="font-mono text-xs tabular-nums text-ink">{d.min ? `${d.min}p` : ''}</span>
+            <div className="w-full max-w-10 rounded-t bg-primary" style={{ height: `${(d.min / maxMin) * 100}%`, minHeight: d.min ? 3 : 0 }} />
             <span className="text-xs text-muted">{d.label}</span>
           </div>
         ))}
@@ -154,7 +154,7 @@ export default function StatsPage() {
         học được suy ra từ khoảng cách giữa các lần trả lời (nghỉ quá 5 phút không tính) cộng thời gian làm bài thi thử, nên chỉ là ước tính.
       </p>
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">Lịch học {WEEKS} tuần gần đây</h2>
+      <h2 className="mb-3 mt-10 text-[22px] font-semibold leading-[30px] text-ink">Lịch học {WEEKS} tuần gần đây</h2>
       <Card className="p-4">
         <div className="overflow-x-auto">
           <div className="grid w-max grid-flow-col grid-rows-7 gap-1">
@@ -162,7 +162,7 @@ export default function StatsPage() {
               <div
                 key={c.key}
                 title={c.future ? '' : `${c.d.toLocaleDateString('vi-VN')}: ${c.n} lượt trả lời`}
-                className={cx('h-3.5 w-3.5 rounded-[3px]', c.future ? 'bg-transparent' : heat(c.n))}
+                className={cx('h-4 w-4 rounded-[3px]', c.future ? 'bg-transparent' : heat(c.n))}
               />
             ))}
           </div>
@@ -177,25 +177,25 @@ export default function StatsPage() {
         </div>
       </Card>
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">Số thẻ đến hạn ôn trong 7 ngày tới</h2>
+      <h2 className="mb-3 mt-10 text-[22px] font-semibold leading-[30px] text-ink">Số thẻ đến hạn ôn trong 7 ngày tới</h2>
       <Card className="flex h-40 items-end gap-3 p-4">
         {next.map((d, i) => (
           <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <span className="text-xs text-muted">{d.n || ''}</span>
-            <div className={cx('w-full max-w-10 rounded-t', i === 0 ? 'bg-err/70' : 'bg-indigo-400/80')} style={{ height: `${(d.n / maxDue) * 100}%`, minHeight: d.n ? 3 : 0 }} />
+            <span className="font-mono text-xs tabular-nums text-ink">{d.n || ''}</span>
+            <div className={cx('w-full max-w-10 rounded-t', i === 0 ? 'bg-amber-500' : 'bg-primary')} style={{ height: `${(d.n / maxDue) * 100}%`, minHeight: d.n ? 3 : 0 }} />
             <span className="text-xs text-muted">{d.label}</span>
           </div>
         ))}
       </Card>
       <p className="mt-2 text-xs text-muted">“Hôm nay” gồm cả thẻ đã quá hạn. Dự báo chỉ tính các thẻ bạn đã học, chưa gồm thẻ mới.</p>
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">Điểm yếu của bạn</h2>
+      <h2 className="mb-3 mt-10 text-[22px] font-semibold leading-[30px] text-ink">Điểm yếu của bạn</h2>
       <WeaknessCards />
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">Lịch sử thi thử</h2>
+      <h2 className="mb-3 mt-10 text-[22px] font-semibold leading-[30px] text-ink">Lịch sử thi thử</h2>
       <ExamHistory limit={12} />
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">Tiến độ và độ chính xác theo bộ học</h2>
+      <h2 className="mb-3 mt-10 text-[22px] font-semibold leading-[30px] text-ink">Tiến độ và độ chính xác theo bộ học</h2>
       <Card className="divide-y divide-line">
         {collections.map((c) => {
           const st = collectionStats(c.id, c.items.map((i) => i.id), progress)
@@ -211,7 +211,7 @@ export default function StatsPage() {
                 {st.mastered}/{st.total} đã thuộc
               </div>
               <div
-                className={cx('w-24 text-right text-xs font-semibold', rate === null ? 'text-muted' : rate >= 70 ? 'text-ok' : rate >= 50 ? 'text-amber-600' : 'text-err')}
+                className={cx('w-24 text-right text-xs font-semibold', rate === null ? 'text-muted' : rate >= 70 ? 'text-ok' : rate >= 50 ? 'text-amber-700 dark:text-amber-400' : 'text-err')}
                 title={a ? `${a.correct}/${a.total} lượt trả lời đúng` : 'Chưa làm câu nào'}
               >
                 {rate === null ? '—' : `đúng ${rate}%`}
@@ -221,7 +221,7 @@ export default function StatsPage() {
         })}
       </Card>
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">Hoạt động gần đây</h2>
+      <h2 className="mb-3 mt-10 text-[22px] font-semibold leading-[30px] text-ink">Hoạt động gần đây</h2>
       <RecentActivity limit={15} />
     </div>
   )
