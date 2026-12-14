@@ -81,7 +81,7 @@ export default function Scratchpad({ open = false, onClose, embedded = false }: 
             <button
               onClick={handleClear}
               className="p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-muted hover:text-rose-500 text-xs cursor-pointer"
-              title="Xoá nháp"
+              title="Xoá nháp" aria-label="Xoá nháp"
             >
               <Eraser size={13} />
             </button>

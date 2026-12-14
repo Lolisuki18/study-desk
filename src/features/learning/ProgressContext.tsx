@@ -10,6 +10,7 @@ import { validateCollection } from '../../utils/validate'
 import { getTwinIndex, planTwinSync, refKey } from '../../services/twins'
 import { requestPersistenceOnce } from '../../services/storage/persistence'
 import { reportStorageError } from '../../services/storage/errors'
+import { loadSettings } from '../../services/storage/settings'
 import { applyResult, emptyProgress, isMastered, isStudied, reviewReasons } from '../../services/review/srs'
 import { collections, isBundledId, progressKey, refreshDataCollections } from '../../data'
 
@@ -83,6 +84,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     const changed: ProgressRecord[] = []
     const acts: ActivityRecord[] = []
     const ts = new Date().toISOString()
+    // read at answer time, so a change in Settings applies from the next answer on
+    const scheduler = loadSettings().scheduler
     // the same question in another deck (a "twin") is learned together with this one
     const twins = getTwinIndex(collections)
     const explicit = new Set(results.map((r) => progressKey(r.collectionId, r.itemId)))
@@ -95,7 +98,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         if (n > 0 && touched.has(k)) return
         touched.add(k)
         // the bookmark flag is personal to one copy: only the copy that was answered is un-bookmarked
-        const upd = applyResult(next.get(k) ?? emptyProgress(t.collectionId, t.itemId), r.correct, { ...opts, clearReview: n === 0 ? opts?.clearReview : false, grade: r.grade })
+        const upd = applyResult(next.get(k) ?? emptyProgress(t.collectionId, t.itemId), r.correct, { ...opts, clearReview: n === 0 ? opts?.clearReview : false, grade: r.grade, scheduler })
         next.set(k, upd)
         changed.push(upd)
         if (n === 0) acts.push({ ts, collectionId: r.collectionId, itemId: r.itemId, kind, result: upd.lastResult ?? 'incorrect' })

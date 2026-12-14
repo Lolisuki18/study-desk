@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { AlertTriangle, X } from 'lucide-react'
 import { cx } from '../../utils'
 import { Button } from './index'
@@ -11,7 +11,41 @@ interface ModalProps {
   className?: string
 }
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 export function Modal({ open, onClose, title, children, className }: ModalProps) {
+  const panel = useRef<HTMLDivElement>(null)
+
+  // Keyboard users: move focus into the dialog, keep Tab inside it, and give focus back when it closes.
+  useEffect(() => {
+    if (!open) return
+    const before = document.activeElement as HTMLElement | null
+    const el = panel.current
+    if (el && !el.contains(document.activeElement)) (el.querySelector<HTMLElement>('[autofocus], input, textarea') ?? el).focus()
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || !el) return
+      const items = [...el.querySelectorAll<HTMLElement>(FOCUSABLE)]
+      if (!items.length) {
+        e.preventDefault()
+        return
+      }
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === el)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', trap)
+    return () => {
+      document.removeEventListener('keydown', trap)
+      if (before && document.contains(before)) before.focus()
+    }
+  }, [open])
+
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -30,10 +64,12 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
     >
       <div
         className={cx(
-          'w-full max-w-lg rounded-3xl border border-line bg-card p-6 shadow-2xl transition-all duration-200',
+          'w-full max-w-lg rounded-3xl border border-line bg-card p-6 shadow-2xl outline-none transition-all duration-200',
           className,
         )}
         onClick={(e) => e.stopPropagation()}
+        ref={panel}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
@@ -43,6 +79,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
             <div className="text-base font-bold text-ink">{title}</div>
             <button
               onClick={onClose}
+              aria-label="Đóng"
               className="rounded-lg p-1 text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink transition-colors"
             >
               <X size={16} />
