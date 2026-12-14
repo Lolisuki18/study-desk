@@ -239,94 +239,102 @@ export function ListeningLab() {
       {/* MODE 1: IELTS SECTION 1 FORM FILLING */}
       {/* ------------------------------------------------------------- */}
       {mode === 'section1' && (
-        <div className="max-w-2xl mx-auto space-y-5">
+        <div className="space-y-5">
+          {/* Audio player bar */}
+          <section className="rounded-2xl border border-line bg-card p-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex min-w-[240px] flex-1 items-center gap-4">
+                <button
+                  type="button"
+                  onClick={playS1Audio}
+                  disabled={examSimulationMode && s1PlayCount >= 1}
+                  aria-label="Phát hoặc nghe lại hội thoại"
+                  className={cx(
+                    'inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-white dark:text-indigo-950 cursor-pointer transition-opacity hover:opacity-90',
+                    examSimulationMode && s1PlayCount >= 1 && 'opacity-40 cursor-not-allowed'
+                  )}
+                >
+                  <Volume2 size={26} className={isPlayingAudio ? 'animate-pulse' : ''} />
+                </button>
+                <div className="flex-1 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-ink">
+                      {isPlayingAudio ? 'Đang phát hội thoại (Giọng UK)…' : 'Bấm để nghe đoạn hội thoại'}
+                    </span>
+                    <span className="font-mono text-xs tabular-nums text-muted">
+                      Đã nghe: {s1PlayCount} lần {examSimulationMode ? '(Tối đa 1 lần)' : ''}
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-hover">
+                    <div
+                      className={cx('h-full rounded-full bg-primary transition-all duration-700', isPlayingAudio ? 'w-full' : 'w-0')}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-lg border border-line bg-surface-low px-3 py-2 font-mono text-xs text-muted">
+                  Giọng UK · 0.9x
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setExamSimulationMode((m) => !m)}
+                  aria-pressed={examSimulationMode}
+                  className={cx(
+                    'inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-3 text-sm font-semibold transition-colors cursor-pointer',
+                    examSimulationMode
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-line text-muted hover:text-ink'
+                  )}
+                  title="Bật chế độ giới hạn số lần nghe giống phòng thi thật"
+                >
+                  <ShieldCheck size={16} />
+                  <span>Thi thật (1 lần nghe): {examSimulationMode ? 'BẬT' : 'TẮT'}</span>
+                </button>
+              </div>
+            </div>
+            {examSimulationMode && (
+              <p className="mt-3 rounded-lg bg-[#ffdea5] px-3 py-2 text-sm text-[#5d4200] dark:bg-[#5d4200] dark:text-[#ffdea5]">
+                Chế độ Thi thật đang bật: nút nghe lại sẽ bị khóa sau 1 lần phát.
+              </p>
+            )}
+          </section>
+
           {/* Authentic Cambridge Exam Form Container */}
-          <div className="relative overflow-hidden rounded-2xl border-2 border-slate-200 dark:border-indigo-950/60 bg-card p-6 sm:p-8 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
+          <div className="relative overflow-hidden rounded-2xl border border-line bg-card p-6 sm:p-8 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
             {/* Top Exam Header Banner */}
             <div className="border-b-2 border-slate-900/10 dark:border-line pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-indigo-700 dark:text-indigo-400">
+                <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary">
                   INTERNATIONAL ENGLISH LANGUAGE TESTING SYSTEM
                 </div>
                 <h3 className="text-sm font-bold text-ink uppercase tracking-tight mt-0.5">
                   Listening Section 1: Notes Completion
                 </h3>
               </div>
-
-              {/* Exam Simulation Mode Toggle */}
-              <button
-                type="button"
-                onClick={() => setExamSimulationMode((m) => !m)}
-                className={cx(
-                  'inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-bold transition-all cursor-pointer border',
-                  examSimulationMode
-                    ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
-                    : 'border-line text-muted hover:text-ink'
-                )}
-                title="Bật chế độ giới hạn số lần nghe giống phòng thi thật"
-              >
-                <ShieldCheck size={14} className={examSimulationMode ? 'text-primary' : ''} />
-                <span>Thi thật (1 lần nghe): {examSimulationMode ? 'BẬT' : 'TẮT'}</span>
-              </button>
+              <span className="text-xs font-semibold text-muted">Câu {s1Index + 1} / {SECTION1_DRILLS.length} · Đúng: {s1Score}</span>
             </div>
 
             {/* Instruction Banner */}
-            <div className="my-4 rounded-xl bg-surface-low px-4 py-2 text-xs font-semibold text-ink font-serif italic border-l-4 border-indigo-600">
+            <div className="my-4 rounded-xl bg-surface-low px-4 py-2 text-xs font-semibold text-ink font-serif italic border-l-4 border-primary">
               Complete the notes below. Write <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> for each answer.
             </div>
 
-            {/* Question Progress & Interactive Audio Station */}
-            <div className="my-6 flex flex-col items-center justify-center gap-3">
-              <div className="relative">
-                {/* Glow ring when playing */}
-                <div
-                  className={cx(
-                    'absolute -inset-2 rounded-full transition-all duration-300',
-                    isPlayingAudio ? 'bg-indigo-500/20 blur-md animate-pulse' : 'opacity-0'
-                  )}
-                />
-                <button
-                  type="button"
-                  onClick={playS1Audio}
-                  disabled={examSimulationMode && s1PlayCount >= 1}
-                  className={cx(
-                    'relative inline-flex h-20 w-20 items-center justify-center rounded-full text-white shadow-lg transition-all cursor-pointer',
-                    isPlayingAudio
-                      ? 'bg-primary text-white dark:text-indigo-950 scale-105'
-                      : 'bg-primary text-white dark:text-indigo-950 hover:scale-105 active:scale-95 shadow-indigo-500/25',
-                    examSimulationMode && s1PlayCount >= 1 && 'opacity-40 cursor-not-allowed'
-                  )}
-                  title="Nghe hội thoại bản xứ"
-                >
-                  <Volume2 size={32} className={isPlayingAudio ? 'animate-bounce' : ''} />
-                </button>
-              </div>
-
-              <div className="text-center space-y-1">
-                <div className="text-xs font-bold text-ink">
-                  {isPlayingAudio ? 'Đang phát hội thoại (Giọng UK)...' : 'Bấm để nghe đoạn hội thoại'}
-                </div>
-                <div className="text-[11px] text-muted font-mono">
-                  Đúng: {s1Score} / {SECTION1_DRILLS.length} · Đã nghe: {s1PlayCount} lần {examSimulationMode ? '(Tối đa 1 lần)' : ''}
-                </div>
-              </div>
-            </div>
-
             {/* Simulated Official Form Fields */}
-            <div className="rounded-2xl border border-dashed border-slate-300 dark:border-line bg-slate-50/60 dark:bg-slate-800/30 p-5 space-y-3.5 font-sans">
+            <div className="rounded-2xl border border-line bg-surface-low p-5 space-y-3.5 font-sans">
               <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-muted">
                 Application & Booking Form
               </div>
 
               {/* Context prompt */}
-              <div className="text-xs text-slate-600 dark:text-slate-400 italic">
+              <div className="text-sm text-muted italic">
                 "{curS1.context}"
               </div>
 
               {/* Target field line */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-line/60">
-                <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                  <span className="flex h-5 w-5 items-center justify-center rounded bg-indigo-100 dark:bg-indigo-950/80 font-mono text-[11px] text-indigo-700 dark:text-indigo-300 font-bold">
+                <span className="text-sm font-semibold text-ink flex items-center gap-1.5">
+                  <span className="flex h-5 w-5 items-center justify-center rounded bg-primary/10 font-mono text-[11px] text-primary font-semibold">
                     {s1Index + 1}
                   </span>
                   <span>{curS1.label}:</span>
@@ -351,10 +359,10 @@ export function ListeningLab() {
                     }}
                     placeholder="Gõ đáp án vào đây..."
                     className={cx(
-                      'w-full rounded-xl border-2 px-3.5 py-2 text-sm font-bold outline-none transition-all font-mono',
-                      s1Status === 'correct' && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100',
-                      s1Status === 'wrong' && 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100',
-                      s1Status === 'unsubmitted' && 'border-slate-300 dark:border-line bg-card focus:border-primary text-ink'
+                      'min-h-[44px] w-full rounded-lg border-2 px-3.5 py-2 text-sm font-semibold outline-none transition-all font-mono',
+                      s1Status === 'correct' && 'border-[#1b6d24] bg-[#d6f5d6] text-[#00390a] dark:bg-[#00390a] dark:text-[#d6f5d6]',
+                      s1Status === 'wrong' && 'border-[#ba1a1a] bg-[#ffdad6] text-[#93000b] dark:bg-[#93000b] dark:text-[#ffdad6]',
+                      s1Status === 'unsubmitted' && 'border-line bg-card focus:border-primary text-ink'
                     )}
                   />
                 </div>
@@ -366,7 +374,7 @@ export function ListeningLab() {
               <button
                 type="button"
                 onClick={() => setS1ShowTip((t) => !t)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-muted hover:text-primary transition-colors cursor-pointer"
               >
                 <Lightbulb size={14} className={s1ShowTip ? 'text-amber-500' : ''} />
                 <span>{s1ShowTip ? 'Ẩn mẹo giám khảo' : 'Xem bẫy giám khảo'}</span>
@@ -375,7 +383,7 @@ export function ListeningLab() {
               <button
                 type="button"
                 onClick={s1Status === 'unsubmitted' ? handleS1Check : handleS1Next}
-                className="rounded-2xl bg-primary hover:opacity-90 active:scale-95 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all cursor-pointer whitespace-nowrap"
+                className="min-h-[44px] rounded-lg bg-primary hover:opacity-90 px-6 text-sm font-semibold text-white dark:text-indigo-950 transition-opacity cursor-pointer whitespace-nowrap"
               >
                 {s1Status === 'unsubmitted' ? 'Kiểm tra đáp án' : 'Câu tiếp theo »'}
               </button>
@@ -383,8 +391,8 @@ export function ListeningLab() {
 
             {/* Feedback alert */}
             {s1Status === 'correct' && (
-              <div className="mt-4 rounded-2xl border border-line bg-emerald-50/80 dark:bg-emerald-950/40 p-4 text-center animate-in fade-in">
-                <div className="text-sm font-bold text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1.5">
+              <div className="mt-4 rounded-2xl border border-line bg-[#d6f5d6] dark:bg-[#00390a] p-4 text-center animate-in fade-in">
+                <div className="text-sm font-bold text-[#1b6d24] dark:text-[#7edc83] flex items-center justify-center gap-1.5">
                   <CheckCircle2 size={18} />
                   <span>Chính xác tuyệt đối!</span>
                 </div>
@@ -395,8 +403,8 @@ export function ListeningLab() {
             )}
 
             {s1Status === 'wrong' && (
-              <div className="mt-4 rounded-2xl border border-line bg-rose-50/80 dark:bg-rose-950/40 p-4 text-center space-y-1 animate-in fade-in">
-                <div className="text-sm font-bold text-rose-700 dark:text-rose-300 flex items-center justify-center gap-1.5">
+              <div className="mt-4 rounded-2xl border border-line bg-[#ffdad6] dark:bg-[#93000b] p-4 text-center space-y-1 animate-in fade-in">
+                <div className="text-sm font-bold text-[#ba1a1a] dark:text-[#ffb4ab] flex items-center justify-center gap-1.5">
                   <AlertCircle size={18} />
                   <span>Chưa chính xác!</span>
                 </div>
@@ -407,7 +415,7 @@ export function ListeningLab() {
             )}
 
             {s1ShowTip && (
-              <div className="mt-3 rounded-xl border border-line bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-900 dark:text-amber-200 animate-in fade-in">
+              <div className="mt-3 rounded-xl border border-line bg-[#ffdea5]/60 dark:bg-[#5d4200]/50 p-3 text-xs text-[#8a6100] dark:text-[#ffdea5] animate-in fade-in">
                 <b>Lưu ý từ giám khảo:</b> {curS1.tip}
               </div>
             )}
@@ -435,7 +443,7 @@ export function ListeningLab() {
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setSdAccent((a) => (a === 'UK' ? 'US' : 'UK'))}
-                  className="rounded-xl border border-line bg-slate-50 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-ink hover:border-indigo-400 transition-colors cursor-pointer"
+                  className="rounded-xl border border-line bg-surface-low px-2.5 py-1 text-xs font-semibold text-ink hover:border-primary/60 transition-colors cursor-pointer"
                 >
                   Giọng {sdAccent}
                 </button>
@@ -446,8 +454,8 @@ export function ListeningLab() {
                     className={cx(
                       'rounded-xl border px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer font-mono',
                       sdRate === Number(r)
-                        ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300'
-                        : 'border-line bg-slate-50 dark:bg-slate-800 text-ink'
+                        ? 'border-indigo-400 bg-primary/10 text-primary'
+                        : 'border-line bg-surface-low text-ink'
                     )}
                   >
                     {r}x
@@ -502,7 +510,7 @@ export function ListeningLab() {
               {/* Diff Result */}
               {sdStatus === 'checked' && (
                 <div className="rounded-2xl border border-line bg-surface-low p-5 space-y-3 animate-in fade-in">
-                  <div className="text-xs font-bold text-primary uppercase tracking-wider">
+                  <div className="text-xs font-semibold text-primary uppercase tracking-wider">
                     Đối chiếu với câu gốc:
                   </div>
                   {sdDiff.length > 0 && (
@@ -512,9 +520,9 @@ export function ListeningLab() {
                           key={i}
                           className={cx(
                             'px-1 py-0.5 rounded',
-                            part.status === 'correct' && 'text-emerald-700 dark:text-emerald-300 font-bold',
-                            part.status === 'missing' && 'text-rose-600 line-through bg-rose-50 dark:bg-rose-950/40',
-                            part.status === 'extra' && 'text-amber-600 bg-amber-50 dark:bg-amber-950/40'
+                            part.status === 'correct' && 'text-[#1b6d24] dark:text-[#7edc83] font-bold',
+                            part.status === 'missing' && 'text-rose-600 line-through bg-[#ffdad6] dark:bg-[#93000b]',
+                            part.status === 'extra' && 'text-amber-600 bg-[#ffdea5]/60 dark:bg-[#5d4200]/50'
                           )}
                         >
                           {part.char}
@@ -528,7 +536,7 @@ export function ListeningLab() {
                   <div className="text-xs text-muted italic border-t border-line/60 pt-2">
                     Nghĩa tiếng Việt: {curSd.translation}
                   </div>
-                  <div className="rounded-xl bg-indigo-50 dark:bg-indigo-950/60 p-2.5 text-xs text-indigo-800 dark:text-indigo-300">
+                  <div className="rounded-xl bg-primary/10 p-2.5 text-xs text-primary">
                     <b>Từ vựng trọng tâm:</b> {curSd.keyFocus}
                   </div>
                 </div>

@@ -153,7 +153,7 @@ export function ReadingLab() {
         {/* Reading Typography Controls */}
         <div className="flex items-center gap-2 px-2">
           {/* Font Family */}
-          <div className="flex items-center rounded-lg border border-line bg-slate-50 dark:bg-slate-800 p-0.5 text-xs font-bold">
+          <div className="flex items-center rounded-lg border border-line bg-surface-low p-0.5 text-xs font-bold">
             <button
               onClick={() => setFontFamily('serif')}
               className={cx(
@@ -177,7 +177,7 @@ export function ReadingLab() {
           </div>
 
           {/* Font Size */}
-          <div className="flex items-center rounded-lg border border-line bg-slate-50 dark:bg-slate-800 p-0.5 text-xs font-bold font-mono">
+          <div className="flex items-center rounded-lg border border-line bg-surface-low p-0.5 text-xs font-bold font-mono">
             {(['sm', 'base', 'lg'] as const).map((s) => (
               <button
                 key={s}
@@ -211,10 +211,10 @@ export function ReadingLab() {
                   setSubmitted(false)
                 }}
                 className={cx(
-                  'rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer',
+                  'min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-all cursor-pointer',
                   passageIndex === idx
                     ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                    : 'border border-line bg-card text-muted hover:border-indigo-400'
+                    : 'border border-line bg-card text-muted hover:border-primary/60'
                 )}
               >
                 Passage {idx + 1}: {p.academicField.split('&')[0]}
@@ -263,7 +263,7 @@ export function ReadingLab() {
                   <button
                     type="button"
                     onClick={handleNextPassage}
-                    className="text-xs font-bold text-primary hover:underline cursor-pointer flex items-center gap-1"
+                    className="text-xs font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1"
                   >
                     <span>Bài tiếp</span>
                     <ArrowRight size={13} />
@@ -280,13 +280,13 @@ export function ReadingLab() {
                     key={q.id}
                     className={cx(
                       'rounded-2xl border-2 p-4 sm:p-5 space-y-3.5 transition-all bg-card',
-                      submitted && isCorrect && 'border-emerald-500 bg-emerald-50/20 dark:bg-emerald-950/20',
-                      submitted && !isCorrect && 'border-rose-500 bg-rose-50/20 dark:bg-rose-950/20',
+                      submitted && isCorrect && 'border-[#1b6d24] bg-[#d6f5d6]/30 dark:bg-[#00390a]/30',
+                      submitted && !isCorrect && 'border-[#ba1a1a] bg-[#ffdad6]/30 dark:bg-[#93000b]/30',
                       !submitted && 'border-line hover:border-primary/50'
                     )}
                   >
                     <div className="flex items-start gap-2.5">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/80 font-mono text-xs font-bold text-primary">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-mono text-xs font-semibold text-primary">
                         {idx + 1}
                       </span>
                       <p className="text-xs sm:text-sm font-bold text-ink leading-snug">
@@ -302,12 +302,12 @@ export function ReadingLab() {
                           disabled={submitted}
                           onClick={() => handleSelectAnswer(q.id, c)}
                           className={cx(
-                            'rounded-xl py-2.5 text-center text-xs font-bold transition-all cursor-pointer border',
+                            'min-h-[44px] rounded-lg py-2.5 text-center text-sm font-semibold transition-all cursor-pointer border',
                             userChoice === c
-                              ? 'bg-primary text-white dark:text-indigo-950 border-indigo-600 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                              : 'border-line bg-card text-muted hover:border-indigo-300',
-                            submitted && q.correct === c && 'bg-emerald-600 text-white border-emerald-600',
-                            submitted && userChoice === c && q.correct !== c && 'bg-rose-600 text-white border-rose-600'
+                              ? 'bg-primary text-white dark:text-indigo-950 border-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
+                              : 'border-line bg-card text-muted hover:border-primary/60',
+                            submitted && q.correct === c && 'bg-[#1b6d24] text-white border-[#1b6d24]',
+                            submitted && userChoice === c && q.correct !== c && 'bg-[#ba1a1a] text-white border-[#ba1a1a]'
                           )}
                         >
                           {c}
@@ -320,11 +320,11 @@ export function ReadingLab() {
                       <div className="rounded-xl border border-line bg-surface-low p-3.5 space-y-2 text-xs animate-in fade-in">
                         <div className="flex items-center gap-1.5 font-bold">
                           {isCorrect ? (
-                            <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                            <span className="text-[#1b6d24] dark:text-[#7edc83] flex items-center gap-1">
                               <CheckCircle2 size={15} /> Đúng tuyệt đối
                             </span>
                           ) : (
-                            <span className="text-rose-600 dark:text-rose-400 flex items-center gap-1">
+                            <span className="text-[#ba1a1a] dark:text-[#ffb4ab] flex items-center gap-1">
                               <AlertCircle size={15} /> Đáp án đúng: {q.correct}
                             </span>
                           )}
@@ -395,7 +395,7 @@ export function ReadingLab() {
                   <button
                     type="button"
                     onClick={finishSpeedReading}
-                    className="flex items-center gap-1.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all cursor-pointer animate-pulse"
+                    className="flex items-center gap-1.5 rounded-2xl bg-[#1b6d24] hover:opacity-90 px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all cursor-pointer animate-pulse"
                   >
                     <Check size={15} />
                     <span>Đã đọc xong!</span>
@@ -406,7 +406,7 @@ export function ReadingLab() {
                   <button
                     type="button"
                     onClick={startSpeedReading}
-                    className="p-2.5 rounded-xl border border-line hover:bg-slate-100 dark:hover:bg-slate-800 text-muted transition-colors cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-line hover:bg-surface-hover text-muted transition-colors cursor-pointer"
                     title="Đọc lại" aria-label="Đọc lại"
                   >
                     <RotateCcw size={16} />
@@ -419,10 +419,10 @@ export function ReadingLab() {
             {speedState === 'finished' && (
               <div className="rounded-2xl border-2 border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20 p-6 space-y-3 animate-in fade-in">
                 <div className="flex items-center justify-between">
-                  <div className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#1b6d24] dark:text-[#7edc83]">
                     Tốc độ đọc đo được:
                   </div>
-                  <div className="font-mono text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+                  <div className="font-mono text-3xl font-bold text-[#1b6d24] dark:text-[#7edc83]">
                     {wpm} <span className="text-sm font-bold text-muted font-sans">từ / phút (WPM)</span>
                   </div>
                 </div>
@@ -474,8 +474,8 @@ export function ReadingLab() {
                           className={cx(
                             'w-full text-left rounded-xl p-3 text-xs font-medium transition-all border cursor-pointer',
                             quizAnswers[qIdx] === oIdx
-                              ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-200 font-bold'
-                              : 'border-line bg-card hover:border-indigo-300 text-ink',
+                              ? 'border-primary bg-primary/10 text-indigo-950 dark:text-indigo-200 font-bold'
+                              : 'border-line bg-card hover:border-primary/60 text-ink',
                             quizChecked && oIdx === quiz.correctIndex && 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold'
                           )}
                         >

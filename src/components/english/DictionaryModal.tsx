@@ -52,8 +52,8 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-line bg-card shadow-2xl flex flex-col max-h-[85vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
+      <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-card shadow-2xl flex flex-col max-h-[85vh]">
         {/* Top Search Bar */}
         <div className="p-4 sm:p-5 border-b border-line flex items-center gap-3 bg-slate-50 dark:bg-slate-800/50">
           <BookA size={20} className="text-primary shrink-0" />
@@ -98,7 +98,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                   'w-full text-left rounded-xl px-3 py-2 text-xs transition-all cursor-pointer flex flex-col gap-0.5',
                   selectedWord?.word === entry.word
                     ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none font-bold'
-                    : 'text-ink hover:bg-slate-100 dark:hover:bg-slate-800'
+                    : 'text-ink hover:bg-surface-hover'
                 )}
               >
                 <div className="flex items-center justify-between">
@@ -124,7 +124,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                       <span className="rounded-full bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                         {selectedWord.pos}
                       </span>
-                      <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-2 py-0.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                      <span className="rounded-full bg-[#d6f5d6] dark:bg-[#00390a] px-2 py-0.5 text-xs font-bold text-[#1b6d24] dark:text-[#7edc83]">
                         Band {selectedWord.band}
                       </span>
                     </div>
@@ -139,7 +139,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                     <button
                       type="button"
                       onClick={() => speakEnglish(selectedWord.word, { accent: 'UK' })}
-                      className="inline-flex items-center gap-1 rounded-xl border border-line bg-card hover:bg-slate-50 dark:hover:bg-slate-800 px-2.5 py-1 text-xs font-bold text-ink transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-line bg-card hover:bg-surface-hover px-2.5 py-1 text-xs font-bold text-ink transition-colors cursor-pointer"
                       title="Nghe phát âm UK"
                     >
                       <Volume2 size={14} />
@@ -148,7 +148,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                     <button
                       type="button"
                       onClick={() => speakEnglish(selectedWord.word, { accent: 'US' })}
-                      className="inline-flex items-center gap-1 rounded-xl border border-line bg-card hover:bg-slate-50 dark:hover:bg-slate-800 px-2.5 py-1 text-xs font-bold text-ink transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-line bg-card hover:bg-surface-hover px-2.5 py-1 text-xs font-bold text-ink transition-colors cursor-pointer"
                       title="Nghe phát âm US"
                     >
                       <Volume2 size={14} />

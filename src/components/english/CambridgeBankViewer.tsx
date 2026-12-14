@@ -157,13 +157,13 @@ export function CambridgeBankViewer() {
 
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] uppercase font-bold text-muted">Đáp án đúng:</span>
-                    <span className="rounded-lg bg-emerald-100 dark:bg-emerald-950/80 px-2 py-0.5 font-mono text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                    <span className="rounded-lg bg-[#d6f5d6] dark:bg-[#00390a] px-2 py-0.5 font-mono text-xs font-bold text-[#1b6d24] dark:text-[#7edc83]">
                       {q.correct}
                     </span>
                   </div>
 
                   {/* Locating sentence */}
-                  <div className="rounded-xl border border-line bg-indigo-50/40 dark:bg-indigo-950/20 p-2.5 text-[11px] font-serif italic text-indigo-950 dark:text-indigo-200">
+                  <div className="rounded-lg border border-line bg-primary/10/40 dark:bg-indigo-950/20 p-2.5 text-[11px] font-serif italic text-indigo-950 dark:text-indigo-200">
                     <b>Câu chứa đáp án trong bài:</b> "{q.locatingSentence}"
                   </div>
 
@@ -194,7 +194,7 @@ export function CambridgeBankViewer() {
           <div className="rounded-2xl border border-line bg-card p-6 space-y-3.5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
             <div className="flex items-center justify-between border-b border-line pb-2.5">
               <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
-                <Sparkles size={14} className="text-amber-500" />
+                <Sparkles size={14} className="text-[#8a6100] dark:text-[#ffdea5]" />
                 <span>Từ vựng ăn điểm trong bài đọc:</span>
               </span>
             </div>
@@ -203,7 +203,7 @@ export function CambridgeBankViewer() {
               {activeTest.vocabularyTable.map((vocab, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-line bg-surface-low text-xs"
+                  className="flex items-center justify-between gap-3 flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface-low text-xs"
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">

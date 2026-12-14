@@ -315,7 +315,7 @@ export default function EnglishPage() {
         <div className="relative z-1 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-xl">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-primary/10 px-3 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                 <Languages size={14} className="text-primary" />
                 <span>Chuyên mục IELTS & Academic English</span>
               </div>
@@ -356,7 +356,7 @@ export default function EnglishPage() {
                     'rounded-xl px-2.5 py-1 text-xs font-bold transition-all cursor-pointer',
                     targetBand === b
                       ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none scale-105'
-                      : 'border border-line bg-white/80 dark:bg-card text-ink hover:border-indigo-300'
+                      : 'border border-line bg-white/80 dark:bg-card text-ink hover:border-primary/60'
                   )}
                 >
                   Band {b}
@@ -402,7 +402,7 @@ export default function EnglishPage() {
               'flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer',
               activeTab === 'listening'
                 ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none scale-105'
-                : 'border border-line bg-card text-muted hover:text-ink hover:border-indigo-300'
+                : 'border border-line bg-card text-muted hover:text-ink hover:border-primary/60'
             )}
           >
             <Headphones size={16} />
@@ -496,10 +496,10 @@ export default function EnglishPage() {
           <button
             onClick={() => setActiveTab('overview')}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
+              'flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-all cursor-pointer',
               activeTab === 'overview'
-                ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
-                : 'text-muted hover:text-ink hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-primary text-white dark:text-indigo-950'
+                : 'text-muted hover:text-ink hover:bg-surface-hover'
             )}
           >
             <Layers size={13} />
@@ -509,10 +509,10 @@ export default function EnglishPage() {
           <button
             onClick={() => setActiveTab('dictation')}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
+              'flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-all cursor-pointer',
               activeTab === 'dictation'
-                ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
-                : 'text-muted hover:text-ink hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-primary text-white dark:text-indigo-950'
+                : 'text-muted hover:text-ink hover:bg-surface-hover'
             )}
           >
             <PenLine size={13} />
@@ -522,10 +522,10 @@ export default function EnglishPage() {
           <button
             onClick={() => setActiveTab('collocations')}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
+              'flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-all cursor-pointer',
               activeTab === 'collocations'
-                ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
-                : 'text-muted hover:text-ink hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-primary text-white dark:text-indigo-950'
+                : 'text-muted hover:text-ink hover:bg-surface-hover'
             )}
           >
             <BookA size={13} />
@@ -535,10 +535,10 @@ export default function EnglishPage() {
           <button
             onClick={() => setActiveTab('speed')}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
+              'flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-all cursor-pointer',
               activeTab === 'speed'
-                ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
-                : 'text-muted hover:text-ink hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-primary text-white dark:text-indigo-950'
+                : 'text-muted hover:text-ink hover:bg-surface-hover'
             )}
           >
             <Flame size={13} />
@@ -551,10 +551,10 @@ export default function EnglishPage() {
               setMistakesList(getSpellingMistakes())
             }}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
+              'flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-all cursor-pointer',
               activeTab === 'mistakes'
-                ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
-                : 'text-muted hover:text-ink hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-primary text-white dark:text-indigo-950'
+                : 'text-muted hover:text-ink hover:bg-surface-hover'
             )}
           >
             <RotateCcw size={13} />
@@ -595,7 +595,7 @@ export default function EnglishPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('listening')}
-                className="group relative overflow-hidden rounded-2xl border-2 border-line bg-card p-5 text-left transition-all hover:-translate-y-1 hover:shadow-md hover:border-indigo-400 cursor-pointer"
+                className="group relative overflow-hidden rounded-2xl border-2 border-line bg-card p-5 text-left transition-all hover:-translate-y-1 hover:shadow-md hover:border-primary/60 cursor-pointer"
               >
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white dark:text-indigo-950 group-hover:scale-105 transition-transform">
                   <Headphones size={20} />
@@ -760,20 +760,26 @@ export default function EnglishPage() {
       {/* ------------------------------------------------------------- */}
       {/* TAB: VOCABULARY DICTATION */}
       {/* ------------------------------------------------------------- */}
+      {(activeTab === 'dictation' || activeTab === 'speed' || activeTab === 'mistakes') && (
+        <header>
+          <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Chính tả, Phản xạ 60s &amp; Sổ từ bẫy</h1>
+          <p className="text-sm text-muted">Ba bài luyện tốc độ giúp khắc phục lỗi chính tả và phản xạ nghĩa từ vựng</p>
+        </header>
+      )}
       {activeTab === 'dictation' && (
-        <div className="max-w-2xl mx-auto space-y-5">
+        <div className="max-w-3xl mx-auto space-y-5">
           <Card className="p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/60 font-mono text-xs font-bold text-primary">
+                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-primary/10 font-mono text-xs font-bold text-primary">
                   {dictIndex + 1}
                 </span>
                 <span className="text-xs font-bold text-ink">
                   / {dictationPool.length} từ (Đã đúng: {dictCompletedCount})
                 </span>
                 {dictStreak > 1 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 dark:bg-orange-950/60 px-2 py-0.5 text-[10px] font-bold text-orange-600 dark:text-orange-400 animate-bounce">
-                    <Flame size={12} className="fill-orange-500" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 dark:bg-orange-950/60 px-2 py-0.5 text-[10px] font-bold text-[#5d4200] dark:text-[#ffdea5] animate-bounce">
+                    <Flame size={12} className="fill-[#8a6100]" />
                     <span>Chuỗi {dictStreak}</span>
                   </span>
                 )}
@@ -782,7 +788,7 @@ export default function EnglishPage() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setDictAccent((a) => (a === 'US' ? 'UK' : 'US'))}
-                  className="rounded-xl border border-line bg-slate-50 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-ink hover:border-indigo-400 transition-colors cursor-pointer"
+                  className="rounded-xl border border-line bg-slate-50 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-ink hover:border-primary/60 transition-colors cursor-pointer"
                   title="Đổi giọng đọc US / UK"
                 >
                   Giọng {dictAccent}
@@ -1015,8 +1021,8 @@ export default function EnglishPage() {
         <div className="max-w-xl mx-auto space-y-6">
           <Card className="p-6 sm:p-8 space-y-6 text-center">
             <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 dark:border-orange-900 bg-orange-50 dark:bg-orange-950/40 px-3 py-1 text-xs font-bold text-orange-700 dark:text-orange-300">
-                <Flame size={14} className="fill-orange-500" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-[#ffdea5] dark:bg-[#5d4200] px-3 py-1 text-xs font-bold text-[#5d4200] dark:text-[#ffdea5]">
+                <Flame size={14} className="fill-[#8a6100]" />
                 <span>Thử thách phản xạ nhanh 60 giây</span>
               </div>
               <h2 className="mt-2 text-2xl font-bold text-ink">
@@ -1094,7 +1100,7 @@ export default function EnglishPage() {
                       key={i}
                       type="button"
                       onClick={() => handleSprintPick(opt)}
-                      className="rounded-2xl border border-line bg-card hover:border-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/40 p-3.5 text-left text-sm font-bold text-slate-800 dark:text-slate-100 transition-all active:scale-95 cursor-pointer"
+                      className="rounded-2xl border border-line bg-card hover:border-primary/60 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/40 p-3.5 text-left text-sm font-bold text-slate-800 dark:text-slate-100 transition-all active:scale-95 cursor-pointer"
                     >
                       {opt}
                     </button>
@@ -1159,7 +1165,7 @@ export default function EnglishPage() {
                     <button
                       type="button"
                       onClick={() => speakEnglish(m.term, { accent: 'US' })}
-                      className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                      className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-surface-hover rounded-lg transition-colors cursor-pointer"
                       title="Nghe phát âm chuẩn"
                     >
                       <Volume2 size={16} />
@@ -1168,7 +1174,7 @@ export default function EnglishPage() {
                     <button
                       type="button"
                       onClick={() => handleRemoveMistake(m.term)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-surface-hover rounded-lg transition-colors cursor-pointer"
                       title="Đã thuộc, xóa khỏi danh sách sai"
                     >
                       <Trash2 size={16} />

@@ -80,7 +80,7 @@ export function ForecastBankViewer() {
                 key={topic.id}
                 onClick={() => setActiveTopicId(topic.id)}
                 className={cx(
-                  'w-full text-left rounded-2xl border-2 p-4 transition-all cursor-pointer space-y-2',
+                  'w-full text-left rounded-2xl border p-4 transition-all cursor-pointer space-y-2',
                   activeTopic?.id === topic.id
                     ? 'border-rose-500 bg-rose-50/40 dark:bg-rose-950/30'
                     : 'border-line bg-card hover:border-rose-300'
