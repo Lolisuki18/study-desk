@@ -286,13 +286,71 @@ export default function QuizRunner({
     )
   }
 
+  const sidePalette = mode === 'exam' && !zenMode
+
+  const renderPalette = (gridClass: string) => {
+    const wide = gridClass.includes('grid-cols')
+    return (
+      <>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted">
+          {!wide && <span className="font-semibold text-ink">Bấm vào câu hỏi để chuyển nhanh:</span>}
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="flex items-center gap-1">
+              <span className="inline-block h-3 w-3 rounded-sm bg-primary" /> Đã làm
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="inline-block h-3 w-3 rounded-sm bg-amber-300 dark:bg-amber-600" /> Cắm cờ
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="inline-block h-3 w-3 rounded-sm border border-line bg-surface-low" /> Chưa làm
+            </span>
+          </div>
+        </div>
+        <div className={gridClass}>
+          {questions.map((item, idx) => {
+            const isCurrent = idx === i
+            const isAns = answers[item.id] !== undefined && answers[item.id] !== ''
+            const isFlag = !!flagged[item.id]
+            const isCheck = mode === 'practice' && !!checked[item.id]
+            const isOk = isCheck && result(item)
+            return (
+              <button
+                key={item.id}
+                onClick={() => setI(idx)}
+                aria-label={`Câu ${idx + 1}${isFlag ? ', đã cắm cờ' : ''}${isAns ? ', đã làm' : ''}`}
+                aria-current={isCurrent ? 'true' : undefined}
+                className={cx(
+                  'flex items-center justify-center rounded-lg font-mono text-xs font-medium tabular-nums transition-colors cursor-pointer',
+                  wide ? 'h-10 w-full' : 'h-8 w-8',
+                  isCurrent && 'ring-2 ring-primary ring-offset-2 ring-offset-card',
+                  isCheck
+                    ? isOk
+                      ? 'border border-emerald-600 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                      : 'border border-red-600 bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'
+                    : isFlag
+                      ? 'bg-amber-300 text-amber-950 dark:bg-amber-600 dark:text-white'
+                      : isAns
+                        ? 'bg-primary text-white dark:text-indigo-950'
+                        : 'border border-line bg-surface-low text-muted hover:border-primary/50 hover:text-ink',
+                )}
+              >
+                {idx + 1}
+              </button>
+            )
+          })}
+        </div>
+      </>
+    )
+  }
+
   const containerClass = zenMode
     ? 'fixed inset-0 z-50 overflow-y-auto bg-bg p-4 sm:p-8 flex flex-col justify-center'
     : 'mx-auto w-full max-w-3xl'
 
   return (
     <div className={containerClass}>
-      <div className="mx-auto w-full max-w-3xl">
+      <div className={cx('mx-auto w-full', sidePalette ? 'max-w-3xl xl:grid xl:max-w-6xl xl:grid-cols-[minmax(0,1fr)_288px] xl:items-start xl:gap-6' : 'max-w-3xl')}>
+        <div className="min-w-0">
         {/* Top Status & Controls Bar */}
         <div className={cx('sticky z-20 mb-3 flex items-center gap-2 rounded-2xl border border-line bg-card p-2.5 shadow-xs sm:mb-4 sm:gap-3 sm:p-3 md:top-0', zenMode ? 'top-0' : 'top-[calc(3.5rem+env(safe-area-inset-top,0px))]')}>
           <div className="text-xs font-mono font-bold text-ink">
@@ -303,7 +361,7 @@ export default function QuizRunner({
           {/* Palette button */}
           <Button
             variant={showGrid ? 'primary' : 'outline'}
-            className="h-10 px-3 text-xs sm:h-8 sm:px-2.5"
+            className={cx('h-10 px-3 text-xs sm:h-8 sm:px-2.5', sidePalette && 'xl:hidden')}
             onClick={() => setShowGrid((s) => !s)}
             title="Xem danh sách câu hỏi"
           >
@@ -352,58 +410,10 @@ export default function QuizRunner({
           </Button>
         </div>
 
-        {/* Question Grid Drawer / Palette Modal */}
+        {/* Question palette: a drawer on every screen; in an exam also a fixed column on wide screens */}
         {showGrid && (
-          <div className="mb-4 rounded-3xl border border-line bg-card p-4 sm:p-5 shadow-lg animate-in slide-in-from-top-2 duration-150">
-            <div className="mb-3 flex items-center justify-between text-xs text-muted">
-              <span className="font-bold text-ink">Bấm vào câu hỏi để chuyển nhanh:</span>
-              <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1">
-                  <span className="inline-block h-2 w-2 rounded-full bg-primary" /> Đã làm
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="inline-block h-2 w-2 rounded-full border border-line" /> Chưa làm
-                </span>
-                <span className="flex items-center gap-1">
-                  <Flag size={11} className="fill-rose-500 text-rose-500" /> Cắm cờ
-                </span>
-              </div>
-            </div>
-
-            <div className="flex max-h-56 flex-wrap gap-1.5 overflow-y-auto pt-1">
-              {questions.map((item, idx) => {
-                const isCurrent = idx === i
-                const isAns = answers[item.id] !== undefined && answers[item.id] !== ''
-                const isFlag = !!flagged[item.id]
-                const isCheck = mode === 'practice' && !!checked[item.id]
-                const isOk = isCheck && result(item)
-
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => {
-                      setI(idx)
-                    }}
-                    className={cx(
-                      'relative flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold transition-all cursor-pointer',
-                      isCurrent && 'ring-2 ring-primary ring-offset-2 ring-offset-card',
-                      isCheck
-                        ? isOk
-                          ? 'border border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                          : 'border border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
-                        : isAns
-                        ? 'bg-primary text-white dark:text-indigo-950'
-                        : 'border border-line bg-slate-50 dark:bg-slate-800 text-muted hover:border-slate-400 hover:text-ink',
-                    )}
-                  >
-                    {idx + 1}
-                    {isFlag && (
-                      <span className="absolute -right-1 -top-1 flex h-2.5 w-2.5 items-center justify-center rounded-full bg-rose-500" />
-                    )}
-                  </button>
-                )
-              })}
-            </div>
+          <div className={cx('mb-4 rounded-2xl border border-line bg-card p-4 sm:p-5 animate-in slide-in-from-top-2 duration-150', sidePalette && 'xl:hidden')}>
+            {renderPalette('flex max-h-56 flex-wrap gap-1.5 overflow-y-auto pt-1')}
           </div>
         )}
 
@@ -654,6 +664,19 @@ export default function QuizRunner({
 
         {/* Floating Scratchpad */}
         <Scratchpad open={showScratchpad} onClose={() => setShowScratchpad(false)} />
+        </div>
+
+        {sidePalette && (
+          <aside aria-label="Bảng câu hỏi" className="sticky top-4 hidden rounded-2xl border border-line bg-card p-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] xl:block dark:shadow-none">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-ink">Danh sách câu hỏi</h2>
+              <span className="text-xs text-muted tabular-nums">
+                Đã làm {answeredCount}/{questions.length}
+              </span>
+            </div>
+            <div className="max-h-[60vh] overflow-y-auto p-1">{renderPalette('grid grid-cols-5 gap-1.5')}</div>
+          </aside>
+        )}
       </div>
     </div>
   )

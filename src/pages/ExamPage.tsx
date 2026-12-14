@@ -113,7 +113,7 @@ export default function ExamPage() {
 
   if (run)
     return (
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-3xl xl:max-w-6xl">
         <QuizRunner
           key={run.n}
           questions={run.qs}
@@ -163,7 +163,7 @@ export default function ExamPage() {
   }
 
   const num =
-    'w-24 rounded-xl border border-line bg-card px-3 py-1.5 text-right font-bold text-ink outline-none focus:border-indigo-500'
+    'w-24 rounded-xl border border-line bg-card px-3 py-1.5 text-right font-semibold text-ink tabular-nums outline-none focus:border-primary'
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -186,10 +186,10 @@ export default function ExamPage() {
               setCustomMinutes(c.minutes)
             }}
             className={cx(
-              'rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer',
+              'rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
               s === subject
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'border border-line bg-card text-muted hover:text-ink hover:border-slate-300 dark:hover:border-slate-700',
+                ? 'bg-primary text-white dark:text-indigo-950'
+                : 'border border-line bg-card text-muted hover:text-ink hover:border-primary/50',
             )}
           >
             {s}
@@ -201,20 +201,20 @@ export default function ExamPage() {
       {subjectExams.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-2xl border border-line bg-card p-3.5 text-center">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted">Lần thi gần nhất</div>
-            <div className="mt-1 text-xl font-black font-mono text-indigo-600 dark:text-indigo-400">
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted">Lần thi gần nhất</div>
+            <div className="mt-1 text-xl font-bold tabular-nums text-primary">
               {lastScore} <span className="text-xs font-semibold text-muted">/10</span>
             </div>
           </div>
           <div className="rounded-2xl border border-line bg-card p-3.5 text-center">
             <div className="text-[11px] font-bold uppercase tracking-wider text-muted">Điểm cao nhất</div>
-            <div className="mt-1 text-xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+            <div className="mt-1 text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
               {bestScore} <span className="text-xs font-semibold text-muted">/10</span>
             </div>
           </div>
           <div className="rounded-2xl border border-line bg-card p-3.5 text-center">
             <div className="text-[11px] font-bold uppercase tracking-wider text-muted">Điểm trung bình</div>
-            <div className="mt-1 text-xl font-black font-mono text-amber-600 dark:text-amber-400">
+            <div className="mt-1 text-xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
               {avgScore} <span className="text-xs font-semibold text-muted">/10</span>
             </div>
           </div>
@@ -222,13 +222,13 @@ export default function ExamPage() {
       )}
 
       {/* Mode Switcher Tabs */}
-      <div className="flex items-center gap-2 rounded-2xl border border-line bg-slate-100 dark:bg-slate-800/60 p-1">
+      <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface-low p-1">
         <button
           onClick={() => setExamMode('standard')}
           className={cx(
             'flex-1 flex items-center justify-center gap-2 rounded-xl py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer',
             examMode === 'standard'
-              ? 'bg-white dark:bg-card text-ink shadow-xs'
+              ? 'bg-card text-ink shadow-[0_1px_3px_rgba(11,28,48,0.08)]'
               : 'text-muted hover:text-ink',
           )}
         >
@@ -240,7 +240,7 @@ export default function ExamPage() {
           className={cx(
             'flex-1 flex items-center justify-center gap-2 rounded-xl py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer',
             examMode === 'custom'
-              ? 'bg-white dark:bg-card text-indigo-600 dark:text-indigo-400 shadow-xs'
+              ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.08)]'
               : 'text-muted hover:text-ink',
           )}
         >
@@ -254,7 +254,7 @@ export default function ExamPage() {
         <Card className="space-y-6 p-5 sm:p-7">
           {/* Quick Presets */}
           <div>
-            <div className="mb-2.5 text-xs font-bold uppercase tracking-wider text-muted">
+            <div className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-muted">
               Chọn nhanh cấu hình thi thử
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -268,13 +268,13 @@ export default function ExamPage() {
                     className={cx(
                       'flex flex-col items-start gap-1 rounded-2xl border p-3.5 text-left transition-all cursor-pointer',
                       isSelected
-                        ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 shadow-xs'
-                        : 'border-line bg-card hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-slate-50/60 dark:hover:bg-slate-800/40',
+                        ? 'border-primary bg-primary/5'
+                        : 'border-line bg-card hover:border-primary/50 hover:bg-surface-low',
                     )}
                   >
                     <div className="flex items-center gap-2">
-                      <Icon size={16} className={isSelected ? 'text-indigo-600 dark:text-indigo-400' : 'text-muted'} />
-                      <span className={cx('text-xs font-bold', isSelected ? 'text-indigo-900 dark:text-indigo-200' : 'text-ink')}>
+                      <Icon size={16} className={isSelected ? 'text-primary' : 'text-muted'} />
+                      <span className={cx('text-xs font-bold', isSelected ? 'text-primary' : 'text-ink')}>
                         {p.label}
                       </span>
                     </div>
@@ -318,15 +318,15 @@ export default function ExamPage() {
 
           {/* Chapter Breakdown */}
           <div>
-            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
               Phân bổ số câu lấy ngẫu nhiên theo từng chương
             </div>
-            <div className="divide-y divide-line rounded-2xl border border-line text-sm overflow-hidden bg-slate-50/40 dark:bg-slate-900/30">
+            <div className="divide-y divide-line rounded-2xl border border-line text-sm overflow-hidden bg-surface-low">
               {groups.map((g, i) => (
                 <div key={g.label} className="flex items-center justify-between gap-3 px-4 py-2.5">
                   <span className="min-w-0 flex-1 truncate font-medium text-ink">{g.label}</span>
                   <span className="text-xs text-muted shrink-0">{g.entries.length} câu</span>
-                  <span className="w-16 text-right font-bold text-indigo-600 dark:text-indigo-400 shrink-0 font-mono">
+                  <span className="w-16 text-right font-semibold text-primary shrink-0 tabular-nums">
                     {alloc[i]} câu
                   </span>
                 </div>
@@ -345,7 +345,7 @@ export default function ExamPage() {
               variant="primary"
               disabled={n === 0}
               onClick={startStandard}
-              className="w-full sm:w-auto px-8 py-3.5 text-sm font-bold shadow-md shadow-indigo-500/20 cursor-pointer"
+              className="w-full sm:w-auto px-8 py-3.5 text-sm font-semibold cursor-pointer"
             >
               <FileCheck2 size={18} /> Bắt đầu bài thi {n} câu
             </Button>
@@ -362,14 +362,14 @@ export default function ExamPage() {
           {/* Chapter Multi-selection */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">
                 1. Chọn các chương cần thi ({activeChapters.length}/{allChapterLabels.length})
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedChapters(allChapterLabels)}
-                  className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-primary hover:underline cursor-pointer"
                 >
                   Chọn tất cả
                 </button>
@@ -395,15 +395,15 @@ export default function ExamPage() {
                     className={cx(
                       'flex items-center justify-between p-3 rounded-xl border text-left text-xs transition-all cursor-pointer',
                       isChecked
-                        ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 text-ink font-semibold'
-                        : 'border-line bg-card text-muted hover:border-slate-300 dark:hover:border-slate-700',
+                        ? 'border-primary bg-primary/5 text-ink font-semibold'
+                        : 'border-line bg-card text-muted hover:border-primary/50',
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className={cx(
                           'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-xs',
-                          isChecked ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-line bg-card',
+                          isChecked ? 'border-primary bg-primary text-white dark:text-indigo-950' : 'border-line bg-card',
                         )}
                       >
                         {isChecked && <Check size={12} strokeWidth={3} />}
@@ -421,7 +421,7 @@ export default function ExamPage() {
 
           {/* Question Pool Type */}
           <div>
-            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
               2. Chọn nguồn câu hỏi
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -440,8 +440,8 @@ export default function ExamPage() {
                     className={cx(
                       'p-3 rounded-xl border text-left transition-all cursor-pointer',
                       active
-                        ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200'
-                        : 'border-line bg-card text-muted hover:border-slate-300 dark:hover:border-slate-700 hover:text-ink',
+                        ? 'border-primary bg-primary/5 text-primary'
+                        : 'border-line bg-card text-muted hover:border-primary/50 hover:text-ink',
                     )}
                   >
                     <div className="text-xs font-bold">{p.label}</div>
@@ -491,7 +491,7 @@ export default function ExamPage() {
               variant="primary"
               disabled={customPool.length === 0}
               onClick={startCustom}
-              className="w-full sm:w-auto px-8 py-3.5 text-sm font-bold shadow-md shadow-indigo-500/20 cursor-pointer"
+              className="w-full sm:w-auto px-8 py-3.5 text-sm font-semibold cursor-pointer"
             >
               <Zap size={18} /> Bắt đầu bài thi tùy biến ({Math.min(customCount, customPool.length)} câu)
             </Button>
