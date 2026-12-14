@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import type { BackupFile } from '../../types'
 import { kvDel, kvGet, kvSet } from './db'
+import { mergeBackups } from './backupMerge'
+import { remoteIsNewer } from './backupStatus'
 
 /**
  * Automatic backup to a file the user picks once (File System Access API, Chromium browsers only).
@@ -19,6 +21,11 @@ export interface AutoBackupState {
   needsPermission: boolean
   /** last successful backup of any kind (automatic or manual export), ISO */
   lastAt?: string
+  /**
+   * The backup file holds newer data than this device last wrote (another device saved to the same file, e.g. through
+   * OneDrive or Google Drive). Automatic writes are paused until the learner merges or chooses to overwrite it.
+   */
+  remoteNewerAt?: string
   error?: string
 }
 
@@ -27,6 +34,7 @@ type Handle = {
   queryPermission(o: { mode: 'readwrite' }): Promise<PermissionState>
   requestPermission(o: { mode: 'readwrite' }): Promise<PermissionState>
   createWritable(): Promise<{ write(data: string): Promise<void>; close(): Promise<void> }>
+  getFile(): Promise<{ text(): Promise<string> }>
 }
 
 const readLast = () => {
@@ -38,6 +46,10 @@ const readLast = () => {
 }
 
 let handle: Handle | null = null
+/** The newer file contents found on disk, kept so the learner can merge them. */
+let remoteBackup: BackupFile | null = null
+/** Set when the learner chose to overwrite the file with this device's data. */
+let allowOverwrite = false
 let timer: ReturnType<typeof setTimeout> | undefined
 let state: AutoBackupState = {
   supported: typeof window !== 'undefined' && 'showSaveFilePicker' in window,
@@ -62,12 +74,30 @@ export function markBackedUp() {
   set({ lastAt, error: undefined })
 }
 
+/** The backup currently in the file, or null when it is empty or not one of ours. */
+async function readRemote(): Promise<BackupFile | null> {
+  try {
+    const b = JSON.parse(await (await handle!.getFile()).text()) as BackupFile
+    return b?.app === 'personal-study-hub' && Array.isArray(b.progress) && typeof b.exportedAt === 'string' ? b : null
+  } catch {
+    return null
+  }
+}
+
 async function write(data: BackupFile) {
   if (!handle) return
   try {
     if ((await handle.queryPermission({ mode: 'readwrite' })) !== 'granted') {
       set({ needsPermission: true })
       return
+    }
+    if (!allowOverwrite) {
+      const remote = await readRemote()
+      if (remote && remoteIsNewer(remote.exportedAt, state.lastAt)) {
+        remoteBackup = remote
+        set({ remoteNewerAt: remote.exportedAt })
+        return
+      }
     }
     const w = await handle.createWritable()
     await w.write(JSON.stringify(data, null, 2))
@@ -105,8 +135,9 @@ export async function enableAutoBackup(data: BackupFile) {
 export async function disableAutoBackup() {
   clearTimeout(timer)
   handle = null
+  remoteBackup = null
   await kvDel(HANDLE_KEY)
-  set({ enabled: false, fileName: undefined, needsPermission: false, error: undefined })
+  set({ enabled: false, fileName: undefined, needsPermission: false, error: undefined, remoteNewerAt: undefined })
 }
 
 /** Re-request the write permission. Must be called from a click. */
@@ -131,3 +162,26 @@ const subscribe = (l: () => void) => {
   }
 }
 export const useAutoBackup = () => useSyncExternalStore(subscribe, () => state)
+
+/** Merge the newer file with this device's data. Returns the merged backup to import, or null when there is nothing to merge. */
+export function mergeWithRemote(local: BackupFile): BackupFile | null {
+  return remoteBackup ? mergeBackups(local, remoteBackup) : null
+}
+
+/** After the merged data is imported: resume automatic backups and write the merged result to the file. */
+export async function finishMerge(merged: BackupFile) {
+  remoteBackup = null
+  allowOverwrite = true
+  set({ remoteNewerAt: undefined })
+  await write(merged)
+  allowOverwrite = false
+}
+
+/** The learner decided this device's data is the one to keep: overwrite the file from now on. */
+export async function overwriteRemote(local: BackupFile) {
+  remoteBackup = null
+  allowOverwrite = true
+  set({ remoteNewerAt: undefined })
+  await write(local)
+  allowOverwrite = false
+}
