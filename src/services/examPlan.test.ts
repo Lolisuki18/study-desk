@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Collection, Item, ProgressRecord } from '../types'
 import { applyResult, emptyProgress } from './review/srs'
-import { buildExamPlan } from './examPlan'
+import { buildExamPlan, suggestDailyGoal, type ExamPlanRow } from './examPlan'
 
 const now = new Date(2026, 0, 10, 12)
 const day = (n: number) => `2026-01-${String(10 + n).padStart(2, '0')}`
@@ -73,5 +73,19 @@ describe('exam plan', () => {
     const due = applyResult(emptyProgress('h', 'h-1'), true, { now: new Date(2026, 0, 1) })
     const [row] = buildExamPlan({ collections: [history], examDates: { History: day(5) }, progress: store([due]), doneToday: new Set(), now })
     expect(row.due).toBe(1)
+  })
+})
+
+describe('suggested daily goal', () => {
+  const row = (perDay: number, daysLeft = 5, notMastered = 10): ExamPlanRow => ({ subject: 's', total: 10, notMastered, due: 0, daysLeft, perDay, doneToday: 0, left: perDay })
+  it('adds up the quotas of upcoming exams and rounds up to 5', () => {
+    expect(suggestDailyGoal([row(12), row(7)])).toBe(20)
+  })
+  it('ignores exams that are today, past, or already fully mastered', () => {
+    expect(suggestDailyGoal([row(30, 0), row(30, -1), row(30, 5, 0)])).toBeNull()
+    expect(suggestDailyGoal([row(1)])).toBe(5)
+  })
+  it('is null with no dates at all', () => {
+    expect(suggestDailyGoal([])).toBeNull()
   })
 })

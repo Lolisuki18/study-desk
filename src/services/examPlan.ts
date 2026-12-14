@@ -58,3 +58,14 @@ export function buildExamPlan(opts: {
   }
   return rows.sort((a, b) => a.daysLeft - b.daysLeft)
 }
+
+/**
+ * A daily goal that would cover every upcoming exam: the quotas of the subjects whose exam is still ahead,
+ * added up and rounded up to a multiple of 5. `null` when no subject has an exam date ahead.
+ */
+export function suggestDailyGoal(rows: ExamPlanRow[]): number | null {
+  const upcoming = rows.filter((r) => r.daysLeft > 0 && r.notMastered > 0)
+  if (!upcoming.length) return null
+  const sum = upcoming.reduce((s, r) => s + r.perDay, 0)
+  return Math.max(5, Math.ceil(sum / 5) * 5)
+}
