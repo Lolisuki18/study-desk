@@ -8,6 +8,7 @@ import ExamPlan from '../components/dashboard/ExamPlan'
 import BackupNotice from '../components/dashboard/BackupNotice'
 import FeatureLinks from '../components/dashboard/FeatureLinks'
 import Readiness from '../components/dashboard/Readiness'
+import StudyHeatmap from '../components/dashboard/StudyHeatmap'
 import WelcomeHero from '../components/dashboard/WelcomeHero'
 import { Empty, Stat } from '../components/ui'
 import { pct } from '../utils'
@@ -17,7 +18,7 @@ export default function Dashboard() {
   const overall = pct(summary.mastered, summary.items)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* 1. Hero Welcome & Motivational Card */}
       <WelcomeHero />
 
@@ -59,18 +60,20 @@ export default function Dashboard() {
       <ExamPlan />
       <Readiness />
 
+      <StudyHeatmap />
+
       <FeatureLinks />
 
       {/* 6. Collections by Subject */}
       <section className="pt-2">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-ink">Các bộ học đã nạp</h2>
-            <p className="text-xs text-muted">Chọn một bộ môn để bắt đầu học thẻ hoặc trắc nghiệm</p>
+            <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Các bộ học đã nạp</h2>
+            <p className="text-sm text-muted">Chọn một bộ môn để bắt đầu học thẻ hoặc trắc nghiệm</p>
           </div>
           <Link
             to="/collections"
-            className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+            className="text-sm font-semibold text-primary hover:underline"
           >
             Xem tất cả ({collections.length}) <ArrowRight size={12} className="inline -mt-0.5" />
           </Link>
@@ -80,7 +83,7 @@ export default function Dashboard() {
 
       {/* 7. Recent Activity Feed */}
       <section className="pt-2">
-        <h2 className="mb-3 text-lg font-bold tracking-tight text-ink">Hoạt động gần đây</h2>
+        <h2 className="mb-4 text-[22px] font-semibold leading-[30px] text-ink">Hoạt động gần đây</h2>
         <RecentActivity />
       </section>
     </div>

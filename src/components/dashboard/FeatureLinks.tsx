@@ -11,12 +11,12 @@ const LINKS = [
 /** Compact shortcuts to the extra practice modes (one row, no marketing copy). */
 export default function FeatureLinks() {
   return (
-    <nav aria-label="Chế độ luyện tập khác" className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+    <nav aria-label="Chế độ luyện tập khác" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       {LINKS.map(({ to, icon: Icon, label, hint, tone }) => (
         <Link
           key={to}
           to={to}
-          className="group flex items-center gap-3 rounded-2xl border border-line bg-card px-3.5 py-2.5 transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-sm dark:hover:border-indigo-700"
+          className="group flex items-center gap-3 rounded-2xl border border-line bg-card px-3.5 py-2.5 transition-colors hover:border-primary/50 hover:bg-surface-low"
         >
           <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', tone)}>
             <Icon size={18} />

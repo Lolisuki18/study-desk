@@ -15,7 +15,7 @@ import { cx, pct } from '../../utils'
 export function getContentTypeBadge(type: ContentType) {
   switch (type) {
     case 'multiple-choice':
-      return { label: 'Trắc nghiệm', icon: ListChecks, color: 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border-indigo-100 dark:border-indigo-900/60' }
+      return { label: 'Trắc nghiệm', icon: ListChecks, color: 'text-primary bg-indigo-50 dark:bg-indigo-950/60 border-indigo-100 dark:border-indigo-900/60' }
     case 'vocabulary':
       return { label: 'Từ vựng', icon: BookA, color: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-100 dark:border-emerald-900/60' }
     case 'theory':
@@ -50,7 +50,7 @@ export default function CollectionCard({ c }: { c: Collection }) {
   const subjectStyle = getSubjectColor(c.subject)
 
   return (
-    <Card className="group relative flex flex-col justify-between overflow-hidden p-5 transition-all duration-200 hover:-translate-y-1 hover:border-indigo-200 dark:hover:border-indigo-900/60 hover:shadow-lg hover:shadow-indigo-500/5">
+    <Card className="group relative flex flex-col justify-between overflow-hidden p-6 transition-colors hover:border-primary/40">
       {/* Top badges: Subject & Content Type */}
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -83,10 +83,10 @@ export default function CollectionCard({ c }: { c: Collection }) {
 
         {/* Title & Description */}
         <Link to={`/collections/${c.id}`} className="block">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
+          <h3 className="text-lg font-semibold leading-7 text-ink group-hover:text-primary transition-colors line-clamp-2">
             {c.title}
           </h3>
-          <p className="mt-1 text-xs text-slate-500 dark:text-muted line-clamp-2 leading-relaxed">
+          <p className="mt-1 text-xs text-muted line-clamp-2 leading-relaxed">
             {c.description || 'Chưa có mô tả cho bộ học này.'}
           </p>
         </Link>
@@ -95,7 +95,7 @@ export default function CollectionCard({ c }: { c: Collection }) {
       {/* Progress & Quick Stats */}
       <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-line/60">
         <div className="flex items-center justify-between text-xs mb-1.5">
-          <span className="font-semibold text-slate-600 dark:text-muted">
+          <span className="font-semibold text-muted">
             {c.items.length} mục
             {st.need > 0 && (
               <span className="ml-2 font-bold text-rose-600 dark:text-rose-400">
@@ -103,7 +103,7 @@ export default function CollectionCard({ c }: { c: Collection }) {
               </span>
             )}
           </span>
-          <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
+          <span className="font-bold text-ink tabular-nums">
             {st.mastered}/{st.total} ({percent}%)
           </span>
         </div>
@@ -114,9 +114,9 @@ export default function CollectionCard({ c }: { c: Collection }) {
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Link
             to={`/flashcards/${c.id}`}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/60 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 shadow-2xs active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/60 py-2 text-xs font-bold text-ink transition-all hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 shadow-2xs active:scale-[0.98]"
           >
-            <Layers size={14} className="text-indigo-600 dark:text-indigo-400" />
+            <Layers size={14} className="text-primary" />
             <span>Thẻ ghi nhớ</span>
           </Link>
           <Link
@@ -147,7 +147,7 @@ export function CollectionsBySubject({ list }: { list: Collection[] }) {
                 {s} ({items.length})
               </h2>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {items.map((c) => (
                 <CollectionCard key={c.id} c={c} />
               ))}
