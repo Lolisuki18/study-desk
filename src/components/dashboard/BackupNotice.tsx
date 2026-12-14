@@ -1,13 +1,55 @@
 import { Link } from 'react-router-dom'
-import { ShieldAlert } from 'lucide-react'
+import { GitMerge, ShieldAlert } from 'lucide-react'
 import { useProgress } from '../../features/learning/ProgressContext'
-import { grantAutoBackup, useAutoBackup } from '../../services/storage/autoBackup'
+import { finishMerge, grantAutoBackup, mergeWithRemote, overwriteRemote, useAutoBackup } from '../../services/storage/autoBackup'
+import { useToast } from '../ui'
 import { backupNotice } from '../../services/storage/backupStatus'
 
 /** Nudges the user when the study data is not being backed up: permission lost, or no backup for a week. */
 export default function BackupNotice() {
-  const { progress, exportBackup } = useProgress()
+  const { progress, exportBackup, importBackup } = useProgress()
+  const { toast } = useToast()
   const b = useAutoBackup()
+  const merge = async () => {
+    try {
+      const merged = mergeWithRemote(exportBackup())
+      if (!merged) return
+      await importBackup(merged)
+      await finishMerge(merged)
+      toast.success('Đã gộp dữ liệu từ file sao lưu và ghi lại file.')
+    } catch (e) {
+      toast.error(`Không gộp được: ${(e as Error).message}`)
+    }
+  }
+  const keepThisDevice = async () => {
+    try {
+      await overwriteRemote(exportBackup())
+      toast.success('Đã ghi đè file sao lưu bằng dữ liệu trên máy này.')
+    } catch (e) {
+      toast.error(`Không ghi được file: ${(e as Error).message}`)
+    }
+  }
+  if (b.enabled && b.remoteNewerAt)
+    return (
+      <div role="alert" className="flex flex-wrap items-center gap-3.5 rounded-2xl border border-indigo-200 bg-indigo-50/80 px-4 py-3 text-xs text-indigo-950 shadow-2xs dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-200 sm:text-sm">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-300">
+          <GitMerge size={19} />
+        </div>
+        <span className="min-w-0 flex-1 leading-relaxed">
+          File sao lưu “<b>{b.fileName}</b>” có dữ liệu mới hơn bản trên máy này (lưu lúc {new Date(b.remoteNewerAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}), có thể từ thiết bị khác. Tự động ghi file đang tạm dừng để không mất dữ liệu.
+        </span>
+        <button onClick={() => void merge()} className="cursor-pointer rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-indigo-700 active:scale-95">
+          Gộp hai bản
+        </button>
+        <button
+          onClick={() => void keepThisDevice()}
+          className="cursor-pointer rounded-xl border border-indigo-300 px-3 py-2 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-950"
+          title="Dữ liệu trong file sẽ bị thay bằng dữ liệu của máy này"
+        >
+          Giữ bản trên máy này
+        </button>
+      </div>
+    )
   const notice = backupNotice({ hasProgress: progress.size > 0, enabled: b.enabled, needsPermission: b.needsPermission, fileName: b.fileName, lastAt: b.lastAt })
   if (!notice) return null
 

@@ -68,6 +68,7 @@ const ROUTES = [
   '/today',
   '/exam',
   '/mistakes',
+  '/confusing',
   '/search',
   '/statistics',
   '/settings',
