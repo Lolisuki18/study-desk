@@ -72,7 +72,7 @@ describe('importer validation rules', () => {
   })
 
   it('knows which ids ship with the app', () => {
-    expect(isBundledId('cnxhkh-mln131-full')).toBe(true)
+    expect(isBundledId('oxford-ielts-core')).toBe(true)
     expect(isBundledId('khong-co-bo-nay')).toBe(false)
   })
 })

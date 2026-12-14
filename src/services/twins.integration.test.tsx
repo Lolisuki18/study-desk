@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { collections } from '../data'
+import { seedFixtureDecks } from '../test/seed'
 import { ProgressProvider, useProgress } from '../features/learning/ProgressContext'
 import { getTwinIndex, refKey } from './twins'
 
 type Api = ReturnType<typeof useProgress>
 
 describe('progress is shared between twins', () => {
+  beforeAll(seedFixtureDecks)
+
   // unmount before the environment is torn down, or late async state updates hit a missing window
   afterEach(cleanup)
 

@@ -14,8 +14,12 @@ import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import { ProgressProvider } from './features/learning/ProgressContext'
 import * as db from './services/storage/db'
+import { seedFixtureDecks } from './test/seed'
+import { FIXTURE_CH1, FIXTURE_SUBJECT } from './test/fixtures'
 
 beforeAll(() => {
+  // the bundled decks change with the learner's files, so every test runs on made-up decks
+  seedFixtureDecks()
   // browser APIs jsdom does not have
   window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false, onchange: null })) as never
   window.scrollTo = (() => {}) as never
@@ -54,16 +58,16 @@ const button = (text: string | RegExp) => screen.getAllByRole('button').find((b)
 const ROUTES = [
   '/',
   '/collections',
-  '/collections/cnxhkh-mln131-full',
+  `/collections/${FIXTURE_CH1}`,
   '/import',
   '/timeline',
   '/survival',
-  '/drill?subject=L%E1%BB%8Bch%20s%E1%BB%AD%20%C4%90%E1%BA%A3ng&chapter=Ch%C6%B0%C6%A1ng%201',
+  `/drill?subject=${encodeURIComponent(FIXTURE_SUBJECT)}&chapter=${encodeURIComponent('Chương 1')}`,
   '/drill',
   '/flashcards',
-  '/flashcards/lich-su-dang-chuong-1',
+  `/flashcards/${FIXTURE_CH1}`,
   '/quiz',
-  '/quiz/lich-su-dang-chuong-1',
+  `/quiz/${FIXTURE_CH1}`,
   '/review',
   '/today',
   '/exam',
@@ -87,7 +91,7 @@ describe('every page renders', () => {
 
 describe('risky interactions', () => {
   it('opens and closes the Cram list on a collection page (it once blanked the app)', async () => {
-    await mount('/collections/cnxhkh-mln131-full')
+    await mount(`/collections/${FIXTURE_CH1}`)
     click(button('Lướt nhanh') ?? null)
     noCrash()
     expect(document.body.textContent).toContain('Chế độ lướt nhanh')
@@ -97,7 +101,7 @@ describe('risky interactions', () => {
   }, 30000)
 
   it('opens the Cram list inside a flashcard session and goes back', async () => {
-    await mount('/flashcards/lich-su-dang-chuong-1')
+    await mount(`/flashcards/${FIXTURE_CH1}`)
     click(screen.getByTitle(/Cram Mode/))
     noCrash()
     expect(document.body.textContent).toContain('Chế độ lướt nhanh')
@@ -106,8 +110,8 @@ describe('risky interactions', () => {
   it('starts a redo run from the wrong-answer notebook (a hook after an early return crashed this)', async () => {
     const now = new Date().toISOString()
     await db.putProgress([
-      { key: 'lich-su-dang-chuong-1::q-001', collectionId: 'lich-su-dang-chuong-1', itemId: 'q-001', status: 'unknown', review: false, correct: 0, incorrect: 2, level: 1, lastResult: 'incorrect', lastStudied: now, nextReview: now },
-      { key: 'lich-su-dang-chuong-1::q-002', collectionId: 'lich-su-dang-chuong-1', itemId: 'q-002', status: 'unknown', review: false, correct: 0, incorrect: 1, level: 1, lastResult: 'incorrect', lastStudied: now, nextReview: now },
+      { key: `${FIXTURE_CH1}::q-001`, collectionId: FIXTURE_CH1, itemId: 'q-001', status: 'unknown', review: false, correct: 0, incorrect: 2, level: 1, lastResult: 'incorrect', lastStudied: now, nextReview: now },
+      { key: `${FIXTURE_CH1}::q-002`, collectionId: FIXTURE_CH1, itemId: 'q-002', status: 'unknown', review: false, correct: 0, incorrect: 1, level: 1, lastResult: 'incorrect', lastStudied: now, nextReview: now },
     ])
     await mount('/mistakes')
     noCrash()
@@ -116,7 +120,7 @@ describe('risky interactions', () => {
   }, 30000)
 
   it('starts a drill on a weak chapter', async () => {
-    await mount('/drill?subject=L%E1%BB%8Bch%20s%E1%BB%AD%20%C4%90%E1%BA%A3ng&chapter=Ch%C6%B0%C6%A1ng%201')
+    await mount(`/drill?subject=${encodeURIComponent(FIXTURE_SUBJECT)}&chapter=${encodeURIComponent('Chương 1')}`)
     noCrash()
     click(button('Bắt đầu luyện') ?? null)
     noCrash()
@@ -131,7 +135,7 @@ describe('risky interactions', () => {
   }, 30000)
 
   it('opens the quiz setup and starts a quiz', async () => {
-    await mount('/quiz/lich-su-dang-chuong-1')
+    await mount(`/quiz/${FIXTURE_CH1}`)
     click(button(/^Bắt đầu/) ?? null)
     noCrash()
   }, 30000)

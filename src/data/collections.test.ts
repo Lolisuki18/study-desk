@@ -3,16 +3,17 @@ import { collections, loadCollections, loadReports, progressKey } from './index'
 import { validateCollection } from '../utils/validate'
 import { availableKinds, buildQuiz, canShuffle, isCorrect } from '../services/quiz/generate'
 import { allEntries } from './index'
+import { fixtureDecks, FIXTURE_CH1 } from '../test/fixtures'
 
 describe('bundled collections', () => {
   it('all load and validate without errors', () => {
     for (const r of loadReports) expect(r.errors, r.file).toEqual([])
     expect(collections.length).toBeGreaterThanOrEqual(2)
   })
-  it('history chapters have 50 questions each with an answer matching an option', () => {
-    for (const id of ['lich-su-dang-chuong-1', 'lich-su-dang-chuong-2']) {
-      const c = collections.find((x) => x.id === id)!
-      expect(c.items).toHaveLength(50)
+  it('every bundled deck has items with unique ids', () => {
+    for (const c of collections) {
+      expect(c.items.length, c.id).toBeGreaterThan(0)
+      expect(new Set(c.items.map((i) => i.id)).size, c.id).toBe(c.items.length)
     }
   })
   it('keeps item ids stable so updating content never orphans progress', () => {
@@ -23,7 +24,7 @@ describe('bundled collections', () => {
   })
   it('rejects broken collections and duplicate ids', () => {
     expect(validateCollection({ id: 'x' }).ok).toBe(false)
-    const c = collections[0]
+    const c = fixtureDecks()[0]
     const bad = { ...c, items: [{ ...c.items[0], content: { ...(c.items[0].content as object), answer: 'Z' } }] }
     expect(validateCollection(bad).ok).toBe(false)
     const dup = loadCollections({ './collections/a.json': c, './collections/b.json': c })
@@ -33,7 +34,7 @@ describe('bundled collections', () => {
 
 describe('quiz generation', () => {
   it('multiple-choice content only yields multiple choice', () => {
-    const mcEntries = allEntries().filter((e) => e.item.type === 'multiple-choice')
+    const mcEntries = allEntries(fixtureDecks())
     expect(availableKinds(mcEntries)).toEqual(['mc'])
     const qs = buildQuiz(mcEntries, { count: 10, kinds: ['mc'], randomize: true })
     expect(qs).toHaveLength(10)
@@ -67,7 +68,8 @@ describe('quiz generation', () => {
 
 describe('exam option shuffling', () => {
   it('keeps the right answer after shuffling A-D', () => {
-    const entries = allEntries().filter((e) => e.collection.id === 'lich-su-dang-chuong-1')
+    const entries = allEntries(fixtureDecks()).filter((e) => e.collection.id === FIXTURE_CH1)
+    expect(entries).toHaveLength(50)
     const qs = buildQuiz(entries, { count: 50, kinds: ['mc'], randomize: false, shuffleOptions: true })
     for (const q of qs) {
       if (q.kind !== 'mc') throw new Error('expected mc')
