@@ -17,6 +17,24 @@ export const GRADES: { g: Grade; label: string; hint: string; k: string; cls: st
   { g: 'easy', label: 'Dễ', hint: 'Nhớ ngay lập tức: lên 2 hộp', k: '4', cls: 'bg-sky-100 text-sky-800 hover:bg-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/60' },
 ]
 
+/** How many cards the learner has graded with the number keys; once it is high the hint bar shrinks to a line. */
+const HOTKEY_USE_KEY = 'psh.flashcards.hotkey_use'
+export const HOTKEY_LEARNED = 30
+export function getHotkeyUse(): number {
+  try {
+    return Number(localStorage.getItem(HOTKEY_USE_KEY)) || 0
+  } catch {
+    return 0
+  }
+}
+export function bumpHotkeyUse() {
+  try {
+    localStorage.setItem(HOTKEY_USE_KEY, String(getHotkeyUse() + 1))
+  } catch {
+    /* ignore */
+  }
+}
+
 /** learn-until-known: a card answered wrong comes back this many cards later */
 export const REQUEUE_GAP = 3
 export type Slot = { e: Entry; repeat: boolean }

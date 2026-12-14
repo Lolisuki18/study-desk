@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   ArrowLeftRight, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, Clock, Flame, Headphones, HelpCircle, LayoutGrid, List,
   Maximize2, Minimize2, Palette, PartyPopper, PauseCircle, PenLine, PlayCircle, Repeat, RotateCcw, Shuffle, Star, Type, Volume1,
@@ -12,7 +12,7 @@ import { toggleZen, useZen } from '../../utils/zen'
 import { speakEnglish } from '../../utils/speech'
 import { isLeech } from '../../services/review/srs'
 import type { CardTheme } from './ContinuousFeedView'
-import { FILTERS, GRADES, type Filter } from './sessionHelpers'
+import { FILTERS, GRADES, HOTKEY_LEARNED, getHotkeyUse, type Filter } from './sessionHelpers'
 
 export function SessionToolbar({
   mode, filter, onFilter, shuffled, onShuffle, inverted, onInvert, learn, onToggleLearn, autoPlay, onToggleAutoPlay,
@@ -142,7 +142,7 @@ const pill = (active: boolean) =>
       <button
         onClick={onThemeSettings}
         className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink cursor-pointer"
-        title="Giao diện nền thẻ & kiểu chữ (Theme & Typography)"
+        title="Giao diện nền thẻ & kiểu chữ (Theme & Typography)" aria-label="Giao diện nền thẻ & kiểu chữ (Theme & Typography)"
       >
         <Palette size={16} />
       </button>
@@ -163,7 +163,7 @@ const pill = (active: boolean) =>
       <button
         onClick={onCardGrid}
         className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink cursor-pointer"
-        title="Xem bảng danh sách thẻ trong phiên"
+        title="Xem bảng danh sách thẻ trong phiên" aria-label="Xem bảng danh sách thẻ trong phiên"
       >
         <LayoutGrid size={16} />
       </button>
@@ -209,7 +209,7 @@ const pill = (active: boolean) =>
       <button
         onClick={onHelp}
         className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink cursor-pointer"
-        title="Phím tắt (?)"
+        title="Phím tắt (?)" aria-label="Phím tắt (?)"
       >
         <HelpCircle size={16} />
       </button>
@@ -546,6 +546,19 @@ export function ActionDock({ idx, total, go, grade }: { idx: number; total: numb
 }
 
 export function HotkeysBar() {
+  // a learner who already grades with the keys needs one quiet line, not the whole legend
+  const [full, setFull] = useState(() => getHotkeyUse() < HOTKEY_LEARNED)
+  if (!full)
+    return (
+      <div className="mt-3 flex items-center justify-center gap-2 text-[11px] text-muted">
+        <span>
+          Phím tắt: nhấn <kbd className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono font-bold text-ink dark:bg-slate-800">?</kbd> để xem tất cả
+        </span>
+        <button type="button" onClick={() => setFull(true)} className="cursor-pointer font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+          Hiện đầy đủ
+        </button>
+      </div>
+    )
   return (
     <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
       <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono font-bold text-ink">

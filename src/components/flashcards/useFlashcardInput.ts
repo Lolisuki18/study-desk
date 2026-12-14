@@ -1,3 +1,4 @@
+import { bumpHotkeyUse } from './sessionHelpers'
 import { useEffect, useRef, useState } from 'react'
 import type { Entry, Grade } from '../../types'
 import { exitZen, isZenMode, toggleZen } from '../../utils/zen'
@@ -100,6 +101,7 @@ export function useFlashcardHotkeys({
         // Then 1, 2, 3, 4 MUST grade!
         if (flipped || picks[pickKey] !== undefined || cur?.item.type !== 'multiple-choice') {
           e.preventDefault()
+          bumpHotkeyUse()
           if (numVal === 1) grade('again')
           else if (numVal === 2) grade('hard')
           else if (numVal === 3) grade('good')

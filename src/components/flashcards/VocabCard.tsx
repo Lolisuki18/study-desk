@@ -138,7 +138,7 @@ export function VocabCardFront({ content }: { content: VocabularyContent }) {
         </button>
       </div>
 
-      <div className="mt-6 text-xs text-slate-400 dark:text-slate-500 font-medium">
+      <div className="mt-6 text-xs text-slate-500 dark:text-slate-400 font-medium">
         Nhấn phím Cách (Space) hoặc bấm vào thẻ để xem nghĩa & ví dụ
       </div>
     </div>
