@@ -181,7 +181,7 @@ export default function MistakesPage() {
       <div className="mx-auto max-w-3xl">
         <button
           onClick={() => setRun(null)}
-          className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold text-muted hover:text-ink transition-colors cursor-pointer"
+          className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink transition-colors cursor-pointer"
         >
           <ArrowLeft size={14} /> Quay lại Sổ câu sai
         </button>
@@ -203,10 +203,10 @@ export default function MistakesPage() {
 
   const pill = (active: boolean) =>
     cx(
-      'rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer select-none',
+      'min-h-[36px] rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer select-none',
       active
-        ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs'
-        : 'border border-line bg-card text-muted hover:border-slate-300 dark:hover:border-slate-700 hover:text-ink',
+        ? 'bg-primary text-white dark:text-indigo-950'
+        : 'border border-line bg-card text-muted hover:border-primary/50 hover:text-ink',
     )
 
   return (
@@ -217,7 +217,7 @@ export default function MistakesPage() {
           subtitle="Tự động phân tích điểm yếu kiến thức, gắn nhãn nguyên nhân sai và luyện tập cấp tốc"
           actions={
             <div className="flex items-center gap-2">
-              <Link to="/confusing" className="rounded-xl border border-line px-3 py-2 text-xs font-bold text-indigo-600 transition-colors hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/40">
+              <Link to="/confusing" className="rounded-xl border border-line px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/5">
                 Câu dễ nhầm
               </Link>
               <select
@@ -242,22 +242,22 @@ export default function MistakesPage() {
 
         {/* Radar phát hiện chương yếu nhất */}
         {weakestChapter && weakestChapter.entries.length > 0 && (
-          <div className="relative overflow-hidden rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-gradient-to-r from-rose-50/90 via-amber-50/40 to-card dark:from-rose-950/40 dark:via-amber-950/20 dark:to-card p-4.5 shadow-xs">
+          <div className="relative overflow-hidden rounded-2xl border border-line border-l-4 border-l-red-600 bg-card p-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400">
-                  <Target size={24} className="animate-pulse" />
+                  <Target size={24} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-red-700 dark:text-red-300 flex items-center gap-1">
                       <Sparkles size={12} /> Radar phát hiện vùng yếu nhất
                     </span>
                     <span className="rounded-full bg-rose-100 dark:bg-rose-900/60 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300">
                       Cần củng cố gấp
                     </span>
                   </div>
-                  <h3 className="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="mt-0.5 text-base font-semibold text-ink">
                     {weakestChapter.label} ({weakestChapter.entries.length} câu hay sai · {weakestChapter.totalMistakes} lượt trả lời sai)
                   </h3>
                   <p className="mt-0.5 text-xs text-muted">
@@ -270,7 +270,7 @@ export default function MistakesPage() {
                 <Button
                   variant="primary"
                   onClick={() => startQuizWithEntries(weakestChapter.entries)}
-                  className="py-1.5 px-3 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs cursor-pointer"
+                  className="py-1.5 px-3 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white cursor-pointer"
                 >
                   <Zap size={14} /> Luyện cấp tốc ({weakestChapter.entries.length})
                 </Button>
@@ -285,7 +285,7 @@ export default function MistakesPage() {
 
             {/* Chapter Quick Selection Chips */}
             {chapterStats.length > 1 && (
-              <div className="mt-3.5 pt-3 border-t border-rose-200/60 dark:border-rose-900/40 flex flex-wrap items-center gap-1.5">
+              <div className="mt-3.5 pt-3 border-t border-line flex flex-wrap items-center gap-1.5">
                 <span className="text-[11px] text-muted font-medium mr-1">Các chương có câu sai:</span>
                 {chapterStats.map((c) => {
                   const isCurrent = chapter === c.label
@@ -296,15 +296,15 @@ export default function MistakesPage() {
                       className={cx(
                         'rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer select-none flex items-center gap-1.5',
                         isCurrent
-                          ? 'bg-rose-600 text-white shadow-2xs font-bold'
-                          : 'bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-rose-300 dark:hover:border-rose-700',
+                          ? 'bg-primary text-white dark:text-indigo-950 font-semibold'
+                          : 'bg-card border border-line text-ink hover:border-primary/50',
                       )}
                     >
                       <span>{c.label}</span>
                       <span
                         className={cx(
                           'text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold',
-                          isCurrent ? 'bg-rose-700 text-white' : 'bg-slate-100 dark:bg-slate-700 text-muted',
+                          isCurrent ? 'bg-white/20' : 'bg-surface-hover text-muted',
                         )}
                       >
                         {c.entries.length}
@@ -333,10 +333,10 @@ export default function MistakesPage() {
           <button
             onClick={() => setTagFilter('')}
             className={cx(
-              'rounded-xl px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer select-none',
+              'min-h-[32px] rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer select-none',
               tagFilter === ''
-                ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs'
-                : 'border border-line bg-card text-muted hover:border-slate-300 dark:hover:border-slate-700 hover:text-ink',
+                ? 'bg-primary text-white dark:text-indigo-950'
+                : 'border border-line bg-card text-muted hover:border-primary/50 hover:text-ink',
             )}
           >
             Tất cả ({subjectMistakes.length})
@@ -349,10 +349,10 @@ export default function MistakesPage() {
                 key={t.id}
                 onClick={() => setTagFilter(active ? '' : t.id)}
                 className={cx(
-                  'rounded-xl px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer select-none flex items-center gap-1',
+                  'min-h-[32px] rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer select-none flex items-center gap-1',
                   active
-                    ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs'
-                    : 'border border-line bg-card text-muted hover:border-slate-300 dark:hover:border-slate-700 hover:text-ink',
+                    ? 'bg-primary text-white dark:text-indigo-950'
+                    : 'border border-line bg-card text-muted hover:border-primary/50 hover:text-ink',
                 )}
               >
                 <AppIcon name={t.icon} size={13} />
@@ -364,10 +364,10 @@ export default function MistakesPage() {
           <button
             onClick={() => setTagFilter(tagFilter === '__none__' ? '' : '__none__')}
             className={cx(
-              'rounded-xl px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer select-none flex items-center gap-1',
+              'min-h-[32px] rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer select-none flex items-center gap-1',
               tagFilter === '__none__'
-                ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs'
-                : 'border border-line bg-card text-muted hover:border-slate-300 dark:hover:border-slate-700 hover:text-ink',
+                ? 'bg-primary text-white dark:text-indigo-950'
+                : 'border border-line bg-card text-muted hover:border-primary/50 hover:text-ink',
             )}
           >
             <span>Chưa gắn</span>
@@ -412,7 +412,7 @@ export default function MistakesPage() {
               variant="primary"
               disabled={!rows.length}
               onClick={() => startQuizWithEntries(entries)}
-              className="py-2 px-4 text-xs font-bold cursor-pointer"
+              className="py-2 px-4 text-xs font-semibold cursor-pointer"
             >
               <ListChecks size={14} /> Làm lại {rows.length} câu này
             </Button>
@@ -435,12 +435,12 @@ export default function MistakesPage() {
                 Tìm thấy <b className="text-ink">{rows.length}</b> câu hỏi cần lưu ý:
               </span>
               {chapter && (
-                <span className="text-[11px] text-rose-600 dark:text-rose-400 font-bold">
+                <span className="text-xs text-red-700 dark:text-red-300 font-semibold">
                   Đang lọc: {chapter}
                 </span>
               )}
             </div>
-            <Card className="divide-y divide-line/70 overflow-hidden shadow-xs">
+            <Card className="divide-y divide-line overflow-hidden">
               {rows.slice(0, LIMIT).map(({ e, p, key, tag }) => {
                 const currentTag = MISTAKE_TAGS.find((t) => t.id === tag)
                 return (
@@ -454,16 +454,16 @@ export default function MistakesPage() {
                             <AppIcon name={currentTag.icon} size={12} className="inline" /> {currentTag.shortLabel}
                           </span>
                         )}
-                        <span className="rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 px-2 py-0.5 text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                        <span className="rounded-full bg-[#ffdad6] text-[#93000b] dark:bg-[#93000b] dark:text-[#ffdad6] px-2.5 py-0.5 text-xs font-semibold tabular-nums">
                           sai {p!.incorrect}
                         </span>
-                        <span className="rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                        <span className="rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 px-2.5 py-0.5 text-xs font-semibold tabular-nums">
                           đúng {p!.correct}
                         </span>
                       </div>
                     }
                     extra={
-                      <div className="rounded-xl border border-line/70 bg-slate-50/70 dark:bg-slate-800/40 p-2.5">
+                      <div className="rounded-xl border border-line bg-surface-low p-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="text-[11px] font-bold text-muted flex items-center gap-1">
                             <Tag size={12} /> Gắn nhãn nguyên nhân làm sai:
