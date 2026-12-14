@@ -197,15 +197,15 @@ export default function SurvivalPage() {
 
       {/* ---------------------------------------------------------------- start screen */}
       {!playing && !gameOver && (
-        <div className="overflow-hidden rounded-3xl border border-line bg-card shadow-[0_14px_44px_-18px_rgba(244,63,94,0.35)]">
+        <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-[0_14px_44px_-18px_rgba(244,63,94,0.35)]">
           <div className="relative px-5 pb-7 pt-9 text-center sm:px-9">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-60 bg-gradient-to-b from-rose-500/[0.13] via-amber-400/[0.07] to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-60 bg-card" />
 
             <div className="relative">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[28px] bg-gradient-to-br from-rose-500 via-orange-500 to-amber-400 text-white shadow-lg shadow-rose-500/30 ring-8 ring-rose-500/10">
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[28px] bg-primary text-white dark:text-indigo-950 text-white ring-8 ring-rose-500/10">
                 <Flame size={38} strokeWidth={2.2} />
               </div>
-              <h2 className="mt-5 text-[28px] font-black tracking-tight text-ink">Sẵn sàng thử thách phản xạ?</h2>
+              <h2 className="mt-5 text-[28px] font-bold tracking-tight text-ink">Sẵn sàng thử thách phản xạ?</h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
                 Trả lời đúng để ghi điểm. Trả lời sai hoặc hết giờ là mất một mạng; hết cả 3 mạng là kết thúc.
               </p>
@@ -228,7 +228,7 @@ export default function SurvivalPage() {
                     <span className="block text-xs text-muted">Lưu trên máy này</span>
                   </span>
                 </span>
-                <span className="font-mono text-3xl font-black text-amber-600 dark:text-amber-300">{highScore}</span>
+                <span className="font-mono text-3xl font-bold text-amber-600 dark:text-amber-300">{highScore}</span>
               </div>
             </div>
           </div>
@@ -252,7 +252,7 @@ export default function SurvivalPage() {
               variant="primary"
               disabled={pool.length === 0}
               onClick={startGame}
-              className="mt-6 w-full cursor-pointer py-3.5 text-base font-extrabold shadow-lg shadow-indigo-500/25"
+              className="mt-6 w-full cursor-pointer py-3.5 text-base font-bold"
             >
               <Play size={18} fill="currentColor" /> Bắt đầu thử thách
             </Button>
@@ -265,7 +265,7 @@ export default function SurvivalPage() {
       {playing && curItem && mcContent && (
         <div className="space-y-3.5">
           {/* HUD */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card p-3 pl-4 shadow-xs">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card p-3 pl-4 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
             <div className="flex items-center gap-1" role="img" aria-label={`Còn ${lives} mạng`}>
               {[1, 2, 3].map((heart) =>
                 heart <= lives ? (
@@ -279,11 +279,11 @@ export default function SurvivalPage() {
             <div className="flex flex-1 items-center justify-center gap-3">
               <div className="text-center leading-none">
                 <span className="block text-[10px] font-bold uppercase tracking-wider text-muted">Điểm</span>
-                <span className="mt-1 block font-mono text-2xl font-black text-indigo-600 dark:text-indigo-400">{score}</span>
+                <span className="mt-1 block font-mono text-2xl font-bold text-primary">{score}</span>
               </div>
-              {lastGain !== null && <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">+{lastGain}</span>}
+              {lastGain !== null && <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">+{lastGain}</span>}
               {combo >= 2 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-2.5 py-1 text-xs font-black text-white shadow-sm">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary text-white dark:text-indigo-950 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
                   <Flame size={13} /> x{combo}
                 </span>
               )}
@@ -293,7 +293,7 @@ export default function SurvivalPage() {
           </div>
 
           {/* question */}
-          <div className="rounded-3xl border border-line bg-card p-5 shadow-sm sm:p-7">
+          <div className="rounded-2xl border border-line bg-card p-5 shadow-sm sm:p-7">
             <div className="mb-4 flex items-center justify-between gap-3">
               <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">Câu {curIndex + 1}</span>
               <span className="truncate text-xs font-medium text-muted">{curEntry?.collection.subject}</span>
@@ -301,7 +301,7 @@ export default function SurvivalPage() {
 
             <p className="text-lg font-bold leading-relaxed text-ink sm:text-xl">{mcContent.question}</p>
             {multi && !answerLocked && (
-              <p className="mt-2 text-xs font-semibold text-indigo-600 dark:text-indigo-300">Câu chọn nhiều đáp án: chọn đủ {mcContent.answer.length} đáp án rồi bấm Xác nhận (hoặc Enter).</p>
+              <p className="mt-2 text-xs font-semibold text-primary">Câu chọn nhiều đáp án: chọn đủ {mcContent.answer.length} đáp án rồi bấm Xác nhận (hoặc Enter).</p>
             )}
 
             <div className="mt-5 space-y-2.5">
@@ -327,9 +327,9 @@ export default function SurvivalPage() {
                   >
                     <span
                       className={cx(
-                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold transition-colors',
+                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-colors',
                         !showFeedback && !isSelected && 'bg-slate-100 text-slate-600 group-hover:bg-indigo-600 group-hover:text-white dark:bg-slate-800 dark:text-slate-300',
-                        !showFeedback && isSelected && 'bg-indigo-600 text-white',
+                        !showFeedback && isSelected && 'bg-primary text-white dark:text-indigo-950',
                         showFeedback && isRight && 'bg-emerald-500 text-white',
                         showFeedback && isSelected && !isRight && 'bg-rose-500 text-white',
                         showFeedback && !isSelected && !isRight && 'bg-slate-100 text-slate-500 dark:bg-slate-800',
@@ -345,7 +345,7 @@ export default function SurvivalPage() {
             </div>
 
             {multi && !answerLocked && (
-              <Button variant="primary" disabled={!picked} onClick={() => submit(picked)} className="mt-4 w-full cursor-pointer py-3 font-extrabold">
+              <Button variant="primary" disabled={!picked} onClick={() => submit(picked)} className="mt-4 w-full cursor-pointer py-3 font-bold">
                 <Check size={17} /> Xác nhận ({picked.length}/{mcContent.answer.length})
               </Button>
             )}
@@ -355,11 +355,11 @@ export default function SurvivalPage() {
 
       {/* ---------------------------------------------------------------- game over */}
       {gameOver && (
-        <div className="overflow-hidden rounded-3xl border border-line bg-card shadow-[0_14px_44px_-18px_rgba(99,102,241,0.35)]">
+        <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-[0_14px_44px_-18px_rgba(99,102,241,0.35)]">
           <div className="relative px-5 pb-7 pt-9 text-center sm:px-9">
             <div
               className={cx(
-                'pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b to-transparent',
+                'pointer-events-none absolute inset-x-0 top-0 h-56 bg-card',
                 newRecord ? 'from-amber-400/[0.18] via-orange-400/[0.06]' : 'from-indigo-500/[0.12] via-sky-400/[0.05]',
               )}
             />
@@ -367,12 +367,12 @@ export default function SurvivalPage() {
               <div
                 className={cx(
                   'mx-auto flex h-20 w-20 items-center justify-center rounded-[28px] text-white shadow-lg ring-8',
-                  newRecord ? 'bg-gradient-to-br from-amber-400 to-orange-500 shadow-amber-500/30 ring-amber-400/15' : 'bg-gradient-to-br from-indigo-500 to-violet-600 shadow-indigo-500/30 ring-indigo-500/10',
+                  newRecord ? 'bg-card shadow-amber-500/30 ring-amber-400/15' : 'bg-primary text-white dark:text-indigo-950 shadow-indigo-500/30 ring-indigo-500/10',
                 )}
               >
                 {newRecord ? <Trophy size={38} /> : <Award size={38} />}
               </div>
-              <h2 className="mt-5 text-[28px] font-black tracking-tight text-ink">{newRecord ? 'Kỷ lục mới!' : 'Kết thúc thử thách'}</h2>
+              <h2 className="mt-5 text-[28px] font-bold tracking-tight text-ink">{newRecord ? 'Kỷ lục mới!' : 'Kết thúc thử thách'}</h2>
               <p className="mt-1.5 text-sm text-muted">
                 Bạn đã trả lời <b className="text-ink">{answeredCount}</b> câu, đúng <b className="text-ink">{correctCount}</b>
                 {mistakes.length > 0 ? ` và sai ${mistakes.length} câu.` : '.'}
@@ -381,11 +381,11 @@ export default function SurvivalPage() {
               <div className="mx-auto mt-6 grid max-w-md grid-cols-2 gap-3">
                 <div className="rounded-2xl border border-line bg-slate-50/70 p-3.5 dark:bg-slate-800/40">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-muted">Điểm trận này</span>
-                  <p className="mt-1 font-mono text-3xl font-black text-ink">{score}</p>
+                  <p className="mt-1 font-mono text-3xl font-bold text-ink">{score}</p>
                 </div>
                 <div className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-3.5 dark:border-amber-900/50 dark:bg-amber-950/30">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">Kỷ lục cao nhất</span>
-                  <p className="mt-1 font-mono text-3xl font-black text-amber-600 dark:text-amber-300">{highScore}</p>
+                  <p className="mt-1 font-mono text-3xl font-bold text-amber-600 dark:text-amber-300">{highScore}</p>
                 </div>
               </div>
             </div>
@@ -446,11 +446,11 @@ const TONES = {
 
 function Rule({ icon: Icon, tone, title, text }: { icon: LucideIcon; tone: keyof typeof TONES; title: string; text: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-card/70 p-3 shadow-2xs">
+    <div className="rounded-2xl border border-line bg-card/70 p-3">
       <span className={cx('flex h-9 w-9 items-center justify-center rounded-xl', TONES[tone])}>
         <Icon size={18} />
       </span>
-      <p className="mt-2 text-sm font-extrabold text-ink">{title}</p>
+      <p className="mt-2 text-sm font-bold text-ink">{title}</p>
       <p className="mt-0.5 text-[11px] leading-snug text-muted">{text}</p>
     </div>
   )
@@ -473,7 +473,7 @@ function SubjectCard({ label, count, selected, onClick, wide }: { label: string;
       <span
         className={cx(
           'absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors',
-          selected ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 dark:border-slate-600',
+          selected ? 'border-indigo-600 bg-primary text-white dark:text-indigo-950' : 'border-slate-300 dark:border-slate-600',
         )}
       >
         {selected && <Check size={12} strokeWidth={3.5} />}
@@ -504,7 +504,7 @@ function TimerRing({ timeLeft, total }: { timeLeft: number; total: number }) {
           className={cx('transition-[stroke-dashoffset] duration-1000 ease-linear', danger ? 'stroke-rose-500' : warn ? 'stroke-amber-500' : 'stroke-emerald-500')}
         />
       </svg>
-      <span className={cx('absolute inset-0 flex items-center justify-center font-mono text-base font-black', danger ? 'text-rose-600 dark:text-rose-400' : 'text-ink', danger && 'animate-pulse')}>
+      <span className={cx('absolute inset-0 flex items-center justify-center font-mono text-base font-bold', danger ? 'text-rose-600 dark:text-rose-400' : 'text-ink', danger && 'animate-pulse')}>
         {timeLeft}
       </span>
     </div>

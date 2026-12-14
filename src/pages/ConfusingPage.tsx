@@ -68,7 +68,7 @@ export default function ConfusingPage() {
               <Card className="p-4">
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[p.a, p.b].map((e) => (
-                    <div key={`${e.collection.id}::${e.item.id}`} className={cx('rounded-xl border p-3 text-xs', open(e) ? 'border-rose-200 dark:border-rose-900/60' : 'border-line')}>
+                    <div key={`${e.collection.id}::${e.item.id}`} className={cx('rounded-xl border p-3 text-xs', open(e) ? 'border-line' : 'border-line')}>
                       <div className="font-semibold text-ink">{stem(e)}</div>
                       <div className="mt-2 text-emerald-700 dark:text-emerald-400">
                         <b>Đáp án:</b> {answer(e)}

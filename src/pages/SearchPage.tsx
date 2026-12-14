@@ -104,7 +104,7 @@ export default function SearchPage() {
           value={q}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Nhập từ khóa tìm kiếm (VD: cuong linh 1930, giai cap cong nhan, dai hoi VI…)"
-          className="w-full rounded-2xl border border-line bg-card py-3.5 pl-11 pr-11 text-[15px] font-medium text-ink outline-none transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 shadow-xs"
+          className="w-full rounded-2xl border border-line bg-card py-3.5 pl-11 pr-11 text-[15px] font-medium text-ink outline-none transition-all focus:border-primary focus:ring-2 focus:ring-indigo-500/10 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none"
         />
         {q && (
           <button
@@ -125,7 +125,7 @@ export default function SearchPage() {
           className={cx(
             'rounded-xl px-2.5 py-1 font-semibold transition-all cursor-pointer',
             filterType === 'all'
-              ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-2xs'
+              ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
               : 'border border-line bg-card text-muted hover:text-ink',
           )}
         >
@@ -136,7 +136,7 @@ export default function SearchPage() {
           className={cx(
             'rounded-xl px-2.5 py-1 font-semibold transition-all cursor-pointer flex items-center gap-1 border',
             filterType === 'starred'
-              ? 'bg-amber-500 border-amber-600 text-white shadow-2xs font-bold'
+              ? 'bg-amber-500 border-amber-600 text-white font-bold'
               : 'border-line bg-card text-muted hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400',
           )}
         >
@@ -148,7 +148,7 @@ export default function SearchPage() {
           className={cx(
             'rounded-xl px-2.5 py-1 font-semibold transition-all cursor-pointer flex items-center gap-1 border',
             filterType === 'explanation'
-              ? 'bg-indigo-600 border-indigo-700 text-white shadow-2xs font-bold'
+              ? 'bg-indigo-600 border-indigo-700 text-white font-bold'
               : 'border-line bg-card text-muted hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400',
           )}
         >
@@ -160,7 +160,7 @@ export default function SearchPage() {
           className={cx(
             'rounded-xl px-2.5 py-1 font-semibold transition-all cursor-pointer flex items-center gap-1 border',
             filterType === 'mistakes'
-              ? 'bg-rose-600 border-rose-700 text-white shadow-2xs font-bold'
+              ? 'bg-rose-600 border-rose-700 text-white font-bold'
               : 'border-line bg-card text-muted hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-400',
           )}
         >
@@ -172,7 +172,7 @@ export default function SearchPage() {
           className={cx(
             'rounded-xl px-2.5 py-1 font-semibold transition-all cursor-pointer flex items-center gap-1 border',
             filterType === 'mastered'
-              ? 'bg-emerald-600 border-emerald-700 text-white shadow-2xs font-bold'
+              ? 'bg-emerald-600 border-emerald-700 text-white font-bold'
               : 'border-line bg-card text-muted hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400',
           )}
         >
@@ -184,7 +184,7 @@ export default function SearchPage() {
           className={cx(
             'rounded-xl px-2.5 py-1 font-semibold transition-all cursor-pointer flex items-center gap-1 border',
             filterType === 'doubtful'
-              ? 'bg-amber-600 border-amber-700 text-white shadow-2xs font-bold'
+              ? 'bg-amber-600 border-amber-700 text-white font-bold'
               : 'border-line bg-card text-muted hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400',
           )}
           title="Câu bạn nghi đáp án sai, và câu mà hai bộ ghi đáp án khác nhau"
@@ -204,7 +204,7 @@ export default function SearchPage() {
           <button
             key={tag}
             onClick={() => setQuery(tag)}
-            className="rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-muted hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all cursor-pointer"
+            className="rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-muted hover:border-primary/60 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all cursor-pointer"
           >
             {tag}
           </button>
@@ -218,7 +218,7 @@ export default function SearchPage() {
           className={cx(
             'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
             selectedSubject === 'all'
-              ? 'bg-indigo-600 text-white shadow-xs'
+              ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
               : 'border border-line bg-card text-muted hover:text-ink',
           )}
         >
@@ -231,7 +231,7 @@ export default function SearchPage() {
             className={cx(
               'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
               selectedSubject === sub
-                ? 'bg-indigo-600 text-white shadow-xs'
+                ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                 : 'border border-line bg-card text-muted hover:text-ink',
             )}
           >
@@ -243,7 +243,7 @@ export default function SearchPage() {
       {/* Results View */}
       {!hasSearch ? (
         <Card className="p-10 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 mb-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-3">
             <BookOpen size={22} />
           </div>
           <h3 className="text-base font-bold text-ink">Bắt đầu tra cứu hoặc chọn bộ lọc</h3>
@@ -267,7 +267,7 @@ export default function SearchPage() {
               <span>Đang hiển thị {LIMIT} kết quả đầu tiên</span>
             )}
           </div>
-          <Card className="divide-y divide-line/70 overflow-hidden shadow-xs">
+          <Card className="divide-y divide-line/70 overflow-hidden shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
             {results.slice(0, LIMIT).map((e) => (
               <ItemSummary key={progressKey(e.collection.id, e.item.id)} entry={e} />
             ))}
