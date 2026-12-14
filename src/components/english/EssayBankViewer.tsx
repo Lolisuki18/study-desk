@@ -61,8 +61,12 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
 
   return (
     <div className="space-y-6">
+      <header>
+        <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Kho bài mẫu Writing</h1>
+        <p className="text-sm text-muted">Tuyển tập bài luận Band 7.0–8.5 có đánh dấu câu ghi điểm & từ vựng học thuật</p>
+      </header>
       {/* Search & Filter Bar */}
-      <div className="rounded-3xl border-2 border-slate-200 dark:border-line bg-white dark:bg-card p-5 space-y-4 shadow-sm">
+      <div className="rounded-2xl border border-line bg-card p-5 space-y-4 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
@@ -71,7 +75,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm bài mẫu theo từ khóa, chủ đề, cụm collocations..."
-              className="w-full rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/60 py-2.5 pl-10 pr-3 text-xs text-ink outline-none focus:border-indigo-500 font-medium"
+              className="w-full rounded-2xl border border-line bg-surface-low py-2.5 pl-10 pr-3 text-xs text-ink outline-none focus:border-primary font-medium"
             />
           </div>
 
@@ -92,7 +96,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
               className={cx(
                 'rounded-xl px-3 py-1 text-xs font-bold transition-all cursor-pointer',
                 selectedTopic === t
-                  ? 'bg-indigo-600 text-white shadow-xs'
+                  ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                   : 'border border-line bg-card text-muted hover:border-indigo-300'
               )}
             >
@@ -108,7 +112,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
               className={cx(
                 'rounded-xl px-2.5 py-1 text-xs font-bold transition-all cursor-pointer',
                 selectedTaskType === type
-                  ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 shadow-xs'
+                  ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                   : 'border border-line bg-card text-muted hover:text-ink'
               )}
             >
@@ -124,7 +128,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
               className={cx(
                 'rounded-xl px-2.5 py-1 text-xs font-bold transition-all cursor-pointer',
                 selectedBand === b
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-emerald-600 text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                   : 'border border-line bg-card text-muted hover:text-ink'
               )}
             >
@@ -151,22 +155,22 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                   setShowTranslation(false)
                 }}
                 className={cx(
-                  'w-full text-left rounded-2xl border-2 p-4 transition-all cursor-pointer space-y-2 shadow-2xs',
+                  'w-full text-left rounded-2xl border-2 p-4 transition-all cursor-pointer space-y-2',
                   activeEssay?.id === essay.id
                     ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/30'
-                    : 'border-line bg-white dark:bg-card hover:border-indigo-300'
+                    : 'border-line bg-card hover:border-indigo-300'
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  <span className="rounded-full bg-surface-hover px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">
                     {essay.taskType} · {essay.topic}
                   </span>
-                  <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-2 py-0.5 text-[10px] font-black text-emerald-800 dark:text-emerald-300">
+                  <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
                     Band {essay.bandScore}
                   </span>
                 </div>
 
-                <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white line-clamp-2 leading-snug">
+                <h4 className="text-xs sm:text-sm font-bold text-ink line-clamp-2 leading-snug">
                   {essay.title}
                 </h4>
 
@@ -182,7 +186,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
         {/* Right: Full Essay Content & 4-Criteria Breakdown */}
         {activeEssay && (
           <div className="lg:col-span-8 space-y-5">
-            <div className="rounded-3xl border-2 border-slate-200 dark:border-line bg-white dark:bg-card p-6 sm:p-8 space-y-5 shadow-sm">
+            <div className="rounded-2xl border border-line bg-card p-6 sm:p-8 space-y-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
               {/* Header */}
               <div className="border-b border-line pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
@@ -190,11 +194,11 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                     <span className="rounded-full bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300 uppercase">
                       {activeEssay.taskType} · {activeEssay.topic}
                     </span>
-                    <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-2.5 py-0.5 text-[10px] font-black text-emerald-800 dark:text-emerald-300">
+                    <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
                       Band {activeEssay.bandScore}
                     </span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                  <h3 className="text-lg sm:text-xl font-bold text-ink">
                     {activeEssay.title}
                   </h3>
                 </div>
@@ -205,7 +209,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                     <button
                       type="button"
                       onClick={() => onLoadIntoEditor(activeEssay)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 transition-colors cursor-pointer"
                     >
                       <span>Nạp vào phòng viết</span>
                     </button>
@@ -214,7 +218,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                   <button
                     type="button"
                     onClick={handleCopyEssay}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card hover:bg-slate-50 dark:hover:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card hover:bg-slate-50 dark:hover:bg-slate-800 px-3 py-1.5 text-xs font-bold text-ink transition-colors cursor-pointer"
                   >
                     {copied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
                     <span>{copied ? 'Đã chép' : 'Sao chép bài'}</span>
@@ -223,7 +227,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                   <button
                     type="button"
                     onClick={() => setShowTranslation((t) => !t)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card hover:bg-slate-50 dark:hover:bg-slate-800 px-3 py-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card hover:bg-slate-50 dark:hover:bg-slate-800 px-3 py-1.5 text-xs font-bold text-primary transition-colors cursor-pointer"
                   >
                     <Languages size={14} />
                     <span>{showTranslation ? 'Ẩn bản dịch' : 'Dịch nghĩa Tiếng Việt'}</span>
@@ -232,12 +236,12 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
               </div>
 
               {/* Prompt box */}
-              <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/20 p-4 text-xs font-medium text-slate-800 dark:text-slate-200 leading-relaxed font-serif">
+              <div className="rounded-2xl border border-line bg-indigo-50/50 dark:bg-indigo-950/20 p-4 text-xs font-medium text-ink leading-relaxed font-serif">
                 <b>Đề bài IELTS:</b> {activeEssay.prompt}
               </div>
 
               {/* Essay Body */}
-              <div className="text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-200 font-serif space-y-4 text-justify">
+              <div className="text-sm sm:text-base leading-relaxed text-ink font-serif space-y-4 text-justify">
                 {activeEssay.essay.split('\n\n').map((para, i) => (
                   <p key={i} className="indent-4">
                     {para}
@@ -247,8 +251,8 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
 
               {/* Translation (if enabled) */}
               {showTranslation && (
-                <div className="rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-5 space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed animate-in fade-in">
-                  <div className="font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                <div className="rounded-2xl border border-line bg-surface-low p-5 space-y-2 text-xs text-ink leading-relaxed animate-in fade-in">
+                  <div className="font-bold text-primary uppercase tracking-wider">
                     Bản dịch Tiếng Việt tham khảo:
                   </div>
                   <p className="font-serif italic text-justify leading-relaxed">
@@ -265,38 +269,38 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3.5 space-y-1">
-                    <div className="font-black text-indigo-700 dark:text-indigo-300">
+                  <div className="rounded-2xl border border-line bg-surface-low p-3.5 space-y-1">
+                    <div className="font-bold text-indigo-700 dark:text-indigo-300">
                       1. Task Response (TR):
                     </div>
-                    <div className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <div className="text-muted leading-relaxed">
                       {activeEssay.examinerCriteria.tr}
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3.5 space-y-1">
-                    <div className="font-black text-indigo-700 dark:text-indigo-300">
+                  <div className="rounded-2xl border border-line bg-surface-low p-3.5 space-y-1">
+                    <div className="font-bold text-indigo-700 dark:text-indigo-300">
                       2. Coherence & Cohesion (CC):
                     </div>
-                    <div className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <div className="text-muted leading-relaxed">
                       {activeEssay.examinerCriteria.cc}
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3.5 space-y-1">
-                    <div className="font-black text-emerald-700 dark:text-emerald-300">
+                  <div className="rounded-2xl border border-line bg-surface-low p-3.5 space-y-1">
+                    <div className="font-bold text-emerald-700 dark:text-emerald-300">
                       3. Lexical Resource (LR):
                     </div>
-                    <div className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <div className="text-muted leading-relaxed">
                       {activeEssay.examinerCriteria.lr}
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3.5 space-y-1">
-                    <div className="font-black text-purple-700 dark:text-purple-300">
+                  <div className="rounded-2xl border border-line bg-surface-low p-3.5 space-y-1">
+                    <div className="font-bold text-purple-700 dark:text-purple-300">
                       4. Grammatical Range & Accuracy (GRA):
                     </div>
-                    <div className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <div className="text-muted leading-relaxed">
                       {activeEssay.examinerCriteria.gra}
                     </div>
                   </div>
@@ -311,7 +315,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                     {activeEssay.keyCollocations.map((colloc, i) => (
                       <div
                         key={i}
-                        className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-200"
+                        className="rounded-xl border border-line bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-200"
                       >
                         <b>{colloc.phrase}</b>: <span className="text-[11px] text-emerald-700 dark:text-emerald-400">{colloc.meaningVi}</span>
                       </div>
@@ -320,11 +324,11 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                 </div>
 
                 {/* Structural Takeaways */}
-                <div className="rounded-2xl border border-slate-200 dark:border-line bg-slate-50/70 dark:bg-slate-800/30 p-4 space-y-2 text-xs">
-                  <div className="font-bold text-slate-800 dark:text-slate-200">
+                <div className="rounded-2xl border border-line bg-slate-50/70 dark:bg-slate-800/30 p-4 space-y-2 text-xs">
+                  <div className="font-bold text-ink">
                     Sườn dàn bài & Bí kíp áp dụng:
                   </div>
-                  <ul className="space-y-1 text-slate-600 dark:text-slate-300">
+                  <ul className="space-y-1 text-muted">
                     {activeEssay.structuralTakeaways.map((takeaway, i) => (
                       <li key={i} className="flex items-start gap-2">
                         <span className="h-1.5 w-1.5 rounded-full bg-indigo-600 mt-1.5 shrink-0" />

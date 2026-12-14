@@ -194,15 +194,19 @@ export function SpeakingLab() {
 
   return (
     <div className="space-y-6">
+      <header>
+        <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nói IELTS</h1>
+        <p className="text-sm text-muted">Luyện phản xạ Part 1, mô phỏng Cue Card Part 2 & Shadowing nhận diện micro</p>
+      </header>
       {/* Top Segmented Sub Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-card p-2 rounded-2xl border border-line shadow-2xs">
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100/80 dark:bg-slate-800/80 rounded-xl overflow-x-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
+        <div className="flex items-center gap-1.5 p-1 bg-surface-low rounded-xl overflow-x-auto">
           <button
             onClick={() => setActiveTab('part2')}
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
               activeTab === 'part2'
-                ? 'bg-white dark:bg-card text-indigo-600 dark:text-indigo-400 shadow-xs'
+                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                 : 'text-muted hover:text-ink'
             )}
           >
@@ -215,7 +219,7 @@ export function SpeakingLab() {
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
               activeTab === 'shadowing'
-                ? 'bg-white dark:bg-card text-indigo-600 dark:text-indigo-400 shadow-xs'
+                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                 : 'text-muted hover:text-ink'
             )}
           >
@@ -228,7 +232,7 @@ export function SpeakingLab() {
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
               activeTab === 'part1'
-                ? 'bg-white dark:bg-card text-indigo-600 dark:text-indigo-400 shadow-xs'
+                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                 : 'text-muted hover:text-ink'
             )}
           >
@@ -260,7 +264,7 @@ export function SpeakingLab() {
                 className={cx(
                   'rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer',
                   selectedCueCard.id === card.id
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                     : 'border border-line bg-card text-muted hover:border-indigo-400'
                 )}
               >
@@ -269,7 +273,7 @@ export function SpeakingLab() {
             ))}
           </div>
 
-          <div className="relative overflow-hidden rounded-3xl border-2 border-slate-200 dark:border-line bg-white dark:bg-card p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="relative overflow-hidden rounded-2xl border border-line bg-card p-6 sm:p-8 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none space-y-6">
             {/* Header & Status Indicator */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
               <div>
@@ -277,7 +281,7 @@ export function SpeakingLab() {
                   <Mic size={13} className="text-rose-600 dark:text-rose-400" />
                   <span>IELTS Speaking Part 2 · {selectedCueCard.bandScore}</span>
                 </div>
-                <h3 className="mt-1 text-xl font-black text-slate-900 dark:text-white">
+                <h3 className="mt-1 text-xl font-bold text-ink">
                   {selectedCueCard.title}
                 </h3>
               </div>
@@ -297,7 +301,7 @@ export function SpeakingLab() {
                       className={cx(
                         'transition-all duration-300',
                         cuePhase === 'prep' && 'text-amber-500',
-                        cuePhase === 'speaking' && (cueTimeLeft <= 15 ? 'text-rose-600' : 'text-indigo-600 dark:text-indigo-400'),
+                        cuePhase === 'speaking' && (cueTimeLeft <= 15 ? 'text-rose-600' : 'text-primary'),
                         cuePhase === 'idle' && 'text-slate-300 dark:text-slate-600'
                       )}
                       strokeDasharray={`${timerProgressPct}, 100`}
@@ -309,7 +313,7 @@ export function SpeakingLab() {
                     />
                   </svg>
                   <div className="absolute flex flex-col items-center justify-center font-mono">
-                    <span className="text-xs font-black text-slate-900 dark:text-white">
+                    <span className="text-xs font-bold text-ink">
                       {Math.floor(cueTimeLeft / 60)}:{(cueTimeLeft % 60).toString().padStart(2, '0')}
                     </span>
                     <span className="text-[8px] font-bold uppercase text-muted">
@@ -323,7 +327,7 @@ export function SpeakingLab() {
                   <button
                     type="button"
                     onClick={startCuePrep}
-                    className="flex items-center gap-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 px-5 py-3 text-xs font-bold text-white shadow-md shadow-indigo-500/25 transition-all cursor-pointer"
+                    className="flex items-center gap-2 rounded-2xl bg-primary hover:opacity-90 px-5 py-3 text-xs font-bold text-white transition-all cursor-pointer"
                   >
                     <Play size={15} fill="white" />
                     <span>Bắt đầu 1 phút chuẩn bị</span>
@@ -344,15 +348,15 @@ export function SpeakingLab() {
             </div>
 
             {/* Authentic Cambridge Candidate Cue Card Frame */}
-            <div className="rounded-3xl border-2 border-indigo-200 dark:border-indigo-900 bg-gradient-to-br from-indigo-50/40 via-white to-sky-50/20 dark:from-indigo-950/20 dark:via-card dark:to-card p-6 space-y-4 shadow-xs">
-              <div className="flex items-center justify-between border-b border-indigo-100 dark:border-indigo-900/60 pb-3">
-                <span className="text-[10px] font-mono font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+            <div className="rounded-2xl border border-line bg-card p-6 space-y-4 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
                   CANDIDATE CUE CARD
                 </span>
                 <span className="text-[10px] text-muted">Part 2 Long Turn</span>
               </div>
 
-              <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-snug">
+              <h4 className="text-base sm:text-lg font-bold text-ink leading-snug">
                 {selectedCueCard.cuePrompt}
               </h4>
 
@@ -360,8 +364,8 @@ export function SpeakingLab() {
 
               <div className="space-y-2">
                 {selectedCueCard.bulletPoints.map((bp, i) => (
-                  <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono text-[10px] font-black mt-0.5">
+                  <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-ink font-medium">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono text-[10px] font-bold mt-0.5">
                       {i + 1}
                     </span>
                     <span>{bp}</span>
@@ -374,7 +378,7 @@ export function SpeakingLab() {
             {(cuePhase === 'prep' || cuePhase === 'speaking') && (
               <div className="space-y-2 animate-in fade-in">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <span className="font-bold text-ink flex items-center gap-1.5">
                     <Sparkles size={14} className="text-amber-500" />
                     <span>Sổ ghi chú nháp (Ghi từ khóa chuẩn bị):</span>
                   </span>
@@ -382,7 +386,7 @@ export function SpeakingLab() {
                     <button
                       type="button"
                       onClick={startCueSpeaking}
-                      className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                      className="text-xs font-bold text-primary hover:underline cursor-pointer"
                     >
                       Bỏ qua chuẩn bị, bắt đầu nói ngay »
                     </button>
@@ -393,7 +397,7 @@ export function SpeakingLab() {
                   value={prepNotes}
                   onChange={(e) => setPrepNotes(e.target.value)}
                   placeholder="Ghi nhanh từ khóa theo sườn: Mở đầu -> Hoàn cảnh -> Chi tiết chính -> Cảm xúc..."
-                  className="w-full rounded-2xl border-2 border-line bg-card p-4 text-xs font-mono text-ink outline-none focus:border-indigo-500 shadow-inner"
+                  className="w-full rounded-2xl border border-line bg-card p-4 text-xs font-mono text-ink outline-none focus:border-primary shadow-inner"
                 />
               </div>
             )}
@@ -405,9 +409,9 @@ export function SpeakingLab() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {selectedCueCard.frameworkGuide.map((f, i) => (
-                  <div key={i} className="rounded-2xl border border-line bg-slate-50/70 dark:bg-slate-800/40 p-3.5 text-xs space-y-1">
-                    <div className="font-extrabold text-indigo-600 dark:text-indigo-400">{f.part}</div>
-                    <div className="text-slate-600 dark:text-slate-300 leading-relaxed">{f.prompt}</div>
+                  <div key={i} className="rounded-2xl border border-line bg-surface-low p-3.5 text-xs space-y-1">
+                    <div className="font-bold text-primary">{f.part}</div>
+                    <div className="text-muted leading-relaxed">{f.prompt}</div>
                   </div>
                 ))}
               </div>
@@ -423,14 +427,14 @@ export function SpeakingLab() {
                 <button
                   type="button"
                   onClick={() => speakEnglish(selectedCueCard.modelAnswer, { accent: 'UK', rate: 0.95 })}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 px-3 py-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-surface-hover hover:bg-indigo-50 dark:hover:bg-slate-700 px-3 py-1.5 text-xs font-bold text-primary transition-colors cursor-pointer"
                 >
                   <Volume2 size={15} />
                   <span>Nghe audio mẫu (UK)</span>
                 </button>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic bg-slate-50 dark:bg-slate-800/40 p-4 rounded-2xl border border-line font-serif">
+              <p className="text-xs sm:text-sm text-ink leading-relaxed italic bg-surface-low p-4 rounded-2xl border border-line font-serif">
                 "{selectedCueCard.modelAnswer}"
               </p>
 
@@ -452,8 +456,8 @@ export function SpeakingLab() {
                       className={cx(
                         'rounded-xl border px-3 py-1 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5',
                         selectedVocabHighlight === w
-                          ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
-                          : 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:scale-105'
+                          ? 'border-indigo-600 bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
+                          : 'border-line bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:scale-105'
                       )}
                     >
                       <Volume2 size={12} />
@@ -477,7 +481,7 @@ export function SpeakingLab() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
                 Speech Recognition & Shadowing Lab
               </span>
-              <h3 className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
+              <h3 className="text-lg font-bold text-ink mt-0.5">
                 Luyện phát âm & Đo độ chính xác qua Micro
               </h3>
               <p className="text-xs text-muted mt-1">
@@ -486,22 +490,22 @@ export function SpeakingLab() {
             </div>
 
             {/* Target Sentence Card */}
-            <div className="rounded-2xl border-2 border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/30 p-5 space-y-3">
+            <div className="rounded-2xl border border-line bg-indigo-50/40 dark:bg-indigo-950/30 p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">
+                <span className="text-[11px] font-bold uppercase text-primary">
                   Câu mục tiêu cần đọc:
                 </span>
                 <button
                   type="button"
                   onClick={() => speakEnglish(targetShadowSentence, { accent: 'US', rate: 0.9 })}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer"
                 >
                   <Volume2 size={14} />
                   <span>Nghe mẫu</span>
                 </button>
               </div>
 
-              <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+              <div className="text-base sm:text-lg font-bold text-ink leading-relaxed">
                 "{targetShadowSentence}"
               </div>
             </div>
@@ -518,10 +522,10 @@ export function SpeakingLab() {
                       type="button"
                       onClick={isRecording ? stopMicRecording : startMicRecording}
                       className={cx(
-                        'relative inline-flex h-20 w-20 items-center justify-center rounded-3xl text-white shadow-lg transition-all hover:scale-105 active:scale-95 cursor-pointer',
+                        'relative inline-flex h-20 w-20 items-center justify-center rounded-2xl text-white shadow-lg transition-all hover:scale-105 active:scale-95 cursor-pointer',
                         isRecording
                           ? 'bg-rose-600 shadow-rose-500/40'
-                          : 'bg-gradient-to-tr from-indigo-600 to-indigo-500 shadow-indigo-500/25'
+                          : 'bg-primary text-white dark:text-indigo-950 shadow-indigo-500/25'
                       )}
                       title={isRecording ? 'Bấm để dừng ghi âm' : 'Bấm để nói'}
                     >
@@ -533,7 +537,7 @@ export function SpeakingLab() {
                   </div>
                 </div>
               ) : (
-                <div className="rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-4 text-xs text-amber-800 dark:text-amber-200">
+                <div className="rounded-xl border border-line bg-amber-50 dark:bg-amber-950/40 p-4 text-xs text-amber-800 dark:text-amber-200">
                   Trình duyệt hiện tại chưa hỗ trợ Web Speech Recognition API. Bạn vẫn có thể bấm nút loa nghe câu mẫu và luyện đọc Shadowing thành tiếng!
                 </div>
               )}
@@ -541,13 +545,13 @@ export function SpeakingLab() {
 
             {/* Transcript & Scoring */}
             {spokenTranscript && (
-              <div className="rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-5 space-y-3 animate-in fade-in">
+              <div className="rounded-2xl border border-line bg-surface-low p-5 space-y-3 animate-in fade-in">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-muted">Âm thanh máy nhận diện được:</span>
                   {recognitionScore && (
                     <span
                       className={cx(
-                        'font-black font-mono text-sm',
+                        'font-bold font-mono text-sm',
                         recognitionScore.accuracy >= 75
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : 'text-amber-600 dark:text-amber-400'
@@ -558,7 +562,7 @@ export function SpeakingLab() {
                   )}
                 </div>
 
-                <p className="text-sm font-medium text-slate-900 dark:text-white italic">
+                <p className="text-sm font-medium text-ink italic">
                   "{spokenTranscript}"
                 </p>
 
@@ -591,7 +595,7 @@ export function SpeakingLab() {
                 className={cx(
                   'rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer',
                   selectedP1Topic.id === t.id
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                     : 'border border-line bg-card text-muted hover:border-indigo-400'
                 )}
               >
@@ -603,10 +607,10 @@ export function SpeakingLab() {
           <Card className="p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between border-b border-line pb-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
                   Chủ đề: {selectedP1Topic.topic}
                 </span>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                <h3 className="text-lg font-bold text-ink">
                   Câu hỏi {p1QuestionIdx + 1} / {selectedP1Topic.questions.length}
                 </h3>
               </div>
@@ -622,7 +626,7 @@ export function SpeakingLab() {
                     className={cx(
                       'h-7 w-7 rounded-lg text-xs font-bold transition-all cursor-pointer',
                       p1QuestionIdx === i
-                        ? 'bg-indigo-600 text-white'
+                        ? 'bg-primary text-white dark:text-indigo-950'
                         : 'border border-line bg-card text-muted hover:text-ink'
                     )}
                   >
@@ -633,17 +637,17 @@ export function SpeakingLab() {
             </div>
 
             {/* Question */}
-            <div className="rounded-2xl border-2 border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/20 p-5 space-y-2">
-              <div className="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">
+            <div className="rounded-2xl border border-line bg-indigo-50/50 dark:bg-indigo-950/20 p-5 space-y-2">
+              <div className="text-[10px] font-bold uppercase text-primary">
                 Examiner:
               </div>
-              <div className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+              <div className="text-base sm:text-lg font-bold text-ink">
                 "{curP1Q.question}"
               </div>
             </div>
 
             {/* Examiner Tip */}
-            <div className="rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-900 dark:text-amber-200">
+            <div className="rounded-xl border border-line bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-900 dark:text-amber-200">
               <b>Lời khuyên thi cử:</b> {selectedP1Topic.examinerTip}
             </div>
 
@@ -653,7 +657,7 @@ export function SpeakingLab() {
                 <button
                   type="button"
                   onClick={() => setShowP1Model((m) => !m)}
-                  className="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition-all cursor-pointer"
+                  className="rounded-xl bg-primary hover:opacity-90 px-4 py-2 text-xs font-bold text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none transition-all cursor-pointer"
                 >
                   {showP1Model ? 'Ẩn câu trả lời mẫu' : 'Xem câu trả lời Band 8.0+'}
                 </button>
@@ -662,7 +666,7 @@ export function SpeakingLab() {
                   <button
                     type="button"
                     onClick={() => speakEnglish(curP1Q.modelAnswer, { accent: 'US', rate: 0.95 })}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer"
                   >
                     <Volume2 size={14} />
                     <span>Nghe audio US</span>
@@ -671,8 +675,8 @@ export function SpeakingLab() {
               </div>
 
               {showP1Model && (
-                <div className="rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-5 space-y-3 animate-in fade-in">
-                  <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                <div className="rounded-2xl border border-line bg-surface-low p-5 space-y-3 animate-in fade-in">
+                  <div className="text-xs font-bold text-primary uppercase tracking-wider">
                     Model Answer (Band 8.0+):
                   </div>
                   <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed font-medium">

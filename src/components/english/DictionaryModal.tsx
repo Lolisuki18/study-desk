@@ -53,10 +53,10 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl border-2 border-slate-200 dark:border-line bg-white dark:bg-card shadow-2xl flex flex-col max-h-[85vh]">
+      <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-line bg-card shadow-2xl flex flex-col max-h-[85vh]">
         {/* Top Search Bar */}
         <div className="p-4 sm:p-5 border-b border-line flex items-center gap-3 bg-slate-50 dark:bg-slate-800/50">
-          <BookA size={20} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+          <BookA size={20} className="text-primary shrink-0" />
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
             <input
@@ -69,7 +69,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                 if (exact) setSelectedWord(exact)
               }}
               placeholder="Tra từ điển offline (Gõ từ tiếng Anh hoặc nghĩa tiếng Việt)..."
-              className="w-full rounded-2xl border border-line bg-white dark:bg-card py-2.5 pl-10 pr-4 text-sm font-bold text-ink outline-none focus:border-indigo-500 shadow-2xs"
+              className="w-full rounded-2xl border border-line bg-card py-2.5 pl-10 pr-4 text-sm font-bold text-ink outline-none focus:border-primary"
             />
           </div>
 
@@ -97,12 +97,12 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                 className={cx(
                   'w-full text-left rounded-xl px-3 py-2 text-xs transition-all cursor-pointer flex flex-col gap-0.5',
                   selectedWord?.word === entry.word
-                    ? 'bg-indigo-600 text-white shadow-xs font-bold'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none font-bold'
+                    : 'text-ink hover:bg-slate-100 dark:hover:bg-slate-800'
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-extrabold">{entry.word}</span>
+                  <span className="font-bold">{entry.word}</span>
                   <span className="font-mono text-[10px] opacity-80">{entry.band}</span>
                 </div>
                 <span className="text-[10px] truncate opacity-90">{entry.meaningVi}</span>
@@ -118,13 +118,13 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                 <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-2xl font-black text-slate-900 dark:text-white">
+                      <h3 className="text-2xl font-bold text-ink">
                         {selectedWord.word}
                       </h3>
                       <span className="rounded-full bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                         {selectedWord.pos}
                       </span>
-                      <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-2 py-0.5 text-xs font-black text-emerald-800 dark:text-emerald-300">
+                      <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-2 py-0.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
                         Band {selectedWord.band}
                       </span>
                     </div>
@@ -139,7 +139,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                     <button
                       type="button"
                       onClick={() => speakEnglish(selectedWord.word, { accent: 'UK' })}
-                      className="inline-flex items-center gap-1 rounded-xl border border-line bg-card hover:bg-slate-50 dark:hover:bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-line bg-card hover:bg-slate-50 dark:hover:bg-slate-800 px-2.5 py-1 text-xs font-bold text-ink transition-colors cursor-pointer"
                       title="Nghe phát âm UK"
                     >
                       <Volume2 size={14} />
@@ -148,7 +148,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                     <button
                       type="button"
                       onClick={() => speakEnglish(selectedWord.word, { accent: 'US' })}
-                      className="inline-flex items-center gap-1 rounded-xl border border-line bg-card hover:bg-slate-50 dark:hover:bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-line bg-card hover:bg-slate-50 dark:hover:bg-slate-800 px-2.5 py-1 text-xs font-bold text-ink transition-colors cursor-pointer"
                       title="Nghe phát âm US"
                     >
                       <Volume2 size={14} />
@@ -159,7 +159,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
 
                 {/* Meaning & Definition */}
                 <div className="space-y-1.5">
-                  <div className="text-base font-extrabold text-indigo-700 dark:text-indigo-300">
+                  <div className="text-base font-bold text-indigo-700 dark:text-indigo-300">
                     {selectedWord.meaningVi}
                   </div>
                   <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">
@@ -177,7 +177,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                       {selectedWord.collocations.map((c, i) => (
                         <span
                           key={i}
-                          className="rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-xs font-semibold text-emerald-900 dark:text-emerald-200"
+                          className="rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-line px-2.5 py-0.5 text-xs font-semibold text-emerald-900 dark:text-emerald-200"
                         >
                           {c}
                         </span>
@@ -191,9 +191,9 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                   <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
                     Ví dụ câu học thuật:
                   </div>
-                  <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 italic font-serif">
+                  <ul className="space-y-1.5 text-xs text-ink italic font-serif">
                     {selectedWord.examples.map((ex, i) => (
-                      <li key={i} className="rounded-xl border border-line bg-slate-50/70 dark:bg-slate-800/40 p-2.5">
+                      <li key={i} className="rounded-xl border border-line bg-surface-low p-2.5">
                         "{ex}"
                       </li>
                     ))}

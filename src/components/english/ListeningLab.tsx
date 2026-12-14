@@ -167,15 +167,19 @@ export function ListeningLab() {
 
   return (
     <div className="space-y-6">
+      <header>
+        <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nghe IELTS</h1>
+        <p className="text-sm text-muted">Luyện nghe điền biểu mẫu Section 1 & chép chính tả câu học thuật</p>
+      </header>
       {/* Top Mode Segmented Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-card p-2 rounded-2xl border border-line shadow-2xs">
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100/80 dark:bg-slate-800/80 rounded-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
+        <div className="flex items-center gap-1.5 p-1 bg-surface-low rounded-xl">
           <button
             onClick={() => setMode('section1')}
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
               mode === 'section1'
-                ? 'bg-white dark:bg-card text-indigo-600 dark:text-indigo-400 shadow-xs'
+                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                 : 'text-muted hover:text-ink'
             )}
           >
@@ -188,7 +192,7 @@ export function ListeningLab() {
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
               mode === 'sentences'
-                ? 'bg-white dark:bg-card text-indigo-600 dark:text-indigo-400 shadow-xs'
+                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                 : 'text-muted hover:text-ink'
             )}
           >
@@ -237,14 +241,14 @@ export function ListeningLab() {
       {mode === 'section1' && (
         <div className="max-w-2xl mx-auto space-y-5">
           {/* Authentic Cambridge Exam Form Container */}
-          <div className="relative overflow-hidden rounded-3xl border-2 border-slate-200 dark:border-indigo-950/60 bg-gradient-to-b from-amber-50/20 via-white to-white dark:from-slate-900/90 dark:via-card dark:to-card p-6 sm:p-8 shadow-sm">
+          <div className="relative overflow-hidden rounded-2xl border-2 border-slate-200 dark:border-indigo-950/60 bg-card p-6 sm:p-8 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
             {/* Top Exam Header Banner */}
             <div className="border-b-2 border-slate-900/10 dark:border-line pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="text-[10px] font-mono font-black uppercase tracking-widest text-indigo-700 dark:text-indigo-400">
+                <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-indigo-700 dark:text-indigo-400">
                   INTERNATIONAL ENGLISH LANGUAGE TESTING SYSTEM
                 </div>
-                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-tight mt-0.5">
+                <h3 className="text-sm font-bold text-ink uppercase tracking-tight mt-0.5">
                   Listening Section 1: Notes Completion
                 </h3>
               </div>
@@ -261,13 +265,13 @@ export function ListeningLab() {
                 )}
                 title="Bật chế độ giới hạn số lần nghe giống phòng thi thật"
               >
-                <ShieldCheck size={14} className={examSimulationMode ? 'text-indigo-600 dark:text-indigo-400' : ''} />
+                <ShieldCheck size={14} className={examSimulationMode ? 'text-primary' : ''} />
                 <span>Thi thật (1 lần nghe): {examSimulationMode ? 'BẬT' : 'TẮT'}</span>
               </button>
             </div>
 
             {/* Instruction Banner */}
-            <div className="my-4 rounded-xl bg-slate-100/80 dark:bg-slate-800/50 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 font-serif italic border-l-4 border-indigo-600">
+            <div className="my-4 rounded-xl bg-surface-low px-4 py-2 text-xs font-semibold text-ink font-serif italic border-l-4 border-indigo-600">
               Complete the notes below. Write <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> for each answer.
             </div>
 
@@ -288,8 +292,8 @@ export function ListeningLab() {
                   className={cx(
                     'relative inline-flex h-20 w-20 items-center justify-center rounded-full text-white shadow-lg transition-all cursor-pointer',
                     isPlayingAudio
-                      ? 'bg-gradient-to-tr from-indigo-700 to-indigo-500 scale-105'
-                      : 'bg-gradient-to-tr from-indigo-600 to-indigo-500 hover:scale-105 active:scale-95 shadow-indigo-500/25',
+                      ? 'bg-primary text-white dark:text-indigo-950 scale-105'
+                      : 'bg-primary text-white dark:text-indigo-950 hover:scale-105 active:scale-95 shadow-indigo-500/25',
                     examSimulationMode && s1PlayCount >= 1 && 'opacity-40 cursor-not-allowed'
                   )}
                   title="Nghe hội thoại bản xứ"
@@ -299,7 +303,7 @@ export function ListeningLab() {
               </div>
 
               <div className="text-center space-y-1">
-                <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                <div className="text-xs font-bold text-ink">
                   {isPlayingAudio ? 'Đang phát hội thoại (Giọng UK)...' : 'Bấm để nghe đoạn hội thoại'}
                 </div>
                 <div className="text-[11px] text-muted font-mono">
@@ -320,9 +324,9 @@ export function ListeningLab() {
               </div>
 
               {/* Target field line */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-line/60">
-                <span className="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                  <span className="flex h-5 w-5 items-center justify-center rounded bg-indigo-100 dark:bg-indigo-950/80 font-mono text-[11px] text-indigo-700 dark:text-indigo-300 font-black">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-line/60">
+                <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                  <span className="flex h-5 w-5 items-center justify-center rounded bg-indigo-100 dark:bg-indigo-950/80 font-mono text-[11px] text-indigo-700 dark:text-indigo-300 font-bold">
                     {s1Index + 1}
                   </span>
                   <span>{curS1.label}:</span>
@@ -347,10 +351,10 @@ export function ListeningLab() {
                     }}
                     placeholder="Gõ đáp án vào đây..."
                     className={cx(
-                      'w-full rounded-xl border-2 px-3.5 py-2 text-sm font-bold outline-none transition-all shadow-2xs font-mono',
+                      'w-full rounded-xl border-2 px-3.5 py-2 text-sm font-bold outline-none transition-all font-mono',
                       s1Status === 'correct' && 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100',
                       s1Status === 'wrong' && 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100',
-                      s1Status === 'unsubmitted' && 'border-slate-300 dark:border-line bg-white dark:bg-card focus:border-indigo-500 text-ink'
+                      s1Status === 'unsubmitted' && 'border-slate-300 dark:border-line bg-card focus:border-primary text-ink'
                     )}
                   />
                 </div>
@@ -371,7 +375,7 @@ export function ListeningLab() {
               <button
                 type="button"
                 onClick={s1Status === 'unsubmitted' ? handleS1Check : handleS1Next}
-                className="rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all cursor-pointer whitespace-nowrap"
+                className="rounded-2xl bg-primary hover:opacity-90 active:scale-95 px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition-all cursor-pointer whitespace-nowrap"
               >
                 {s1Status === 'unsubmitted' ? 'Kiểm tra đáp án' : 'Câu tiếp theo »'}
               </button>
@@ -379,8 +383,8 @@ export function ListeningLab() {
 
             {/* Feedback alert */}
             {s1Status === 'correct' && (
-              <div className="mt-4 rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/80 dark:bg-emerald-950/40 p-4 text-center animate-in fade-in">
-                <div className="text-sm font-black text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1.5">
+              <div className="mt-4 rounded-2xl border border-line bg-emerald-50/80 dark:bg-emerald-950/40 p-4 text-center animate-in fade-in">
+                <div className="text-sm font-bold text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1.5">
                   <CheckCircle2 size={18} />
                   <span>Chính xác tuyệt đối!</span>
                 </div>
@@ -391,8 +395,8 @@ export function ListeningLab() {
             )}
 
             {s1Status === 'wrong' && (
-              <div className="mt-4 rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50/80 dark:bg-rose-950/40 p-4 text-center space-y-1 animate-in fade-in">
-                <div className="text-sm font-black text-rose-700 dark:text-rose-300 flex items-center justify-center gap-1.5">
+              <div className="mt-4 rounded-2xl border border-line bg-rose-50/80 dark:bg-rose-950/40 p-4 text-center space-y-1 animate-in fade-in">
+                <div className="text-sm font-bold text-rose-700 dark:text-rose-300 flex items-center justify-center gap-1.5">
                   <AlertCircle size={18} />
                   <span>Chưa chính xác!</span>
                 </div>
@@ -403,7 +407,7 @@ export function ListeningLab() {
             )}
 
             {s1ShowTip && (
-              <div className="mt-3 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-900 dark:text-amber-200 animate-in fade-in">
+              <div className="mt-3 rounded-xl border border-line bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-900 dark:text-amber-200 animate-in fade-in">
                 <b>Lưu ý từ giám khảo:</b> {curS1.tip}
               </div>
             )}
@@ -419,10 +423,10 @@ export function ListeningLab() {
           <Card className="p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
                   Bài {sdIndex + 1} / {SENTENCE_DICTATIONS.length} · {curSd.context}
                 </span>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                <h3 className="text-lg font-bold text-ink">
                   {curSd.title}
                 </h3>
               </div>
@@ -431,7 +435,7 @@ export function ListeningLab() {
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setSdAccent((a) => (a === 'UK' ? 'US' : 'UK'))}
-                  className="rounded-xl border border-line bg-slate-50 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-colors cursor-pointer"
+                  className="rounded-xl border border-line bg-slate-50 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-ink hover:border-indigo-400 transition-colors cursor-pointer"
                 >
                   Giọng {sdAccent}
                 </button>
@@ -443,7 +447,7 @@ export function ListeningLab() {
                       'rounded-xl border px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer font-mono',
                       sdRate === Number(r)
                         ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300'
-                        : 'border-line bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                        : 'border-line bg-slate-50 dark:bg-slate-800 text-ink'
                     )}
                   >
                     {r}x
@@ -458,10 +462,10 @@ export function ListeningLab() {
                 type="button"
                 onClick={() => playSdAudio()}
                 className={cx(
-                  'group inline-flex h-20 w-20 items-center justify-center rounded-3xl text-white shadow-lg transition-all cursor-pointer',
+                  'group inline-flex h-20 w-20 items-center justify-center rounded-2xl text-white shadow-lg transition-all cursor-pointer',
                   isPlayingAudio
-                    ? 'bg-gradient-to-tr from-indigo-700 to-indigo-500 scale-105 shadow-indigo-500/40'
-                    : 'bg-gradient-to-tr from-indigo-600 to-indigo-500 hover:scale-105 active:scale-95 shadow-indigo-500/25'
+                    ? 'bg-primary text-white dark:text-indigo-950 scale-105 shadow-indigo-500/40'
+                    : 'bg-primary text-white dark:text-indigo-950 hover:scale-105 active:scale-95 shadow-indigo-500/25'
                 )}
                 title="Nghe câu học thuật"
               >
@@ -482,14 +486,14 @@ export function ListeningLab() {
                   if (sdStatus !== 'unsubmitted') setSdStatus('unsubmitted')
                 }}
                 placeholder="Gõ lại toàn bộ câu bạn nghe được..."
-                className="w-full rounded-2xl border-2 border-line bg-card p-4 text-sm font-medium text-ink outline-none focus:border-indigo-500 transition-all shadow-xs"
+                className="w-full rounded-2xl border border-line bg-card p-4 text-sm font-medium text-ink outline-none focus:border-primary transition-all shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none"
               />
 
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={sdStatus === 'unsubmitted' ? handleSdCheck : handleSdNext}
-                  className="rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 px-6 py-3 text-sm font-bold text-white shadow-md transition-all cursor-pointer"
+                  className="rounded-2xl bg-primary hover:opacity-90 active:scale-95 px-6 py-3 text-sm font-bold text-white shadow-md transition-all cursor-pointer"
                 >
                   {sdStatus === 'unsubmitted' ? 'So sánh kết quả' : 'Câu tiếp theo »'}
                 </button>
@@ -497,12 +501,12 @@ export function ListeningLab() {
 
               {/* Diff Result */}
               {sdStatus === 'checked' && (
-                <div className="rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-5 space-y-3 animate-in fade-in">
-                  <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                <div className="rounded-2xl border border-line bg-surface-low p-5 space-y-3 animate-in fade-in">
+                  <div className="text-xs font-bold text-primary uppercase tracking-wider">
                     Đối chiếu với câu gốc:
                   </div>
                   {sdDiff.length > 0 && (
-                    <div className="flex flex-wrap gap-1 font-mono text-xs p-3 rounded-xl bg-white dark:bg-card border border-line">
+                    <div className="flex flex-wrap gap-1 font-mono text-xs p-3 rounded-xl bg-card border border-line">
                       {sdDiff.map((part, i) => (
                         <span
                           key={i}

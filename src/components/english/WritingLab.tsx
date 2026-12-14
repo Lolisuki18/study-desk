@@ -130,15 +130,19 @@ export function WritingLab() {
 
   return (
     <div className="space-y-6">
+      <header>
+        <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Viết IELTS</h1>
+        <p className="text-sm text-muted">Phòng thi Essay có đếm giờ & Luyện viết lại câu học thuật (Paraphrase)</p>
+      </header>
       {/* Top Segmented Sub Mode Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-card p-2 rounded-2xl border border-line shadow-2xs">
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100/80 dark:bg-slate-800/80 rounded-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
+        <div className="flex items-center gap-1.5 p-1 bg-surface-low rounded-xl">
           <button
             onClick={() => setActiveTab('editor')}
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
               activeTab === 'editor'
-                ? 'bg-white dark:bg-card text-indigo-600 dark:text-indigo-400 shadow-xs'
+                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                 : 'text-muted hover:text-ink'
             )}
           >
@@ -151,7 +155,7 @@ export function WritingLab() {
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
               activeTab === 'paraphrase'
-                ? 'bg-white dark:bg-card text-indigo-600 dark:text-indigo-400 shadow-xs'
+                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                 : 'text-muted hover:text-ink'
             )}
           >
@@ -181,7 +185,7 @@ export function WritingLab() {
                   className={cx(
                     'rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer',
                     selectedPrompt.id === p.id
-                      ? 'bg-indigo-600 text-white shadow-xs'
+                      ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                       : 'border border-line bg-card text-muted hover:border-indigo-400'
                   )}
                 >
@@ -210,14 +214,14 @@ export function WritingLab() {
           <div className={cx('grid gap-6 items-start', isZenMode ? 'grid-cols-1 max-w-4xl mx-auto' : 'grid-cols-1 lg:grid-cols-12')}>
             {/* Editor Area (Left Pane) */}
             <div className={cx(isZenMode ? 'w-full' : 'lg:col-span-8', 'space-y-4')}>
-              <div className="rounded-3xl border-2 border-slate-200 dark:border-line bg-white dark:bg-card p-6 sm:p-7 shadow-sm space-y-4">
+              <div className="rounded-2xl border border-line bg-card p-6 sm:p-7 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none space-y-4">
                 {/* Prompt Details Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
                   <div className="space-y-0.5">
                     <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase">
                       {selectedPrompt.taskType} · Chỉ tiêu tối thiểu {selectedPrompt.targetWordCount} từ
                     </span>
-                    <h3 className="text-base font-black text-slate-900 dark:text-white">
+                    <h3 className="text-base font-bold text-ink">
                       {selectedPrompt.title}
                     </h3>
                   </div>
@@ -228,8 +232,8 @@ export function WritingLab() {
                       <div className="text-[10px] uppercase font-bold text-muted">Thời gian còn lại</div>
                       <div
                         className={cx(
-                          'font-mono text-xl font-black',
-                          timeLeft <= 300 && timerRunning ? 'text-rose-600 animate-pulse' : 'text-indigo-600 dark:text-indigo-400'
+                          'font-mono text-xl font-bold',
+                          timeLeft <= 300 && timerRunning ? 'text-rose-600 animate-pulse' : 'text-primary'
                         )}
                       >
                         {Math.floor(timeLeft / 60).toString().padStart(2, '0')}:{(timeLeft % 60).toString().padStart(2, '0')}
@@ -239,7 +243,7 @@ export function WritingLab() {
                     <button
                       type="button"
                       onClick={toggleTimer}
-                      className="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition-colors cursor-pointer"
+                      className="p-2.5 rounded-xl bg-primary hover:opacity-90 text-white transition-colors cursor-pointer"
                       title={timerRunning ? 'Tạm dừng' : 'Bắt đầu tính giờ'}
                     >
                       {timerRunning ? <Pause size={15} /> : <Play size={15} fill="white" />}
@@ -257,7 +261,7 @@ export function WritingLab() {
                 </div>
 
                 {/* Prompt Question */}
-                <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/20 p-4 text-xs font-medium text-slate-800 dark:text-slate-200 leading-relaxed font-serif">
+                <div className="rounded-2xl border border-line bg-indigo-50/50 dark:bg-indigo-950/20 p-4 text-xs font-medium text-ink leading-relaxed font-serif">
                   <b>Đề bài IELTS:</b> {selectedPrompt.prompt}
                 </div>
 
@@ -268,7 +272,7 @@ export function WritingLab() {
                     value={essayText}
                     onChange={(e) => setEssayText(e.target.value)}
                     placeholder="Bắt đầu viết bài luận học thuật tại đây... Áp dụng liên từ nối câu, mệnh đề quan hệ và các từ vựng học thuật."
-                    className="w-full rounded-2xl border-2 border-line bg-card p-4 sm:p-5 text-sm sm:text-base font-sans text-ink outline-none focus:border-indigo-500 transition-all shadow-inner leading-relaxed"
+                    className="w-full rounded-2xl border border-line bg-card p-4 sm:p-5 text-sm sm:text-base font-sans text-ink outline-none focus:border-primary transition-all shadow-inner leading-relaxed"
                   />
 
                   {/* Word Count Progress Bar & Milestone Status */}
@@ -276,7 +280,7 @@ export function WritingLab() {
                     <div className="flex items-center justify-between text-xs font-bold">
                       <span className="flex items-center gap-1.5">
                         {isWordTargetMet ? (
-                          <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-black animate-in fade-in">
+                          <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-bold animate-in fade-in">
                             <CheckCircle2 size={16} /> Đã đạt chỉ tiêu độ dài tối thiểu!
                           </span>
                         ) : (
@@ -286,18 +290,18 @@ export function WritingLab() {
                       <span
                         className={cx(
                           'font-mono text-sm',
-                          isWordTargetMet ? 'text-emerald-600 dark:text-emerald-400 font-black' : 'text-slate-700 dark:text-slate-300'
+                          isWordTargetMet ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-ink'
                         )}
                       >
                         {analysis.wordCount} / {selectedPrompt.targetWordCount} từ ({wordTargetPct}%)
                       </span>
                     </div>
 
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-hover">
                       <div
                         className={cx(
                           'h-full transition-all duration-300',
-                          isWordTargetMet ? 'bg-emerald-500' : 'bg-gradient-to-r from-indigo-500 to-indigo-600'
+                          isWordTargetMet ? 'bg-emerald-500' : 'bg-primary text-white dark:text-indigo-950'
                         )}
                         style={{ width: `${wordTargetPct}%` }}
                       />
@@ -311,10 +315,10 @@ export function WritingLab() {
             {!isZenMode && (
               <div className="lg:col-span-4 space-y-4">
                 {/* Academic Vocabulary AWL Scanner */}
-                <div className="rounded-3xl border-2 border-slate-200 dark:border-line bg-white dark:bg-card p-5 space-y-3 shadow-sm">
+                <div className="rounded-2xl border border-line bg-card p-5 space-y-3 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
                   <div className="flex items-center justify-between border-b border-line pb-2.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-                      <Zap size={14} className="text-indigo-600 dark:text-indigo-400" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                      <Zap size={14} className="text-primary" />
                       <span>Từ vựng học thuật (AWL)</span>
                     </span>
                     <span className="rounded-full bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300">
@@ -335,7 +339,7 @@ export function WritingLab() {
                       {analysis.awlWords.map((w, i) => (
                         <span
                           key={i}
-                          className="rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300"
+                          className="rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-line px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300"
                         >
                           {w}
                         </span>
@@ -345,7 +349,7 @@ export function WritingLab() {
                 </div>
 
                 {/* Informal Word Warnings with 1-Click Replacement */}
-                <div className="rounded-3xl border-2 border-slate-200 dark:border-line bg-white dark:bg-card p-5 space-y-3 shadow-sm">
+                <div className="rounded-2xl border border-line bg-card p-5 space-y-3 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
                   <div className="flex items-center justify-between border-b border-line pb-2.5">
                     <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                       <AlertTriangle size={14} />
@@ -359,7 +363,7 @@ export function WritingLab() {
                   </div>
 
                   {analysis.informalFound.length === 0 ? (
-                    <div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/30 p-3 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+                    <div className="rounded-xl border border-line bg-emerald-50/50 dark:bg-emerald-950/30 p-3 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
                       <CheckCircle2 size={16} className="shrink-0" />
                       <span>Bài viết không chứa các từ văn nói thông tục!</span>
                     </div>
@@ -368,7 +372,7 @@ export function WritingLab() {
                       {analysis.informalFound.map((item, i) => (
                         <div
                           key={i}
-                          className="rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-2.5 space-y-1.5 text-xs"
+                          className="rounded-xl border border-line bg-amber-50 dark:bg-amber-950/40 p-2.5 space-y-1.5 text-xs"
                         >
                           <div className="flex items-center justify-between font-bold text-rose-700 dark:text-rose-400">
                             <span className="line-through">"{item.phrase}"</span>
@@ -382,7 +386,7 @@ export function WritingLab() {
                             <button
                               type="button"
                               onClick={() => handleReplaceInformalWord(item.phrase, item.alternative)}
-                              className="shrink-0 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 text-[10px] font-bold transition-all cursor-pointer shadow-2xs"
+                              className="shrink-0 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 text-[10px] font-bold transition-all cursor-pointer"
                               title="Bấm để tự động thay thế cụm từ này trong bài viết"
                             >
                               Thay ngay
@@ -395,7 +399,7 @@ export function WritingLab() {
                 </div>
 
                 {/* Model Essay Accordion */}
-                <div className="rounded-3xl border-2 border-slate-200 dark:border-line bg-white dark:bg-card p-5 space-y-3 shadow-sm">
+                <div className="rounded-2xl border border-line bg-card p-5 space-y-3 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
                       <Award size={15} className="text-amber-500" />
@@ -404,14 +408,14 @@ export function WritingLab() {
                     <button
                       type="button"
                       onClick={() => setShowModel((m) => !m)}
-                      className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                      className="text-xs font-bold text-primary hover:underline cursor-pointer"
                     >
                       {showModel ? 'Thu gọn' : 'Xem bài mẫu'}
                     </button>
                   </div>
 
                   {showModel && (
-                    <div className="space-y-3 pt-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-serif border-t border-line animate-in fade-in">
+                    <div className="space-y-3 pt-2 text-xs text-ink leading-relaxed font-serif border-t border-line animate-in fade-in">
                       {selectedPrompt.band8Sample.split('\n\n').map((para, i) => (
                         <p key={i} className="text-justify">
                           {para}
@@ -426,7 +430,7 @@ export function WritingLab() {
                           {selectedPrompt.modelHighlights.map((h, i) => (
                             <span
                               key={i}
-                              className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-800 dark:text-slate-200 font-sans"
+                              className="rounded-md bg-surface-hover px-1.5 py-0.5 text-[10px] font-semibold text-ink font-sans"
                             >
                               {h}
                             </span>
@@ -450,21 +454,21 @@ export function WritingLab() {
           <Card className="p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between border-b border-line pb-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
                   Câu {paraIndex + 1} / {PARAPHRASE_DRILLS.length} · {curPara.strategy}
                 </span>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                <h3 className="text-lg font-bold text-ink">
                   Luyện tập Paraphrase học thuật
                 </h3>
               </div>
             </div>
 
             {/* Original Sentence */}
-            <div className="rounded-2xl border-2 border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/20 p-5 space-y-2">
-              <div className="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">
+            <div className="rounded-2xl border border-line bg-indigo-50/50 dark:bg-indigo-950/20 p-5 space-y-2">
+              <div className="text-[10px] font-bold uppercase text-primary">
                 Câu gốc (Original Prompt):
               </div>
-              <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed font-serif">
+              <div className="text-base sm:text-lg font-bold text-ink leading-relaxed font-serif">
                 "{curPara.original}"
               </div>
             </div>
@@ -476,14 +480,14 @@ export function WritingLab() {
                 value={paraInput}
                 onChange={(e) => setParaInput(e.target.value)}
                 placeholder="Viết lại câu trên bằng cách dùng danh từ hóa, từ đồng nghĩa học thuật hoặc chuyển đổi cấu trúc..."
-                className="w-full rounded-2xl border-2 border-line bg-card p-4 text-sm text-ink outline-none focus:border-indigo-500 shadow-xs leading-relaxed"
+                className="w-full rounded-2xl border border-line bg-card p-4 text-sm text-ink outline-none focus:border-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none leading-relaxed"
               />
 
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={paraChecked ? handleParaNext : handleParaCheck}
-                  className="rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 px-6 py-3 text-sm font-bold text-white shadow-md transition-all cursor-pointer"
+                  className="rounded-2xl bg-primary hover:opacity-90 active:scale-95 px-6 py-3 text-sm font-bold text-white shadow-md transition-all cursor-pointer"
                 >
                   {paraChecked ? 'Câu tiếp theo »' : 'Xem đáp án mẫu'}
                 </button>
@@ -491,11 +495,11 @@ export function WritingLab() {
 
               {/* Reveal Model & Explanation */}
               {paraChecked && (
-                <div className="rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-5 space-y-3 animate-in fade-in">
-                  <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                <div className="rounded-2xl border border-line bg-surface-low p-5 space-y-3 animate-in fade-in">
+                  <div className="text-xs font-bold text-primary uppercase tracking-wider">
                     Model Paraphrase (Band 8.0+):
                   </div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed font-serif">
+                  <p className="text-sm font-bold text-ink leading-relaxed font-serif">
                     "{curPara.modelAnswer}"
                   </p>
                   <p className="text-xs text-muted border-t border-line/60 pt-2 leading-relaxed">

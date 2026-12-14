@@ -25,15 +25,19 @@ export function ForecastBankViewer() {
 
   return (
     <div className="space-y-6">
+      <header>
+        <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Đề Forecast</h1>
+        <p className="text-sm text-muted">Bộ đề Forecast theo quý kèm chế độ song ngữ</p>
+      </header>
       {/* Top Header & Category Filter */}
-      <div className="rounded-3xl border-2 border-slate-200 dark:border-line bg-white dark:bg-card p-5 space-y-4 shadow-sm">
+      <div className="rounded-2xl border border-line bg-card p-5 space-y-4 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 px-3 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300 uppercase tracking-wider">
               <Flame size={13} className="text-rose-600 dark:text-rose-400" />
               <span>BỘ ĐỀ FORECAST THỰC CHIẾN THEO QUÝ (Q1 - Q2 2026)</span>
             </div>
-            <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+            <h3 className="text-base sm:text-lg font-bold text-ink">
               Dự đoán đề thi Speaking & Writing bám sát đề thi thật
             </h3>
           </div>
@@ -52,7 +56,7 @@ export function ForecastBankViewer() {
               className={cx(
                 'rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer',
                 selectedCategory === cat
-                  ? 'bg-rose-600 text-white shadow-xs'
+                  ? 'bg-rose-600 text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                   : 'border border-line bg-card text-muted hover:border-rose-300'
               )}
             >
@@ -76,20 +80,20 @@ export function ForecastBankViewer() {
                 key={topic.id}
                 onClick={() => setActiveTopicId(topic.id)}
                 className={cx(
-                  'w-full text-left rounded-2xl border-2 p-4 transition-all cursor-pointer space-y-2 shadow-2xs',
+                  'w-full text-left rounded-2xl border-2 p-4 transition-all cursor-pointer space-y-2',
                   activeTopic?.id === topic.id
                     ? 'border-rose-500 bg-rose-50/40 dark:bg-rose-950/30'
-                    : 'border-line bg-white dark:bg-card hover:border-rose-300'
+                    : 'border-line bg-card hover:border-rose-300'
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300">
+                  <span className="rounded-full bg-surface-hover px-2 py-0.5 text-[10px] font-bold uppercase text-ink">
                     {topic.category}
                   </span>
 
                   <span
                     className={cx(
-                      'rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider',
+                      'rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider',
                       topic.tag === 'HOT' && 'bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300',
                       topic.tag === 'New' && 'bg-sky-100 dark:bg-sky-950/80 text-sky-700 dark:text-sky-300',
                       topic.tag === 'High Frequency' && 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300'
@@ -99,7 +103,7 @@ export function ForecastBankViewer() {
                   </span>
                 </div>
 
-                <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white line-clamp-2 leading-snug">
+                <h4 className="text-xs sm:text-sm font-bold text-ink line-clamp-2 leading-snug">
                   {topic.topicName}
                 </h4>
 
@@ -114,7 +118,7 @@ export function ForecastBankViewer() {
         {/* Right: Forecast Details, Model Comparison & Collocations */}
         {activeTopic && (
           <div className="lg:col-span-8 space-y-5">
-            <div className="rounded-3xl border-2 border-slate-200 dark:border-line bg-white dark:bg-card p-6 sm:p-8 space-y-5 shadow-sm">
+            <div className="rounded-2xl border border-line bg-card p-6 sm:p-8 space-y-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
               {/* Header */}
               <div className="border-b border-line pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
@@ -122,11 +126,11 @@ export function ForecastBankViewer() {
                     <span className="rounded-full bg-rose-50 dark:bg-rose-950/60 px-2.5 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300 uppercase">
                       {activeTopic.category} · {activeTopic.quarter}
                     </span>
-                    <span className="rounded-full bg-amber-100 dark:bg-amber-950/80 px-2.5 py-0.5 text-[10px] font-black text-amber-800 dark:text-amber-300">
+                    <span className="rounded-full bg-amber-100 dark:bg-amber-950/80 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
                       Tần suất ra thi: {activeTopic.frequencyScore}%
                     </span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                  <h3 className="text-lg sm:text-xl font-bold text-ink">
                     {activeTopic.topicName}
                   </h3>
                 </div>
@@ -139,7 +143,7 @@ export function ForecastBankViewer() {
                       accent: 'UK',
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-indigo-600 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-ink hover:text-indigo-600 transition-colors cursor-pointer"
                 >
                   <Volume2 size={15} />
                   <span>Nghe bài mẫu</span>
@@ -147,7 +151,7 @@ export function ForecastBankViewer() {
               </div>
 
               {/* Prompt box */}
-              <div className="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 p-4 text-xs font-medium text-slate-800 dark:text-slate-200 leading-relaxed font-serif space-y-2">
+              <div className="rounded-2xl border border-line bg-rose-50/40 dark:bg-rose-950/20 p-4 text-xs font-medium text-ink leading-relaxed font-serif space-y-2">
                 <div>
                   <b>Đề bài thực chiến:</b> {activeTopic.prompt}
                 </div>
@@ -170,7 +174,7 @@ export function ForecastBankViewer() {
                       className={cx(
                         'rounded-xl px-3.5 py-1 text-xs font-bold transition-all cursor-pointer',
                         activeBandView === 'band8'
-                          ? 'bg-rose-600 text-white shadow-xs'
+                          ? 'bg-rose-600 text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                           : 'border border-line bg-card text-muted'
                       )}
                     >
@@ -182,7 +186,7 @@ export function ForecastBankViewer() {
                       className={cx(
                         'rounded-xl px-3.5 py-1 text-xs font-bold transition-all cursor-pointer',
                         activeBandView === 'band7'
-                          ? 'bg-rose-600 text-white shadow-xs'
+                          ? 'bg-rose-600 text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                           : 'border border-line bg-card text-muted'
                       )}
                     >
@@ -191,7 +195,7 @@ export function ForecastBankViewer() {
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl border border-line bg-slate-50/60 dark:bg-slate-800/30 text-sm leading-relaxed text-slate-800 dark:text-slate-200 font-serif italic text-justify">
+                <div className="p-4 rounded-2xl border border-line bg-slate-50/60 dark:bg-slate-800/30 text-sm leading-relaxed text-ink font-serif italic text-justify">
                   "{activeBandView === 'band8' ? activeTopic.band8Model : activeTopic.band7Model}"
                 </div>
 
@@ -209,7 +213,7 @@ export function ForecastBankViewer() {
                   {activeTopic.highlightedCollocations.map((colloc, i) => (
                     <div
                       key={i}
-                      className="rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50/60 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-semibold text-rose-950 dark:text-rose-200"
+                      className="rounded-xl border border-line bg-rose-50/60 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-semibold text-rose-950 dark:text-rose-200"
                     >
                       <b>{colloc.term}</b>:{' '}
                       <span className="text-[11px] text-rose-700 dark:text-rose-400">
@@ -221,7 +225,7 @@ export function ForecastBankViewer() {
               </div>
 
               {/* Examiner Tips */}
-              <div className="rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-4 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+              <div className="rounded-2xl border border-line bg-amber-50 dark:bg-amber-950/40 p-4 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
                 <Lightbulb size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                 <div className="space-y-0.5">
                   <div className="font-bold">Lời khuyên chiến thuật phòng thi:</div>
