@@ -8,6 +8,7 @@ import { pomodoroLog } from '../services/pomodoro'
 import { loadSettings } from '../services/storage/settings'
 import { computeBadges } from '../services/badges'
 import RecentActivity from '../components/dashboard/RecentActivity'
+import WeaknessCards from '../components/dashboard/WeaknessCards'
 import ExamHistory from '../components/quiz/ExamHistory'
 import { Card, PageHeader, ProgressBar, Stat } from '../components/ui'
 import { cx, dayKey, pct } from '../utils'
@@ -187,6 +188,9 @@ export default function StatsPage() {
         ))}
       </Card>
       <p className="mt-2 text-xs text-muted">“Hôm nay” gồm cả thẻ đã quá hạn. Dự báo chỉ tính các thẻ bạn đã học, chưa gồm thẻ mới.</p>
+
+      <h2 className="mb-3 mt-8 text-lg font-semibold">Điểm yếu của bạn</h2>
+      <WeaknessCards />
 
       <h2 className="mb-3 mt-8 text-lg font-semibold">Lịch sử thi thử</h2>
       <ExamHistory limit={12} />

@@ -125,6 +125,23 @@ export default function SettingsPage() {
             />
           </label>
 
+          <div className="space-y-2 p-4 text-sm">
+            <label className="flex flex-wrap items-center justify-between gap-2 font-medium">
+              <span>Thuật toán lên lịch ôn tập</span>
+              <select
+                value={settings.scheduler ?? 'leitner'}
+                onChange={(e) => update({ scheduler: e.target.value as 'leitner' | 'fsrs' })}
+                className="cursor-pointer rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink outline-none focus:border-indigo-500"
+              >
+                <option value="leitner">Leitner 5 hộp (mặc định)</option>
+                <option value="fsrs">FSRS (thử nghiệm)</option>
+              </select>
+            </label>
+            <p className="text-xs leading-relaxed text-muted">
+              FSRS tính ngày ôn lại theo độ khó và độ bền trí nhớ của từng thẻ nên thường cần ít lượt ôn hơn Leitner. Bộ tham số là bộ mặc định của dự án FSRS, được huấn luyện trên dữ liệu của người khác chứ chưa phải của bạn. Đổi thuật toán không xoá tiến độ: thẻ đã học theo Leitner được tính tiếp từ khoảng cách hiện tại, và "đã thuộc" vẫn tính như cũ. Chỉ các lần trả lời sau khi đổi mới dùng thuật toán mới.
+            </p>
+          </div>
+
           <div className="p-4 space-y-3">
             <label className="flex items-center justify-between text-sm font-medium hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors cursor-pointer">
               <span className="flex items-center gap-2">
@@ -163,35 +180,35 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => playSound('correct')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:border-emerald-300 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:border-emerald-300 cursor-pointer"
                     >
                       <Check size={13} /> Đúng
                     </button>
                     <button
                       type="button"
                       onClick={() => playSound('wrong')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:border-rose-300 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-400 hover:border-rose-300 cursor-pointer"
                     >
                       <X size={13} /> Sai
                     </button>
                     <button
                       type="button"
                       onClick={() => playSound('flip')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:border-indigo-300 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-400 hover:border-indigo-300 cursor-pointer"
                     >
                       <RefreshCw size={13} /> Lật thẻ
                     </button>
                     <button
                       type="button"
                       onClick={() => playSound('bell')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:border-amber-300 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:border-amber-300 cursor-pointer"
                     >
                       <Bell size={13} /> Chuông
                     </button>
                     <button
                       type="button"
                       onClick={() => playSound('fanfare')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-purple-600 dark:text-purple-400 hover:border-purple-300 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-semibold text-purple-700 dark:text-purple-400 hover:border-purple-300 cursor-pointer"
                     >
                       <PartyPopper size={13} /> Hoàn thành
                     </button>
@@ -383,7 +400,7 @@ export default function SettingsPage() {
             ) : (
               <>
                 <p className="mt-1 text-xs text-muted">
-                  Chọn 1 file (nên để trong thư mục Google Drive / OneDrive), ứng dụng sẽ tự động ghi đè bản mới nhất sau mỗi thay đổi.
+                  Chọn 1 file (nên để trong thư mục Google Drive / OneDrive), ứng dụng sẽ tự động ghi đè bản mới nhất sau mỗi thay đổi. Dùng chung một file cho nhiều máy cũng được: nếu file có dữ liệu mới hơn từ máy khác, ứng dụng sẽ dừng ghi và hỏi bạn gộp hai bản thay vì ghi đè.
                 </p>
                 <Button className="mt-3" onClick={() => auto(() => enableAutoBackup(exportBackup()), 'Đã kích hoạt sao lưu tự động.')}>
                   Chọn file sao lưu tự động…

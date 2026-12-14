@@ -2,17 +2,20 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CalendarClock, CheckCircle2, Layers, ListChecks, Sparkles, XCircle, PartyPopper, Lightbulb } from 'lucide-react'
 import type { Entry } from '../types'
-import { allEntries, collections, progressKey } from '../data'
-import { buildExamPlan } from '../services/examPlan'
+import { allEntries } from '../data'
+import { useExamRows } from '../components/dashboard/useExamRows'
 import { useProgress } from '../features/learning/ProgressContext'
 import { buildToday, REVIEW_CAP } from '../services/review/today'
-import { dailyActivity } from '../services/stats'
+import { dailyActivity, dueForecast, fmtMinutes } from '../services/stats'
 import { loadSettings } from '../services/storage/settings'
 import { availableKinds, buildQuiz, type Question } from '../services/quiz/generate'
 import FlashcardSession from '../components/flashcards/FlashcardSession'
 import QuizRunner from '../components/quiz/QuizRunner'
 import { Button, Card, PageHeader, ProgressBar } from '../components/ui'
 import { cx, dayKey } from '../utils'
+
+/** Rough time per card or question, used only for the estimate on this page. */
+const SECONDS_PER_ITEM = 25
 
 type Run = { kind: 'cards'; entries: Entry[] } | { kind: 'quiz'; qs: Question[]; n: number }
 
@@ -30,12 +33,9 @@ export default function TodayPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress, goalLeft],
   )
-  const examRows = useMemo(() => {
-    const todayKey = dayKey(new Date())
-    const doneSet = new Set(activity.filter((a) => dayKey(a.ts) === todayKey).map((a) => `${a.collectionId}::${a.itemId}`))
-    return buildExamPlan({ collections, examDates: settings.examDates, progress: (c, i) => progress.get(progressKey(c, i)), doneToday: doneSet }).filter((r) => r.daysLeft >= 0)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [progress, activity])
+  const examRows = useExamRows(settings.examDates).filter((r) => r.daysLeft >= 0)
+  // cards that fall due tomorrow or the day after: a short revision now keeps them from lapsing
+  const soon = useMemo(() => dueForecast(progress.values(), 3), [progress])
   const total = plan.due.length + plan.wrong.length + plan.fresh.length
   const todayEntries = useMemo(() => [...plan.due, ...plan.wrong, ...plan.fresh], [plan])
 
@@ -95,6 +95,8 @@ export default function TodayPage() {
       n: plan.fresh.length,
     },
   ]
+  // every answer is saved at once, so a session left half way continues here: what was rated is no longer in the plan
+  const resuming = doneToday > 0 && total > 0
   const backlog = summary.needReview - plan.due.length - plan.wrong.length
 
   return (
@@ -173,9 +175,28 @@ export default function TodayPage() {
         ))}
       </Card>
 
+      {soon[1] + soon[2] > 0 && (
+        <p className="text-xs text-muted">
+          <CalendarClock size={13} className="mr-1 inline text-amber-500" />
+          Sắp đến hạn: <b className="text-ink">{soon[1]}</b> thẻ vào ngày mai và <b className="text-ink">{soon[2]}</b> thẻ vào ngày kia. Học hôm nay xong sớm thì không bị dồn lại.
+        </p>
+      )}
+
       {backlog > 0 && (
         <p className="text-xs text-muted italic">
           <Lightbulb size={13} className="mr-1 inline text-amber-500" /> Còn {backlog} thẻ cần ôn nữa được giữ lại cho phiên tiếp theo (mỗi phiên giới hạn tối đa {REVIEW_CAP} thẻ ôn để tránh quá tải não bộ).
+        </p>
+      )}
+
+      {resuming && (
+        <p className="rounded-xl bg-indigo-50 px-3.5 py-2.5 text-xs text-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">
+          Bạn đã học <b>{doneToday}</b> câu hôm nay. Thẻ đã chấm không lặp lại: phiên này tiếp tục từ phần còn lại, nên bạn có thể thoát giữa chừng và quay lại bất cứ lúc nào.
+        </p>
+      )}
+
+      {total > 0 && (
+        <p className="text-xs text-muted">
+          Ước tính khoảng <b className="text-ink">{fmtMinutes(Math.max(1, Math.round((total * SECONDS_PER_ITEM) / 60)))}</b> cho {total} mục (giả định {SECONDS_PER_ITEM} giây mỗi mục, chỉ để tham khảo).
         </p>
       )}
 
@@ -188,7 +209,7 @@ export default function TodayPage() {
           onClick={() => setRun({ kind: 'cards', entries: todayEntries })}
         >
           <Layers size={18} />
-          <span>Ôn bằng Thẻ ({total})</span>
+          <span>{resuming ? 'Tiếp tục ôn bằng Thẻ' : 'Ôn bằng Thẻ'} ({total})</span>
         </Button>
 
         <Button
@@ -197,7 +218,7 @@ export default function TodayPage() {
           onClick={startTodayQuiz}
         >
           <ListChecks size={18} />
-          <span>Làm Trắc nghiệm ({total})</span>
+          <span>{resuming ? 'Tiếp tục bằng Trắc nghiệm' : 'Làm Trắc nghiệm'} ({total})</span>
         </Button>
 
         {!total && (
