@@ -10,6 +10,7 @@ export const defaultSettings: Settings = {
   examPresets: {},
   theme: 'light',
   learnUntilKnown: true,
+  scheduler: 'leitner',
   pomodoroWork: 25,
   pomodoroBreak: 5,
 }

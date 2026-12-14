@@ -107,6 +107,9 @@ export interface ProgressRecord {
   nextReview?: string // ISO
   level: number // Leitner box 0..5 (0 = never studied)
   lastResult?: 'correct' | 'incorrect'
+  /** FSRS memory state, set only once the learner switches the scheduler to FSRS (see services/review/fsrs.ts) */
+  stability?: number
+  difficulty?: number
 }
 
 /** Self-rated confidence on a flashcard. `again` = forgot; the rest count as remembered. */
@@ -144,6 +147,8 @@ export interface ExamRecord {
   limitSec?: number
 }
 
+export type Scheduler = 'leitner' | 'fsrs'
+
 export interface Settings {
   shuffleFlashcards: boolean
   quizCount: number
@@ -159,6 +164,8 @@ export interface Settings {
   accent?: Accent
   /** flashcards: a card answered wrong comes back later in the same session until it is answered right */
   learnUntilKnown: boolean
+  /** how the next review date is chosen: fixed Leitner boxes (default) or FSRS */
+  scheduler?: Scheduler
   /** Pomodoro lengths in minutes */
   pomodoroWork: number
   pomodoroBreak: number

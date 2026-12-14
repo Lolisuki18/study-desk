@@ -26,3 +26,17 @@ export function backupNotice(opts: {
   if (age !== null && age < STALE_DAYS) return null
   return { kind: 'stale', age }
 }
+
+/** Slack for the clock difference between devices and for the moment between exporting and saving. */
+const CLOCK_SLACK_MS = 60_000
+
+/**
+ * Is the backup file newer than anything this device wrote? Then writing to it would erase the other device's
+ * work. With no known last backup, any file that exists counts as newer (it came from somewhere else).
+ */
+export function remoteIsNewer(remoteExportedAt: string, lastAt?: string): boolean {
+  const remote = Date.parse(remoteExportedAt)
+  if (!Number.isFinite(remote)) return false
+  if (!lastAt) return true
+  return remote > Date.parse(lastAt) + CLOCK_SLACK_MS
+}
