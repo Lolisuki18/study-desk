@@ -60,7 +60,6 @@ const ROUTES = [
   '/collections',
   `/collections/${FIXTURE_CH1}`,
   '/import',
-  '/timeline',
   '/survival',
   `/drill?subject=${encodeURIComponent(FIXTURE_SUBJECT)}&chapter=${encodeURIComponent('Chương 1')}`,
   '/drill',

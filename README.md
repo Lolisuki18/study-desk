@@ -12,7 +12,7 @@ Công nghệ: React 18, TypeScript, Tailwind CSS v4, Vite, Vitest. Tiến độ 
 - **Trắc nghiệm** (kể cả câu chọn nhiều đáp án), điền chỗ trống, ghép cặp, đúng/sai, tự sinh từ nội dung bộ.
 - **Thi thử theo môn** (`/exam`): trộn các chương theo tỷ lệ, kèm ước lượng mức sẵn sàng thi.
 - **Luyện chương yếu** (`/drill`) từ thẻ "Mức sẵn sàng thi" ở Tổng quan.
-- **Sinh tồn** (`/survival`) và **Dòng thời gian** (`/timeline`) cho môn lịch sử.
+- **Sinh tồn** (`/survival`) cho môn lịch sử.
 - Đánh dấu (highlight) trong câu hỏi, ghi chú cá nhân, chế độ tập trung (phím `Z`), Pomodoro.
 
 **Ôn tập**
@@ -87,7 +87,7 @@ Chuyển đổi hàng loạt thì viết script trong `scripts/` thay vì gõ ta
 src/data/            nạp bộ + collections/<môn>/*.json
 src/pages/           các trang (route)
 src/components/      layout, flashcards, quiz, dashboard, ui
-src/services/        storage, review (SRS), quiz, thống kê, twins, drill, survival, timeline...
+src/services/        storage, review (SRS), quiz, thống kê, twins, drill, survival...
 src/features/learning/   kho tiến độ (ProgressContext)
 docs/                tài liệu nguồn, báo cáo đối chiếu, bản sửa lỗi cho ngân hàng câu hỏi
 scripts/             script nạp dữ liệu, tạo icon, mẫu service worker

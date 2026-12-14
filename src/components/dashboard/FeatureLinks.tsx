@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
-import { CalendarRange, Flame, Languages } from 'lucide-react'
+import { Flame, Languages } from 'lucide-react'
 import { cx } from '../../utils'
 
 const LINKS = [
   { to: '/english', icon: Languages, label: 'IELTS & Tiếng Anh', hint: 'Dictation, collocations', tone: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400' },
   { to: '/survival', icon: Flame, label: 'Sinh tồn 3 mạng', hint: '15 giây/câu', tone: 'text-orange-600 bg-orange-50 dark:bg-orange-950/40 dark:text-orange-400' },
-  { to: '/timeline', icon: CalendarRange, label: 'Trục thời gian', hint: 'Xếp sự kiện theo năm', tone: 'text-sky-600 bg-sky-50 dark:bg-sky-950/40 dark:text-sky-400' },
 ]
 
 /** Compact shortcuts to the extra practice modes (one row, no marketing copy). */

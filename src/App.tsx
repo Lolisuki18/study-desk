@@ -17,7 +17,6 @@ const SearchPage = lazy(() => import('./pages/SearchPage'))
 const StatsPage = lazy(() => import('./pages/StatsPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const ImportPage = lazy(() => import('./pages/ImportPage'))
-const TimelinePage = lazy(() => import('./pages/TimelinePage'))
 const SurvivalPage = lazy(() => import('./pages/SurvivalPage'))
 const DrillPage = lazy(() => import('./pages/DrillPage'))
 const FeedbackPage = lazy(() => import('./pages/FeedbackPage'))
@@ -32,7 +31,6 @@ export default function App() {
         <Route path="collections/:id" element={<CollectionDetail />} />
         <Route path="english" element={<EnglishPage />} />
         <Route path="import" element={<ImportPage />} />
-        <Route path="timeline" element={<TimelinePage />} />
         <Route path="survival" element={<SurvivalPage />} />
         <Route path="drill" element={<DrillPage />} />
         <Route path="feedback" element={<FeedbackPage />} />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Collection, Entry, Item } from '../types'
-import { buildSurvivalPool, isSurvivalCorrect, pointsFor } from './survival'
+import { buildSurvivalPool, isSurvivalCorrect, pointsFor, vocabularyAsChoice } from './survival'
 
 const mc = (id: string, question: string, answer = 'A'): Item => ({
   id,
@@ -41,5 +41,29 @@ describe('survival rules', () => {
   it('ignores questions that are not multiple choice', () => {
     const c = col('t', [mc('1', 'Q1'), { id: 'tf', type: 'true-false', content: { statement: 'S', answer: true } }])
     expect(buildSurvivalPool(entries(c))).toHaveLength(1)
+  })
+
+  it('turns vocabulary into 4-option questions whose right option is the word meaning', () => {
+    const words = ['a', 'b', 'c', 'd', 'e'].map((w) => ({ id: 'w-' + w, type: 'vocabulary' as const, content: { term: 'term-' + w, meaning: 'nghĩa ' + w } }))
+    const deck = { id: 'v', title: 'V', subject: 'S', contentType: 'vocabulary' as const, description: 'd', items: words }
+    const out = vocabularyAsChoice(words.map((item) => ({ collection: deck, item })))
+    expect(out).toHaveLength(5)
+    for (const e of out) {
+      if (e.item.type !== 'multiple-choice') throw new Error('mc expected')
+      const { options, answer, question } = e.item.content
+      expect(options).toHaveLength(4)
+      expect(new Set(options.map((o) => o.text)).size).toBe(4)
+      const word = e.item.id.replace('w-', '')
+      expect(options.find((o) => o.key === answer)!.text).toBe('nghĩa ' + word)
+      expect(question).toContain('term-' + word)
+    }
+    // reaches the pool through buildSurvivalPool
+    expect(buildSurvivalPool(words.map((item) => ({ collection: deck, item })))).toHaveLength(5)
+  })
+
+  it('skips a vocabulary deck with fewer than 4 different meanings', () => {
+    const words = ['a', 'b', 'c'].map((w) => ({ id: 'w-' + w, type: 'vocabulary' as const, content: { term: w, meaning: 'm ' + w } }))
+    const deck = { id: 'v', title: 'V', subject: 'S', contentType: 'vocabulary' as const, description: 'd', items: words }
+    expect(vocabularyAsChoice(words.map((item) => ({ collection: deck, item })))).toHaveLength(0)
   })
 })

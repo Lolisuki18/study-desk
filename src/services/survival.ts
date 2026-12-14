@@ -1,4 +1,4 @@
-import type { Entry } from '../types'
+import type { Entry, Item } from '../types'
 import { sameKeys } from '../utils/answers'
 
 /** Survival mode rules, kept out of the page so they can be tested. */
@@ -40,6 +40,40 @@ export function pointsFor(timeLeft: number, comboBefore: number): { base: number
   return { base, bonus, total: base + bonus }
 }
 
+/**
+ * Vocabulary has no options of its own, so a word becomes a 4-option question (meaning of the word, with meanings of
+ * other words of the same deck as wrong options). The item keeps its id, so the answer still counts for that word.
+ * A deck needs at least 4 different meanings, otherwise its words are skipped.
+ */
+export function vocabularyAsChoice(entries: Entry[], rnd: () => number = Math.random): Entry[] {
+  const out: Entry[] = []
+  const byDeck = new Map<string, Entry[]>()
+  for (const e of entries) if (e.item.type === 'vocabulary') byDeck.set(e.collection.id, [...(byDeck.get(e.collection.id) ?? []), e])
+  for (const deck of byDeck.values()) {
+    const meanings = [...new Set(deck.map((e) => (e.item.type === 'vocabulary' ? e.item.content.meaning.trim() : '')).filter(Boolean))]
+    if (meanings.length < 4) continue
+    for (const e of deck) {
+      if (e.item.type !== 'vocabulary') continue
+      const right = e.item.content.meaning.trim()
+      if (!right) continue
+      const wrong = meanings.filter((m) => m !== right).sort(() => rnd() - 0.5).slice(0, 3)
+      const texts = [right, ...wrong].sort(() => rnd() - 0.5)
+      const keys = ['A', 'B', 'C', 'D']
+      const item: Item = {
+        id: e.item.id,
+        type: 'multiple-choice',
+        content: {
+          question: 'Nghĩa của "' + e.item.content.term + '" là gì?',
+          options: texts.map((text, i) => ({ key: keys[i], text })),
+          answer: keys[texts.indexOf(right)],
+        },
+      }
+      out.push({ collection: e.collection, item })
+    }
+  }
+  return out
+}
+
 const questionKey = (e: Entry) => (e.item.type === 'multiple-choice' ? e.item.content.question.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() : '')
 
 /**
@@ -47,7 +81,7 @@ const questionKey = (e: Entry) => (e.item.type === 'multiple-choice' ? e.item.co
  * standalone decks are copies of other decks by design, so those only add questions nobody else has.
  */
 export function buildSurvivalPool(entries: Entry[]): Entry[] {
-  const mcs = entries.filter((e) => e.item.type === 'multiple-choice')
+  const mcs = [...entries.filter((e) => e.item.type === 'multiple-choice'), ...vocabularyAsChoice(entries)]
   const seen = new Set<string>()
   const out: Entry[] = []
   for (const standalonePass of [false, true]) {
