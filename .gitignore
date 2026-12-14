@@ -22,3 +22,6 @@ lerna-debug.log*
 # Operating-system files
 .DS_Store
 Thumbs.db
+
+# Bộ thẻ đã gỡ khỏi app (lưu cục bộ, không đưa lên git)
+/collections-archive/
