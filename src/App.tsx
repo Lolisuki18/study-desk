@@ -12,6 +12,7 @@ const ReviewPage = lazy(() => import('./pages/ReviewPage'))
 const TodayPage = lazy(() => import('./pages/TodayPage'))
 const ExamPage = lazy(() => import('./pages/ExamPage'))
 const MistakesPage = lazy(() => import('./pages/MistakesPage'))
+const ConfusingPage = lazy(() => import('./pages/ConfusingPage'))
 const SearchPage = lazy(() => import('./pages/SearchPage'))
 const StatsPage = lazy(() => import('./pages/StatsPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="today" element={<TodayPage />} />
         <Route path="exam" element={<ExamPage />} />
         <Route path="mistakes" element={<MistakesPage />} />
+        <Route path="confusing" element={<ConfusingPage />} />
         <Route path="search" element={<SearchPage />} />
         <Route path="statistics" element={<StatsPage />} />
         <Route path="settings" element={<SettingsPage />} />

@@ -104,6 +104,17 @@ and call `cleanup` in `afterEach` (no vitest globals, so Testing Library does no
 `npm run dev` · `npm test` · `npm run build` · `npm run preview` (serve the built app, with offline support) · `npm run import:cnxhkh` / `npm run import:history` (regenerate the Lịch sử Đảng collections from `docs/`;
 NOTE: it overwrites those two JSON files).
 
+## Study aids added in the UX round
+- Exam-date quotas: `services/examPlan.ts` (`buildExamPlan`, `suggestDailyGoal`), hook `components/dashboard/useExamRows.ts`; `/today` shows them and the cards falling due in 2 days.
+- Readiness trend: `services/readinessHistory.ts` keeps one score per subject per day in localStorage (`psh.readiness.history`); the arrow compares with ~a week ago and is hidden until a point at least 3 days old exists.
+- Confusable pairs (`/confusing`, `services/confusables.ts`): wording-only comparison (thresholds were tuned on the real banks: 0.3 / 3 shared words / 4 words); it never says which answer is right.
+- Weakness by question type and time of day: `services/weakness.ts` (shown on `/statistics`; needs 10 answers per bucket).
+- Custom mock exam settings per subject are remembered (`services/quiz/examCustom.ts`, `psh.exam.custom`).
+- Multi-device backup through one file in OneDrive / Google Drive: `autoBackup.ts` refuses to overwrite a file that another device saved later (`remoteIsNewer`) and asks to merge (`backupMerge.ts`, nothing is deleted, newer record wins) or keep this device.
+- Scheduler: Settings `scheduler` = `leitner` (default) or `fsrs` (`services/review/fsrs.ts`, FSRS-5 default weights, not fitted to the learner). The Leitner box still moves under both, so "mastered" is unchanged; FSRS only changes `nextReview` and adds `stability` / `difficulty` to a record. The "Leitner box" wording on screen is then only approximate.
+- Modal keeps focus inside and gives it back; lazy pages show `PageSkeleton` (keep its hidden "Đang tải trang…" text, the smoke test waits for it to go away).
+- Contrast was measured in a real browser (canvas colour conversion, WCAG AA); keep small grey text at `text-slate-500` (light) / `text-slate-400` (dark) or darker.
+
 ## Safety nets, sharing and storage (added later)
 - `npm run lint` (eslint, `react-hooks/rules-of-hooks` is an error). `src/smoke.test.tsx` renders every route in jsdom; add a route there when you add a page.
   `ErrorBoundary` (Layout, keyed by pathname, and an outer fatal one in `main.tsx`) shows a recovery screen instead of a blank page.
