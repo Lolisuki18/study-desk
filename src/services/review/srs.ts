@@ -1,4 +1,5 @@
-import type { Grade, ProgressRecord } from '../../types'
+import type { Grade, ProgressRecord, Scheduler } from '../../types'
+import { firstReview, nextInterval, review as fsrsReview, type MemoryState, type Rating } from './fsrs'
 
 /** Leitner boxes. Index = box level, value = days until next review after reaching that box. */
 export const INTERVAL_DAYS = [0, 1, 3, 7, 14, 30]
@@ -21,6 +22,24 @@ export function emptyProgress(collectionId: string, itemId: string): ProgressRec
   }
 }
 
+const RATING: Record<Grade, Rating> = { again: 1, hard: 2, good: 3, easy: 4 }
+
+/**
+ * FSRS state after this review. A card with no FSRS state yet (never studied, or studied under Leitner before the
+ * switch) starts from its first review; a Leitner card is bootstrapped from its box interval so it is not reset.
+ */
+function fsrsNext(p: ProgressRecord, rating: Rating, now: Date): MemoryState {
+  if (p.stability && p.difficulty) {
+    const elapsed = p.lastStudied ? (now.getTime() - new Date(p.lastStudied).getTime()) / DAY : 0
+    return fsrsReview({ stability: p.stability, difficulty: p.difficulty }, elapsed, rating)
+  }
+  if (p.level > 0 && p.lastStudied) {
+    const elapsed = (now.getTime() - new Date(p.lastStudied).getTime()) / DAY
+    return fsrsReview({ stability: Math.max(1, INTERVAL_DAYS[p.level]), difficulty: 5 }, elapsed, rating)
+  }
+  return firstReview(rating)
+}
+
 /**
  * Apply a right / wrong outcome using Leitner rules. Pure function.
  * An optional self-rated `grade` refines a remembered card: `hard` stays in its box and comes back after
@@ -30,16 +49,24 @@ export function emptyProgress(collectionId: string, itemId: string): ProgressRec
 export function applyResult(
   p: ProgressRecord,
   correct: boolean,
-  opts: { now?: Date; clearReview?: boolean; grade?: Grade } = {},
+  opts: { now?: Date; clearReview?: boolean; grade?: Grade; scheduler?: Scheduler } = {},
 ): ProgressRecord {
   const now = opts.now ?? new Date()
   const grade: Grade = opts.grade ?? (correct ? 'good' : 'again')
   if (grade !== 'again') {
     const step = grade === 'easy' ? 2 : grade === 'hard' ? 0 : 1
     const level = Math.min(MAX_LEVEL, Math.max(1, p.level + step))
-    const days = grade === 'hard' ? Math.max(1, Math.floor(INTERVAL_DAYS[level] / 2)) : INTERVAL_DAYS[level]
+    let days = grade === 'hard' ? Math.max(1, Math.floor(INTERVAL_DAYS[level] / 2)) : INTERVAL_DAYS[level]
+    let memory: Partial<MemoryState> = {}
+    if (opts.scheduler === 'fsrs') {
+      // the box (level) still moves as before, so "mastered" means the same under both schedulers; only the date changes
+      const next = fsrsNext(p, RATING[grade], now)
+      days = nextInterval(next.stability)
+      memory = next
+    }
     return {
       ...p,
+      ...memory,
       status: 'known',
       level,
       correct: p.correct + 1,
@@ -57,6 +84,7 @@ export function applyResult(
     lastResult: 'incorrect',
     lastStudied: now.toISOString(),
     nextReview: now.toISOString(), // due right away
+    ...(opts.scheduler === 'fsrs' ? fsrsNext(p, 1, now) : {}),
   }
 }
 
