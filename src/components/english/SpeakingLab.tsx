@@ -335,7 +335,7 @@ export function SpeakingLab() {
                     type="button"
                     onClick={resetCueCard}
                     className="p-2.5 rounded-xl border border-line hover:bg-slate-100 dark:hover:bg-slate-800 text-muted transition-colors cursor-pointer"
-                    title="Đặt lại phiên thi"
+                    title="Đặt lại phiên thi" aria-label="Đặt lại phiên thi"
                   >
                     <RotateCcw size={16} />
                   </button>

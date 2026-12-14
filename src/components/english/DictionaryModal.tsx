@@ -77,7 +77,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
             type="button"
             onClick={onClose}
             className="p-2 rounded-xl text-slate-400 hover:text-ink hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-            title="Đóng (Esc)"
+            title="Đóng (Esc)" aria-label="Đóng (Esc)"
           >
             <X size={18} />
           </button>

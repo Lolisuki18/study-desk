@@ -403,7 +403,7 @@ export function ReadingLab() {
                     type="button"
                     onClick={startSpeedReading}
                     className="p-2.5 rounded-xl border border-line hover:bg-slate-100 dark:hover:bg-slate-800 text-muted transition-colors cursor-pointer"
-                    title="Đọc lại"
+                    title="Đọc lại" aria-label="Đọc lại"
                   >
                     <RotateCcw size={16} />
                   </button>
