@@ -9,7 +9,7 @@ export function Card({ className, children, ...p }: HTMLAttributes<HTMLDivElemen
     <div
       {...p}
       className={cx(
-        'rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-card shadow-[0_1px_3px_rgba(15,23,42,0.03),0_1px_2px_rgba(15,23,42,0.02)] dark:shadow-none transition-all',
+        'rounded-2xl border border-line bg-card shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none',
         className,
       )}
     >
@@ -46,9 +46,9 @@ export function Button({
 
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
-    <div className={cx('h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800', className)}>
+    <div className={cx('h-2 w-full overflow-hidden rounded-full bg-surface-hover', className)}>
       <div
-        className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300"
+        className="h-full rounded-full bg-primary transition-all duration-300"
         style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
       />
     </div>
@@ -90,28 +90,19 @@ export function Stat({
       : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60'
 
   return (
-    <Card className="p-4 sm:p-5 hover:shadow-md transition-all duration-200 relative overflow-hidden group hover:-translate-y-0.5">
-      {/* Top subtle accent bar */}
-      <div
-        className={cx(
-          'absolute top-0 left-0 right-0 h-1 transition-opacity opacity-70 group-hover:opacity-100',
-          tone === 'ok' && 'bg-emerald-500',
-          tone === 'err' && 'bg-rose-500',
-          tone === 'primary' && 'bg-indigo-500',
-          !tone && 'bg-slate-300 dark:bg-slate-700',
-        )}
-      />
+    <Card className="relative overflow-hidden p-4 sm:p-5">
       <div className="flex items-center justify-between">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-muted">{label}</div>
+        <div className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</div>
         {icon && (
-          <div className={cx('flex h-8 w-8 items-center justify-center rounded-xl transition-transform group-hover:scale-110 duration-200', iconBg)}>
+          <div className={cx('flex h-8 w-8 items-center justify-center rounded-xl', iconBg)}>
             {icon}
           </div>
         )}
       </div>
       <div
         className={cx(
-          'mt-2.5 text-2xl sm:text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-slate-100',
+          'mt-2.5 text-2xl sm:text-3xl font-bold tracking-tight tabular-nums',
+          !tone && 'text-ink',
           tone === 'ok' && 'text-emerald-600 dark:text-emerald-400',
           tone === 'err' && 'text-rose-600 dark:text-rose-400',
           tone === 'primary' && 'text-indigo-600 dark:text-indigo-400',

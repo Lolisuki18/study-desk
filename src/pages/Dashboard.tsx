@@ -5,7 +5,6 @@ import { useProgress } from '../features/learning/ProgressContext'
 import { CollectionsBySubject } from '../components/dashboard/CollectionCard'
 import RecentActivity from '../components/dashboard/RecentActivity'
 import ExamPlan from '../components/dashboard/ExamPlan'
-import DailyGoal from '../components/dashboard/DailyGoal'
 import BackupNotice from '../components/dashboard/BackupNotice'
 import FeatureLinks from '../components/dashboard/FeatureLinks'
 import Readiness from '../components/dashboard/Readiness'
@@ -57,7 +56,6 @@ export default function Dashboard() {
       </div>
 
       {/* 3. Today: goal, then exam readiness and the plan towards the exam dates */}
-      <DailyGoal />
       <ExamPlan />
       <Readiness />
 
