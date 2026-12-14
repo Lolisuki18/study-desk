@@ -64,7 +64,7 @@ export default function QuizSetup({
   const Seg = <T extends string>({ v, cur, set, children }: { v: T; cur: T; set: (v: T) => void; children: string }) => (
     <button
       onClick={() => set(v)}
-      className={cx('rounded-lg border px-3 py-1.5 text-sm', cur === v ? 'border-ink bg-ink text-white' : 'border-line bg-card hover:bg-bg')}
+      className={cx('rounded-lg border px-3 py-1.5 text-sm', cur === v ? 'border-primary bg-primary text-white dark:text-indigo-950' : 'border-line bg-card hover:bg-surface-low')}
     >
       {children}
     </button>
@@ -107,7 +107,7 @@ export default function QuizSetup({
             <button
               key={k}
               onClick={() => toggle(k)}
-              className={cx('rounded-lg border px-3 py-1.5 text-sm', active.includes(k) ? 'border-ink bg-bg font-medium' : 'border-line text-muted')}
+              className={cx('rounded-lg border px-3 py-1.5 text-sm', active.includes(k) ? 'border-primary bg-primary/10 font-medium text-primary' : 'border-line text-muted hover:bg-surface-low')}
             >
               {KIND_LABEL[k]}
             </button>

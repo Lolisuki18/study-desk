@@ -77,7 +77,7 @@ export default function QuizResults({ questions, answers, result, score, elapsed
 
         {isExam ? (
           <>
-            <div className={cx('mt-2 text-6xl sm:text-7xl font-black tracking-tight', score10 >= 5 ? 'text-ok' : 'text-err')}>
+            <div className={cx('mt-2 text-6xl sm:text-7xl font-bold tracking-tight tabular-nums', score10 >= 5 ? 'text-ok' : 'text-err')}>
               {score10.toString()}
               <span className="text-2xl font-bold text-muted"> / 10</span>
             </div>
@@ -88,7 +88,7 @@ export default function QuizResults({ questions, answers, result, score, elapsed
           </>
         ) : (
           <>
-            <div className="mt-2 text-5xl sm:text-6xl font-black">
+            <div className="mt-2 text-5xl sm:text-6xl font-bold tabular-nums">
               {score}
               <span className="text-2xl font-bold text-muted"> / {questions.length}</span>
             </div>
@@ -102,7 +102,7 @@ export default function QuizResults({ questions, answers, result, score, elapsed
         {elapsed > 0 && (
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 pt-2 border-t border-line/60 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-1 font-semibold text-ink shadow-2xs">
-              <Clock size={13} className="text-indigo-500" />
+              <Clock size={13} className="text-primary" />
               <span>Nhịp độ: <b>{avgSec}s</b> / câu</span>
             </span>
             {slowQuestions.length > 0 && (
@@ -224,7 +224,7 @@ export default function QuizResults({ questions, answers, result, score, elapsed
                     </div>
                   )}
                   {x.explanation && (
-                    <div className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-line">
+                    <div className="mt-2 text-xs leading-relaxed text-ink bg-surface-low p-2.5 rounded-xl border border-line">
                       <b className="text-ink">Giải thích:</b> {x.explanation}
                     </div>
                   )}

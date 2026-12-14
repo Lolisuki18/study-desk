@@ -316,7 +316,7 @@ export default function QuizRunner({
             className={cx(
               'inline-flex h-10 px-2.5 items-center gap-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer sm:h-8',
               showScratchpad
-                ? 'border-indigo-500 bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300'
+                ? 'border-primary bg-primary/10 text-primary'
                 : 'border-line text-muted hover:text-ink',
             )}
             title="Bảng nháp nhanh"
@@ -330,7 +330,7 @@ export default function QuizRunner({
             <div
               className={cx(
                 'inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 font-mono text-xs font-bold',
-                remaining <= 60 ? 'border-rose-400 bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400' : 'border-line bg-slate-50 dark:bg-slate-800 text-ink',
+                remaining <= 60 ? 'border-rose-400 bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400' : 'border-line bg-surface-low text-ink',
               )}
               title="Thời gian còn lại"
             >
@@ -341,7 +341,7 @@ export default function QuizRunner({
           {/* Focus / Zen mode toggle */}
           <button
             onClick={toggleZen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink transition-colors cursor-pointer sm:h-8 sm:w-8"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted hover:bg-surface-hover hover:text-ink transition-colors cursor-pointer sm:h-8 sm:w-8"
             title={zenMode ? 'Thoát toàn màn hình' : 'Chế độ tập trung (Zen Mode)'}
           >
             {zenMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
@@ -359,7 +359,7 @@ export default function QuizRunner({
               <span className="font-bold text-ink">Bấm vào câu hỏi để chuyển nhanh:</span>
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
-                  <span className="inline-block h-2 w-2 rounded-full bg-slate-900 dark:bg-slate-100" /> Đã làm
+                  <span className="inline-block h-2 w-2 rounded-full bg-primary" /> Đã làm
                 </span>
                 <span className="flex items-center gap-1">
                   <span className="inline-block h-2 w-2 rounded-full border border-line" /> Chưa làm
@@ -386,13 +386,13 @@ export default function QuizRunner({
                     }}
                     className={cx(
                       'relative flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold transition-all cursor-pointer',
-                      isCurrent && 'ring-2 ring-indigo-600 dark:ring-indigo-400 ring-offset-2 dark:ring-offset-slate-900',
+                      isCurrent && 'ring-2 ring-primary ring-offset-2 ring-offset-card',
                       isCheck
                         ? isOk
                           ? 'border border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
                           : 'border border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
                         : isAns
-                        ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                        ? 'bg-primary text-white dark:text-indigo-950'
                         : 'border border-line bg-slate-50 dark:bg-slate-800 text-muted hover:border-slate-400 hover:text-ink',
                     )}
                   >
@@ -408,9 +408,9 @@ export default function QuizRunner({
         )}
 
         {/* Main Question Card */}
-        <Card className="p-4 shadow-sm sm:p-8">
+        <Card className="p-4 sm:p-8">
           <div className="mb-4 flex items-center justify-between">
-            <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-bold uppercase tracking-wider text-muted">
+            <span className="rounded-full bg-surface-hover px-3 py-1 text-xs font-semibold uppercase tracking-wider text-muted">
               {KIND_LABEL[q.kind]}
             </span>
             <div className="flex items-center gap-1.5">
@@ -424,7 +424,7 @@ export default function QuizRunner({
                   'inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition-colors cursor-pointer sm:h-auto sm:min-w-0 sm:py-1',
                   isStarred(q.collectionId, q.itemId)
                     ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900 font-bold'
-                    : 'text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink',
+                    : 'text-muted hover:bg-surface-hover hover:text-ink',
                 )}
                 title="Gắn sao câu hỏi trọng tâm (Ôn tủ)"
               >
@@ -438,7 +438,7 @@ export default function QuizRunner({
                   'inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition-colors cursor-pointer sm:h-auto sm:min-w-0 sm:py-1',
                   flagged[q.id]
                     ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900'
-                    : 'text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink',
+                    : 'text-muted hover:bg-surface-hover hover:text-ink',
                 )}
                 title="Cắm cờ câu hỏi để xem lại sau (phím F)"
               >
@@ -453,7 +453,7 @@ export default function QuizRunner({
             text={q.prompt}
             itemKey={`${q.collectionId}::${q.itemId}`}
             field="q"
-            className="mb-6 text-lg sm:text-xl font-bold leading-relaxed text-ink"
+            className="mb-6 text-lg sm:text-[22px] font-semibold leading-snug text-ink"
             as="p"
           />
 
@@ -470,11 +470,11 @@ export default function QuizRunner({
           />
 
           {locked && (
-            <div className={cx('mt-6 rounded-2xl p-4 sm:p-5 text-sm', ok ? 'bg-emerald-50 dark:bg-emerald-950/40' : 'bg-rose-50 dark:bg-rose-950/40')}>
-              <div className={cx('font-bold text-base', ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300')}>
+            <div className={cx('mt-6 rounded-xl border p-4 sm:p-5 text-sm', ok ? 'border-emerald-600/40 bg-emerald-100/50 dark:bg-emerald-900/25' : 'border-red-600/40 bg-red-100/50 dark:bg-red-900/25')}>
+              <div className={cx('font-bold text-base', ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300')}>
                 {ok ? 'Chính xác!' : 'Chưa đúng'}
               </div>
-              {!ok && <div className="mt-2 whitespace-pre-line text-slate-800 dark:text-slate-100 font-semibold">Đáp án đúng: {correctText(q)}</div>}
+              {!ok && <div className="mt-2 whitespace-pre-line text-ink font-semibold">Đáp án đúng: {correctText(q)}</div>}
               {(q.explanation || !q.enrichment) && (
                 <div className={cx('mt-2 text-xs sm:text-sm leading-relaxed', !q.explanation && 'italic text-muted')}>
                   {q.explanation ? (
@@ -491,7 +491,7 @@ export default function QuizRunner({
               )}
               {q.enrichment && <div className="mt-2 text-xs text-muted">Bổ sung: {q.enrichment}</div>}
               {!ok && (q.kind === 'short' || q.kind === 'fill') && (
-                <button className="mt-2 text-xs underline cursor-pointer text-indigo-600" onClick={() => setOverride((o) => ({ ...o, [q.id]: true }))}>
+                <button className="mt-2 text-xs underline cursor-pointer text-primary" onClick={() => setOverride((o) => ({ ...o, [q.id]: true }))}>
                   Tôi trả lời đúng (cách diễn đạt khác)
                 </button>
               )}
