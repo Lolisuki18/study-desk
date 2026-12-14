@@ -17,14 +17,14 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
                 key={tmpl.id}
                 onClick={() => setSelectedTemplate(tmpl)}
                 className={cx(
-                  'rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5',
+                  'rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5',
                   isSelected
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'border border-line bg-card text-muted hover:border-slate-300 dark:hover:border-slate-700 hover:text-ink',
+                    ? 'bg-primary text-white dark:text-indigo-950'
+                    : 'border border-line bg-card text-muted hover:border-primary/50 hover:text-ink',
                 )}
               >
                 <span>{tmpl.name}</span>
-                <span className={cx('text-[10px] px-1.5 rounded-full font-normal', isSelected ? 'bg-indigo-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-muted')}>
+                <span className={cx('text-[10px] px-1.5 rounded-full font-normal', isSelected ? 'bg-white/20 text-current' : 'bg-surface-hover text-muted')}>
                   {tmpl.badge}
                 </span>
               </button>
@@ -36,8 +36,8 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
         <Card className="p-6 space-y-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-line">
             <div>
-              <h3 className="text-base font-bold text-ink flex items-center gap-2">
-                <FileJson size={18} className="text-indigo-600 dark:text-indigo-400" />
+              <h3 className="text-base font-semibold text-ink flex items-center gap-2">
+                <FileJson size={18} className="text-primary" />
                 <span>Mẫu JSON: {selectedTemplate.name}</span>
               </h3>
               <p className="text-xs text-muted mt-0.5">{selectedTemplate.desc}</p>
@@ -54,7 +54,7 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
               <Button
                 variant="primary"
                 onClick={() => handleDownloadTemplate(selectedTemplate)}
-                className="py-1.5 px-3.5 text-xs font-bold cursor-pointer"
+                className="py-1.5 px-3.5 text-xs font-semibold cursor-pointer"
               >
                 <Download size={14} />
                 <span>Tải file .json</span>
@@ -70,8 +70,8 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
           </div>
 
           {/* Quick Schema Guide */}
-          <div className="rounded-2xl border border-line bg-slate-50/60 dark:bg-slate-900/40 p-4 text-xs space-y-2">
-            <div className="flex items-center gap-1.5 font-bold text-ink"><Lightbulb size={14} className="text-amber-500" /> Hướng dẫn điền thông tin:</div>
+          <div className="rounded-2xl border border-line bg-surface-low p-4 text-xs space-y-2">
+            <div className="flex items-center gap-1.5 font-semibold text-ink"><Lightbulb size={14} className="text-amber-500" /> Hướng dẫn điền thông tin:</div>
             <ul className="space-y-1 text-muted leading-relaxed list-disc pl-5">
               <li><b className="text-ink">id:</b> Mã định danh chỉ gồm chữ thường, số và dấu gạch ngang (VD: <code>triet-hoc-chuong-1</code>), không trùng bộ nào có sẵn. Đổi <code>id</code> sau khi đã học sẽ mất tiến độ.</li>
               <li><b className="text-ink">title, subject, description:</b> Tên bộ học, tên môn học để lọc, và mô tả ngắn (<code>description</code> là bắt buộc).</li>

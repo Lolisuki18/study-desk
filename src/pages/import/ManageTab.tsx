@@ -11,11 +11,11 @@ export default function ManageTab({ s }: { s: ImportState }) {
       <div className="space-y-4">
         {customCollections.length === 0 ? (
           <Empty icon={<BookOpen size={36} />}>
-            <div className="font-bold text-ink text-base mb-1">Chưa có bộ học tự tải lên nào</div>
+            <div className="font-semibold text-ink text-base mb-1">Chưa có bộ học tự tải lên nào</div>
             <p className="text-xs text-muted max-w-sm mx-auto leading-relaxed mb-4">
               Bạn có thể nạp file JSON bài học của riêng mình để học Flashcard, Trắc nghiệm và Thi thử hoàn toàn offline.
             </p>
-            <Button variant="primary" onClick={() => setActiveTab('upload')} className="py-2 px-4 text-xs font-bold">
+            <Button variant="primary" onClick={() => setActiveTab('upload')} className="py-2 px-4 text-xs font-semibold">
               <Upload size={14} /> Tải lên bộ học đầu tiên
             </Button>
           </Empty>
@@ -29,14 +29,14 @@ export default function ManageTab({ s }: { s: ImportState }) {
                 <Card key={c.id} className="p-5 flex flex-col justify-between space-y-4">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className={cx('rounded-full px-2.5 py-0.5 text-[11px] font-bold border', subjectColor)}>
+                      <span className={cx('rounded-full px-2.5 py-0.5 text-[11px] font-semibold border', subjectColor)}>
                         {c.subject}
                       </span>
-                      <span className="rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-900 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
                         Tự tải lên
                       </span>
                     </div>
-                    <h4 className="font-bold text-base text-ink">{c.title}</h4>
+                    <h4 className="font-semibold text-base text-ink">{c.title}</h4>
                     <p className="text-xs text-muted line-clamp-2 mt-1">{c.description}</p>
                     <div className="mt-2 flex items-center gap-2 text-xs text-muted font-medium">
                       <span className="flex items-center gap-1">

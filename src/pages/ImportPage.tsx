@@ -32,10 +32,10 @@ export default function ImportPage() {
             key={id}
             onClick={() => setActiveTab(id)}
             className={cx(
-              'flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer',
+              'flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer',
               activeTab === id
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'border border-line bg-card text-muted hover:text-ink hover:border-slate-300 dark:hover:border-slate-700',
+                ? 'bg-primary text-white dark:text-indigo-950'
+                : 'border border-line bg-card text-muted hover:text-ink hover:border-primary/50',
             )}
           >
             <Icon size={16} />

@@ -10,7 +10,7 @@ export default function RawTab({ s }: { s: ImportState }) {
         <Card className="p-6 sm:p-8 space-y-5">
           <div>
             <div className="flex items-center gap-2 font-extrabold text-base text-ink">
-              <Sparkles size={18} className="text-indigo-600 dark:text-indigo-400" />
+              <Sparkles size={18} className="text-primary" />
               <span>Trình chuyển đổi văn bản thô / ChatGPT sang Bộ học</span>
             </div>
             <p className="mt-1 text-xs text-muted leading-relaxed">
@@ -21,18 +21,18 @@ export default function RawTab({ s }: { s: ImportState }) {
           {/* Title & Subject Inputs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-ink mb-1.5">Tên bộ câu hỏi:</label>
+              <label className="block text-xs font-semibold text-ink mb-1.5">Tên bộ câu hỏi:</label>
               <input
                 type="text"
                 value={rawTitle}
                 onChange={(e) => setRawTitle(e.target.value)}
                 placeholder="Ví dụ: Ôn thi Lịch sử Đảng chương 2"
-                className="w-full rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink placeholder-slate-400 focus:outline-none focus:border-indigo-500"
+                className="w-full rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink placeholder-slate-400 focus:outline-none focus:border-primary"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-ink mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Môn học / Chủ đề: <span className="font-normal text-muted">(để trống = "Bộ tự nhập")</span>
               </label>
               <input
@@ -40,7 +40,7 @@ export default function RawTab({ s }: { s: ImportState }) {
                 value={rawSubject}
                 onChange={(e) => setRawSubject(e.target.value)}
                 placeholder="Ví dụ: Lịch sử Đảng, Triết học, Tiếng Anh..."
-                className="w-full rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink placeholder-slate-400 focus:outline-none focus:border-indigo-500"
+                className="w-full rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink placeholder-slate-400 focus:outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -48,7 +48,7 @@ export default function RawTab({ s }: { s: ImportState }) {
           {/* Raw Text Textarea */}
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <label className="text-xs font-bold text-ink">Nội dung câu hỏi hoặc danh sách từ vựng:</label>
+              <label className="text-xs font-semibold text-ink">Nội dung câu hỏi hoặc danh sách từ vựng:</label>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -70,7 +70,7 @@ D. Báo Cứu quốc
                     setRawTitle('Mẫu thử: Lịch sử Đảng')
                     setRawSubject('Mẫu thử')
                   }}
-                  className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-semibold cursor-pointer"
+                  className="text-[11px] text-primary hover:underline font-semibold cursor-pointer"
                 >
                   Mẫu trắc nghiệm
                 </button>
@@ -114,13 +114,13 @@ Synonyms: practical, realistic`
                 setRawParsedResult(null)
               }}
               placeholder={`Dán câu hỏi vào đây theo bất kỳ định dạng nào, ví dụ:\n\nCâu 1: Nội dung câu hỏi...\nA. Phương án 1\nB. Phương án 2\nC. Phương án 3\nD. Phương án 4\nĐáp án: A\nGiải thích: Vì lý do...`}
-              className="w-full rounded-2xl border border-line bg-slate-50/70 dark:bg-slate-900/50 p-4 font-mono text-xs text-ink placeholder-slate-400 focus:outline-none focus:border-indigo-500 leading-relaxed"
+              className="w-full rounded-2xl border border-line bg-surface-low p-4 font-mono text-xs text-ink placeholder-slate-400 focus:outline-none focus:border-primary leading-relaxed"
             />
           </div>
 
           {/* AI Prompt Template Suggestion */}
-          <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-4 text-xs space-y-2">
-            <div className="flex items-center justify-between font-bold text-indigo-800 dark:text-indigo-300">
+          <div className="rounded-2xl border border-line bg-surface-low p-4 text-xs space-y-2">
+            <div className="flex items-center justify-between font-semibold text-primary">
               <span className="flex items-center gap-1.5">
                 <Lightbulb size={14} className="text-amber-500" />
                 <span>Prompt mẫu chuẩn để nhờ ChatGPT / Gemini tạo đề</span>
@@ -142,7 +142,7 @@ Giải thích: [Giải thích ngắn gọn súc tích lý do chọn]`
                     .then(() => toast.info('Đã sao chép prompt mẫu vào clipboard!'))
                     .catch(() => toast.error('Trình duyệt không cho sao chép tự động. Hãy chọn và chép prompt thủ công.'))
                 }}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
               >
                 <Copy size={12} /> Sao chép prompt
               </button>
@@ -158,7 +158,7 @@ Giải thích: [Giải thích ngắn gọn súc tích lý do chọn]`
               variant="primary"
               disabled={!rawContent.trim()}
               onClick={handleParseRaw}
-              className="py-2.5 px-6 font-bold"
+              className="py-2.5 px-6 font-semibold"
             >
               <Sparkles size={16} /> Phân tích văn bản (Parse)
             </Button>
@@ -171,7 +171,7 @@ Giải thích: [Giải thích ngắn gọn súc tích lý do chọn]`
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                     <Check size={13} /> Phân tích thành công {rawParsedResult.items.length} câu hỏi
                   </span>
                   <span className="text-xs text-muted font-medium">({rawParsedResult.contentType})</span>
@@ -179,14 +179,14 @@ Giải thích: [Giải thích ngắn gọn súc tích lý do chọn]`
                 <h3 className="text-lg font-extrabold text-ink mt-1.5">{rawParsedResult.title}</h3>
               </div>
 
-              <Button variant="ok" onClick={handleSaveRawCollection} className="py-2.5 px-6 font-bold shadow-md">
+              <Button variant="ok" onClick={handleSaveRawCollection} className="py-2.5 px-6 font-semibold">
                 <Check size={16} /> Lưu thành bộ học mới
               </Button>
             </div>
 
             {rawWarnings.length > 0 && (
               <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-300 space-y-1">
-                <span className="font-bold">{rawSkipped > 0 ? `Đã bỏ qua ${rawSkipped} câu vì không đọc chắc được đáp án hoặc phương án:` : 'Lưu ý khi phân tích:'}</span>
+                <span className="font-semibold">{rawSkipped > 0 ? `Đã bỏ qua ${rawSkipped} câu vì không đọc chắc được đáp án hoặc phương án:` : 'Lưu ý khi phân tích:'}</span>
                 <ul className="list-disc pl-5 space-y-0.5">
                   {rawWarnings.map((w, i) => (
                     <li key={i}>{w}</li>
@@ -200,10 +200,10 @@ Giải thích: [Giải thích ngắn gọn súc tích lý do chọn]`
               {rawParsedResult.items.map((it, idx) => (
                 <div key={it.id} className="rounded-2xl border border-line bg-card p-4 space-y-2 text-xs">
                   <div className="flex items-start gap-2.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-[10px] font-semibold text-primary">
                       {idx + 1}
                     </span>
-                    <p className="font-bold text-ink leading-snug">
+                    <p className="font-semibold text-ink leading-snug">
                       {it.type === 'multiple-choice' ? it.content.question : it.type === 'true-false' ? it.content.statement : it.type === 'vocabulary' ? it.content.term : ''}
                     </p>
                   </div>
@@ -218,11 +218,11 @@ Giải thích: [Giải thích ngắn gọn súc tích lý do chọn]`
                             className={cx(
                               'flex items-center gap-2 rounded-xl p-2 border transition-colors',
                               isRight
-                                ? 'border-emerald-300 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold'
+                                ? 'border-emerald-300 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-semibold'
                                 : 'border-line text-muted',
                             )}
                           >
-                            <span className="font-bold font-mono">[{o.key}]</span>
+                            <span className="font-semibold font-mono">[{o.key}]</span>
                             <span>{o.text}</span>
                           </div>
                         )
@@ -231,7 +231,7 @@ Giải thích: [Giải thích ngắn gọn súc tích lý do chọn]`
                   )}
 
                   {it.type === 'true-false' && (
-                    <div className="pl-7.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Đáp án: {it.content.answer ? 'Đúng' : 'Sai'}</div>
+                    <div className="pl-7.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Đáp án: {it.content.answer ? 'Đúng' : 'Sai'}</div>
                   )}
                   {it.type === 'vocabulary' && <div className="pl-7.5 text-[11px] text-muted">{it.content.meaning}</div>}
 
