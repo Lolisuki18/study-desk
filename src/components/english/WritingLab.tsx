@@ -249,7 +249,7 @@ export function WritingLab() {
                       type="button"
                       onClick={resetTimer}
                       className="p-2.5 rounded-xl border border-line hover:bg-slate-100 dark:hover:bg-slate-800 text-muted transition-colors cursor-pointer"
-                      title="Đặt lại giờ"
+                      title="Đặt lại giờ" aria-label="Đặt lại giờ"
                     >
                       <RotateCcw size={15} />
                     </button>

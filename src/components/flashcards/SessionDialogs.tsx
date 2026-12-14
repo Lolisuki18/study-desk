@@ -97,6 +97,7 @@ export function ShortcutsHelp({ onClose }: { onClose: () => void }) {
           </div>
           <button
             onClick={onClose}
+            aria-label="Đóng"
             className="rounded-lg p-1 text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink transition-colors"
           >
             <X size={16} />

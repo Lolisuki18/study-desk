@@ -112,7 +112,7 @@ export default function ContinuousFeedView({ entries, title, onSwitchToFlip, car
           <button
             onClick={onSwitchToFlip}
             className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800 text-ink hover:bg-slate-100 transition-colors cursor-pointer"
-            title="Quay lại chế độ lật thẻ 3D"
+            title="Quay lại chế độ lật thẻ 3D" aria-label="Quay lại chế độ lật thẻ 3D"
           >
             <ArrowLeft size={16} />
           </button>

@@ -315,3 +315,26 @@ describe('flashcard session, feed mode', () => {
     expect(position()).toBe('1 / 3')
   })
 })
+
+describe('flashcard session, hotkey hint bar', () => {
+  it('shows the full legend to a new learner', async () => {
+    await mount(makeDeck('theory').entries)
+    expect(screen.getByText('Trước/Sau')).toBeTruthy()
+    expect(screen.queryByText('Hiện đầy đủ')).toBeNull()
+  })
+
+  it('shrinks to one line once the learner grades with the keys, and can be expanded again', async () => {
+    localStorage.setItem('psh.flashcards.hotkey_use', '30')
+    await mount(makeDeck('theory').entries)
+    expect(screen.queryByText('Trước/Sau')).toBeNull()
+    fireEvent.click(screen.getByText('Hiện đầy đủ'))
+    expect(screen.getByText('Trước/Sau')).toBeTruthy()
+  })
+
+  it('counts a card graded with a number key', async () => {
+    await mount(makeDeck('theory').entries)
+    key(' ')
+    key('3')
+    expect(localStorage.getItem('psh.flashcards.hotkey_use')).toBe('1')
+  })
+})
