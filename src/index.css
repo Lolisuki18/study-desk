@@ -1,18 +1,39 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource/spline-sans-mono/500.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Design tokens from the Stitch "Personal Study Hub" system: indigo primary on cool slate-blue surfaces.
+   Dark values are set in `html.dark` further down. Components read them as bg-card, text-ink, border-line ... */
 @theme {
-  --color-bg: #f8fafc;
+  --color-bg: #f8f9ff;
   --color-card: #ffffff;
-  --color-ink: #0f172a;
-  --color-muted: #576579;
+  --color-surface-low: #eff4ff; /* sidebar, quiet panels */
+  --color-surface-hover: #e5eeff; /* hover / selected rows */
+  --color-ink: #0b1c30;
+  --color-muted: #464555;
   --color-ok: #10b981;
   --color-err: #f43f5e;
-  --color-line: #e2e8f0;
-  --color-primary: #4f46e5;
-  --color-primary-light: #eef2ff;
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --color-line: #c7c4d8;
+  --color-primary: #3525cd;
+  --color-primary-light: #eeebff;
+
+  /* the indigo scale now points at the design's primary: 600 = #3525CD, 500 = primary-container */
+  --color-indigo-50: #f1efff;
+  --color-indigo-100: #e3e0ff;
+  --color-indigo-200: #c9c5ff;
+  --color-indigo-300: #aba6ff;
+  --color-indigo-400: #8982f5;
+  --color-indigo-500: #4f46e5;
+  --color-indigo-600: #3525cd;
+  --color-indigo-700: #2a1cb0;
+  --color-indigo-800: #20148f;
+  --color-indigo-900: #180f6e;
+  --color-indigo-950: #0f0a4a;
+
+  --font-sans: "Inter Variable", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 html,
@@ -128,20 +149,30 @@ body {
    --------------------------------------------------------------------------------------------- */
 html.dark {
   color-scheme: dark;
-  --color-bg: #0b1120;
-  --color-card: #141c2e;
-  --color-ink: #f8fafc;
-  --color-muted: #94a3b8;
-  --color-line: #1e293b;
+  --color-bg: #031427;
+  --color-card: #0b1c30;
+  --color-surface-low: #0b1c30;
+  --color-surface-hover: #1b2b3f;
+  --color-ink: #d3e4fe;
+  --color-muted: #b3b9cf;
+  --color-line: #2a3a4f;
+  --color-primary: #c3c0ff;
+  --color-primary-light: #1c2150;
+  /* deep slate-blue instead of neutral slate for the dark surfaces components still spell as slate-* */
+  --color-slate-950: #031427;
+  --color-slate-900: #0b1c30;
+  --color-slate-800: #1b2b3f;
+  --color-slate-700: #2a3a4f;
+  --color-slate-600: #3c4a5e;
 }
 
 html.dark body {
-  background-color: #0b1120;
-  color: #f8fafc;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
 }
 
 html.dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #3c4a5e;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -155,6 +186,8 @@ html[data-extra-theme="sepia"] {
   --color-line: #e8dfcf;
   --color-primary: #854d0e;
   --color-primary-light: #fefce8;
+  --color-surface-low: #f1eadb;
+  --color-surface-hover: #ebe2d0;
 }
 html[data-extra-theme="sepia"] body {
   background-color: #f7f2e7;
@@ -165,6 +198,8 @@ html[data-extra-theme="oled"] {
   color-scheme: dark;
   --color-bg: #000000;
   --color-card: #09090b;
+  --color-surface-low: #09090b;
+  --color-surface-hover: #18181b;
   --color-ink: #f4f4f5;
   --color-muted: #71717a;
   --color-line: #27272a;

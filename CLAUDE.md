@@ -83,6 +83,10 @@ character ranges per field (`#q` question, `#e` explanation). The backup file al
 ## Dark theme
 `html.dark` (set by `src/services/theme.ts`) remaps the palette variables at the end of `src/index.css`; components keep their
 light classes. When adding a new colour shade, check it in dark mode and add it to that block if it reads badly.
+Design tokens come from the Stitch export (`personal_study_hub_design_system.md`): `@theme` in `index.css` holds `bg / card / surface-low /
+surface-hover / ink / muted / line / primary` (+ the indigo scale, whose 600 is the design's #3525CD), `html.dark` overrides them and remaps
+`slate-600..950` to deep slate-blue. Prefer these tokens (`bg-card`, `text-muted`, `border-line`, `text-primary`) over `x dark:y` pairs in new code.
+Inter / Spline Sans Mono are self-hosted through `@fontsource*` so the PWA works offline.
 Switching theme at runtime must go through `applyTheme(theme, { animate: true })`: it cross-fades the whole page (View Transitions,
 with a CSS fallback) so surfaces change together; startup calls omit `animate`.
 

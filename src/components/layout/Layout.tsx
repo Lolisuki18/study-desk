@@ -143,18 +143,18 @@ export default function Layout() {
         <ScrollToTop />
 
         {/* Top bar on Mobile */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200/90 dark:border-line bg-white/95 dark:bg-card/95 px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] backdrop-blur-md md:hidden print:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface-low px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] md:hidden print:hidden">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-white dark:text-indigo-950">
               <GraduationCap size={18} />
             </div>
-            <span className="font-extrabold tracking-tight text-slate-900 dark:text-ink">Góc học tập</span>
+            <span className="font-semibold tracking-tight text-ink">Study Hub</span>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setCmdOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-line bg-white dark:bg-card text-slate-600 dark:text-muted hover:text-slate-900 dark:hover:text-ink active:scale-95 transition-all cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-card text-slate-600 dark:text-muted hover:text-slate-900 dark:hover:text-ink active:scale-95 transition-all cursor-pointer"
               aria-label="Tìm kiếm nhanh"
               title="Tìm kiếm nhanh (Ctrl + K)"
             >
@@ -170,23 +170,23 @@ export default function Layout() {
                 <span>{summary.needReview}</span>
               </NavLink>
             )}
-            <ThemeToggle className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-line text-slate-600 dark:text-muted hover:text-slate-900 dark:hover:text-ink" />
+            <ThemeToggle className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-slate-600 dark:text-muted hover:text-slate-900 dark:hover:text-ink" />
           </div>
         </header>
 
         {/* Desktop Sidebar */}
         <aside
           className={cx(
-            'sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r border-slate-200 dark:border-line bg-white dark:bg-card py-5 md:flex print:hidden transition-all duration-200',
-            collapsed ? 'w-20 px-2.5 items-center' : 'w-64 px-3.5',
+            'sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r border-line bg-surface-low py-5 md:flex print:hidden transition-all duration-200',
+            collapsed ? 'w-20 px-2.5 items-center' : 'w-60 px-4',
           )}
         >
           {/* Brand Header */}
           {collapsed ? (
             <div className="mb-4 flex flex-col items-center gap-2.5">
               <div
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white shadow-md shadow-indigo-500/20"
-                title="Góc học tập (Study Hub)"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white dark:text-indigo-950"
+                title="Study Hub"
               >
                 <GraduationCap size={20} />
               </div>
@@ -202,16 +202,12 @@ export default function Layout() {
           ) : (
             <div className="mb-4 flex items-center justify-between px-1">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white shadow-md shadow-indigo-500/20">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white dark:text-indigo-950">
                   <GraduationCap size={20} />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-extrabold tracking-tight text-slate-900 dark:text-ink text-sm leading-tight whitespace-nowrap">
-                    Góc học tập
-                  </div>
-                  <div className="text-[10px] text-slate-500 dark:text-muted font-medium tracking-tight whitespace-nowrap">
-                    Study Hub &amp; SRS
-                  </div>
+                  <div className="text-base font-semibold leading-tight text-ink whitespace-nowrap">Study Hub</div>
+                  <div className="text-xs font-medium text-muted whitespace-nowrap">Lưu cục bộ • An toàn</div>
                 </div>
               </div>
 
@@ -230,7 +226,7 @@ export default function Layout() {
           {collapsed ? (
             <button
               onClick={() => setCmdOpen(true)}
-              className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-muted hover:border-indigo-400 hover:text-ink cursor-pointer transition-all"
+              className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-muted hover:border-indigo-400 hover:text-ink cursor-pointer transition-all"
               title="Tìm kiếm nhanh (Ctrl + K)"
               aria-label="Tìm kiếm nhanh"
             >
@@ -239,13 +235,13 @@ export default function Layout() {
           ) : (
             <button
               onClick={() => setCmdOpen(true)}
-              className="mb-5 flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-600 dark:text-muted transition-all hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-ink cursor-pointer shadow-2xs"
+              className="mb-5 flex w-full items-center justify-between gap-2 rounded-xl border border-line bg-card px-3 py-2 text-sm font-medium text-muted transition-colors hover:border-primary/50 hover:text-ink cursor-pointer"
             >
               <div className="flex items-center gap-2">
                 <Search size={14} className="text-slate-500 dark:text-slate-400" />
                 <span>Tìm kiếm nhanh…</span>
               </div>
-              <kbd className="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300 shadow-2xs">
+              <kbd className="rounded-md border border-line bg-surface-low px-1.5 py-0.5 font-mono text-xs text-muted">
                 Ctrl K
               </kbd>
             </button>
@@ -256,7 +252,7 @@ export default function Layout() {
             {navGroups.map((group) => (
               <div key={group.groupName} className={collapsed ? 'w-full flex flex-col items-center' : ''}>
                 {!collapsed && (
-                  <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <div className="px-3 mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
                     {group.groupName}
                   </div>
                 )}
@@ -269,19 +265,19 @@ export default function Layout() {
                       title={collapsed ? label : undefined}
                       className={({ isActive }) =>
                         cx(
-                          'group relative flex items-center transition-all duration-150',
+                          'group relative flex items-center transition-colors duration-[120ms] ease-out',
                           collapsed
-                            ? 'h-10 w-10 justify-center rounded-xl'
-                            : 'gap-3 rounded-xl px-3 py-2 text-sm font-semibold',
+                            ? 'h-11 w-11 justify-center rounded-xl'
+                            : 'min-h-[44px] gap-3 rounded-xl px-3 py-2 text-[15px] font-semibold',
                           isActive
-                            ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800 shadow-2xs'
-                            : 'text-slate-600 dark:text-muted hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-ink',
+                            ? 'bg-primary/10 text-primary'
+                            : 'text-muted hover:bg-surface-hover hover:text-ink',
                         )
                       }
                     >
                       {({ isActive }) => (
                         <>
-                          <Icon size={collapsed ? 19 : 17} strokeWidth={isActive ? 2.3 : 1.9} className={isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'} />
+                          <Icon size={collapsed ? 19 : 17} strokeWidth={isActive ? 2.3 : 1.9} className={isActive ? 'text-primary' : 'text-muted'} />
                           {!collapsed && <span className="flex-1 truncate">{label}</span>}
                           {badge && summary.needReview > 0 && (
                             collapsed ? (
@@ -334,10 +330,10 @@ export default function Layout() {
             </>
           ) : (
             <div className="mt-2 flex flex-col items-center gap-1.5">
-              <ThemeToggle className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 dark:border-line text-slate-600 dark:text-muted hover:text-ink cursor-pointer" />
+              <ThemeToggle className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-line text-slate-600 dark:text-muted hover:text-ink cursor-pointer" />
               <button
                 onClick={() => setShortcutsOpen(true)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 dark:border-line text-slate-600 dark:text-muted hover:text-ink cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-line text-slate-600 dark:text-muted hover:text-ink cursor-pointer"
                 title="Phím tắt học tập (?)"
                 aria-label="Phím tắt học tập"
               >
@@ -348,8 +344,8 @@ export default function Layout() {
         </aside>
 
         {/* Main Content Area */}
-        <main className="min-w-0 flex-1 px-4 pt-4 pb-[calc(var(--bottom-nav-h)+1.25rem)] md:px-8 md:py-8 md:pb-8">
-          <div className="mx-auto max-w-5xl">
+        <main className="min-w-0 flex-1 px-4 pt-4 pb-[calc(var(--bottom-nav-h)+1.25rem)] md:px-8 md:py-8 lg:px-8 md:pb-8">
+          <div className="mx-auto max-w-[1160px]">
             {/* a page that crashes shows an error card here; the menu stays usable and another page clears it */}
             <ErrorBoundary resetKey={location.pathname}>
               {loaded ? (
@@ -364,14 +360,14 @@ export default function Layout() {
         </main>
 
         {/* Modern Mobile Bottom Navigation Bar */}
-        <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-stretch justify-around border-t border-slate-200 dark:border-line bg-white/95 dark:bg-card/95 px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] backdrop-blur-md md:hidden print:hidden shadow-lg" aria-label="Điều hướng chính">
+        <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-stretch justify-around border-t border-line bg-card px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] md:hidden print:hidden" aria-label="Điều hướng chính">
           <NavLink
             to="/"
             end
             className={({ isActive }) =>
               cx(
                 'flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition-colors active:bg-slate-100 dark:active:bg-slate-800',
-                isActive ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-ink',
+                isActive ? 'text-primary' : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-ink',
               )
             }
           >
@@ -384,7 +380,7 @@ export default function Layout() {
             className={({ isActive }) =>
               cx(
                 'relative flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition-colors active:bg-slate-100 dark:active:bg-slate-800',
-                isActive ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-ink',
+                isActive ? 'text-primary' : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-ink',
               )
             }
           >
@@ -402,7 +398,7 @@ export default function Layout() {
             className={({ isActive }) =>
               cx(
                 'flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition-colors active:bg-slate-100 dark:active:bg-slate-800',
-                isActive ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-ink',
+                isActive ? 'text-primary' : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-ink',
               )
             }
           >
@@ -415,7 +411,7 @@ export default function Layout() {
             className={({ isActive }) =>
               cx(
                 'flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition-colors active:bg-slate-100 dark:active:bg-slate-800',
-                isActive ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-ink',
+                isActive ? 'text-primary' : 'text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-ink',
               )
             }
           >
@@ -427,7 +423,7 @@ export default function Layout() {
             onClick={() => setMobileDrawerOpen(true)}
             className={cx(
               'flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition-colors text-slate-500 dark:text-muted hover:text-slate-900 dark:hover:text-ink cursor-pointer',
-              mobileDrawerOpen && 'text-indigo-600 dark:text-indigo-400',
+              mobileDrawerOpen && 'text-primary',
             )}
           >
             <MoreHorizontal size={20} strokeWidth={2} />
@@ -442,7 +438,7 @@ export default function Layout() {
             onClick={() => setMobileDrawerOpen(false)}
           >
             <div
-              className="max-h-[85dvh] overflow-y-auto rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] border-t border-slate-200 dark:border-line bg-white dark:bg-card p-5 shadow-2xl animate-in slide-in-from-bottom duration-200"
+              className="max-h-[85dvh] overflow-y-auto rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] border-t border-line bg-card p-5 shadow-2xl animate-in slide-in-from-bottom duration-200"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mb-4 flex items-center justify-between border-b border-slate-100 dark:border-line pb-3">
@@ -474,7 +470,7 @@ export default function Layout() {
 
                 <NavLink
                   to="/flashcards"
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
                 >
                   <Layers size={18} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
                   <span>Thẻ ghi nhớ</span>
@@ -482,7 +478,7 @@ export default function Layout() {
 
                 <NavLink
                   to="/quiz"
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
                 >
                   <ListChecks size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>Trắc nghiệm</span>
@@ -490,7 +486,7 @@ export default function Layout() {
 
                 <NavLink
                   to="/survival"
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
                 >
                   <Flame size={18} className="text-orange-500 shrink-0" />
                   <span>Sinh tồn 3 mạng</span>
@@ -498,7 +494,7 @@ export default function Layout() {
 
                 <NavLink
                   to="/timeline"
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
                 >
                   <CalendarRange size={18} className="text-sky-500 shrink-0" />
                   <span>Trục thời gian</span>
@@ -506,7 +502,7 @@ export default function Layout() {
 
                 <NavLink
                   to="/exam"
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
                 >
                   <FileCheck2 size={18} className="text-purple-600 dark:text-purple-400 shrink-0" />
                   <span>Thi thử</span>
@@ -514,7 +510,7 @@ export default function Layout() {
 
                 <NavLink
                   to="/review"
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
                 >
                   <RefreshCw size={18} className="text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>Ôn tập SRS</span>
@@ -522,7 +518,7 @@ export default function Layout() {
 
                 <NavLink
                   to="/statistics"
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
                 >
                   <BarChart3 size={18} className="text-blue-600 dark:text-blue-400 shrink-0" />
                   <span>Thống kê</span>
@@ -530,7 +526,7 @@ export default function Layout() {
 
                 <NavLink
                   to="/settings"
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors"
                 >
                   <Settings size={18} className="text-slate-600 dark:text-slate-300 shrink-0" />
                   <span>Cài đặt</span>
@@ -541,7 +537,7 @@ export default function Layout() {
                     setMobileDrawerOpen(false)
                     setShortcutsOpen(true)
                   }}
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors col-span-2 cursor-pointer"
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-slate-50 dark:bg-slate-800/40 p-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-slate-800 transition-colors col-span-2 cursor-pointer"
                 >
                   <Keyboard size={18} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
                   <span>Bảng phím tắt học tập (?)</span>

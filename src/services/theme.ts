@@ -58,7 +58,7 @@ function paint(theme: Theme) {
   }
 
   // one meta per colour scheme in index.html; the one the browser uses must follow the in-app choice too
-  const metaColor = theme === 'oled' ? '#000000' : theme === 'sepia' ? '#f7f2e7' : dark ? '#0b1120' : '#ffffff'
+  const metaColor = theme === 'oled' ? '#000000' : theme === 'sepia' ? '#f7f2e7' : dark ? '#031427' : '#f8f9ff'
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', metaColor))
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme, dark } }))
@@ -75,7 +75,7 @@ export function watchSystemTheme() {
 export const isDarkNow = () => document.documentElement.classList.contains('dark')
 
 export const ACCENTS: { id: Accent; label: string; swatch: string }[] = [
-  { id: 'indigo', label: 'Chàm (mặc định)', swatch: '#4f46e5' },
+  { id: 'indigo', label: 'Chàm (mặc định)', swatch: '#3525cd' },
   { id: 'violet', label: 'Tím', swatch: '#7c3aed' },
   { id: 'sky', label: 'Xanh da trời', swatch: '#0284c7' },
   { id: 'teal', label: 'Xanh ngọc', swatch: '#0d9488' },
