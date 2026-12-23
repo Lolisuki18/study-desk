@@ -97,7 +97,7 @@ for (const b of BANKS) {
     },
     items,
   }
-  const dir = resolve(root, 'src/data/collections', b.folder)
+  const dir = resolve(root, 'collections-archive', b.folder)
   mkdirSync(dir, { recursive: true })
   writeFileSync(resolve(dir, `${b.id}-ngan-hang.json`), JSON.stringify(col, null, 2) + '\n')
   console.log(`${b.id}: ${src.questions.length} trong file → ${items.length} câu; lặp ${repeated.length}; đề nghi mất ${flagged.length}; sửa chữ ${textChanged}`)

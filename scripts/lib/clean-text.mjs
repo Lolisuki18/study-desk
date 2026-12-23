@@ -33,7 +33,7 @@ export function loadCleanCorpus(root, extraFiles = []) {
   const texts = []
   const docs = resolve(root, 'docs')
   for (const f of readdirSync(docs)) if (/^source-.*\.md$/.test(f)) texts.push(...readFileSync(resolve(docs, f), 'utf8').split('\n'))
-  const col = resolve(root, 'src/data/collections')
+  const col = resolve(root, 'collections-archive')
   for (const dir of readdirSync(col)) {
     for (const f of readdirSync(resolve(col, dir))) {
       if (!f.endsWith('.json')) continue

@@ -17,9 +17,9 @@ import { loadCleanCorpus, buildCleaner, MLN_TYPOS } from './lib/clean-text.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = resolve(root, 'docs/source-mln131-full.json')
-const OUT = resolve(root, 'src/data/collections/cnxhkh/mln131-full.json')
+const OUT = resolve(root, 'collections-archive/cnxhkh/mln131-full.json')
 const REPORT = resolve(root, 'docs/mln131-full-doi-chieu.md')
-const COL_DIR = resolve(root, 'src/data/collections/cnxhkh')
+const COL_DIR = resolve(root, 'collections-archive/cnxhkh')
 const ID = 'cnxhkh-mln131-full'
 
 /** A question counts as "the same" when its text is at least this similar and its options match too. */

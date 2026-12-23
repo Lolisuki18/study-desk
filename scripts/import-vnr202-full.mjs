@@ -15,9 +15,9 @@ import { loadCleanCorpus, buildCleaner } from './lib/clean-text.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = resolve(root, 'docs/source-bank-vnr202.json')
-const OUT = resolve(root, 'src/data/collections/history-party/vnr202-full.json')
+const OUT = resolve(root, 'collections-archive/history-party/vnr202-full.json')
 const REPORT = resolve(root, 'docs/vnr202-full-doi-chieu.md')
-const COL_DIR = resolve(root, 'src/data/collections/history-party')
+const COL_DIR = resolve(root, 'collections-archive/history-party')
 const ID = 'lich-su-dang-vnr202-full'
 
 const SAME_QUESTION = 0.93

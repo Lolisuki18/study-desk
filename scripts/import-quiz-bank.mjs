@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { loadCleanCorpus, buildCleaner, MLN_TYPOS } from './lib/clean-text.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const colDir = resolve(root, 'src/data/collections')
+const colDir = resolve(root, 'collections-archive')
 const norm = (s) => s.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 const BANKS = [
