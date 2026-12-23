@@ -1,5 +1,8 @@
+import { kokoroReady, kokoroSpeaking, speakKokoro, stopKokoro, warmUpKokoro } from '../services/tts/kokoro'
+
 /**
- * Web Speech API text-to-speech helper (100% offline, native browser).
+ * Text-to-speech helper: the browser's own voices (Web Speech API), or the Kokoro voice for English once the learner
+ * has downloaded it (services/tts/kokoro.ts).
  * Supports English (US / UK accents) and Vietnamese with speed controls.
  */
 
@@ -13,10 +16,12 @@ export interface SpeakOptions {
 }
 
 export function isSpeaking(): boolean {
+  if (kokoroSpeaking()) return true
   return typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking
 }
 
 export function stopSpeaking() {
+  stopKokoro()
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel()
   }
@@ -92,7 +97,7 @@ export function speakText(
       : optionsOrOnEnd ?? (legacyOnEnd ? { onEnd: legacyOnEnd } : {})
 
   try {
-    window.speechSynthesis.cancel()
+    stopSpeaking()
 
     // Clean plain text: remove markdown symbols or excessive punctuation
     const clean = text
@@ -105,15 +110,33 @@ export function speakText(
       return
     }
 
-    const u = new SpeechSynthesisUtterance(clean)
-    u.rate = options.rate ?? 0.95
-    u.pitch = options.pitch ?? 1.0
-
     // Determine language if not explicitly specified
     let targetLang = options.lang
     if (!targetLang) {
       targetLang = isVietnameseText(clean) ? 'vi-VN' : 'en-US'
     }
+
+    if (targetLang.startsWith('en')) {
+      if (kokoroReady()) {
+        void speakKokoro(clean, { accent: options.accent ?? 'US', rate: options.rate ?? 0.95, onEnd: options.onEnd }, (rest) =>
+          speakNative(rest, targetLang, options),
+        )
+        return
+      }
+      // the model takes a few seconds to load: this text uses the browser voice, later ones use Kokoro
+      void warmUpKokoro()
+    }
+    speakNative(clean, targetLang, options)
+  } catch {
+    options.onEnd?.()
+  }
+}
+
+function speakNative(text: string, targetLang: string, options: SpeakOptions) {
+  try {
+    const u = new SpeechSynthesisUtterance(text)
+    u.rate = options.rate ?? 0.95
+    u.pitch = options.pitch ?? 1.0
 
     const voice = findBestVoice(targetLang, options.accent, options.voiceName)
     if (voice) {
