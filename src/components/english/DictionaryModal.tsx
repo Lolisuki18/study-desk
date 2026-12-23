@@ -24,23 +24,18 @@ interface DictionaryModalProps {
 
 export function DictionaryModal({ isOpen, onClose, initialQuery = '', onSave }: DictionaryModalProps) {
   const [query, setQuery] = useState(initialQuery)
-  const [selectedWord, setSelectedWord] = useState<DictionaryEntry | null>(null)
+  const [picked, setPicked] = useState<DictionaryEntry | null>(null)
 
   useEffect(() => {
     if (initialQuery) {
       setQuery(initialQuery)
-      const exact = lookupWord(initialQuery)
-      if (exact) setSelectedWord(exact)
+      setPicked(null)
     }
   }, [initialQuery, isOpen])
 
-  const results = searchDictionary(query, 10)
-
-  useEffect(() => {
-    if (results.length > 0 && !selectedWord) {
-      setSelectedWord(results[0])
-    }
-  }, [query, results, selectedWord])
+  // reads the decks, so not while the window is closed
+  const results = isOpen ? searchDictionary(query, 10) : []
+  const selectedWord = results.find((r) => r.word === picked?.word) ?? results[0]
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -68,10 +63,9 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '', onSave }: 
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value)
-                const exact = lookupWord(e.target.value)
-                if (exact) setSelectedWord(exact)
+                setPicked(null)
               }}
-              placeholder="Tra từ điển offline (Gõ từ tiếng Anh hoặc nghĩa tiếng Việt)..."
+              placeholder="Tra từ trong các bộ học và sổ từ (tiếng Anh hoặc nghĩa tiếng Việt)"
               className="w-full rounded-2xl border border-line bg-card py-2.5 pl-10 pr-4 text-sm font-bold text-ink outline-none focus:border-primary"
             />
           </div>
@@ -106,7 +100,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '', onSave }: 
             {results.map((entry) => (
               <button
                 key={entry.word}
-                onClick={() => setSelectedWord(entry)}
+                onClick={() => setPicked(entry)}
                 className={cx(
                   'w-full text-left rounded-xl px-3 py-2 text-xs transition-all cursor-pointer flex flex-col gap-0.5',
                   selectedWord?.word === entry.word
@@ -133,14 +127,14 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '', onSave }: 
                       <h3 className="text-2xl font-bold text-ink">
                         {selectedWord.word}
                       </h3>
-                      <span className="rounded-full bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                      <span hidden={!selectedWord.pos} className="rounded-full bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                         {selectedWord.pos}
                       </span>
                     </div>
 
-                    <div className="mt-1 font-mono text-xs text-muted flex items-center gap-2">
-                      <span>{selectedWord.ipa}</span>
-                      <span>· {selectedWord.topic}</span>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
+                      <span className="whitespace-nowrap font-mono">{selectedWord.ipa}</span>
+                      <span>{selectedWord.topic}</span>
                     </div>
                   </div>
 
@@ -204,7 +198,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '', onSave }: 
                 )}
 
                 {/* Examples */}
-                <div className="space-y-1.5 pt-1">
+                <div hidden={!selectedWord.examples.length} className="space-y-1.5 pt-1">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
                     Ví dụ câu học thuật:
                   </div>
@@ -240,7 +234,7 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '', onSave }: 
               </div>
             ) : (
               <div className="h-48 flex items-center justify-center text-xs text-muted">
-                Nhập từ cần tra cứu ở ô tìm kiếm bên trên
+                Không có từ này trong các bộ học và sổ từ.
               </div>
             )}
           </div>

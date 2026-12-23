@@ -11,6 +11,7 @@ import {
   Sparkles,
   Award,
   Layers,
+  MessagesSquare,
   Info,
 } from 'lucide-react'
 import { Button, Card } from '../ui'
@@ -28,6 +29,7 @@ import {
   type SpeakingPart1Topic,
   type SpeakingPart2CueCard,
 } from '../../services/english/speakingLab'
+import { SPEAKING_PART3_TOPICS } from '../../services/english/speakingMore'
 import { toCueCard, toPart1, useTasks, type SpeakingTask } from '../../services/english/englishTasks'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { TaskBar } from './TaskBar'
@@ -37,7 +39,9 @@ import { useShadowing } from './useShadowing'
 
 const hasPart2 = (t: SpeakingTask): t is SpeakingTask & { part2: object } => !!t.part2
 
-const TABS = ['part2', 'shadowing', 'part1'] as const
+const TABS = ['part2', 'part3', 'shadowing', 'part1'] as const
+/** "sp2-trip" goes on with "sp3-trip"; an uploaded card has no Part 3 */
+const part3Of = (card: SpeakingPart2CueCard) => SPEAKING_PART3_TOPICS.find((t) => t.id === card.id.replace('sp2-', 'sp3-'))
 
 /** `taskId`: the task to open first; "part1|id" also names the tab, as a task can have both parts. */
 export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpen?: OnOpen }) {
@@ -141,7 +145,20 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
   const [p1QuestionIdx, setP1QuestionIdx] = useState(0)
   const [showP1Model, setShowP1Model] = useState(false)
 
-  const curP1Q = selectedP1Topic.questions[p1QuestionIdx]
+  // Part 3 is the same screen with its own topics
+  const [selectedP3Topic, setSelectedP3Topic] = useState<SpeakingPart1Topic>(() => SPEAKING_PART3_TOPICS.find((t) => t.id === taskId) ?? SPEAKING_PART3_TOPICS[0])
+  const inPart3 = activeTab === 'part3'
+  const curTopic = inPart3 ? selectedP3Topic : selectedP1Topic
+  const curP1Q = curTopic.questions[p1QuestionIdx]
+  const openTab = (t: (typeof TABS)[number]) => {
+    setActiveTab(t)
+    setP1QuestionIdx(0)
+    setShowP1Model(false)
+  }
+  const openPart3 = (t: SpeakingPart1Topic) => {
+    setSelectedP3Topic(t)
+    openTab('part3')
+  }
 
   const openTopic = (t: SpeakingPart1Topic) => {
     setSelectedP1Topic(t)
@@ -158,11 +175,12 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
     else if (selectedP1Topic.id === t.id) openTopic(SPEAKING_PART1_TOPICS[0])
     if (hasPart2(t)) openCueCard(toCueCard(t))
     else if (selectedCueCard.id === t.id) openCueCard(SPEAKING_PART2_CUE_CARDS[0])
-    if (activeTab === 'part1' ? !t.part1.length : !t.part2) setActiveTab(t.part2 ? 'part2' : 'part1')
+    if (activeTab === 'part1' ? !t.part1.length : !t.part2) openTab(t.part2 ? 'part2' : 'part1')
   }
-  const openTaskId = activeTab === 'part1' ? selectedP1Topic.id : selectedCueCard.id
+  const openTaskId = activeTab === 'part1' || inPart3 ? curTopic.id : selectedCueCard.id
   useReportOpen(`${activeTab}|${openTaskId}`, onOpen)
 
+  const part3 = part3Of(selectedCueCard)
   const cueSpoken = useSpokenText(selectedCueCard.modelAnswer, { accent: 'UK', rate: 0.95 })
   const p1Spoken = useSpokenText(curP1Q.modelAnswer, { accent: 'US', rate: 0.95 })
 
@@ -176,13 +194,13 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
     <div className="space-y-6">
       <header>
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nói IELTS</h2>
-        <p className="text-sm text-muted">Luyện phản xạ Part 1, mô phỏng Cue Card Part 2 & Shadowing nhận diện micro</p>
+        <p className="text-sm text-muted">Luyện phản xạ Part 1, Cue Card Part 2, thảo luận Part 3 & Shadowing nhận diện micro</p>
       </header>
       {/* Top Segmented Sub Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
         <div className="flex items-center gap-1.5 p-1 bg-surface-low rounded-xl overflow-x-auto">
           <button
-            onClick={() => setActiveTab('part2')}
+            onClick={() => openTab('part2')}
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
               activeTab === 'part2'
@@ -195,7 +213,18 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
           </button>
 
           <button
-            onClick={() => setActiveTab('shadowing')}
+            onClick={() => openTab('part3')}
+            className={cx(
+              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
+              inPart3 ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none' : 'text-muted hover:text-ink'
+            )}
+          >
+            <MessagesSquare size={14} />
+            <span>IELTS Part 3 (Thảo luận)</span>
+          </button>
+
+          <button
+            onClick={() => openTab('shadowing')}
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
               activeTab === 'shadowing'
@@ -208,7 +237,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
           </button>
 
           <button
-            onClick={() => setActiveTab('part1')}
+            onClick={() => openTab('part1')}
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
               activeTab === 'part1'
@@ -227,7 +256,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
         </div>
       </div>
 
-      {activeTab !== 'shadowing' && (
+      {(activeTab === 'part1' || activeTab === 'part2') && (
         <TaskBar
           skill="speaking"
           selectedId={openTaskId}
@@ -245,13 +274,13 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
       {activeTab === 'part2' && (
         <div className="space-y-6">
           {/* Card Selection */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
             {cueCards.map((card) => (
               <button
                 key={card.id}
                 onClick={() => openCueCard(card)}
                 className={cx(
-                  'min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-all cursor-pointer',
+                  'min-h-[44px] rounded-lg px-3 sm:px-4 text-sm font-semibold transition-all cursor-pointer',
                   selectedCueCard.id === card.id
                     ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                     : 'border border-line bg-card text-muted hover:border-primary/60'
@@ -392,6 +421,12 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
             )}
 
             <VoiceRecorder key={selectedCueCard.id} onRecorded={() => practised(selectedCueCard.title)} />
+
+            {part3 && (
+              <Button onClick={() => openPart3(part3)}>
+                <MessagesSquare size={15} /> Nói tiếp Part 3: {part3.topic}
+              </Button>
+            )}
 
             {/* Speaking Framework Guide */}
             <div hidden={!selectedCueCard.frameworkGuide.length} className="space-y-2.5">
@@ -603,18 +638,18 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
       )}
 
       {/* ------------------------------------------------------------- */}
-      {/* PART 1: TOPICS & MODEL ANSWERS */}
+      {/* PART 1 AND PART 3: TOPICS & MODEL ANSWERS */}
       {/* ------------------------------------------------------------- */}
-      {activeTab === 'part1' && (
+      {(activeTab === 'part1' || inPart3) && (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            {topics.map((t) => (
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            {(inPart3 ? SPEAKING_PART3_TOPICS : topics).map((t) => (
               <button
                 key={t.id}
-                onClick={() => openTopic(t)}
+                onClick={() => (inPart3 ? openPart3(t) : openTopic(t))}
                 className={cx(
-                  'min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-all cursor-pointer',
-                  selectedP1Topic.id === t.id
+                  'min-h-[44px] rounded-lg px-3 sm:px-4 text-sm font-semibold transition-all cursor-pointer',
+                  curTopic.id === t.id
                     ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                     : 'border border-line bg-card text-muted hover:border-primary/60'
                 )}
@@ -628,15 +663,15 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
             <div className="flex items-center justify-between border-b border-line pb-4">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                  Chủ đề: {selectedP1Topic.topic}
+                  Chủ đề: {curTopic.topic}
                 </span>
                 <h3 className="text-lg font-bold text-ink">
-                  Câu hỏi {p1QuestionIdx + 1} / {selectedP1Topic.questions.length}
+                  Câu hỏi {p1QuestionIdx + 1} / {curTopic.questions.length}
                 </h3>
               </div>
 
               <div className="flex items-center gap-1">
-                {selectedP1Topic.questions.map((_, i) => (
+                {curTopic.questions.map((_, i) => (
                   <button
                     key={i}
                     onClick={() => {
@@ -669,8 +704,8 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
             <VoiceRecorder key={curP1Q.question} onRecorded={() => practised(curP1Q.question)} />
 
             {/* Examiner Tip */}
-            <div hidden={!selectedP1Topic.examinerTip} className="rounded-xl border border-line bg-[#ffdea5] text-[#5d4200] dark:bg-[#5d4200] dark:text-[#ffdea5] p-3 text-sm">
-              <b>Lời khuyên thi cử:</b> {selectedP1Topic.examinerTip}
+            <div hidden={!curTopic.examinerTip} className="rounded-xl border border-line bg-[#ffdea5] text-[#5d4200] dark:bg-[#5d4200] dark:text-[#ffdea5] p-3 text-sm">
+              <b>Lời khuyên thi cử:</b> {curTopic.examinerTip}
             </div>
 
             {/* Model Answer Toggle */}

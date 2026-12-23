@@ -5,7 +5,7 @@ import { useTasks } from '../../services/english/englishTasks'
 import { formDialogue, isSection1AnswerCorrect } from '../../services/english/listeningLab'
 import { getLessons } from '../../services/english/listeningLessons'
 import { trackListening } from '../../services/english/listeningReview'
-import { buildMiniTest, MINI_TEST_ID } from '../../services/english/miniTest'
+import { buildMiniTest, clearMiniDraft, loadMiniDraft, MINI_TEST_ID, saveMiniDraft } from '../../services/english/miniTest'
 import { isReadingCorrect } from '../../services/english/readingLab'
 import { allPassages } from '../../services/english/readingReview'
 import { reportStorageError } from '../../services/storage/errors'
@@ -17,20 +17,23 @@ import { ReadingQuestionCard } from './ReadingQuestionCard'
 import { useCountdown } from './useCountdown'
 import { useRecordReading } from './useRecordReading'
 
-/** Short timed test: 5 things to hear (once each) and 2 passages. Nothing is marked before the end. */
+/** Short timed test: 5 things to hear (once each) and 2 passages. Nothing is marked before the end. An unfinished one is continued. */
 export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
-  const { record, addExam } = useProgress()
+  const { record, addExam, activity } = useProgress()
   const recordReading = useRecordReading()
   const tasks = useTasks()
-  const [test] = useState(() => buildMiniTest(getLessons(), allPassages(tasks)))
-  const [startedAt] = useState(() => Date.now())
+  const [draft] = useState(loadMiniDraft)
+  const [test] = useState(() => draft?.test ?? buildMiniTest(getLessons(), allPassages(tasks), activity))
+  // the time already used counts, the time away does not
+  const [startedAt] = useState(() => Date.now() - (draft ? test.minutes * 60 - draft.left : 0) * 1000)
   /** 0 = listening, then one step per passage */
-  const [step, setStep] = useState(0)
-  const [heard, setHeard] = useState<number[]>([])
-  const [typed, setTyped] = useState<Record<number, string>>({})
-  const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [step, setStep] = useState(draft?.step ?? 0)
+  const [heard, setHeard] = useState<number[]>(draft?.heard ?? [])
+  const [typed, setTyped] = useState<Record<number, string>>(draft?.typed ?? {})
+  const [answers, setAnswers] = useState<Record<string, string>>(draft?.answers ?? {})
   const [done, setDone] = useState(false)
   const [ask, setAsk] = useState<'submit' | 'exit' | null>(null)
+  const [saved, setSaved] = useState(true)
   const finished = useRef(false)
   useEffect(() => () => stopSpeaking(), [])
 
@@ -47,6 +50,7 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
   const finish = () => {
     if (finished.current) return
     finished.current = true
+    clearMiniDraft()
     stopSpeaking()
     // a question left empty costs its point, but it was not tried: it is not scheduled for review
     const tried = test.listening.flatMap((q, i) => (typed[i]?.trim() ? [{ ...q, correct: heardRight(i) }] : []))
@@ -75,7 +79,10 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
     setAsk(null)
     window.scrollTo({ top: 0 })
   }
-  const { left, toggle } = useCountdown(test.minutes * 60, finish, true)
+  const { left, toggle } = useCountdown(draft?.left ?? test.minutes * 60, finish, true)
+  const save = () => finished.current || saveMiniDraft({ test, typed, answers, heard, step, left })
+  // every second too, so the clock goes on from where it was
+  useEffect(() => void save())
 
   const go = (s: number) => {
     setStep(s)
@@ -104,7 +111,10 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
         </Card>
       ) : (
         <div className="sticky top-16 z-20 flex flex-wrap items-center gap-1 rounded-2xl border border-line bg-card p-2 shadow-xs md:top-2">
-          <button type="button" onClick={() => setAsk('exit')} aria-label="Thoát bài thi" className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-muted hover:text-ink">
+          <button type="button" onClick={() => {
+              setSaved(save())
+              setAsk('exit')
+            }} aria-label="Thoát bài thi" className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-muted hover:text-ink">
             <ArrowLeft size={18} />
           </button>
           {steps.map((s, i) => (
@@ -232,7 +242,7 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
         onConfirm={onExit}
         tone="danger"
         title="Thoát bài thi?"
-        description="Bài đang làm sẽ không được lưu."
+        description={saved ? 'Bài được lưu lại, đồng hồ dừng cho tới khi bạn làm tiếp.' : 'Trình duyệt không lưu được bài này, thoát ra là mất câu trả lời.'}
         confirmText="Thoát"
         cancelText="Làm tiếp"
       />

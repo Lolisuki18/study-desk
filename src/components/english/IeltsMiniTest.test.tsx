@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { ToastProvider } from '../ui'
 import { ProgressProvider, useProgress } from '../../features/learning/ProgressContext'
@@ -9,6 +9,7 @@ import { CambridgeBankViewer } from './CambridgeBankViewer'
 import { IeltsMiniTest } from './IeltsMiniTest'
 import { ReadingLab } from './ReadingLab'
 import { BUNDLED_PASSAGES } from '../../services/english/readingReview'
+import { buildMiniTest, loadMiniDraft } from '../../services/english/miniTest'
 
 let exams: ReturnType<typeof useProgress>['exams'] = []
 let activity: ReturnType<typeof useProgress>['activity'] = []
@@ -74,9 +75,9 @@ it('marks the short test once: empty answers cost points but are not scheduled',
   fireEvent.click(screen.getByText('Đọc 2'))
   fireEvent.click(screen.getByText('Nộp bài'))
   fireEvent.click(screen.getAllByRole('button', { name: 'Nộp bài' }).at(-1)!)
-  await act(() => new Promise((r) => setTimeout(r, 50)))
-  expect(exams.at(-1)).toMatchObject({ collectionId: 'english-mini-test', correct: 1 })
-  expect(activity.slice(before).map((a) => [a.kind, a.result])).toEqual([['listening', 'incorrect'], ['reading', 'correct']])
+  // the log is written to the database first: wait for it, however busy the machine is
+  await waitFor(() => expect(activity.slice(before).map((a) => [a.kind, a.result])).toEqual([['listening', 'incorrect'], ['reading', 'correct']]), { timeout: 5000 })
+  await waitFor(() => expect(exams.at(-1)).toMatchObject({ collectionId: 'english-mini-test', correct: 1 }), { timeout: 5000 })
   expect(reviewed()).toEqual([])
   expect(Object.keys(JSON.parse(localStorage.getItem('psh.listening_review')!))).toHaveLength(1)
 })
@@ -91,6 +92,32 @@ it('hands the short test in when the time is up', async () => {
   await ready()
   act(() => void vi.advanceTimersByTime(60 * 60 * 1000))
   expect(screen.getByText('Kết quả bài ngắn Nghe + Đọc')).toBeTruthy()
+  vi.useRealTimers()
+  await waitFor(() => expect(exams).toHaveLength(before + 1), { timeout: 5000 })
+})
+
+it('continues an unfinished short test, and forgets it once handed in', async () => {
+  const boxes = () => screen.getAllByPlaceholderText<HTMLInputElement>('Gõ thông tin nghe được')
+  await mount(<IeltsMiniTest onExit={() => {}} />)
+  fireEvent.change(boxes()[1], { target: { value: 'abc' } })
+  const before = loadMiniDraft()!
+  cleanup()
+  await mount(<IeltsMiniTest onExit={() => {}} />)
+  expect(boxes()[1].value).toBe('abc')
+  expect(loadMiniDraft()!.test).toEqual(before.test)
+  fireEvent.click(screen.getByText('Đọc 2'))
+  fireEvent.click(screen.getByText('Nộp bài'))
+  fireEvent.click(screen.getAllByRole('button', { name: 'Nộp bài' }).at(-1)!)
   await act(() => new Promise((r) => setTimeout(r, 50)))
-  expect(exams).toHaveLength(before + 1)
+  expect(loadMiniDraft()).toBeNull()
+})
+
+it('picks what was never done first, then what was done longest ago', () => {
+  const log = (collectionId: string, itemId: string, kind: 'reading' | 'listening', ts: string) => ({ collectionId, itemId, kind, ts, result: 'correct' as const })
+  const [a, b, ...rest] = BUNDLED_PASSAGES
+  const done = [log(`doc:${a.title}`, 'x', 'reading', '2026-02-01'), ...rest.map((p) => log(`doc:${p.title}`, 'x', 'reading', '2026-03-01'))]
+  for (let i = 0; i < 20; i++) expect(buildMiniTest([], BUNDLED_PASSAGES, done).reading.map((p) => p.id)).toEqual([b.id, a.id])
+  const heard = buildMiniTest([], [], []).listening.map((q) => log('nghe:Bài có sẵn', `Bài nghe: ${q.item.label} (câu 3)`, 'listening', '2026-03-01'))
+  const next = buildMiniTest([], [], heard).listening.map((q) => `Bài nghe: ${q.item.label} (câu 3)`)
+  expect(next.filter((x) => heard.some((h) => h.itemId === x))).toEqual([])
 })
