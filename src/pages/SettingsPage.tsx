@@ -10,6 +10,7 @@ import { pomodoro } from '../services/pomodoro'
 import { ACCENTS, applyAccent, applyTheme } from '../services/theme'
 import type { Accent, BackupFile, Theme } from '../types'
 import { Button, Card, ConfirmDialog, PageHeader, useToast } from '../components/ui'
+import { VoiceDownload } from '../components/ui/VoiceDownload'
 import { isSoundEnabled, setSoundEnabled, getSoundVolume, setSoundVolume, playSound } from '../utils/sound'
 import { isMechSoundEnabled, setMechSoundEnabled, playMechSound } from '../utils/mechSound'
 import { isHapticEnabled, setHapticEnabled, haptic } from '../utils/haptic'
@@ -366,6 +367,11 @@ export default function SettingsPage() {
             />
           </div>
         </Card>
+      </div>
+
+      <div>
+        <h2 className="mb-3 text-lg font-semibold text-ink">Giọng đọc tiếng Anh</h2>
+        <VoiceDownload />
       </div>
 
       <div>

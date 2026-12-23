@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { useProgress } from '../features/learning/ProgressContext'
 import { Card } from '../components/ui'
+import { VoiceDownload } from '../components/ui/VoiceDownload'
 import { cx, pct } from '../utils'
 import { speakEnglish } from '../utils/speech'
 import {
@@ -213,6 +214,8 @@ export default function EnglishPage() {
           </div>
         </div>
       </div>
+
+      <VoiceDownload suggestion />
 
       {/* 2. Interactive Navigation Tabs */}
       <div className="space-y-2 border-b border-line pb-3">
