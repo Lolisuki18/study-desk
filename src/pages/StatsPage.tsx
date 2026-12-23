@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import AppIcon from '../components/ui/AppIcon'
-import { Medal, Check } from 'lucide-react'
+import { ArrowRight, Check, Medal } from 'lucide-react'
 import { collections } from '../data'
 import { collectionStats, useProgress } from '../features/learning/ProgressContext'
 import { accuracyByCollection, addDays, dailyActivity, dueForecast, fmtMinutes, streaks, studyMinutesByDay } from '../services/stats'
@@ -69,6 +70,19 @@ export default function StatsPage() {
   )
   const unlockedBadges = badges.filter((b) => b.unlocked).length
 
+  if (!activity.length && !exams.length && !progress.size)
+    return (
+      <div>
+        <PageHeader title="Thống kê" />
+        <Card className="space-y-4 p-6">
+          <p className="text-sm text-ink">Chưa có gì để thống kê. Trả lời vài câu đầu tiên, trang này sẽ có biểu đồ học tập, điểm yếu và huy hiệu của bạn.</p>
+          <Link to="/today" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white hover:opacity-90 dark:text-indigo-950">
+            Học ngay <ArrowRight size={16} />
+          </Link>
+        </Card>
+      </div>
+    )
+
   return (
     <div>
       <PageHeader title="Thống kê" />
@@ -84,52 +98,6 @@ export default function StatsPage() {
       </div>
 
       <SkillCards />
-
-      {/* Huy hiệu & Cột mốc */}
-      <div className="mb-3 mt-10 flex items-center justify-between">
-        <h2 className="text-[22px] font-semibold leading-[30px] text-ink flex items-center gap-2">
-          <Medal size={20} className="text-primary" />
-          <span>Huy hiệu & Cột mốc học tập</span>
-          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary tabular-nums">
-            {unlockedBadges}/{badges.length} đã mở khóa
-          </span>
-        </h2>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-        {badges.map((b) => (
-          <Card
-            key={b.id}
-            className={cx(
-              'p-4 transition-all relative overflow-hidden',
-              b.unlocked
-                ? 'border-primary/40 bg-primary/5'
-                : 'opacity-70',
-            )}
-          >
-            <div className="flex items-start gap-3">
-              <span className={cx('shrink-0 rounded-2xl p-2.5', b.unlocked ? 'bg-primary/10 text-primary' : 'bg-surface-hover text-slate-500 dark:text-slate-400')}>
-                <AppIcon name={b.icon} size={22} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className={cx('font-semibold text-sm', 'text-ink')}>
-                    {b.title}
-                  </span>
-                  {b.unlocked && <Check size={14} className="text-primary" />}
-                </div>
-                <p className="mt-0.5 text-[11px] text-muted leading-snug">{b.desc}</p>
-                <div className="mt-2.5">
-                  <div className="flex justify-between text-[10px] text-muted mb-1 font-semibold">
-                    <span>{b.unlocked ? 'Hoàn thành' : 'Tiến độ'}</span>
-                    <span className="font-mono">{b.progressText}</span>
-                  </div>
-                  <ProgressBar value={b.progressPct} className="h-1.5" />
-                </div>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
 
       <h2 className="mb-3 mt-10 text-[22px] font-semibold leading-[30px] text-ink">Hoạt động 7 ngày</h2>
       <Card className="flex h-40 items-end gap-3 p-4">
@@ -226,6 +194,52 @@ export default function StatsPage() {
 
       <h2 className="mb-3 mt-10 text-[22px] font-semibold leading-[30px] text-ink">Hoạt động gần đây</h2>
       <RecentActivity limit={15} />
+
+      {/* Huy hiệu & Cột mốc */}
+      <div className="mb-3 mt-10 flex items-center justify-between">
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink flex items-center gap-2">
+          <Medal size={20} className="text-primary" />
+          <span>Huy hiệu & Cột mốc học tập</span>
+          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary tabular-nums">
+            {unlockedBadges}/{badges.length} đã mở khóa
+          </span>
+        </h2>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        {badges.map((b) => (
+          <Card
+            key={b.id}
+            className={cx(
+              'p-4 transition-all relative overflow-hidden',
+              b.unlocked
+                ? 'border-primary/40 bg-primary/5'
+                : 'opacity-70',
+            )}
+          >
+            <div className="flex items-start gap-3">
+              <span className={cx('shrink-0 rounded-2xl p-2.5', b.unlocked ? 'bg-primary/10 text-primary' : 'bg-surface-hover text-slate-500 dark:text-slate-400')}>
+                <AppIcon name={b.icon} size={22} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className={cx('font-semibold text-sm', 'text-ink')}>
+                    {b.title}
+                  </span>
+                  {b.unlocked && <Check size={14} className="text-primary" />}
+                </div>
+                <p className="mt-0.5 text-xs text-muted leading-snug">{b.desc}</p>
+                <div className="mt-2.5">
+                  <div className="flex justify-between text-xs text-muted mb-1 font-semibold">
+                    <span>{b.unlocked ? 'Hoàn thành' : 'Tiến độ'}</span>
+                    <span className="font-mono">{b.progressText}</span>
+                  </div>
+                  <ProgressBar value={b.progressPct} className="h-1.5" />
+                </div>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
     </div>
   )
 }

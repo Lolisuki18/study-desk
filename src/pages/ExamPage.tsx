@@ -18,7 +18,7 @@ import { cx, shuffle } from '../utils'
 const DEFAULT = { count: 40, minutes: 50 }
 
 const PRESETS_LIST = [
-  { label: 'Đề tiêu chuẩn', sub: '40 câu · 50 phút', count: 40, minutes: 50, icon: FileCheck2 },
+  { label: 'Đề thường', sub: '40 câu · 50 phút', count: 40, minutes: 50, icon: FileCheck2 },
   { label: 'Luyện tốc độ', sub: '20 câu · 20 phút', count: 20, minutes: 20, icon: Zap },
   { label: 'Tổng ôn Marathon', sub: '60 câu · 75 phút', count: 60, minutes: 75, icon: Sparkles },
 ]
@@ -54,6 +54,8 @@ export default function ExamPage() {
   const groups = useMemo(() => chapterGroups(rawEntries), [rawEntries])
 
   // Reset selected chapters when subject changes
+  // English decks have no chapters: there a part of the exam is a whole deck
+  const unit = groups.some((g) => /^Chương \d/i.test(g.label)) ? 'chương' : 'bộ'
   const allChapterLabels = useMemo(() => groups.map((g) => g.label), [groups])
   const validChapters = selectedChapters.filter((c) => allChapterLabels.includes(c))
   const activeChapters = validChapters.length > 0 ? validChapters : allChapterLabels
@@ -194,8 +196,8 @@ export default function ExamPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader
-        title="Thi thử chuẩn hóa & Tùy biến"
-        subtitle="Mô phỏng kỳ thi chính thức, chọn chương ôn thi giữa kỳ, chấm điểm và phân tích nhịp độ"
+        title="Thi thử"
+        subtitle={isEnglish ? 'Kiểm tra từ vựng có tính giờ, hoặc làm bài ngắn Nghe + Đọc. Đây không phải đề thi IELTS đầy đủ.' : 'Làm đề có tính giờ, chấm điểm và xem lại câu sai.'}
       />
 
       {draft && (
@@ -308,7 +310,7 @@ export default function ExamPage() {
           )}
         >
           <FileCheck2 size={16} />
-          <span>{isEnglish ? 'Đề từ vựng ngẫu nhiên' : 'Đề chuẩn hóa ngẫu nhiên'}</span>
+          <span>{isEnglish ? 'Đề từ vựng ngẫu nhiên' : 'Đề ngẫu nhiên'}</span>
         </button>
         <button
           onClick={() => setExamMode('custom')}
@@ -320,7 +322,7 @@ export default function ExamPage() {
           )}
         >
           <Settings2 size={16} />
-          <span>Tạo đề tùy biến (Ôn thi giữa kỳ, chọn chương)</span>
+          <span>Tự chọn {unit}</span>
         </button>
       </div>
 
@@ -394,7 +396,7 @@ export default function ExamPage() {
           {/* Chapter Breakdown */}
           <div>
             <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
-              Phân bổ số câu lấy ngẫu nhiên theo từng chương
+              Phân bổ số câu lấy ngẫu nhiên theo từng {unit}
             </div>
             <div className="divide-y divide-line rounded-2xl border border-line text-sm overflow-hidden bg-surface-low">
               {groups.map((g, i) => (
@@ -409,7 +411,7 @@ export default function ExamPage() {
             </div>
             {left.length > 0 && (
               <p className="mt-2 text-[11px] text-muted italic">
-                * Không rút câu từ các bộ: {left.map((c) => c.title).join(', ')} do các bộ này có câu trùng với các chương trên.
+                * Không rút câu từ các bộ: {left.map((c) => c.title).join(', ')} do các bộ này có câu trùng với các {unit} trên.
               </p>
             )}
           </div>
@@ -438,7 +440,7 @@ export default function ExamPage() {
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-                1. Chọn các chương cần thi ({activeChapters.length}/{allChapterLabels.length})
+                1. Chọn các {unit} cần thi ({activeChapters.length}/{allChapterLabels.length})
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -454,7 +456,7 @@ export default function ExamPage() {
                   onClick={() => setSelectedChapters([allChapterLabels[0]])}
                   className="text-xs font-semibold text-muted hover:text-ink cursor-pointer"
                 >
-                  Chỉ chọn 1 chương
+                  Chỉ chọn 1 {unit}
                 </button>
               </div>
             </div>
@@ -572,7 +574,7 @@ export default function ExamPage() {
             </Button>
             {customPool.length === 0 && (
               <p className="mt-2 text-xs text-rose-500">
-                Không tìm thấy câu hỏi nào thỏa mãn bộ lọc hiện tại. Thử chọn lại nguồn câu hỏi hoặc thêm chương.
+                Không tìm thấy câu hỏi nào thỏa mãn bộ lọc hiện tại. Thử chọn lại nguồn câu hỏi hoặc thêm {unit}.
               </p>
             )}
           </div>
