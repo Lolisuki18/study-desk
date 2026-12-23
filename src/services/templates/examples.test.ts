@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Collection, Entry } from '../../types'
-import { TEMPLATES } from './examples'
+import { LISTENING_TEMPLATE, TEMPLATES } from './examples'
+import { looksLikeLesson, parseLesson } from '../english/listeningLessons'
 import { SLUG, validateCollection } from '../../utils/validate'
 import { availableKinds, buildQuiz } from '../quiz/generate'
 import { isBundledId } from '../../data'
@@ -18,6 +19,12 @@ describe('JSON template library', () => {
     const r = validateCollection(roundTrip(t))
     expect(r.errors).toEqual([])
     expect(r.warnings).toEqual([])
+  })
+
+  it('tells the listening sample from the study decks', () => {
+    expect(looksLikeLesson(LISTENING_TEMPLATE.data)).toBe(true)
+    expect(parseLesson(LISTENING_TEMPLATE.data).errors).toEqual([])
+    for (const t of TEMPLATES) expect(looksLikeLesson(t.data), t.id).toBe(false)
   })
 
   it('uses unique, well-formed ids that never clash with a bundled collection', () => {

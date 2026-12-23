@@ -1,3 +1,5 @@
+import { SAMPLE_LESSON } from '../english/listeningLessons'
+
 export interface JsonTemplate {
   id: string
   name: string
@@ -303,6 +305,15 @@ export const TEMPLATES: JsonTemplate[] = [
     },
   },
 ]
+
+/** Kept apart from TEMPLATES: a listening lesson is not a study deck and has its own format. */
+export const LISTENING_TEMPLATE: JsonTemplate = {
+  id: 'bai-nghe',
+  name: 'Bài nghe tiếng Anh',
+  desc: 'Chỉ cần chữ, không cần file âm thanh: ứng dụng tự đọc bằng giọng AI Kokoro (hoặc giọng trình duyệt). Học ở IELTS & Tiếng Anh, mục Kỹ năng Nghe.',
+  badge: 'Mới',
+  data: SAMPLE_LESSON,
+}
 
 export function downloadJsonFile(filename: string, data: object): void {
   const jsonStr = JSON.stringify(data, null, 2)

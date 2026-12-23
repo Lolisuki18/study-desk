@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { getAudioContext } from '../../utils/sound'
-import { MODEL_CACHE, modelCache } from './modelCache'
-import { MODEL_BYTES, MODEL_URL, VOICE, type WorkerReply, type WorkerRequest } from './protocol'
+import { MODEL_CACHE, modelCache, savedBytes } from './modelCache'
+import { MODEL_BYTES, MODEL_URL, VOICES, type Accent, type VoiceId, type WorkerReply, type WorkerRequest } from './protocol'
 
 /**
  * Optional English voice: the Kokoro model, downloaded once on the learner's request and then run on this device.
@@ -9,7 +9,7 @@ import { MODEL_BYTES, MODEL_URL, VOICE, type WorkerReply, type WorkerRequest } f
  */
 export interface KokoroState {
   status: 'none' | 'downloading' | 'installed'
-  /** download progress, 0-100 */
+  /** download progress, 0-100; above 0 with status 'none': an unfinished download that can continue */
   pct: number
   error?: string
 }
@@ -45,6 +45,7 @@ const subscribe = (l: () => void) => {
   return () => void listeners.delete(l)
 }
 export const useKokoro = () => useSyncExternalStore(subscribe, () => state)
+export const kokoroStatus = () => state.status
 
 export async function kokoroSupported(): Promise<boolean> {
   try {
@@ -57,6 +58,34 @@ export async function kokoroSupported(): Promise<boolean> {
 
 const modelCached = async () => !!(await modelCache.match(MODEL_URL))
 
+// --- chosen voices --------------------------------------------------------------------------------
+
+const VOICE_KEY = 'psh.kokoro.voices'
+
+export function chosenVoice(accent: Accent): VoiceId {
+  const options = VOICES.filter((v) => v.accent === accent)
+  try {
+    const saved = (JSON.parse(localStorage.getItem(VOICE_KEY) ?? '{}') as Partial<Record<Accent, string>>)[accent]
+    return (options.find((v) => v.id === saved) ?? options[0]).id
+  } catch {
+    return options[0].id
+  }
+}
+
+export function chooseVoice(accent: Accent, id: VoiceId) {
+  try {
+    localStorage.setItem(VOICE_KEY, JSON.stringify({ US: chosenVoice('US'), UK: chosenVoice('UK'), [accent]: id }))
+  } catch {
+    /* ignore */
+  }
+}
+
+/** The other person in a dialogue: same accent, other gender, so the two are easy to tell apart. */
+export function secondVoice(accent: Accent): VoiceId {
+  const main = VOICES.find((v) => v.id === chosenVoice(accent))!
+  return VOICES.find((v) => v.accent === accent && v.gender !== main.gender)!.id
+}
+
 // --- worker ---------------------------------------------------------------------------------------
 
 type Clip = { samples: Float32Array; rate: number }
@@ -64,7 +93,13 @@ let worker: Worker | undefined
 let loading: Promise<void> | undefined
 let ready = false
 let lastId = 0
-const pending = new Map<number, { resolve: (c: Clip) => void; reject: (e: Error) => void }>()
+/** 'speak': being waited for now; 'prefetch': prepared ahead */
+type Owner = 'speak' | 'prefetch'
+const pending = new Map<number, { key: string; owner: Owner; resolve: (c: Clip) => void; reject: (e: Error) => void }>()
+/** Recent clips, oldest first, so hearing a word again is instant. */
+const clips = new Map<string, Promise<Clip>>()
+const MAX_CLIPS = 40
+const MAX_PREFETCH = 3
 
 const send = (m: WorkerRequest) => worker?.postMessage(m)
 
@@ -73,6 +108,7 @@ function shutDown() {
   worker = undefined
   ready = false
   pending.clear()
+  clips.clear()
 }
 
 /** Start the model once per page. A failed start is remembered, so the page does not retry on every word. */
@@ -96,6 +132,10 @@ function start(): Promise<void> {
         resolve()
       } else if (data.type === 'audio') {
         pending.get(data.id)?.resolve(data)
+        pending.delete(data.id)
+      } else if (data.id !== undefined) {
+        // one sentence failed: the model itself may be fine
+        pending.get(data.id)?.reject(new Error(data.message))
         pending.delete(data.id)
       } else fail(new Error(data.message))
     }
@@ -121,7 +161,7 @@ export async function warmUpKokoro(): Promise<void> {
 
 export async function downloadKokoro(): Promise<boolean> {
   if (state.status !== 'none') return false
-  set({ status: 'downloading', pct: 0 })
+  set({ status: 'downloading', pct: state.pct })
   loading = undefined
   try {
     await start()
@@ -131,13 +171,33 @@ export async function downloadKokoro(): Promise<boolean> {
     return true
   } catch (e) {
     shutDown()
-    void caches.delete(MODEL_CACHE).catch(() => {}) // do not leave a half-saved model taking up space
     set({ status: 'none', pct: 0, error: (e as Error).message })
+    await checkPartial()
     return false
   }
 }
 
-/** Delete the downloaded files; also cancels a download that is still running. */
+/** Find what an interrupted download (lost connection, closed page) left behind, so it can be continued. */
+export async function checkPartial(): Promise<void> {
+  if (state.status !== 'none') return
+  try {
+    const pct = Math.floor(((await savedBytes(MODEL_URL, MODEL_BYTES)) / MODEL_BYTES) * 100)
+    if (state.status === 'none' && pct !== state.pct) set({ ...state, pct })
+  } catch {
+    /* no cache storage: nothing to continue */
+  }
+}
+
+/** Stop a running download but keep the parts already saved. */
+export async function pauseKokoro(): Promise<void> {
+  if (state.status !== 'downloading') return
+  shutDown()
+  loading = undefined
+  set({ status: 'none', pct: 0 })
+  await checkPartial()
+}
+
+/** Delete the downloaded files, finished or not. */
 export async function removeKokoro(): Promise<void> {
   stopKokoro()
   shutDown()
@@ -151,9 +211,9 @@ export async function removeKokoro(): Promise<void> {
 
 export const kokoroReady = () => ready
 
-/** One clip per sentence: the first one plays while the next is being generated. */
-export function splitSentences(text: string): string[] {
-  return [...new Intl.Segmenter('en', { granularity: 'sentence' }).segment(text)].map((s) => s.segment.trim()).filter(Boolean)
+export interface VoicePart {
+  text: string
+  voice: VoiceId
 }
 
 let turn = 0
@@ -162,10 +222,16 @@ let source: AudioBufferSourceNode | undefined
 
 export const kokoroSpeaking = () => !!onDone
 
+function cancel(id: number) {
+  clips.delete(pending.get(id)!.key)
+  pending.delete(id)
+  send({ type: 'cancel', id })
+}
+const waiting = (owner: Owner) => [...pending].filter(([, p]) => p.owner === owner).map(([id]) => id)
+
 export function stopKokoro() {
   turn++
-  if (lastId) send({ type: 'cancel', id: lastId })
-  pending.clear()
+  waiting('speak').forEach(cancel)
   source?.stop()
   source = undefined
   const done = onDone
@@ -173,14 +239,30 @@ export function stopKokoro() {
   done?.()
 }
 
-const synth = (text: string, accent: 'US' | 'UK', speed: number) => {
-  const clip = new Promise<Clip>((resolve, reject) => {
-    if (!worker) return reject(new Error('Kokoro is not running'))
-    pending.set(++lastId, { resolve, reject })
-    send({ type: 'speak', id: lastId, text, voice: VOICE[accent], speed })
-  })
-  clip.catch(() => {}) // a clip prepared ahead may fail before anyone waits for it
+function synth({ text, voice }: VoicePart, speed: number, owner: Owner): Promise<Clip> {
+  const key = `${voice}|${speed}|${text}`
+  let clip = clips.get(key)
+  if (clip) {
+    clips.delete(key) // put back below as the most recent
+    if (owner === 'speak') for (const p of pending.values()) if (p.key === key) p.owner = owner
+  } else {
+    clip = new Promise<Clip>((resolve, reject) => {
+      if (!worker) return reject(new Error('Kokoro is not running'))
+      pending.set(++lastId, { key, owner, resolve, reject })
+      send({ type: 'speak', id: lastId, text, voice, speed })
+    })
+    clip.catch(() => clips.delete(key)) // also covers a clip that fails before anyone waits for it
+  }
+  clips.set(key, clip)
+  if (clips.size > MAX_CLIPS) clips.delete(clips.keys().next().value!)
   return clip
+}
+
+/** Prepare a clip that will probably be asked for soon. Old requests are dropped, so skipping quickly through cards does not pile up work. */
+export function prefetchKokoro(part: VoicePart, speed: number) {
+  if (!ready) return void warmUpKokoro()
+  void synth(part, speed, 'prefetch')
+  waiting('prefetch').slice(0, -MAX_PREFETCH).forEach(cancel)
 }
 
 function play({ samples, rate }: Clip): Promise<void> {
@@ -198,23 +280,26 @@ function play({ samples, rate }: Clip): Promise<void> {
   })
 }
 
-/** Speak with Kokoro. `fallback` gets whatever text is left if the model fails midway. */
+/**
+ * Speak the parts in order; each one plays while the next is being generated.
+ * `fallback` gets the index of the first unread part if the model fails midway.
+ */
 export async function speakKokoro(
-  text: string,
-  { accent, rate, onEnd }: { accent: 'US' | 'UK'; rate: number; onEnd?: () => void },
-  fallback: (rest: string) => void,
+  parts: VoicePart[],
+  { rate, onPart, onEnd }: { rate: number; onPart?: (i: number) => void; onEnd?: () => void },
+  fallback: (from: number) => void,
 ): Promise<void> {
   stopKokoro()
   const mine = turn
   onDone = onEnd ?? (() => {})
-  const parts = splitSentences(text)
   let i = 0
   try {
-    let next = synth(parts[0], accent, rate)
+    let next = synth(parts[0], rate, 'speak')
     for (; i < parts.length; i++) {
       const clip = await next
       if (mine !== turn) return
-      if (i + 1 < parts.length) next = synth(parts[i + 1], accent, rate)
+      if (i + 1 < parts.length) next = synth(parts[i + 1], rate, 'speak')
+      onPart?.(i)
       await play(clip)
       if (mine !== turn) return
     }
@@ -222,6 +307,6 @@ export async function speakKokoro(
   } catch {
     if (mine !== turn) return
     onDone = undefined
-    fallback(parts.slice(i).join(' '))
+    fallback(i)
   }
 }

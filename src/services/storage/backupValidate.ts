@@ -19,6 +19,7 @@ export function backupProblem(b: unknown): string | null {
     badList('activity', b.activity, false) ??
     badList('exams', b.exams, false) ??
     badList('notes', b.notes, true) ??
+    badList('listeningLessons', b.listeningLessons, false) ??
     (b.customCollections !== undefined && !Array.isArray(b.customCollections) ? '"customCollections" phải là một danh sách' : null)
   )
 }
