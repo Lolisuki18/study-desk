@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Square, Volume2 } from 'lucide-react'
 import { cx } from '../../utils'
-import { speakEnglishParts, splitSentences, stopSpeaking } from '../../utils/speech'
+import { speakEnglishParts, splitSentences, stopSpeaking, type SpeechPart } from '../../utils/speech'
 
-/** Reads a passage aloud sentence by sentence and remembers which one is being read. */
-export function useSpokenText(text: string, options: { accent: 'US' | 'UK'; rate?: number }) {
-  const sentences = useMemo(() => splitSentences(text), [text])
+/** Reads a passage, or the turns of a dialogue, aloud sentence by sentence and remembers which one is being read. Pass a constant list, not a new one per render. */
+export function useSpokenText(text: string | SpeechPart[], options: { accent: 'US' | 'UK'; rate?: number }) {
+  const sentences = useMemo(
+    () => (typeof text === 'string' ? [{ text }] : text).flatMap((p: SpeechPart, turn) => splitSentences(p.text).map((s) => ({ ...p, text: s, turn }))),
+    [text],
+  )
   const [active, setActive] = useState<number | null>(null)
   const run = useRef(0)
 
@@ -24,7 +27,7 @@ export function useSpokenText(text: string, options: { accent: 'US' | 'UK'; rate
     const mine = ++run.current
     setActive(from)
     speakEnglishParts(
-      sentences.slice(from).map((s) => ({ text: s })),
+      sentences.slice(from),
       {
         ...options,
         // the end of a run that was replaced must not clear the highlight of the new one
@@ -54,7 +57,8 @@ export function SpokenText({ spoken: { sentences, active, playFrom } }: { spoken
   return (
     <>
       {sentences.map((s, i) => (
-        <span key={i}>
+        <Fragment key={i}>
+          {i > 0 && s.turn !== sentences[i - 1].turn && <span className="mb-2 block" />}
           <span
             role="button"
             tabIndex={0}
@@ -68,9 +72,9 @@ export function SpokenText({ spoken: { sentences, active, playFrom } }: { spoken
             }}
             className={cx('cursor-pointer rounded transition-colors', active === i ? 'bg-primary/20' : 'hover:bg-primary/10')}
           >
-            {s}
+            {s.text}
           </span>{' '}
-        </span>
+        </Fragment>
       ))}
     </>
   )

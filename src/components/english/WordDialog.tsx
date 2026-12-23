@@ -10,7 +10,7 @@ export interface WordDraft {
   editId?: string
 }
 
-/** Add or edit a word of the learner's word book. The meaning is theirs to write; the small built-in dictionary fills it in when it knows the word. */
+/** Add or edit a word of the learner's word book. The meaning is theirs to write; the dictionary (built-in entries and the English decks) fills it in when it knows the word. */
 export function WordDialog({ draft, onClose }: { draft: WordDraft; onClose: () => void }) {
   const { toast } = useToast()
   const [saved] = useState(() => getMyWords().find((w) => w.id === (draft.editId ?? wordId(draft.term)))?.content)
@@ -23,7 +23,7 @@ export function WordDialog({ draft, onClose }: { draft: WordDraft; onClose: () =
 
   const save = () => {
     // the dictionary's details belong to the word it found, not to another one typed over it
-    const details = known && wordId(known.word) === wordId(term) ? { pronunciation: known.ipa, partOfSpeech: known.pos, collocations: known.collocations, synonyms: known.synonyms } : {}
+    const details = known && wordId(known.word) === wordId(term) ? { pronunciation: known.ipa || undefined, partOfSpeech: known.pos || undefined, collocations: known.collocations, synonyms: known.synonyms } : {}
     const { ok, replaced } = saveWord({ ...saved, ...details, term: term.trim(), meaning: meaning.trim(), example: example.trim() || undefined })
     if (!ok) return setError('Bộ nhớ của trình duyệt đã đầy hoặc đang bị chặn nên không lưu được từ này.')
     if (draft.editId && draft.editId !== wordId(term)) deleteWord(draft.editId)

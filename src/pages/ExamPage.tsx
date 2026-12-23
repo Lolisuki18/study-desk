@@ -10,7 +10,7 @@ import { loadCustom, saveCustom, type PoolType } from '../services/quiz/examCust
 import { useStarred } from '../services/storage/starred'
 import QuizRunner from '../components/quiz/QuizRunner'
 import { IeltsMiniTest } from '../components/english/IeltsMiniTest'
-import { MINI_TEST_ID } from '../services/english/miniTest'
+import { clearMiniDraft, loadMiniDraft, MINI_TEST_ID } from '../services/english/miniTest'
 import ExamHistory from '../components/quiz/ExamHistory'
 import { Button, Card, Empty, PageHeader } from '../components/ui'
 import { cx, shuffle } from '../utils'
@@ -35,6 +35,7 @@ export default function ExamPage() {
   // read again each time the setup screen comes back (`run` becomes null)
   const [draft, setDraft] = useState(loadExamDraft)
   const [miniTest, setMiniTest] = useState(false)
+  const [miniDraft, setMiniDraft] = useState(loadMiniDraft)
   const isEnglish = /tiếng anh|english|ielts/i.test(subject)
 
   // Custom mode states
@@ -116,7 +117,14 @@ export default function ExamPage() {
 
   if (!subjects.length) return <Empty>Chưa có bộ học nào để tạo đề.</Empty>
 
-  if (miniTest) return <IeltsMiniTest onExit={() => setMiniTest(false)} />
+  if (miniTest) return (
+      <IeltsMiniTest
+        onExit={() => {
+          setMiniDraft(loadMiniDraft())
+          setMiniTest(false)
+        }}
+      />
+    )
 
   if (run)
     return (
@@ -267,11 +275,22 @@ export default function ExamPage() {
           <div className="flex flex-wrap items-center gap-4">
             <div className="min-w-0 flex-1 basis-64">
               <h2 className="text-base font-semibold text-ink">Bài ngắn Nghe + Đọc</h2>
-              <p className="mt-1 text-sm text-muted">5 câu nghe và 2 bài đọc, có tính giờ, chấm điểm khi nộp. Rời trang giữa chừng thì bài không được lưu.</p>
+              <p className="mt-1 text-sm text-muted">5 câu nghe và 2 bài đọc, có tính giờ, chấm điểm khi nộp. {miniDraft ? `Bạn có một bài đang làm dở, còn ${Math.ceil(miniDraft.left / 60)} phút.` : 'Thoát giữa chừng thì lần sau làm tiếp được.'}</p>
             </div>
             <Button variant="primary" onClick={() => setMiniTest(true)}>
-              Bắt đầu bài Nghe + Đọc
+              {miniDraft ? 'Làm tiếp bài Nghe + Đọc' : 'Bắt đầu bài Nghe + Đọc'}
             </Button>
+            {miniDraft && (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  clearMiniDraft()
+                  setMiniDraft(null)
+                }}
+              >
+                Bỏ bài này
+              </Button>
+            )}
           </div>
           <ExamHistory collectionId={MINI_TEST_ID} limit={8} compact />
         </Card>

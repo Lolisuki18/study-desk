@@ -7,6 +7,7 @@ import {
   Lightbulb,
   FileText,
   ShieldCheck,
+  ListChecks,
 } from 'lucide-react'
 import { Card, useToast } from '../ui'
 import { cx } from '../../utils'
@@ -26,6 +27,7 @@ import { useProgress } from '../../features/learning/ProgressContext'
 import { REVIEW_ID, reviewLesson, trackListening } from '../../services/english/listeningReview'
 import { reportStorageError } from '../../services/storage/errors'
 import { LessonBar } from './LessonBar'
+import { ListeningSections } from './ListeningSections'
 import { useReportOpen, type OnOpen } from './useReportOpen'
 
 const BUILT_IN: Pick<ListeningLesson, 'title' | 'accent' | 'form' | 'dictation'> = {
@@ -55,7 +57,7 @@ export function ListeningLab({ lessonId, review, onOpen }: { lessonId?: string; 
     <div className="space-y-6">
       <header>
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nghe IELTS</h2>
-        <p className="text-sm text-muted">Luyện nghe điền biểu mẫu Section 1 & chép chính tả câu học thuật</p>
+        <p className="text-sm text-muted">Luyện nghe điền biểu mẫu, nghe đoạn dài có câu hỏi & chép chính tả câu học thuật</p>
       </header>
       <LessonBar lesson={lesson} onChange={open} />
       {lesson?.id === REVIEW_ID && (
@@ -69,7 +71,9 @@ export function ListeningLab({ lessonId, review, onOpen }: { lessonId?: string; 
 }
 
 function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictation }, onEnd }: { lesson: typeof BUILT_IN; onEnd?: () => void }) {
-  const [mode, setMode] = useState<'section1' | 'sentences'>(form.length ? 'section1' : 'sentences')
+  const [mode, setMode] = useState<'section1' | 'long' | 'sentences'>(form.length ? 'section1' : 'sentences')
+  // the long recordings belong to the bundled exercises, not to an uploaded lesson
+  const hasLong = form === BUILT_IN.form
 
   const { record } = useProgress()
   /** the question whose first try was already recorded */
@@ -225,12 +229,12 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
     <div className="space-y-6">
       {/* Top Mode Segmented Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
-        <div className="flex items-center gap-1.5 p-1 bg-surface-low rounded-xl">
+        <div className="flex items-center gap-1.5 overflow-x-auto p-1 bg-surface-low rounded-xl">
           <button
             onClick={() => setMode('section1')}
             hidden={!form.length}
             className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
+              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
               mode === 'section1'
                 ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                 : 'text-muted hover:text-ink'
@@ -241,10 +245,25 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
           </button>
 
           <button
+            onClick={() => {
+              if (mode !== 'long') stopSpeaking()
+              setMode('long')
+            }}
+            hidden={!hasLong}
+            className={cx(
+              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
+              mode === 'long' ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none' : 'text-muted hover:text-ink'
+            )}
+          >
+            <ListChecks size={14} />
+            <span>Đoạn dài & câu hỏi</span>
+          </button>
+
+          <button
             onClick={() => setMode('sentences')}
             hidden={!dictation.length}
             className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
+              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
               mode === 'sentences'
                 ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                 : 'text-muted hover:text-ink'
@@ -256,7 +275,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
         </div>
 
         {/* Audio Visualizer Status Pill */}
-        <div className="flex items-center gap-2 px-3 py-1">
+        <div hidden={mode === 'long'} className="flex items-center gap-2 px-3 py-1">
           <div className="flex items-center gap-1 h-4">
             <span
               className={cx(
@@ -478,6 +497,8 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
           </div>
         </div>
       )}
+
+      {mode === 'long' && <ListeningSections />}
 
       {/* ------------------------------------------------------------- */}
       {/* MODE 2: ACADEMIC SENTENCE DICTATION */}
