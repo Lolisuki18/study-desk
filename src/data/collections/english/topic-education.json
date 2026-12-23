@@ -1,0 +1,407 @@
+{
+  "id": "topic-education",
+  "title": "Từ vựng chủ đề: Giáo dục",
+  "subject": "Tiếng Anh",
+  "contentType": "vocabulary",
+  "description": "20 từ tiếng Anh hay dùng khi đọc, viết và nói về chủ đề giáo dục.",
+  "source": {
+    "document": "Từ tự tuyển theo chủ đề; nghĩa và phiên âm đối chiếu với Wiktionary, câu ví dụ tự soạn"
+  },
+  "items": [
+    {
+      "id": "education-001",
+      "type": "vocabulary",
+      "content": {
+        "term": "curriculum",
+        "meaning": "chương trình giảng dạy",
+        "pronunciation": "/kəˈrɪk.jə.ləm/",
+        "partOfSpeech": "noun",
+        "example": "The new curriculum includes more practical science lessons.",
+        "translation": "Chương trình giảng dạy mới có nhiều giờ khoa học thực hành hơn.",
+        "collocations": [
+          "national curriculum",
+          "school curriculum",
+          "design a curriculum"
+        ],
+        "synonyms": [
+          "course of study",
+          "programme"
+        ]
+      }
+    },
+    {
+      "id": "education-002",
+      "type": "vocabulary",
+      "content": {
+        "term": "tuition",
+        "meaning": "học phí; việc dạy kèm",
+        "pronunciation": "/tjuˈɪʃ.ən/",
+        "partOfSpeech": "noun",
+        "example": "Many students work part-time to pay their tuition.",
+        "translation": "Nhiều sinh viên đi làm thêm để trả học phí.",
+        "collocations": [
+          "tuition fees",
+          "private tuition",
+          "free tuition"
+        ],
+        "synonyms": [
+          "teaching",
+          "instruction"
+        ]
+      }
+    },
+    {
+      "id": "education-003",
+      "type": "vocabulary",
+      "content": {
+        "term": "literacy",
+        "meaning": "khả năng đọc viết",
+        "pronunciation": "/ˈlɪt.ər.ə.si/",
+        "partOfSpeech": "noun",
+        "example": "Adult literacy has improved in rural areas.",
+        "translation": "Khả năng đọc viết của người lớn ở vùng nông thôn đã được cải thiện.",
+        "collocations": [
+          "literacy rate",
+          "computer literacy",
+          "improve literacy"
+        ]
+      }
+    },
+    {
+      "id": "education-004",
+      "type": "vocabulary",
+      "content": {
+        "term": "numeracy",
+        "meaning": "khả năng tính toán cơ bản",
+        "pronunciation": "/ˈnjuː.mər.ə.si/",
+        "partOfSpeech": "noun",
+        "example": "The course teaches basic numeracy to adults.",
+        "translation": "Khoá học dạy kỹ năng tính toán cơ bản cho người lớn.",
+        "collocations": [
+          "basic numeracy",
+          "numeracy skills",
+          "literacy and numeracy"
+        ]
+      }
+    },
+    {
+      "id": "education-005",
+      "type": "vocabulary",
+      "content": {
+        "term": "scholarship",
+        "meaning": "học bổng",
+        "pronunciation": "/ˈskɒl.ə.ʃɪp/",
+        "partOfSpeech": "noun",
+        "example": "She won a scholarship to study in Canada.",
+        "translation": "Cô ấy giành được học bổng du học Canada.",
+        "collocations": [
+          "win a scholarship",
+          "apply for a scholarship",
+          "full scholarship"
+        ],
+        "synonyms": [
+          "grant",
+          "bursary"
+        ]
+      }
+    },
+    {
+      "id": "education-006",
+      "type": "vocabulary",
+      "content": {
+        "term": "compulsory",
+        "meaning": "bắt buộc",
+        "pronunciation": "/kəmˈpʌl.sər.i/",
+        "partOfSpeech": "adjective",
+        "example": "School is compulsory for all children under fifteen.",
+        "translation": "Mọi trẻ em dưới mười lăm tuổi bắt buộc phải đi học.",
+        "collocations": [
+          "compulsory education",
+          "compulsory subject",
+          "make something compulsory"
+        ],
+        "synonyms": [
+          "mandatory",
+          "obligatory"
+        ]
+      }
+    },
+    {
+      "id": "education-007",
+      "type": "vocabulary",
+      "content": {
+        "term": "vocational",
+        "meaning": "thuộc về dạy nghề",
+        "pronunciation": "/vəʊˈkeɪ.ʃən.əl/",
+        "partOfSpeech": "adjective",
+        "example": "He chose a vocational course in cooking.",
+        "translation": "Anh ấy chọn một khoá học nghề nấu ăn.",
+        "collocations": [
+          "vocational training",
+          "vocational course",
+          "vocational school"
+        ]
+      }
+    },
+    {
+      "id": "education-008",
+      "type": "vocabulary",
+      "content": {
+        "term": "discipline",
+        "meaning": "kỷ luật; ngành học",
+        "pronunciation": "/ˈdɪs.ə.plɪn/",
+        "partOfSpeech": "noun",
+        "example": "Good discipline helps a class learn faster.",
+        "translation": "Kỷ luật tốt giúp cả lớp học nhanh hơn.",
+        "collocations": [
+          "strict discipline",
+          "academic discipline",
+          "lack of discipline"
+        ],
+        "synonyms": [
+          "order",
+          "control"
+        ]
+      }
+    },
+    {
+      "id": "education-009",
+      "type": "vocabulary",
+      "content": {
+        "term": "assignment",
+        "meaning": "bài tập được giao, nhiệm vụ",
+        "pronunciation": "/əˈsaɪn.mənt/",
+        "partOfSpeech": "noun",
+        "example": "The assignment must be handed in by Friday.",
+        "translation": "Bài tập phải được nộp trước thứ Sáu.",
+        "collocations": [
+          "written assignment",
+          "complete an assignment",
+          "hand in an assignment"
+        ],
+        "synonyms": [
+          "task",
+          "homework"
+        ]
+      }
+    },
+    {
+      "id": "education-010",
+      "type": "vocabulary",
+      "content": {
+        "term": "enrol",
+        "meaning": "ghi danh, đăng ký học",
+        "pronunciation": "/ɪnˈrəʊl/",
+        "partOfSpeech": "verb",
+        "example": "You can enrol on the course online.",
+        "translation": "Bạn có thể đăng ký khoá học qua mạng.",
+        "collocations": [
+          "enrol on a course",
+          "enrol at a university",
+          "enrol students"
+        ],
+        "synonyms": [
+          "register",
+          "sign up"
+        ]
+      }
+    },
+    {
+      "id": "education-011",
+      "type": "vocabulary",
+      "content": {
+        "term": "campus",
+        "meaning": "khuôn viên trường đại học",
+        "pronunciation": "/ˈkæm.pəs/",
+        "partOfSpeech": "noun",
+        "example": "Most first-year students live on campus.",
+        "translation": "Phần lớn sinh viên năm nhất sống trong khuôn viên trường.",
+        "collocations": [
+          "university campus",
+          "live on campus",
+          "campus life"
+        ]
+      }
+    },
+    {
+      "id": "education-012",
+      "type": "vocabulary",
+      "content": {
+        "term": "lecture",
+        "meaning": "bài giảng (ở đại học)",
+        "pronunciation": "/ˈlek.tʃə/",
+        "partOfSpeech": "noun",
+        "example": "The lecture on climate history lasted two hours.",
+        "translation": "Bài giảng về lịch sử khí hậu kéo dài hai tiếng.",
+        "collocations": [
+          "give a lecture",
+          "attend a lecture",
+          "lecture hall"
+        ],
+        "synonyms": [
+          "talk",
+          "lesson"
+        ]
+      }
+    },
+    {
+      "id": "education-013",
+      "type": "vocabulary",
+      "content": {
+        "term": "tutor",
+        "meaning": "gia sư, giáo viên hướng dẫn",
+        "pronunciation": "/ˈtjuː.tə/",
+        "partOfSpeech": "noun",
+        "example": "A tutor helps him with maths twice a week.",
+        "translation": "Một gia sư giúp cậu ấy học toán hai lần một tuần.",
+        "collocations": [
+          "private tutor",
+          "personal tutor",
+          "hire a tutor"
+        ],
+        "synonyms": [
+          "teacher",
+          "instructor"
+        ]
+      }
+    },
+    {
+      "id": "education-014",
+      "type": "vocabulary",
+      "content": {
+        "term": "syllabus",
+        "meaning": "đề cương môn học",
+        "pronunciation": "/ˈsɪl.ə.bəs/",
+        "partOfSpeech": "noun",
+        "example": "The syllabus lists every topic in the exam.",
+        "translation": "Đề cương liệt kê mọi chủ đề có trong bài thi.",
+        "collocations": [
+          "course syllabus",
+          "exam syllabus",
+          "cover the syllabus"
+        ],
+        "synonyms": [
+          "course outline"
+        ]
+      }
+    },
+    {
+      "id": "education-015",
+      "type": "vocabulary",
+      "content": {
+        "term": "plagiarism",
+        "meaning": "sự đạo văn",
+        "pronunciation": "/ˈpleɪ.dʒər.ɪ.zəm/",
+        "partOfSpeech": "noun",
+        "example": "The university uses software to detect plagiarism.",
+        "translation": "Trường đại học dùng phần mềm để phát hiện đạo văn.",
+        "collocations": [
+          "detect plagiarism",
+          "avoid plagiarism",
+          "accuse someone of plagiarism"
+        ],
+        "synonyms": [
+          "copying"
+        ]
+      }
+    },
+    {
+      "id": "education-016",
+      "type": "vocabulary",
+      "content": {
+        "term": "extracurricular",
+        "meaning": "ngoại khoá",
+        "pronunciation": "/ˌek.strə.kəˈrɪk.jʊ.lə/",
+        "partOfSpeech": "adjective",
+        "example": "Sport is the most popular extracurricular activity.",
+        "translation": "Thể thao là hoạt động ngoại khoá được yêu thích nhất.",
+        "collocations": [
+          "extracurricular activity",
+          "extracurricular programme"
+        ]
+      }
+    },
+    {
+      "id": "education-017",
+      "type": "vocabulary",
+      "content": {
+        "term": "seminar",
+        "meaning": "buổi thảo luận chuyên đề",
+        "pronunciation": "/ˈsem.ɪ.nɑː/",
+        "partOfSpeech": "noun",
+        "example": "Twelve students took part in the seminar.",
+        "translation": "Mười hai sinh viên tham gia buổi thảo luận chuyên đề.",
+        "collocations": [
+          "hold a seminar",
+          "attend a seminar",
+          "research seminar"
+        ],
+        "synonyms": [
+          "workshop",
+          "discussion class"
+        ]
+      }
+    },
+    {
+      "id": "education-018",
+      "type": "vocabulary",
+      "content": {
+        "term": "thesis",
+        "meaning": "luận văn, luận án",
+        "pronunciation": "/ˈθiː.sɪs/",
+        "partOfSpeech": "noun",
+        "example": "She spent a year writing her thesis.",
+        "translation": "Cô ấy mất một năm để viết luận văn.",
+        "collocations": [
+          "doctoral thesis",
+          "write a thesis",
+          "thesis statement"
+        ],
+        "synonyms": [
+          "dissertation"
+        ]
+      }
+    },
+    {
+      "id": "education-019",
+      "type": "vocabulary",
+      "content": {
+        "term": "assessment",
+        "meaning": "sự đánh giá, bài đánh giá",
+        "pronunciation": "/əˈses.mənt/",
+        "partOfSpeech": "noun",
+        "example": "The final assessment includes a short speech.",
+        "translation": "Bài đánh giá cuối khoá có một phần nói ngắn.",
+        "collocations": [
+          "continuous assessment",
+          "risk assessment",
+          "make an assessment"
+        ],
+        "synonyms": [
+          "evaluation",
+          "appraisal"
+        ]
+      }
+    },
+    {
+      "id": "education-020",
+      "type": "vocabulary",
+      "content": {
+        "term": "attendance",
+        "meaning": "sự có mặt, sự đi học đều",
+        "pronunciation": "/əˈten.dəns/",
+        "partOfSpeech": "noun",
+        "example": "Attendance is checked at the start of each class.",
+        "translation": "Việc có mặt được kiểm tra vào đầu mỗi buổi học.",
+        "collocations": [
+          "school attendance",
+          "poor attendance",
+          "take attendance"
+        ],
+        "synonyms": [
+          "presence"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "id": "topic-environment",
+  "title": "Từ vựng chủ đề: Môi trường",
+  "subject": "Tiếng Anh",
+  "contentType": "vocabulary",
+  "description": "20 từ tiếng Anh hay dùng khi đọc, viết và nói về chủ đề môi trường.",
+  "source": {
+    "document": "Từ tự tuyển theo chủ đề; nghĩa và phiên âm đối chiếu với Wiktionary, câu ví dụ tự soạn"
+  },
+  "items": [
+    {
+      "id": "environment-001",
+      "type": "vocabulary",
+      "content": {
+        "term": "biodiversity",
+        "meaning": "đa dạng sinh học",
+        "pronunciation": "/ˌbaɪ.əʊ.daɪˈvɜː.sɪ.ti/",
+        "partOfSpeech": "noun",
+        "example": "Forests protect the biodiversity of the region.",
+        "translation": "Rừng bảo vệ sự đa dạng sinh học của khu vực.",
+        "collocations": [
+          "loss of biodiversity",
+          "protect biodiversity",
+          "rich biodiversity"
+        ]
+      }
+    },
+    {
+      "id": "environment-002",
+      "type": "vocabulary",
+      "content": {
+        "term": "conservation",
+        "meaning": "sự bảo tồn",
+        "pronunciation": "/ˌkɒn.səˈveɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "The group raises money for wildlife conservation.",
+        "translation": "Nhóm này gây quỹ để bảo tồn động vật hoang dã.",
+        "collocations": [
+          "wildlife conservation",
+          "energy conservation",
+          "conservation area"
+        ],
+        "synonyms": [
+          "preservation",
+          "protection"
+        ]
+      }
+    },
+    {
+      "id": "environment-003",
+      "type": "vocabulary",
+      "content": {
+        "term": "deforestation",
+        "meaning": "nạn phá rừng",
+        "pronunciation": "/diːˌfɒr.ɪˈsteɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "Deforestation leaves many animals without a home.",
+        "translation": "Nạn phá rừng khiến nhiều loài vật mất nơi sống.",
+        "collocations": [
+          "prevent deforestation",
+          "illegal deforestation",
+          "rate of deforestation"
+        ],
+        "synonyms": [
+          "forest clearance"
+        ]
+      }
+    },
+    {
+      "id": "environment-004",
+      "type": "vocabulary",
+      "content": {
+        "term": "pollution",
+        "meaning": "sự ô nhiễm",
+        "pronunciation": "/pəˈluː.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "Air pollution is worse in winter.",
+        "translation": "Ô nhiễm không khí nặng hơn vào mùa đông.",
+        "collocations": [
+          "air pollution",
+          "reduce pollution",
+          "noise pollution"
+        ],
+        "synonyms": [
+          "contamination"
+        ]
+      }
+    },
+    {
+      "id": "environment-005",
+      "type": "vocabulary",
+      "content": {
+        "term": "habitat",
+        "meaning": "môi trường sống (của loài vật)",
+        "pronunciation": "/ˈhæb.ɪ.tæt/",
+        "partOfSpeech": "noun",
+        "example": "The wetland is a natural habitat for birds.",
+        "translation": "Vùng đất ngập nước là môi trường sống tự nhiên của các loài chim.",
+        "collocations": [
+          "natural habitat",
+          "habitat loss",
+          "destroy a habitat"
+        ],
+        "synonyms": [
+          "home",
+          "environment"
+        ]
+      }
+    },
+    {
+      "id": "environment-006",
+      "type": "vocabulary",
+      "content": {
+        "term": "extinction",
+        "meaning": "sự tuyệt chủng",
+        "pronunciation": "/ɪkˈstɪŋk.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "Several kinds of frog face extinction.",
+        "translation": "Một số loài ếch đứng trước nguy cơ tuyệt chủng.",
+        "collocations": [
+          "face extinction",
+          "threatened with extinction",
+          "mass extinction"
+        ],
+        "synonyms": [
+          "dying out"
+        ]
+      }
+    },
+    {
+      "id": "environment-007",
+      "type": "vocabulary",
+      "content": {
+        "term": "renewable",
+        "meaning": "có thể tái tạo",
+        "pronunciation": "/rɪˈnjuː.ə.bəl/",
+        "partOfSpeech": "adjective",
+        "example": "Wind is a renewable source of energy.",
+        "translation": "Gió là nguồn năng lượng có thể tái tạo.",
+        "collocations": [
+          "renewable energy",
+          "renewable resource",
+          "renewable source"
+        ]
+      }
+    },
+    {
+      "id": "environment-008",
+      "type": "vocabulary",
+      "content": {
+        "term": "emission",
+        "meaning": "sự phát thải; khí thải",
+        "pronunciation": "/ɪˈmɪʃ.ən/",
+        "partOfSpeech": "noun",
+        "example": "The factory has to measure the emission of gases.",
+        "translation": "Nhà máy phải đo lượng khí thải ra.",
+        "collocations": [
+          "carbon emission",
+          "reduce emissions",
+          "emission level"
+        ],
+        "synonyms": [
+          "discharge",
+          "release"
+        ]
+      }
+    },
+    {
+      "id": "environment-009",
+      "type": "vocabulary",
+      "content": {
+        "term": "drought",
+        "meaning": "hạn hán",
+        "pronunciation": "/draʊt/",
+        "partOfSpeech": "noun",
+        "example": "The drought destroyed most of the rice crop.",
+        "translation": "Đợt hạn hán đã phá huỷ phần lớn vụ lúa.",
+        "collocations": [
+          "severe drought",
+          "drought relief",
+          "suffer from drought"
+        ],
+        "synonyms": [
+          "dry spell"
+        ]
+      }
+    },
+    {
+      "id": "environment-010",
+      "type": "vocabulary",
+      "content": {
+        "term": "ecosystem",
+        "meaning": "hệ sinh thái",
+        "pronunciation": "/ˈiː.kəʊˌsɪs.təm/",
+        "partOfSpeech": "noun",
+        "example": "A small change can upset the whole ecosystem.",
+        "translation": "Một thay đổi nhỏ có thể làm xáo trộn cả hệ sinh thái.",
+        "collocations": [
+          "marine ecosystem",
+          "fragile ecosystem",
+          "damage an ecosystem"
+        ]
+      }
+    },
+    {
+      "id": "environment-011",
+      "type": "vocabulary",
+      "content": {
+        "term": "contaminate",
+        "meaning": "làm nhiễm bẩn, làm ô nhiễm",
+        "pronunciation": "/kənˈtæm.ɪ.neɪt/",
+        "partOfSpeech": "verb",
+        "example": "Chemicals from the farm can contaminate the river.",
+        "translation": "Hoá chất từ trang trại có thể làm ô nhiễm dòng sông.",
+        "collocations": [
+          "contaminate water",
+          "contaminate food",
+          "contaminate the soil"
+        ],
+        "synonyms": [
+          "pollute",
+          "taint"
+        ]
+      }
+    },
+    {
+      "id": "environment-012",
+      "type": "vocabulary",
+      "content": {
+        "term": "landfill",
+        "meaning": "bãi chôn lấp rác",
+        "pronunciation": "/ˈlænd.fɪl/",
+        "partOfSpeech": "noun",
+        "example": "Most of the city's rubbish goes to landfill.",
+        "translation": "Phần lớn rác của thành phố được đưa ra bãi chôn lấp.",
+        "collocations": [
+          "landfill site",
+          "send waste to landfill",
+          "landfill tax"
+        ],
+        "synonyms": [
+          "rubbish dump"
+        ]
+      }
+    },
+    {
+      "id": "environment-013",
+      "type": "vocabulary",
+      "content": {
+        "term": "recycle",
+        "meaning": "tái chế",
+        "pronunciation": "/ˌriːˈsaɪ.kəl/",
+        "partOfSpeech": "verb",
+        "example": "Families are asked to recycle glass and paper.",
+        "translation": "Các gia đình được yêu cầu tái chế thuỷ tinh và giấy.",
+        "collocations": [
+          "recycle waste",
+          "recycle paper",
+          "recycle plastic"
+        ],
+        "synonyms": [
+          "reuse",
+          "reprocess"
+        ]
+      }
+    },
+    {
+      "id": "environment-014",
+      "type": "vocabulary",
+      "content": {
+        "term": "sustainable",
+        "meaning": "bền vững",
+        "pronunciation": "/səˈsteɪ.nə.bəl/",
+        "partOfSpeech": "adjective",
+        "example": "The village depends on sustainable fishing.",
+        "translation": "Ngôi làng sống nhờ nghề đánh cá bền vững.",
+        "collocations": [
+          "sustainable development",
+          "sustainable growth",
+          "environmentally sustainable"
+        ]
+      }
+    },
+    {
+      "id": "environment-015",
+      "type": "vocabulary",
+      "content": {
+        "term": "fossil",
+        "meaning": "hoá thạch",
+        "pronunciation": "/ˈfɒs.əl/",
+        "partOfSpeech": "noun",
+        "example": "They found a fossil of a fish in the rock.",
+        "translation": "Họ tìm thấy một hoá thạch cá trong đá.",
+        "collocations": [
+          "fossil fuel",
+          "fossil record",
+          "find a fossil"
+        ]
+      }
+    },
+    {
+      "id": "environment-016",
+      "type": "vocabulary",
+      "content": {
+        "term": "species",
+        "meaning": "loài (sinh vật)",
+        "pronunciation": "/ˈspiː.ʃiːz/",
+        "partOfSpeech": "noun",
+        "example": "This species of butterfly lives only on one island.",
+        "translation": "Loài bướm này chỉ sống trên một hòn đảo.",
+        "collocations": [
+          "endangered species",
+          "rare species",
+          "native species"
+        ]
+      }
+    },
+    {
+      "id": "environment-017",
+      "type": "vocabulary",
+      "content": {
+        "term": "wildlife",
+        "meaning": "động vật hoang dã",
+        "pronunciation": "/ˈwaɪld.laɪf/",
+        "partOfSpeech": "noun",
+        "example": "The new road may harm local wildlife.",
+        "translation": "Con đường mới có thể gây hại cho động vật hoang dã trong vùng.",
+        "collocations": [
+          "protect wildlife",
+          "wildlife reserve",
+          "local wildlife"
+        ]
+      }
+    },
+    {
+      "id": "environment-018",
+      "type": "vocabulary",
+      "content": {
+        "term": "flood",
+        "meaning": "trận lụt",
+        "pronunciation": "/flʌd/",
+        "partOfSpeech": "noun",
+        "example": "The flood reached the roofs of some houses.",
+        "translation": "Trận lụt dâng tới mái của một số ngôi nhà.",
+        "collocations": [
+          "flood damage",
+          "flood warning",
+          "flood victims"
+        ]
+      }
+    },
+    {
+      "id": "environment-019",
+      "type": "vocabulary",
+      "content": {
+        "term": "preserve",
+        "meaning": "giữ gìn, bảo tồn",
+        "pronunciation": "/prəˈzɜːv/",
+        "partOfSpeech": "verb",
+        "example": "The law helps to preserve old forests.",
+        "translation": "Luật này giúp giữ gìn những khu rừng lâu đời.",
+        "collocations": [
+          "preserve nature",
+          "preserve traditions",
+          "preserve food"
+        ],
+        "synonyms": [
+          "protect",
+          "conserve"
+        ]
+      }
+    },
+    {
+      "id": "environment-020",
+      "type": "vocabulary",
+      "content": {
+        "term": "scarcity",
+        "meaning": "sự khan hiếm",
+        "pronunciation": "/ˈskeə.sɪ.ti/",
+        "partOfSpeech": "noun",
+        "example": "Water scarcity affects many dry regions.",
+        "translation": "Tình trạng khan hiếm nước ảnh hưởng tới nhiều vùng khô hạn.",
+        "collocations": [
+          "water scarcity",
+          "food scarcity",
+          "scarcity of resources"
+        ],
+        "synonyms": [
+          "shortage",
+          "lack"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,397 @@
+{
+  "id": "topic-city",
+  "title": "Từ vựng chủ đề: Đô thị",
+  "subject": "Tiếng Anh",
+  "contentType": "vocabulary",
+  "description": "20 từ tiếng Anh hay dùng khi đọc, viết và nói về chủ đề đô thị.",
+  "source": {
+    "document": "Từ tự tuyển theo chủ đề; nghĩa và phiên âm đối chiếu với Wiktionary, câu ví dụ tự soạn"
+  },
+  "items": [
+    {
+      "id": "city-001",
+      "type": "vocabulary",
+      "content": {
+        "term": "congestion",
+        "meaning": "sự tắc nghẽn",
+        "pronunciation": "/kənˈdʒes.tʃən/",
+        "partOfSpeech": "noun",
+        "example": "A new bridge should ease traffic congestion.",
+        "translation": "Cây cầu mới sẽ giúp giảm ùn tắc giao thông.",
+        "collocations": [
+          "traffic congestion",
+          "ease congestion",
+          "congestion charge"
+        ],
+        "synonyms": [
+          "overcrowding"
+        ]
+      }
+    },
+    {
+      "id": "city-002",
+      "type": "vocabulary",
+      "content": {
+        "term": "infrastructure",
+        "meaning": "cơ sở hạ tầng",
+        "pronunciation": "/ˈɪn.frəˌstrʌk.tʃə/",
+        "partOfSpeech": "noun",
+        "example": "The city is investing in transport infrastructure.",
+        "translation": "Thành phố đang đầu tư vào hạ tầng giao thông.",
+        "collocations": [
+          "transport infrastructure",
+          "improve infrastructure",
+          "infrastructure project"
+        ]
+      }
+    },
+    {
+      "id": "city-003",
+      "type": "vocabulary",
+      "content": {
+        "term": "suburb",
+        "meaning": "vùng ngoại ô",
+        "pronunciation": "/ˈsʌb.ɜːb/",
+        "partOfSpeech": "noun",
+        "example": "They moved to a quiet suburb after the baby was born.",
+        "translation": "Họ chuyển tới một vùng ngoại ô yên tĩnh sau khi có con.",
+        "collocations": [
+          "quiet suburb",
+          "leafy suburb",
+          "live in a suburb"
+        ]
+      }
+    },
+    {
+      "id": "city-004",
+      "type": "vocabulary",
+      "content": {
+        "term": "pedestrian",
+        "meaning": "người đi bộ",
+        "pronunciation": "/pəˈdes.tri.ən/",
+        "partOfSpeech": "noun",
+        "example": "The driver stopped to let a pedestrian cross.",
+        "translation": "Tài xế dừng lại để nhường người đi bộ qua đường.",
+        "collocations": [
+          "pedestrian crossing",
+          "pedestrian zone",
+          "pedestrian street"
+        ],
+        "synonyms": [
+          "walker"
+        ]
+      }
+    },
+    {
+      "id": "city-005",
+      "type": "vocabulary",
+      "content": {
+        "term": "commute",
+        "meaning": "đi làm, đi học hằng ngày (quãng đường xa)",
+        "pronunciation": "/kəˈmjuːt/",
+        "partOfSpeech": "verb",
+        "example": "Thousands of people commute to the capital by train.",
+        "translation": "Hàng nghìn người đi tàu tới thủ đô làm việc mỗi ngày.",
+        "collocations": [
+          "commute to work",
+          "commute by train",
+          "commute daily"
+        ],
+        "synonyms": [
+          "travel to work"
+        ]
+      }
+    },
+    {
+      "id": "city-006",
+      "type": "vocabulary",
+      "content": {
+        "term": "resident",
+        "meaning": "cư dân, người dân địa phương",
+        "pronunciation": "/ˈrez.ɪ.dənt/",
+        "partOfSpeech": "noun",
+        "example": "Every resident received a letter about the new road.",
+        "translation": "Mỗi cư dân đều nhận được thư về con đường mới.",
+        "collocations": [
+          "local resident",
+          "permanent resident",
+          "resident of a city"
+        ],
+        "synonyms": [
+          "inhabitant"
+        ]
+      }
+    },
+    {
+      "id": "city-007",
+      "type": "vocabulary",
+      "content": {
+        "term": "skyscraper",
+        "meaning": "toà nhà chọc trời",
+        "pronunciation": "/ˈskaɪˌskreɪ.pə/",
+        "partOfSpeech": "noun",
+        "example": "The skyscraper has eighty floors.",
+        "translation": "Toà nhà chọc trời có tám mươi tầng.",
+        "collocations": [
+          "build a skyscraper",
+          "modern skyscraper",
+          "glass skyscraper"
+        ],
+        "synonyms": [
+          "high-rise",
+          "tower"
+        ]
+      }
+    },
+    {
+      "id": "city-008",
+      "type": "vocabulary",
+      "content": {
+        "term": "outskirts",
+        "meaning": "vùng ven, rìa thành phố",
+        "pronunciation": "/ˈaʊt.skɜːts/",
+        "partOfSpeech": "noun",
+        "example": "Their factory is on the outskirts of the city.",
+        "translation": "Nhà máy của họ nằm ở vùng ven thành phố.",
+        "collocations": [
+          "on the outskirts",
+          "outskirts of the city"
+        ],
+        "synonyms": [
+          "edge",
+          "fringes"
+        ]
+      }
+    },
+    {
+      "id": "city-009",
+      "type": "vocabulary",
+      "content": {
+        "term": "metropolis",
+        "meaning": "đô thị lớn, thành phố lớn",
+        "pronunciation": "/mɪˈtrɒp.ə.lɪs/",
+        "partOfSpeech": "noun",
+        "example": "The fishing village has grown into a busy metropolis.",
+        "translation": "Làng chài đã phát triển thành một đô thị lớn nhộn nhịp.",
+        "collocations": [
+          "busy metropolis",
+          "modern metropolis",
+          "live in a metropolis"
+        ],
+        "synonyms": [
+          "big city"
+        ]
+      }
+    },
+    {
+      "id": "city-010",
+      "type": "vocabulary",
+      "content": {
+        "term": "slum",
+        "meaning": "khu ổ chuột",
+        "pronunciation": "/slʌm/",
+        "partOfSpeech": "noun",
+        "example": "The charity built a school in the slum.",
+        "translation": "Tổ chức từ thiện đã xây một trường học trong khu ổ chuột.",
+        "collocations": [
+          "urban slum",
+          "slum area",
+          "slum clearance"
+        ]
+      }
+    },
+    {
+      "id": "city-011",
+      "type": "vocabulary",
+      "content": {
+        "term": "inhabitant",
+        "meaning": "người sinh sống ở một nơi",
+        "pronunciation": "/ɪnˈhæb.ɪ.tənt/",
+        "partOfSpeech": "noun",
+        "example": "The oldest inhabitant of the town is 102.",
+        "translation": "Người dân cao tuổi nhất thị trấn đã 102 tuổi.",
+        "collocations": [
+          "local inhabitant",
+          "original inhabitant",
+          "number of inhabitants"
+        ],
+        "synonyms": [
+          "resident"
+        ]
+      }
+    },
+    {
+      "id": "city-012",
+      "type": "vocabulary",
+      "content": {
+        "term": "amenity",
+        "meaning": "tiện nghi, tiện ích công cộng",
+        "pronunciation": "/əˈmiː.nə.ti/",
+        "partOfSpeech": "noun",
+        "example": "The swimming pool is the most popular amenity here.",
+        "translation": "Bể bơi là tiện ích được ưa chuộng nhất ở đây.",
+        "collocations": [
+          "local amenity",
+          "public amenity",
+          "basic amenities"
+        ],
+        "synonyms": [
+          "facility"
+        ]
+      }
+    },
+    {
+      "id": "city-013",
+      "type": "vocabulary",
+      "content": {
+        "term": "vehicle",
+        "meaning": "phương tiện, xe cộ",
+        "pronunciation": "/ˈviː.ɪ.kəl/",
+        "partOfSpeech": "noun",
+        "example": "No vehicle may enter the old town on Sundays.",
+        "translation": "Không phương tiện nào được vào khu phố cổ vào Chủ nhật.",
+        "collocations": [
+          "motor vehicle",
+          "electric vehicle",
+          "private vehicle"
+        ]
+      }
+    },
+    {
+      "id": "city-014",
+      "type": "vocabulary",
+      "content": {
+        "term": "sanitation",
+        "meaning": "hệ thống vệ sinh (nước thải, rác)",
+        "pronunciation": "/ˌsæn.ɪˈteɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "Poor sanitation can make people ill.",
+        "translation": "Hệ thống vệ sinh kém có thể khiến người dân mắc bệnh.",
+        "collocations": [
+          "poor sanitation",
+          "basic sanitation",
+          "improve sanitation"
+        ]
+      }
+    },
+    {
+      "id": "city-015",
+      "type": "vocabulary",
+      "content": {
+        "term": "density",
+        "meaning": "mật độ",
+        "pronunciation": "/ˈden.sə.ti/",
+        "partOfSpeech": "noun",
+        "example": "The city centre has a high population density.",
+        "translation": "Trung tâm thành phố có mật độ dân số cao.",
+        "collocations": [
+          "population density",
+          "high density",
+          "low density"
+        ]
+      }
+    },
+    {
+      "id": "city-016",
+      "type": "vocabulary",
+      "content": {
+        "term": "neighbourhood",
+        "meaning": "khu phố, vùng lân cận",
+        "pronunciation": "/ˈneɪ.bə.hʊd/",
+        "partOfSpeech": "noun",
+        "example": "There is a good bakery in our neighbourhood.",
+        "translation": "Khu phố của chúng tôi có một tiệm bánh ngon.",
+        "collocations": [
+          "quiet neighbourhood",
+          "poor neighbourhood",
+          "in the neighbourhood"
+        ],
+        "synonyms": [
+          "area",
+          "district"
+        ]
+      }
+    },
+    {
+      "id": "city-017",
+      "type": "vocabulary",
+      "content": {
+        "term": "landmark",
+        "meaning": "địa danh, công trình nổi bật",
+        "pronunciation": "/ˈlænd.mɑːk/",
+        "partOfSpeech": "noun",
+        "example": "The clock tower is a famous landmark.",
+        "translation": "Tháp đồng hồ là một công trình nổi tiếng.",
+        "collocations": [
+          "famous landmark",
+          "historic landmark",
+          "local landmark"
+        ],
+        "synonyms": [
+          "monument"
+        ]
+      }
+    },
+    {
+      "id": "city-018",
+      "type": "vocabulary",
+      "content": {
+        "term": "migration",
+        "meaning": "sự di cư",
+        "pronunciation": "/maɪˈɡreɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "Migration from villages to cities has slowed.",
+        "translation": "Làn sóng di cư từ làng quê ra thành phố đã chậm lại.",
+        "collocations": [
+          "rural migration",
+          "mass migration",
+          "migration to cities"
+        ],
+        "synonyms": [
+          "movement"
+        ]
+      }
+    },
+    {
+      "id": "city-019",
+      "type": "vocabulary",
+      "content": {
+        "term": "affordable",
+        "meaning": "giá phải chăng",
+        "pronunciation": "/əˈfɔː.də.bəl/",
+        "partOfSpeech": "adjective",
+        "example": "Young families need affordable housing.",
+        "translation": "Các gia đình trẻ cần nhà ở giá phải chăng.",
+        "collocations": [
+          "affordable housing",
+          "affordable price",
+          "affordable rent"
+        ],
+        "synonyms": [
+          "reasonable",
+          "inexpensive"
+        ]
+      }
+    },
+    {
+      "id": "city-020",
+      "type": "vocabulary",
+      "content": {
+        "term": "downtown",
+        "meaning": "ở khu trung tâm thành phố (tiếng Anh Mỹ)",
+        "pronunciation": "/ˈdaʊn.taʊn/",
+        "partOfSpeech": "adjective",
+        "example": "The company rents a downtown office.",
+        "translation": "Công ty thuê một văn phòng ở khu trung tâm.",
+        "collocations": [
+          "downtown area",
+          "downtown office",
+          "downtown hotel"
+        ],
+        "synonyms": [
+          "central"
+        ]
+      }
+    }
+  ]
+}

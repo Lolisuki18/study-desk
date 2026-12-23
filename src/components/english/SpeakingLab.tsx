@@ -30,7 +30,7 @@ import {
   type SpeakingPart2CueCard,
 } from '../../services/english/speakingLab'
 import { SPEAKING_PART3_TOPICS } from '../../services/english/speakingMore'
-import { toCueCard, toPart1, useTasks, type SpeakingTask } from '../../services/english/englishTasks'
+import { toCueCard, toPart1, toPart3, useTasks, type SpeakingTask } from '../../services/english/englishTasks'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { AskAiReview } from './AskAiReview'
 import { RoomTabs } from './RoomTabs'
@@ -43,8 +43,6 @@ import { useShadowing } from './useShadowing'
 const hasPart2 = (t: SpeakingTask): t is SpeakingTask & { part2: object } => !!t.part2
 
 const TABS = ['part2', 'part3', 'shadowing', 'part1'] as const
-/** "sp2-trip" goes on with "sp3-trip"; an uploaded card has no Part 3 */
-const part3Of = (card: SpeakingPart2CueCard) => SPEAKING_PART3_TOPICS.find((t) => t.id === card.id.replace('sp2-', 'sp3-'))
 
 /** `taskId`: the task to open first; "part1|id" also names the tab, as a task can have both parts. */
 export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpen?: OnOpen }) {
@@ -56,8 +54,9 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
   const tasks = useMemo(() => allTasks.filter((t) => t.skill === 'speaking'), [allTasks])
   const topics = useMemo(() => [...SPEAKING_PART1_TOPICS, ...tasks.filter((t) => t.part1.length).map(toPart1)], [tasks])
   const cueCards = useMemo(() => [...SPEAKING_PART2_CUE_CARDS, ...tasks.filter(hasPart2).map(toCueCard)], [tasks])
+  const part3Topics = useMemo(() => [...SPEAKING_PART3_TOPICS, ...tasks.filter((t) => t.part3.length).map(toPart3)], [tasks])
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>(() =>
-    openedTab ? openedTab : topics.some((t) => t.id === taskId) && !cueCards.some((c) => c.id === taskId) ? 'part1' : 'part2',
+    openedTab ?? (cueCards.some((c) => c.id === taskId) ? 'part2' : topics.some((t) => t.id === taskId) ? 'part1' : part3Topics.some((t) => t.id === taskId) ? 'part3' : 'part2'),
   )
 
   // -----------------------------------------------------------------------------------------------
@@ -122,7 +121,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
   const [showP1Model, setShowP1Model] = useState(false)
 
   // Part 3 is the same screen with its own topics
-  const [selectedP3Topic, setSelectedP3Topic] = useState<SpeakingPart1Topic>(() => SPEAKING_PART3_TOPICS.find((t) => t.id === taskId) ?? SPEAKING_PART3_TOPICS[0])
+  const [selectedP3Topic, setSelectedP3Topic] = useState<SpeakingPart1Topic>(() => part3Topics.find((t) => t.id === taskId) ?? part3Topics[0])
   const inPart3 = activeTab === 'part3'
   const curTopic = inPart3 ? selectedP3Topic : selectedP1Topic
   const curP1Q = curTopic.questions[p1QuestionIdx]
@@ -151,12 +150,16 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
     else if (selectedP1Topic.id === t.id) openTopic(SPEAKING_PART1_TOPICS[0])
     if (hasPart2(t)) openCueCard(toCueCard(t))
     else if (selectedCueCard.id === t.id) openCueCard(SPEAKING_PART2_CUE_CARDS[0])
-    if (activeTab === 'part1' ? !t.part1.length : !t.part2) openTab(t.part2 ? 'part2' : 'part1')
+    if (t.part3.length) setSelectedP3Topic(toPart3(t))
+    else if (selectedP3Topic.id === t.id) setSelectedP3Topic(SPEAKING_PART3_TOPICS[0])
+    const has = { part1: !!t.part1.length, part2: !!t.part2, part3: !!t.part3.length, shadowing: false }
+    openTab(has[activeTab] ? activeTab : (TABS.find((tab) => has[tab]) ?? 'part2'))
   }
   const openTaskId = activeTab === 'part1' || inPart3 ? curTopic.id : selectedCueCard.id
   useReportOpen(`${activeTab}|${openTaskId}`, onOpen)
 
-  const part3 = part3Of(selectedCueCard)
+  // "sp2-trip" goes on with "sp3-trip"; the parts of an uploaded task share its id
+  const part3 = part3Topics.find((t) => t.id === selectedCueCard.id.replace(/^sp2-/, 'sp3-'))
   const cueSpoken = useSpokenText(selectedCueCard.modelAnswer, { accent: 'UK', rate: 0.95 })
   const p1Spoken = useSpokenText(curP1Q.modelAnswer, { accent: 'US', rate: 0.95 })
 
@@ -183,7 +186,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
         ]}
       />
 
-      {(activeTab === 'part1' || activeTab === 'part2') && (
+      {activeTab !== 'shadowing' && (
         <TaskBar
           skill="speaking"
           selectedId={openTaskId}
@@ -191,6 +194,10 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
           onDelete={() => {
             if (selectedP1Topic.id === openTaskId) openTopic(SPEAKING_PART1_TOPICS[0])
             if (selectedCueCard.id === openTaskId) openCueCard(SPEAKING_PART2_CUE_CARDS[0])
+            if (selectedP3Topic.id === openTaskId) {
+              setSelectedP3Topic(SPEAKING_PART3_TOPICS[0])
+              setP1QuestionIdx(0)
+            }
           }}
         />
       )}
@@ -575,7 +582,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
       {(activeTab === 'part1' || inPart3) && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-            {(inPart3 ? SPEAKING_PART3_TOPICS : topics).map((t) => (
+            {(inPart3 ? part3Topics : topics).map((t) => (
               <button
                 key={t.id}
                 onClick={() => (inPart3 ? openPart3(t) : openTopic(t))}

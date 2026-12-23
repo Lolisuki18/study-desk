@@ -1,0 +1,396 @@
+{
+  "id": "topic-technology",
+  "title": "Từ vựng chủ đề: Công nghệ",
+  "subject": "Tiếng Anh",
+  "contentType": "vocabulary",
+  "description": "20 từ tiếng Anh hay dùng khi đọc, viết và nói về chủ đề công nghệ.",
+  "source": {
+    "document": "Từ tự tuyển theo chủ đề; nghĩa và phiên âm đối chiếu với Wiktionary, câu ví dụ tự soạn"
+  },
+  "items": [
+    {
+      "id": "technology-001",
+      "type": "vocabulary",
+      "content": {
+        "term": "innovation",
+        "meaning": "sự đổi mới, sáng kiến",
+        "pronunciation": "/ˌɪn.əˈveɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "This innovation cut the cost of solar panels.",
+        "translation": "Sáng kiến này đã giảm giá thành tấm pin mặt trời.",
+        "collocations": [
+          "technological innovation",
+          "encourage innovation",
+          "product innovation"
+        ],
+        "synonyms": [
+          "new idea",
+          "invention"
+        ]
+      }
+    },
+    {
+      "id": "technology-002",
+      "type": "vocabulary",
+      "content": {
+        "term": "device",
+        "meaning": "thiết bị",
+        "pronunciation": "/dɪˈvaɪs/",
+        "partOfSpeech": "noun",
+        "example": "The device measures how well you sleep.",
+        "translation": "Thiết bị này đo xem bạn ngủ ngon đến đâu.",
+        "collocations": [
+          "electronic device",
+          "mobile device",
+          "safety device"
+        ],
+        "synonyms": [
+          "gadget",
+          "appliance"
+        ]
+      }
+    },
+    {
+      "id": "technology-003",
+      "type": "vocabulary",
+      "content": {
+        "term": "artificial",
+        "meaning": "nhân tạo",
+        "pronunciation": "/ˌɑː.tɪˈfɪʃ.əl/",
+        "partOfSpeech": "adjective",
+        "example": "The stadium has artificial grass.",
+        "translation": "Sân vận động dùng cỏ nhân tạo.",
+        "collocations": [
+          "artificial intelligence",
+          "artificial light",
+          "artificial flowers"
+        ],
+        "synonyms": [
+          "man-made",
+          "synthetic"
+        ]
+      }
+    },
+    {
+      "id": "technology-004",
+      "type": "vocabulary",
+      "content": {
+        "term": "automation",
+        "meaning": "sự tự động hoá",
+        "pronunciation": "/ˌɔː.təˈmeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "Automation has replaced some factory jobs.",
+        "translation": "Tự động hoá đã thay thế một số việc làm trong nhà máy.",
+        "collocations": [
+          "factory automation",
+          "office automation",
+          "impact of automation"
+        ]
+      }
+    },
+    {
+      "id": "technology-005",
+      "type": "vocabulary",
+      "content": {
+        "term": "surveillance",
+        "meaning": "sự giám sát, theo dõi",
+        "pronunciation": "/səˈveɪ.ləns/",
+        "partOfSpeech": "noun",
+        "example": "The car park is under video surveillance.",
+        "translation": "Bãi đỗ xe được giám sát bằng camera.",
+        "collocations": [
+          "video surveillance",
+          "under surveillance",
+          "surveillance camera"
+        ],
+        "synonyms": [
+          "observation",
+          "monitoring"
+        ]
+      }
+    },
+    {
+      "id": "technology-006",
+      "type": "vocabulary",
+      "content": {
+        "term": "privacy",
+        "meaning": "sự riêng tư",
+        "pronunciation": "/ˈprɪv.ə.si/",
+        "partOfSpeech": "noun",
+        "example": "Many users worry about their privacy online.",
+        "translation": "Nhiều người dùng lo lắng về sự riêng tư trên mạng.",
+        "collocations": [
+          "protect privacy",
+          "invasion of privacy",
+          "privacy policy"
+        ]
+      }
+    },
+    {
+      "id": "technology-007",
+      "type": "vocabulary",
+      "content": {
+        "term": "obsolete",
+        "meaning": "lỗi thời, không còn dùng nữa",
+        "pronunciation": "/ˈɒb.sə.liːt/",
+        "partOfSpeech": "adjective",
+        "example": "New phones make old models obsolete.",
+        "translation": "Điện thoại mới khiến các mẫu cũ trở nên lỗi thời.",
+        "collocations": [
+          "become obsolete",
+          "obsolete technology",
+          "obsolete equipment"
+        ],
+        "synonyms": [
+          "outdated",
+          "out of date"
+        ]
+      }
+    },
+    {
+      "id": "technology-008",
+      "type": "vocabulary",
+      "content": {
+        "term": "algorithm",
+        "meaning": "thuật toán",
+        "pronunciation": "/ˈæl.ɡə.rɪ.ðəm/",
+        "partOfSpeech": "noun",
+        "example": "The algorithm chooses which videos you see.",
+        "translation": "Thuật toán chọn những video mà bạn nhìn thấy.",
+        "collocations": [
+          "search algorithm",
+          "design an algorithm",
+          "complex algorithm"
+        ]
+      }
+    },
+    {
+      "id": "technology-009",
+      "type": "vocabulary",
+      "content": {
+        "term": "breakthrough",
+        "meaning": "bước đột phá",
+        "pronunciation": "/ˈbreɪk.θruː/",
+        "partOfSpeech": "noun",
+        "example": "Scientists announced a breakthrough in battery design.",
+        "translation": "Các nhà khoa học công bố một bước đột phá trong thiết kế pin.",
+        "collocations": [
+          "major breakthrough",
+          "scientific breakthrough",
+          "make a breakthrough"
+        ],
+        "synonyms": [
+          "advance"
+        ]
+      }
+    },
+    {
+      "id": "technology-010",
+      "type": "vocabulary",
+      "content": {
+        "term": "gadget",
+        "meaning": "đồ dùng công nghệ nhỏ, tiện ích",
+        "pronunciation": "/ˈɡædʒ.ɪt/",
+        "partOfSpeech": "noun",
+        "example": "This kitchen gadget peels an apple in seconds.",
+        "translation": "Món đồ nhà bếp này gọt một quả táo trong vài giây.",
+        "collocations": [
+          "electronic gadget",
+          "kitchen gadget",
+          "latest gadget"
+        ],
+        "synonyms": [
+          "device",
+          "tool"
+        ]
+      }
+    },
+    {
+      "id": "technology-011",
+      "type": "vocabulary",
+      "content": {
+        "term": "database",
+        "meaning": "cơ sở dữ liệu",
+        "pronunciation": "/ˈdeɪ.tə.beɪs/",
+        "partOfSpeech": "noun",
+        "example": "The library keeps its records in a database.",
+        "translation": "Thư viện lưu hồ sơ trong một cơ sở dữ liệu.",
+        "collocations": [
+          "online database",
+          "search a database",
+          "customer database"
+        ]
+      }
+    },
+    {
+      "id": "technology-012",
+      "type": "vocabulary",
+      "content": {
+        "term": "encrypt",
+        "meaning": "mã hoá",
+        "pronunciation": "/ɪnˈkrɪpt/",
+        "partOfSpeech": "verb",
+        "example": "Banks encrypt the details of every payment.",
+        "translation": "Ngân hàng mã hoá thông tin của mọi khoản thanh toán.",
+        "collocations": [
+          "encrypt data",
+          "encrypt a message",
+          "encrypt files"
+        ],
+        "synonyms": [
+          "encode"
+        ]
+      }
+    },
+    {
+      "id": "technology-013",
+      "type": "vocabulary",
+      "content": {
+        "term": "prototype",
+        "meaning": "nguyên mẫu, mẫu thử",
+        "pronunciation": "/ˈprəʊ.tə.taɪp/",
+        "partOfSpeech": "noun",
+        "example": "The team built a prototype of the electric bike.",
+        "translation": "Nhóm đã chế tạo một mẫu thử của chiếc xe đạp điện.",
+        "collocations": [
+          "build a prototype",
+          "working prototype",
+          "test a prototype"
+        ],
+        "synonyms": [
+          "model"
+        ]
+      }
+    },
+    {
+      "id": "technology-014",
+      "type": "vocabulary",
+      "content": {
+        "term": "simulation",
+        "meaning": "sự mô phỏng",
+        "pronunciation": "/ˌsɪm.jəˈleɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "Pilots train in a computer simulation.",
+        "translation": "Phi công luyện tập trong một chương trình mô phỏng trên máy tính.",
+        "collocations": [
+          "computer simulation",
+          "run a simulation",
+          "flight simulation"
+        ]
+      }
+    },
+    {
+      "id": "technology-015",
+      "type": "vocabulary",
+      "content": {
+        "term": "upgrade",
+        "meaning": "nâng cấp",
+        "pronunciation": "/ʌpˈɡreɪd/",
+        "partOfSpeech": "verb",
+        "example": "The school plans to upgrade its computers.",
+        "translation": "Trường dự định nâng cấp máy tính.",
+        "collocations": [
+          "upgrade software",
+          "upgrade a system",
+          "upgrade equipment"
+        ],
+        "synonyms": [
+          "improve",
+          "update"
+        ]
+      }
+    },
+    {
+      "id": "technology-016",
+      "type": "vocabulary",
+      "content": {
+        "term": "digital",
+        "meaning": "kỹ thuật số",
+        "pronunciation": "/ˈdɪdʒ.ɪ.təl/",
+        "partOfSpeech": "adjective",
+        "example": "Digital maps are updated every month.",
+        "translation": "Bản đồ số được cập nhật hằng tháng.",
+        "collocations": [
+          "digital technology",
+          "digital camera",
+          "digital age"
+        ]
+      }
+    },
+    {
+      "id": "technology-017",
+      "type": "vocabulary",
+      "content": {
+        "term": "robot",
+        "meaning": "rô-bốt, người máy",
+        "pronunciation": "/ˈrəʊ.bɒt/",
+        "partOfSpeech": "noun",
+        "example": "A robot delivers meals to the hotel rooms.",
+        "translation": "Một con rô-bốt giao đồ ăn tới các phòng khách sạn.",
+        "collocations": [
+          "industrial robot",
+          "control a robot",
+          "robot arm"
+        ],
+        "synonyms": [
+          "machine"
+        ]
+      }
+    },
+    {
+      "id": "technology-018",
+      "type": "vocabulary",
+      "content": {
+        "term": "virtual",
+        "meaning": "ảo (trên máy tính)",
+        "pronunciation": "/ˈvɜː.tʃu.əl/",
+        "partOfSpeech": "adjective",
+        "example": "The museum offers a virtual tour of the palace.",
+        "translation": "Bảo tàng có chuyến tham quan ảo quanh cung điện.",
+        "collocations": [
+          "virtual reality",
+          "virtual tour",
+          "virtual meeting"
+        ],
+        "synonyms": [
+          "simulated",
+          "online"
+        ]
+      }
+    },
+    {
+      "id": "technology-019",
+      "type": "vocabulary",
+      "content": {
+        "term": "download",
+        "meaning": "tải xuống",
+        "pronunciation": "/ˌdaʊnˈləʊd/",
+        "partOfSpeech": "verb",
+        "example": "You can download the lesson and listen later.",
+        "translation": "Bạn có thể tải bài học xuống để nghe sau.",
+        "collocations": [
+          "download a file",
+          "download an app",
+          "download music"
+        ]
+      }
+    },
+    {
+      "id": "technology-020",
+      "type": "vocabulary",
+      "content": {
+        "term": "compatible",
+        "meaning": "tương thích",
+        "pronunciation": "/kəmˈpæt.ə.bəl/",
+        "partOfSpeech": "adjective",
+        "example": "The printer is compatible with most computers.",
+        "translation": "Máy in này tương thích với phần lớn máy tính.",
+        "collocations": [
+          "compatible with",
+          "compatible software",
+          "fully compatible"
+        ]
+      }
+    }
+  ]
+}

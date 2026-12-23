@@ -1,0 +1,401 @@
+{
+  "id": "topic-health",
+  "title": "Từ vựng chủ đề: Sức khoẻ",
+  "subject": "Tiếng Anh",
+  "contentType": "vocabulary",
+  "description": "20 từ tiếng Anh hay dùng khi đọc, viết và nói về chủ đề sức khoẻ.",
+  "source": {
+    "document": "Từ tự tuyển theo chủ đề; nghĩa và phiên âm đối chiếu với Wiktionary, câu ví dụ tự soạn"
+  },
+  "items": [
+    {
+      "id": "health-001",
+      "type": "vocabulary",
+      "content": {
+        "term": "obesity",
+        "meaning": "bệnh béo phì",
+        "pronunciation": "/əʊˈbiː.sɪ.ti/",
+        "partOfSpeech": "noun",
+        "example": "Sugary drinks are linked to obesity in children.",
+        "translation": "Đồ uống có đường có liên quan tới béo phì ở trẻ em.",
+        "collocations": [
+          "childhood obesity",
+          "obesity rate",
+          "tackle obesity"
+        ]
+      }
+    },
+    {
+      "id": "health-002",
+      "type": "vocabulary",
+      "content": {
+        "term": "nutrition",
+        "meaning": "dinh dưỡng",
+        "pronunciation": "/njuˈtrɪʃ.ən/",
+        "partOfSpeech": "noun",
+        "example": "Good nutrition is important during pregnancy.",
+        "translation": "Dinh dưỡng tốt rất quan trọng khi mang thai.",
+        "collocations": [
+          "good nutrition",
+          "poor nutrition",
+          "child nutrition"
+        ],
+        "synonyms": [
+          "nourishment"
+        ]
+      }
+    },
+    {
+      "id": "health-003",
+      "type": "vocabulary",
+      "content": {
+        "term": "diagnosis",
+        "meaning": "sự chẩn đoán",
+        "pronunciation": "/ˌdaɪ.əɡˈnəʊ.sɪs/",
+        "partOfSpeech": "noun",
+        "example": "An early diagnosis makes treatment easier.",
+        "translation": "Chẩn đoán sớm giúp việc điều trị dễ dàng hơn.",
+        "collocations": [
+          "early diagnosis",
+          "make a diagnosis",
+          "confirm a diagnosis"
+        ]
+      }
+    },
+    {
+      "id": "health-004",
+      "type": "vocabulary",
+      "content": {
+        "term": "symptom",
+        "meaning": "triệu chứng",
+        "pronunciation": "/ˈsɪmp.təm/",
+        "partOfSpeech": "noun",
+        "example": "A high temperature is a common symptom of flu.",
+        "translation": "Sốt cao là triệu chứng thường gặp của bệnh cúm.",
+        "collocations": [
+          "common symptom",
+          "develop symptoms",
+          "relieve symptoms"
+        ],
+        "synonyms": [
+          "sign",
+          "indication"
+        ]
+      }
+    },
+    {
+      "id": "health-005",
+      "type": "vocabulary",
+      "content": {
+        "term": "epidemic",
+        "meaning": "dịch bệnh",
+        "pronunciation": "/ˌep.ɪˈdem.ɪk/",
+        "partOfSpeech": "noun",
+        "example": "The epidemic spread quickly through the city.",
+        "translation": "Dịch bệnh lan nhanh khắp thành phố.",
+        "collocations": [
+          "flu epidemic",
+          "control an epidemic",
+          "epidemic spreads"
+        ],
+        "synonyms": [
+          "outbreak"
+        ]
+      }
+    },
+    {
+      "id": "health-006",
+      "type": "vocabulary",
+      "content": {
+        "term": "vaccine",
+        "meaning": "vắc-xin",
+        "pronunciation": "/ˈvæk.siːn/",
+        "partOfSpeech": "noun",
+        "example": "The vaccine protects children against measles.",
+        "translation": "Vắc-xin giúp trẻ em phòng bệnh sởi.",
+        "collocations": [
+          "develop a vaccine",
+          "flu vaccine",
+          "receive a vaccine"
+        ]
+      }
+    },
+    {
+      "id": "health-007",
+      "type": "vocabulary",
+      "content": {
+        "term": "sedentary",
+        "meaning": "ít vận động, ngồi nhiều",
+        "pronunciation": "/ˈsed.ən.tər.i/",
+        "partOfSpeech": "adjective",
+        "example": "Office workers often have a sedentary lifestyle.",
+        "translation": "Nhân viên văn phòng thường có lối sống ít vận động.",
+        "collocations": [
+          "sedentary lifestyle",
+          "sedentary job",
+          "sedentary work"
+        ],
+        "synonyms": [
+          "inactive"
+        ]
+      }
+    },
+    {
+      "id": "health-008",
+      "type": "vocabulary",
+      "content": {
+        "term": "chronic",
+        "meaning": "mãn tính, kéo dài",
+        "pronunciation": "/ˈkrɒn.ɪk/",
+        "partOfSpeech": "adjective",
+        "example": "He has lived with chronic back pain for years.",
+        "translation": "Ông ấy sống chung với chứng đau lưng mãn tính nhiều năm nay.",
+        "collocations": [
+          "chronic disease",
+          "chronic pain",
+          "chronic illness"
+        ],
+        "synonyms": [
+          "long-term",
+          "persistent"
+        ]
+      }
+    },
+    {
+      "id": "health-009",
+      "type": "vocabulary",
+      "content": {
+        "term": "treatment",
+        "meaning": "sự điều trị",
+        "pronunciation": "/ˈtriːt.mənt/",
+        "partOfSpeech": "noun",
+        "example": "The treatment takes about six weeks.",
+        "translation": "Quá trình điều trị mất khoảng sáu tuần.",
+        "collocations": [
+          "medical treatment",
+          "receive treatment",
+          "respond to treatment"
+        ],
+        "synonyms": [
+          "therapy",
+          "care"
+        ]
+      }
+    },
+    {
+      "id": "health-010",
+      "type": "vocabulary",
+      "content": {
+        "term": "prevention",
+        "meaning": "sự phòng ngừa",
+        "pronunciation": "/prɪˈven.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "Prevention costs less than cure.",
+        "translation": "Phòng bệnh ít tốn kém hơn chữa bệnh.",
+        "collocations": [
+          "disease prevention",
+          "crime prevention",
+          "prevention programme"
+        ],
+        "synonyms": [
+          "avoidance"
+        ]
+      }
+    },
+    {
+      "id": "health-011",
+      "type": "vocabulary",
+      "content": {
+        "term": "hygiene",
+        "meaning": "vệ sinh",
+        "pronunciation": "/ˈhaɪ.dʒiːn/",
+        "partOfSpeech": "noun",
+        "example": "Good hygiene stops germs from spreading.",
+        "translation": "Vệ sinh tốt ngăn vi trùng lây lan.",
+        "collocations": [
+          "personal hygiene",
+          "food hygiene",
+          "poor hygiene"
+        ],
+        "synonyms": [
+          "cleanliness"
+        ]
+      }
+    },
+    {
+      "id": "health-012",
+      "type": "vocabulary",
+      "content": {
+        "term": "therapy",
+        "meaning": "liệu pháp, trị liệu",
+        "pronunciation": "/ˈθer.ə.pi/",
+        "partOfSpeech": "noun",
+        "example": "Music therapy helped her to relax.",
+        "translation": "Liệu pháp âm nhạc đã giúp cô ấy thư giãn.",
+        "collocations": [
+          "physical therapy",
+          "speech therapy",
+          "undergo therapy"
+        ],
+        "synonyms": [
+          "treatment"
+        ]
+      }
+    },
+    {
+      "id": "health-013",
+      "type": "vocabulary",
+      "content": {
+        "term": "infection",
+        "meaning": "sự nhiễm trùng, sự lây nhiễm",
+        "pronunciation": "/ɪnˈfek.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "Wash the cut to prevent infection.",
+        "translation": "Hãy rửa vết cắt để tránh nhiễm trùng.",
+        "collocations": [
+          "prevent infection",
+          "ear infection",
+          "risk of infection"
+        ]
+      }
+    },
+    {
+      "id": "health-014",
+      "type": "vocabulary",
+      "content": {
+        "term": "fatigue",
+        "meaning": "sự mệt mỏi, kiệt sức",
+        "pronunciation": "/fəˈtiːɡ/",
+        "partOfSpeech": "noun",
+        "example": "Driver fatigue causes many accidents at night.",
+        "translation": "Sự mệt mỏi của tài xế gây ra nhiều tai nạn vào ban đêm.",
+        "collocations": [
+          "mental fatigue",
+          "driver fatigue",
+          "suffer from fatigue"
+        ],
+        "synonyms": [
+          "tiredness",
+          "exhaustion"
+        ]
+      }
+    },
+    {
+      "id": "health-015",
+      "type": "vocabulary",
+      "content": {
+        "term": "immune",
+        "meaning": "miễn dịch",
+        "pronunciation": "/ɪˈmjuːn/",
+        "partOfSpeech": "adjective",
+        "example": "Sleep keeps the immune system strong.",
+        "translation": "Giấc ngủ giúp hệ miễn dịch khoẻ mạnh.",
+        "collocations": [
+          "immune system",
+          "immune response",
+          "immune to a disease"
+        ],
+        "synonyms": [
+          "resistant",
+          "protected"
+        ]
+      }
+    },
+    {
+      "id": "health-016",
+      "type": "vocabulary",
+      "content": {
+        "term": "prescription",
+        "meaning": "đơn thuốc",
+        "pronunciation": "/prəˈskrɪp.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "You need a prescription to buy this medicine.",
+        "translation": "Bạn cần có đơn thuốc để mua loại thuốc này.",
+        "collocations": [
+          "write a prescription",
+          "prescription drugs",
+          "on prescription"
+        ]
+      }
+    },
+    {
+      "id": "health-017",
+      "type": "vocabulary",
+      "content": {
+        "term": "surgery",
+        "meaning": "ca phẫu thuật",
+        "pronunciation": "/ˈsɜː.dʒər.i/",
+        "partOfSpeech": "noun",
+        "example": "She went home two days after surgery.",
+        "translation": "Cô ấy về nhà hai ngày sau ca phẫu thuật.",
+        "collocations": [
+          "heart surgery",
+          "undergo surgery",
+          "minor surgery"
+        ],
+        "synonyms": [
+          "operation"
+        ]
+      }
+    },
+    {
+      "id": "health-018",
+      "type": "vocabulary",
+      "content": {
+        "term": "ingredient",
+        "meaning": "thành phần, nguyên liệu",
+        "pronunciation": "/ɪnˈɡriː.di.ənt/",
+        "partOfSpeech": "noun",
+        "example": "Salt is the main ingredient in this sauce.",
+        "translation": "Muối là nguyên liệu chính của loại nước chấm này.",
+        "collocations": [
+          "main ingredient",
+          "active ingredient",
+          "fresh ingredients"
+        ],
+        "synonyms": [
+          "component",
+          "element"
+        ]
+      }
+    },
+    {
+      "id": "health-019",
+      "type": "vocabulary",
+      "content": {
+        "term": "allergy",
+        "meaning": "dị ứng",
+        "pronunciation": "/ˈæl.ə.dʒi/",
+        "partOfSpeech": "noun",
+        "example": "My brother has an allergy to nuts.",
+        "translation": "Em trai tôi bị dị ứng với các loại hạt.",
+        "collocations": [
+          "food allergy",
+          "have an allergy to",
+          "allergy test"
+        ]
+      }
+    },
+    {
+      "id": "health-020",
+      "type": "vocabulary",
+      "content": {
+        "term": "well-being",
+        "meaning": "sự khoẻ mạnh, hạnh phúc",
+        "pronunciation": "/ˌwelˈbiː.ɪŋ/",
+        "partOfSpeech": "noun",
+        "example": "Regular exercise improves our well-being.",
+        "translation": "Tập thể dục đều đặn giúp chúng ta khoẻ mạnh, hạnh phúc hơn.",
+        "collocations": [
+          "mental well-being",
+          "physical well-being",
+          "sense of well-being"
+        ],
+        "synonyms": [
+          "welfare",
+          "health"
+        ]
+      }
+    }
+  ]
+}
