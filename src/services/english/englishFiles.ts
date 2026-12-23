@@ -1,0 +1,88 @@
+import { SAMPLE_LESSON } from './listeningLessons'
+import type { Skill } from './englishTasks'
+
+/** Everything the learner needs to make an English file: its name, a sample, and a prompt for ChatGPT / Claude. */
+export type FileKind = 'listening' | Skill
+
+export const KIND_NAME: Record<FileKind, string> = { listening: 'bài nghe', reading: 'bài đọc', speaking: 'đề nói', writing: 'đề viết' }
+
+export const SAMPLES: Record<FileKind, object> = {
+  listening: SAMPLE_LESSON,
+  reading: {
+    skill: 'reading',
+    title: 'Bài đọc mẫu: Community Gardens',
+    field: 'Urban Life',
+    passage:
+      'Community gardens are shared pieces of land where local residents grow vegetables and flowers. In many towns they are looked after entirely by volunteers.\n\nPeople who join a garden often say that they meet neighbours they had never spoken to before. Most gardens ask their members to work at least two hours a week.',
+    questions: [
+      { statement: 'Some community gardens are run only by volunteers.', correct: 'TRUE', explanation: 'Bài viết rằng ở nhiều thị trấn, vườn hoàn toàn do tình nguyện viên chăm sóc.', quote: 'they are looked after entirely by volunteers' },
+      { statement: 'Members of most gardens can choose never to work there.', correct: 'FALSE', explanation: 'Phần lớn vườn yêu cầu làm ít nhất hai giờ mỗi tuần.', quote: 'work at least two hours a week' },
+      { statement: 'Vegetables from the gardens are sold at local markets.', correct: 'NOT GIVEN', explanation: 'Bài không nói rau được dùng hay bán ở đâu.' },
+    ],
+  },
+  speaking: {
+    skill: 'speaking',
+    title: 'Đề nói mẫu: Food and Cooking',
+    tip: 'Trả lời hai đến ba câu, thêm một lý do hoặc ví dụ.',
+    part1: [
+      { question: 'Do you enjoy cooking?', modelAnswer: 'Yes, I do. I usually cook dinner for my family because it helps me relax after class.', translation: 'Có. Tôi thường nấu bữa tối cho gia đình vì việc đó giúp tôi thư giãn sau giờ học.', keyVocab: ['relax after class'] },
+    ],
+    part2: {
+      cuePrompt: 'Describe a meal that you will always remember.',
+      bulletPoints: ['What you ate', 'Who you were with', 'Where you had it', 'And explain why you remember it'],
+      modelAnswer: 'I would like to talk about a simple dinner that my grandmother cooked on the last evening of my summer holiday.',
+      keyVocab: ['a simple dinner'],
+    },
+  },
+  writing: {
+    skill: 'writing',
+    title: 'Đề viết mẫu: Homework',
+    taskType: 'Task 2',
+    prompt: 'Some people think that schools should stop giving homework. To what extent do you agree or disagree?',
+    sample: 'It is sometimes argued that homework should no longer be part of school life. I partly agree with this view.\n\nOn the one hand, long hours of homework leave children with little time to rest.',
+    keyVocab: ['be part of school life', 'partly agree with this view'],
+  },
+}
+
+const RULES: Record<FileKind, string[]> = {
+  listening: [
+    '"form": 8 câu nghe rồi điền. "spokenText" là lời được đọc lên và phải chứa đúng "answer"; "answer" chỉ gồm 1 đến 3 từ hoặc một con số; "question" là lời người hỏi.',
+    'Khi đánh vần tên, viết các chữ cái cách nhau bằng dấu chấm, ví dụ "P. A. R. K. E. R."',
+    '"dictation": 5 câu học thuật, mỗi câu 8 đến 18 từ, "translation" là bản dịch tiếng Việt.',
+    '"accent" là "UK" hoặc "US".',
+  ],
+  reading: [
+    '"passage" dài 250 đến 400 từ, các đoạn cách nhau bằng \\n\\n.',
+    '"questions": 6 câu; "correct" chỉ là "TRUE", "FALSE" hoặc "NOT GIVEN", và phải có đủ cả ba loại.',
+    '"explanation" viết bằng tiếng Việt. "quote" chép nguyên văn một đoạn ngắn trong "passage"; câu NOT GIVEN thì bỏ "quote".',
+  ],
+  speaking: [
+    '"part1": 4 câu hỏi, mỗi câu có "modelAnswer" 2 đến 4 câu, "translation" tiếng Việt và "keyVocab".',
+    '"part2": "bulletPoints" có 4 ý, "modelAnswer" dài 180 đến 230 từ.',
+    'Mỗi cụm trong "keyVocab" phải xuất hiện nguyên văn trong "modelAnswer".',
+  ],
+  writing: [
+    '"taskType" là "Task 1" hoặc "Task 2". Với Task 1, hãy ghi đầy đủ số liệu bằng chữ trong "prompt" vì ứng dụng không hiện biểu đồ.',
+    '"sample" là bài mẫu 260 đến 300 từ (Task 1: 160 đến 190 từ), các đoạn cách nhau bằng \\n\\n.',
+    'Mỗi cụm trong "keyVocab" phải xuất hiện nguyên văn trong "sample".',
+  ],
+}
+
+export function aiPrompt(kind: FileKind, topic = ''): string {
+  return `Bạn là giáo viên IELTS. Hãy soạn một ${KIND_NAME[kind]} tiếng Anh mới${topic.trim() ? ` về: ${topic.trim()}` : ', chủ đề đời sống hoặc học thuật do bạn chọn'}.
+
+Chỉ trả lời bằng một khối JSON hợp lệ, không viết gì thêm. Giữ nguyên tên trường như ví dụ dưới đây, thay toàn bộ nội dung:
+
+${JSON.stringify(SAMPLES[kind], null, 2)}
+
+Yêu cầu:
+${RULES[kind].map((r) => `- ${r}`).join('\n')}
+- "title" ngắn gọn và riêng cho bài này.
+- Tự soạn nội dung mới, không chép đề thi có bản quyền. Kiểm tra lại từng đáp án trước khi trả lời.`
+}
+
+/** Read JSON from a file or from an AI answer, which often wraps it in a \`\`\`json block. Throws when it is not JSON. */
+export function parseJsonText(text: string): unknown {
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text)
+  return JSON.parse(fenced ? fenced[1] : text)
+}

@@ -1,9 +1,11 @@
 import { AlertCircle, CheckCircle2, FileJson, Headphones, Plus, UploadCloud } from 'lucide-react'
 import { Button, Card } from '../../components/ui'
+import { taskSummary } from '../../services/english/englishTasks'
+import { KIND_NAME } from '../../services/english/englishFiles'
 import type { ImportState } from './useImportState'
 
 export default function UploadTab({ s }: { s: ImportState }) {
-  const { jsonInput, setJsonInput, fileName, parsedData, parsedLesson, handleSaveLesson, validationErrors, handleFileChange, validateRawJson, handleSaveCollection } = s
+  const { jsonInput, setJsonInput, fileName, parsedData, parsedLesson, handleSaveLesson, parsedTask, handleSaveTask, validationErrors, handleFileChange, validateRawJson, handleSaveCollection } = s
   return (
       <div className="space-y-6">
         <Card className="p-6 sm:p-8">
@@ -33,7 +35,7 @@ export default function UploadTab({ s }: { s: ImportState }) {
               {fileName ? fileName : 'Chọn hoặc kéo thả file .json vào đây'}
             </h3>
             <p className="mt-1 text-xs text-muted max-w-sm leading-relaxed">
-              Nhận cả bộ học và bài nghe tiếng Anh. Hệ thống tự nhận ra loại file, kiểm tra cấu trúc và cho bạn xem trước khi lưu.
+              Nhận bộ học và bài nghe, đọc, nói, viết tiếng Anh. Hệ thống tự nhận ra loại file, kiểm tra cấu trúc và cho bạn xem trước khi lưu.
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-card border border-line px-3 py-1.5 text-xs font-semibold text-primary">
               <FileJson size={14} /> Duyệt file từ máy tính
@@ -81,6 +83,24 @@ export default function UploadTab({ s }: { s: ImportState }) {
               Gợi ý: Mở tab <b>"Thư viện JSON mẫu"</b> để tham khảo cấu trúc chuẩn của từng trường dữ liệu.
             </p>
           </div>
+        )}
+
+        {parsedTask && (
+          <Card className="space-y-4 p-6">
+            <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 size={18} />
+              <span>File hợp lệ! Đây là {KIND_NAME[parsedTask.skill]}.</span>
+            </div>
+            <div className="space-y-1 rounded-2xl border border-line p-4">
+              <h4 className="text-base font-semibold text-ink">{parsedTask.title}</h4>
+              <p className="text-xs text-muted">{taskSummary(parsedTask)}</p>
+            </div>
+            <div className="flex justify-end">
+              <Button variant="primary" onClick={handleSaveTask}>
+                <Plus size={16} /> Lưu {KIND_NAME[parsedTask.skill]}
+              </Button>
+            </div>
+          </Card>
         )}
 
         {parsedLesson && (

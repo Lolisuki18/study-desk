@@ -5,6 +5,8 @@ import { isBundledId, refreshDataCollections } from '../../data'
 import { useCustomCollections } from '../../services/storage/customCollections'
 import { TEMPLATES, downloadJsonFile, type JsonTemplate } from '../../services/templates/examples'
 import { addLesson, deleteLesson, lessonSize, looksLikeLesson, parseLesson, useLessons, type ListeningLesson } from '../../services/english/listeningLessons'
+import { addTask, deleteTask, looksLikeTask, parseTask, taskSummary, useTasks, type EnglishTask } from '../../services/english/englishTasks'
+import { KIND_NAME, aiPrompt, parseJsonText, type FileKind } from '../../services/english/englishFiles'
 import { useToast } from '../../components/ui'
 import { parseRawText } from '../../services/templates/rawParser'
 
@@ -32,9 +34,12 @@ export function useImportState() {
   const [fileName, setFileName] = useState('')
   const [parsedData, setParsedData] = useState<Collection | null>(null)
   const [parsedLesson, setParsedLesson] = useState<ListeningLesson | null>(null)
+  const [parsedTask, setParsedTask] = useState<EnglishTask | null>(null)
   const [validationErrors, setValidationErrors] = useState<string[]>([])
   const [deleteTarget, setDeleteTarget] = useState<Collection | null>(null)
   const lessons = useLessons()
+  const tasks = useTasks()
+  const [deleteTaskTarget, setDeleteTaskTarget] = useState<EnglishTask | null>(null)
   const [deleteLessonTarget, setDeleteLessonTarget] = useState<ListeningLesson | null>(null)
 
   const handleFileChange = (file: File) => {
@@ -50,6 +55,7 @@ export function useImportState() {
 
   const validateRawJson = (text: string) => {
     setParsedLesson(null)
+    setParsedTask(null)
     if (!text.trim()) {
       setParsedData(null)
       setValidationErrors([])
@@ -57,7 +63,14 @@ export function useImportState() {
     }
 
     try {
-      const parsed = JSON.parse(text)
+      const parsed = parseJsonText(text) as Collection
+      if (looksLikeTask(parsed)) {
+        const { task, errors } = parseTask(parsed)
+        setParsedData(null)
+        setParsedTask(task ?? null)
+        setValidationErrors(errors)
+        return
+      }
       if (looksLikeLesson(parsed)) {
         const { lesson, errors } = parseLesson(parsed)
         setParsedData(null)
@@ -110,6 +123,26 @@ export function useImportState() {
     setParsedLesson(null)
     setValidationErrors([])
     setActiveTab('manage')
+  }
+
+  const handleSaveTask = () => {
+    if (!parsedTask) return
+    const { ok, replaced } = addTask(parsedTask)
+    if (!ok) {
+      setValidationErrors(['Bộ nhớ của trình duyệt đã đầy hoặc đang bị chặn nên không lưu được đề này.'])
+      return
+    }
+    toast.info(`${replaced ? 'Đã cập nhật' : 'Đã thêm'} ${KIND_NAME[parsedTask.skill]} "${parsedTask.title}" (${taskSummary(parsedTask)}).`)
+    setJsonInput('')
+    setFileName('')
+    setParsedTask(null)
+    setActiveTab('manage')
+  }
+
+  const handleDeleteTask = (t: EnglishTask) => {
+    if (deleteTask(t.id)) toast.info(`Đã xóa ${KIND_NAME[t.skill]} "${t.title}"`)
+    else toast.error('Trình duyệt không cho lưu thay đổi nên chưa xóa được.')
+    setDeleteTaskTarget(null)
   }
 
   const handleDeleteLesson = (id: string) => {
@@ -165,6 +198,15 @@ export function useImportState() {
     setTimeout(() => setCopied(false), 2000)
   }
 
+  const handleCopyPrompt = async (kind: FileKind) => {
+    try {
+      await navigator.clipboard.writeText(aiPrompt(kind))
+      toast.info('Đã sao chép prompt. Dán vào ChatGPT hoặc Claude, rồi dán kết quả vào mục "Tải lên file JSON".')
+    } catch {
+      toast.error('Trình duyệt không cho sao chép tự động.')
+    }
+  }
+
   const handleDownloadTemplate = (tmpl: JsonTemplate) => {
     downloadJsonFile(`mau-${tmpl.id}.json`, tmpl.data)
     toast.info(`Đã tải xuống file mau-${tmpl.id}.json`)
@@ -194,6 +236,13 @@ export function useImportState() {
     setParsedData,
     parsedLesson,
     handleSaveLesson,
+    parsedTask,
+    handleSaveTask,
+    tasks,
+    deleteTaskTarget,
+    setDeleteTaskTarget,
+    handleDeleteTask,
+    handleCopyPrompt,
     lessons,
     deleteLessonTarget,
     setDeleteLessonTarget,
