@@ -3,6 +3,7 @@
  */
 
 import { getLoadedCollections } from '../../data'
+import { extrasChanged } from '../storage/extras'
 import type { Collection, Entry } from '../../types'
 
 export type IeltsBandTarget = '6.0' | '6.5' | '7.0' | '7.5' | '8.0+'
@@ -121,6 +122,7 @@ export function recordSpellingMistake(term: string, typed: string, meaning: stri
       })
     }
     localStorage.setItem(SPELLING_MISTAKES_KEY, JSON.stringify(list.slice(0, 100)))
+    extrasChanged()
   } catch {}
 }
 
@@ -128,5 +130,6 @@ export function removeSpellingMistake(term: string): void {
   try {
     const list = getSpellingMistakes().filter((m) => m.term.toLowerCase() !== term.toLowerCase())
     localStorage.setItem(SPELLING_MISTAKES_KEY, JSON.stringify(list))
+    extrasChanged()
   } catch {}
 }

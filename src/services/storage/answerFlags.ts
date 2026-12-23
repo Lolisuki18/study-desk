@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { onOtherTab } from './otherTab'
 
 /**
  * The learner's own verdict on a question's answer key.
@@ -21,6 +22,11 @@ const EVENT = 'answer-flags-changed'
 let cache: AnswerFlags | null = null
 let version = 0
 const listeners = new Set<() => void>()
+onOtherTab(STORAGE_KEY, () => {
+  cache = null
+  version++
+  listeners.forEach((l) => l())
+})
 
 function load(): AnswerFlags {
   if (cache) return cache

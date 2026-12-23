@@ -31,6 +31,11 @@ describe('Leitner SRS', () => {
     p = applyResult(p, false, { now })
     expect(isMastered(p)).toBe(false)
   })
+  it('is due from the start of its review day, whatever the hour it was studied', () => {
+    const p = applyResult(emptyProgress('c', 'i'), true, { now: new Date(2026, 0, 1, 21, 0) })
+    expect(isDue(p, new Date(2026, 0, 1, 23, 59))).toBe(false)
+    expect(isDue(p, new Date(2026, 0, 2, 6, 0))).toBe(true)
+  })
   it('caps at box 5', () => {
     let p = emptyProgress('c', 'i')
     for (let i = 0; i < 8; i++) p = applyResult(p, true, { now })

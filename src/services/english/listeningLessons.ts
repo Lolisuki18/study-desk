@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { onOtherTab } from '../storage/otherTab'
 
 /** A listening lesson the learner uploaded as JSON. Only text is stored: the voice reads it when it is played. */
 export interface ListeningLesson {
@@ -73,6 +74,10 @@ export function parseLesson(raw: unknown): { lesson?: ListeningLesson; errors: s
 
 let cache: ListeningLesson[] | undefined
 const listeners = new Set<() => void>()
+onOtherTab(KEY, () => {
+  cache = undefined
+  listeners.forEach((l) => l())
+})
 
 /** Used for stored data and backups: broken entries are left out instead of breaking the screen. */
 export const validLessons = (raw: unknown): ListeningLesson[] => (Array.isArray(raw) ? raw.flatMap((r) => parseLesson(r).lesson ?? []) : [])

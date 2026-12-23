@@ -89,8 +89,9 @@ export function applyResult(
 }
 
 export const isMastered = (p?: ProgressRecord) => !!p && p.status === 'known' && p.level >= MASTERED_LEVEL
+/** By calendar day, like the forecast: a card studied at 21:00 is due the whole of its review day, not only from 21:00. */
 export const isDue = (p?: ProgressRecord, now = new Date()) =>
-  !!p && p.level > 0 && !!p.nextReview && new Date(p.nextReview).getTime() <= now.getTime()
+  !!p && p.level > 0 && !!p.nextReview && new Date(p.nextReview).setHours(0, 0, 0, 0) <= now.getTime()
 /** A card answered wrong this many times is a "leech": more repetition of the same kind is not working for it. */
 export const LEECH_THRESHOLD = 4
 /** Wrong at least LEECH_THRESHOLD times and wrong at least as often as right (a card you now mostly get right is not a leech). */

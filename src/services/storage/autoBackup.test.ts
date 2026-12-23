@@ -62,3 +62,29 @@ describe('automatic backup file', () => {
     expect(JSON.parse(h.content).exportedAt).toBe('2026-01-05T00:00:00Z')
   })
 })
+
+describe('connecting a file that already exists', () => {
+  const connect = async (h: ReturnType<typeof fakeHandle>) => {
+    const ab = await load(h)
+    ;(window as unknown as Record<string, unknown>).showOpenFilePicker = async () => [h]
+    return ab
+  }
+
+  it('never overwrites an older backup in it: a merge is offered, also after later changes', async () => {
+    const old = file('2020-01-01T00:00:00Z')
+    const h = fakeHandle(old)
+    const ab = await connect(h)
+    await ab.connectAutoBackup(file('2026-01-01T00:00:00Z'))
+    await ab.grantAutoBackup(file('2026-01-02T00:00:00Z'))
+    expect(h.writes).toHaveLength(0)
+    expect(h.content).toBe(JSON.stringify(old))
+    expect(ab.mergeWithRemote(file('2026-01-02T00:00:00Z'))).toBeTruthy()
+  })
+
+  it('refuses a file that is not a backup and leaves it alone', async () => {
+    const h = fakeHandle({ hello: 1 } as never)
+    const ab = await connect(h)
+    await expect(ab.connectAutoBackup(file('2026-01-01T00:00:00Z'))).rejects.toThrow('không phải file sao lưu')
+    expect(h.writes).toHaveLength(0)
+  })
+})
