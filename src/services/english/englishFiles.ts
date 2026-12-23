@@ -35,6 +35,9 @@ export const SAMPLES: Record<FileKind, object> = {
       modelAnswer: 'I would like to talk about a simple dinner that my grandmother cooked on the last evening of my summer holiday.',
       keyVocab: ['a simple dinner'],
     },
+    part3: [
+      { question: 'Why do some families no longer eat together?', modelAnswer: 'I think the main reason is busy schedules. Parents often work late, while children have evening classes.', translation: 'Tôi nghĩ lý do chính là lịch trình bận rộn. Bố mẹ thường làm về muộn, còn con cái có lớp học buổi tối.', keyVocab: ['busy schedules'] },
+    ],
   },
   writing: {
     skill: 'writing',
@@ -50,6 +53,9 @@ const RULES: Record<FileKind, string[]> = {
   listening: [
     '"form": 8 câu nghe rồi điền. "spokenText" là lời được đọc lên và phải chứa đúng "answer"; "answer" chỉ gồm 1 đến 3 từ hoặc một con số; "question" là lời người hỏi.',
     'Khi đánh vần tên, viết các chữ cái cách nhau bằng dấu chấm, ví dụ "P. A. R. K. E. R."',
+    '"long": 1 đoạn nghe dài, "lines" có tổng 200 đến 300 từ, mỗi phần tử là một lượt nói; người thứ hai thì thêm "second": true. Bài nói một người thì bỏ "second".',
+    'Câu hỏi của "long": 5 câu, theo đúng thứ tự trong bài, trộn trắc nghiệm ("options" có 3 lựa chọn, không ghi A, B, C ở đầu; "correct" là chữ cái) và điền từ ("statement" có một chỗ trống ___, "answers" tối đa 3 từ). Không dùng True / False.',
+    '"quote" bắt buộc: chép nguyên văn trọn một câu trong "lines" có chứa đáp án.',
     '"dictation": 5 câu học thuật, mỗi câu 8 đến 18 từ, "translation" là bản dịch tiếng Việt.',
     '"accent" là "UK" hoặc "US".',
   ],
@@ -63,6 +69,7 @@ const RULES: Record<FileKind, string[]> = {
   speaking: [
     '"part1": 4 câu hỏi, mỗi câu có "modelAnswer" 2 đến 4 câu, "translation" tiếng Việt và "keyVocab".',
     '"part2": "bulletPoints" có 4 ý, "modelAnswer" dài 180 đến 230 từ.',
+    '"part3": 4 câu hỏi thảo luận về xã hội nói chung, cùng chủ đề với "part2"; "modelAnswer" 3 đến 5 câu gồm ý kiến, lý do, ví dụ.',
     'Mỗi cụm trong "keyVocab" phải xuất hiện nguyên văn trong "modelAnswer".',
   ],
   writing: [

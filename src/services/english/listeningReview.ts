@@ -63,6 +63,7 @@ export function reviewLesson(now = new Date()): ListeningLesson | undefined {
     // shortcut: one voice for the whole round, that of the first question; give each question its own if learners ask
     accent: items[0].accent,
     form: items.flatMap((r) => r.form ?? []),
+    long: [],
     dictation: items.flatMap((r) => r.dictation ?? []),
   }
 }

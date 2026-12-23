@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { onOtherTab } from '../storage/otherTab'
+import { fieldReader, isObj, toQuestions, type UploadedQuestion } from './fileCheck'
+import type { ListeningSection } from './listeningSections'
 
 /** A listening lesson the learner uploaded as JSON. Only text is stored: the voice reads it when it is played. */
 export interface ListeningLesson {
@@ -8,6 +10,8 @@ export interface ListeningLesson {
   accent: 'UK' | 'US'
   /** listen, then fill in one answer */
   form: { label: string; spokenText: string; answer: string; question?: string; context?: string; tip?: string }[]
+  /** longer recordings, each with several questions */
+  long: { title: string; kind?: string; lines: { text: string; second?: boolean }[]; questions: UploadedQuestion[] }[]
   /** listen, then type the whole sentence */
   dictation: { text: string; title?: string; translation?: string; keyFocus?: string }[]
 }
@@ -25,16 +29,30 @@ export const SAMPLE_LESSON = {
     },
     { label: 'Number of nights', question: 'How long would you like to stay?', spokenText: 'We would like to stay for three nights.', answer: 'three' },
   ],
+  long: [
+    {
+      title: 'Hỏi về bữa sáng',
+      kind: 'Hội thoại ở quầy lễ tân',
+      lines: [
+        { text: 'Good evening. Could you tell me what time breakfast starts?' },
+        { text: 'Of course. Breakfast starts at seven on weekdays. At the weekend it starts at eight, because most guests like to sleep longer.', second: true },
+        { text: 'And where is it served?' },
+        { text: 'In the garden room, on the ground floor. If it is sunny, you can also sit outside.', second: true },
+      ],
+      questions: [
+        { statement: 'Why does breakfast start later at the weekend?', options: ['The kitchen is busier', 'Guests want to sleep longer', 'The staff start later'], correct: 'B', explanation: 'Lễ tân nói phần lớn khách thích ngủ thêm.', quote: 'At the weekend it starts at eight, because most guests like to sleep longer.' },
+        { statement: 'Breakfast is served in the ___ room.', answers: ['garden'], explanation: 'Phòng ăn sáng ở tầng trệt.', quote: 'In the garden room, on the ground floor.' },
+      ],
+    },
+  ],
   dictation: [{ text: 'The hotel is located within walking distance of the station.', title: 'Vị trí khách sạn', translation: 'Khách sạn nằm trong khoảng cách đi bộ tới nhà ga.' }],
 }
 
 const KEY = 'psh.listening_lessons'
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
-
 /** Check an uploaded file. Every problem is reported with its place, and nothing is guessed or filled in. */
 export function parseLesson(raw: unknown): { lesson?: ListeningLesson; errors: string[] } {
-  if (!isObj(raw)) return { errors: ['File phải là một object JSON { "title": ..., "form": [...], "dictation": [...] }.'] }
+  if (!isObj(raw)) return { errors: ['File phải là một object JSON { "title": ..., "form": [...], "long": [...], "dictation": [...] }.'] }
   const errors: string[] = []
 
   const list = (name: 'form' | 'dictation', required: string[], optional: string[]) => {
@@ -64,12 +82,30 @@ export function parseLesson(raw: unknown): { lesson?: ListeningLesson; errors: s
   if (raw.accent !== undefined && raw.accent !== 'UK' && raw.accent !== 'US') errors.push('"accent" chỉ nhận "UK" hoặc "US".')
   const form = list('form', ['label', 'spokenText', 'answer'], ['question', 'context', 'tip']) as ListeningLesson['form']
   const dictation = list('dictation', ['text'], ['title', 'translation', 'keyFocus']) as ListeningLesson['dictation']
-  if (!errors.length && !form.length && !dictation.length) errors.push('Bài nghe chưa có câu nào: cần ít nhất một câu trong "form" hoặc "dictation".')
+  const { text, optional, rows, question } = fieldReader(errors)
+  const long = rows(raw, 'long', 'long, đoạn', (s, at) => {
+    const lines = rows(s, 'lines', `${at}lượt nói`, (l, where) => {
+      if (l.second !== undefined && typeof l.second !== 'boolean') errors.push(`${where}"second" chỉ nhận true hoặc false.`)
+      return { text: text(l, 'text', where), ...(l.second === true && { second: true }) }
+    })
+    const questions = rows(s, 'questions', `${at}câu`, (q, where) => {
+      const out = question(q, where, false)
+      // a wrong answer is reviewed by hearing the quote again, so it must really be in the recording and hold the answer
+      if (!out.quote) errors.push(`${where}thiếu "quote" (câu chứa đáp án, chép nguyên văn từ "lines").`)
+      else if (!lines.some((l) => l.text.includes(out.quote!))) errors.push(`${where}"quote" không có nguyên văn trong một lượt nói nào của "lines".`)
+      else if (out.answers?.[0] && !out.quote.toLowerCase().includes(out.answers[0].toLowerCase())) errors.push(`${where}"quote" phải chứa đáp án đầu tiên của "answers".`)
+      return out
+    })
+    if (!lines.length) errors.push(`${at}cần ít nhất một lượt nói trong "lines".`)
+    if (!questions.length) errors.push(`${at}cần ít nhất một câu trong "questions".`)
+    return { title: text(s, 'title', at), kind: optional(s, 'kind', at), lines, questions }
+  })
+  if (!errors.length && !form.length && !long.length && !dictation.length) errors.push('Bài nghe chưa có câu nào: cần ít nhất một câu trong "form", "long" hoặc "dictation".')
   if (errors.length) return { errors }
 
   // without an id the title identifies the lesson: uploading the same title again updates it
   const id = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : title
-  return { lesson: { id, title, accent: raw.accent === 'US' ? 'US' : 'UK', form, dictation }, errors }
+  return { lesson: { id, title, accent: raw.accent === 'US' ? 'US' : 'UK', form, long, dictation }, errors }
 }
 
 let cache: ListeningLesson[] | undefined
@@ -115,10 +151,17 @@ export function addLesson(lesson: ListeningLesson): { ok: boolean; replaced: boo
 
 export const deleteLesson = (id: string) => saveLessons(getLessons().filter((l) => l.id !== id))
 
-export const lessonSize = (l: ListeningLesson) => l.form.length + l.dictation.length
+export const lessonSize = (l: ListeningLesson) => l.form.length + l.long.reduce((n, s) => n + s.questions.length, 0) + l.dictation.length
+
+/** The long recordings in the shape of the bundled ones. */
+export const toSections = (l: ListeningLesson): ListeningSection[] =>
+  l.long.map((s, i) => {
+    const id = `${l.id}|${i}`
+    return { id, title: s.title, kind: s.kind ?? 'Đoạn nghe dài', accent: l.accent, lines: s.lines, questions: toQuestions(id, s.questions) }
+  })
 
 /** Tells an uploaded listening lesson from a study deck (which has "items"). */
-export const looksLikeLesson = (raw: unknown) => isObj(raw) && !('items' in raw) && ('form' in raw || 'dictation' in raw)
+export const looksLikeLesson = (raw: unknown) => isObj(raw) && !('items' in raw) && ('form' in raw || 'long' in raw || 'dictation' in raw)
 
 export const useLessons = () =>
   useSyncExternalStore((l) => {
