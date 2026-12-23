@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const outDir = resolve(root, 'src/data/collections/cnxhkh')
+const outDir = resolve(root, 'collections-archive/cnxhkh')
 mkdirSync(outDir, { recursive: true })
 
 // Researched extras live apart from the source (docs/enrichment-cnxhkh.json) and become `enrichment`, never `content`.

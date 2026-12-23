@@ -81,7 +81,7 @@ Quy tắc chính:
 
 Chuyển đổi hàng loạt thì viết script trong `scripts/` thay vì gõ tay. Các lệnh nạp có sẵn:
 `npm run import:history`, `import:cnxhkh`, `import:mln131-full`, `import:vnr202-full`, `import:fpt-banks`
-(chúng ghi đè các file JSON tương ứng). Chi tiết schema nằm trong `src/types/index.ts` và `src/utils/validate.ts`.
+(dành cho các môn đã gỡ khỏi app: chúng ghi vào `collections-archive/`, không ghi vào app; muốn học lại thì chép file sang `src/data/collections/<môn>/`). Chi tiết schema nằm trong `src/types/index.ts` và `src/utils/validate.ts`.
 
 ## Cấu trúc thư mục
 

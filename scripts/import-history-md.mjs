@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const srcPath = resolve(root, 'docs/source-lich-su-dang-chuong-1-2.md')
-const outDir = resolve(root, 'src/data/collections/history-party')
+const outDir = resolve(root, 'collections-archive/history-party')
 const docName = 'Bộ câu hỏi trắc nghiệm ôn tập Lịch sử Đảng (Chương 1 & 2)'
 
 const lines = readFileSync(srcPath, 'utf8').split(/\r?\n/)

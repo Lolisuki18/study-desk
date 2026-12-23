@@ -33,10 +33,15 @@ Content profiles:
 
 Quiz types are derived automatically (MC items → MC; vocabulary with examples → fill-in-the-blank; ≥4 term/definition items → matching, short answer, T/F...). Don't hand-write quiz types.
 
-## Extra question banks
+## Archived subjects (not in the app)
+The app ships English only. The MLN131, VNR202, HCM202, ITE302c, MLN111 and MLN122 decks were taken out and live in `collections-archive/` (local, git-ignored).
+Every import script below reads and writes that folder, never `src/data/collections`. To bring a deck back, copy its file into
+`src/data/collections/<subject>/`. `src/data/answer-conflicts.json` is still read by the app: it applies when an archived deck is uploaded or restored.
+
+## Extra question banks (archived subjects)
 `scripts/import-quiz-bank.mjs` builds the MLN131 / VNR202 banks from `docs/source-bank-*.json`; textbook cross-check notes come from
 `docs/enrichment-bank-*.json`. Report and method: `docs/doi-chieu-giao-trinh.md`. `scripts/crosscheck.mjs` is a triage tool, not proof.
-`npm run import:mln131-full` rebuilds `cnxhkh/mln131-full.json` from `docs/source-mln131-full.json`: all 360 questions, as the learner
+`npm run import:mln131-full` rebuilds `collections-archive/cnxhkh/mln131-full.json` from `docs/source-mln131-full.json`: all 360 questions, as the learner
 asked, although ~310 of them also exist in the other CNXHKH collections (a deliberate exception to "don't duplicate"). It also writes
 the overlap / answer-conflict report `docs/mln131-full-doi-chieu.md`. Item ids are the position in the source file, so keep the source
 order when updating it. The collection is marked `"standalone": true`: such a deck is studied on its own and is left out of the
@@ -104,8 +109,8 @@ Behaviour tests (`FlashcardSession.test.tsx`, `QuizRunner.test.tsx`, `useCardDra
 and call `cleanup` in `afterEach` (no vitest globals, so Testing Library does not do it itself; skipping it caused a CI-only `window is not defined` error).
 
 ## Commands
-`npm run dev` · `npm test` · `npm run build` · `npm run preview` (serve the built app, with offline support) · `npm run import:cnxhkh` / `npm run import:history` (regenerate the Lịch sử Đảng collections from `docs/`;
-NOTE: it overwrites those two JSON files).
+`npm run dev` · `npm test` · `npm run build` · `npm run preview` (serve the built app, with offline support) · `npm run import:cnxhkh` / `npm run import:history` (archived subjects, see above;
+NOTE: they overwrite the files in `collections-archive/`).
 
 ## Study aids added in the UX round
 - Exam-date quotas: `services/examPlan.ts` (`buildExamPlan`, `suggestDailyGoal`), hook `components/dashboard/useExamRows.ts`; `/today` shows them and the cards falling due in 2 days.
@@ -149,3 +154,8 @@ NOTE: it overwrites those two JSON files).
 - `VoiceRecorder` keeps a recording in memory only. The target band (`getIeltsTargetBand`) goes into the AI prompts.
 - The open exercise is in the address too (`bai=`, via `english/useReportOpen.ts`; speaking stores `tab|id`). Flashcard options live under "Tuỳ chọn" in `SessionToolbar`; add a new one there with a visible name, not as another icon.
 - `FirstSteps` (Dashboard) shows until the first answer. `SkillCards` + `services/skillStats.ts`: English skills, last 7 days against the 7 before. `SkillMistakes` lists wrong listening / reading questions on `/mistakes`.
+- Reading questions are drawn by one component, `english/ReadingQuestionCard.tsx` (reading room, bilingual passages, short test); answers are logged through `useRecordReading`. More bundled passages: `services/english/readingPassages.ts` (facts looked up first; `bundledExercises.test.ts` finds every quote in its text). The bilingual passages are also ordinary exercises (`BILINGUAL_PASSAGES` in `BUNDLED_PASSAGES`), so they are listed in the reading room and share the review schedule.
+- Unfinished reading answers: `services/english/readingDrafts.ts` (`psh.reading_drafts`), dropped on hand-in, not used in review rounds. `useCountdown` runs against the real clock; in the reading room it only warns, in the short test it hands in.
+- Short Listening + Reading test on `/exam` (English only): `IeltsMiniTest` + `services/english/miniTest.ts`, 5 form questions heard once and 2 passages, history under the id `english-mini-test`. No band is shown: too few questions. It is not saved when left halfway.
+- Do not name a Cambridge book or test as a source unless the learner supplied it; the bundled exercises say "Bài luyện theo dạng IELTS". Same for dictionaries and word lists: name one only if the fact was looked up there (the English decks cite Wiktionary, the AWL and the ACL after such a check); writing advice carries `uncertain` and no reference. No band score, exam frequency or "forecast" label on bundled content either: nothing backs them (the learner's own target band is fine).
+- The Telegram QR (`src/assets/telegram-qr.svg`, opened from the sidebar footer) is a static image of `TELEGRAM_URL`.
