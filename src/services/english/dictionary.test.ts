@@ -6,11 +6,10 @@ describe('Offline IELTS Dictionary', () => {
     const entry = lookupWord('substantial')
     expect(entry).not.toBeNull()
     expect(entry?.word).toBe('substantial')
-    expect(entry?.band).toBe('7.5')
   })
 
   it('should search dictionary by Vietnamese meaning keyword', () => {
-    const results = searchDictionary('Dang ke')
+    const results = searchDictionary('đáng kể')
     expect(results.length).toBeGreaterThan(0)
     expect(results[0].word).toBe('substantial')
   })

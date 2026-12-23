@@ -4,14 +4,12 @@
   "subject": "Tiếng Anh",
   "contentType": "vocabulary",
   "description": "Bộ từ vựng tiếng Anh học thuật & IELTS thiết yếu kèm phát âm IPA, giọng đọc US/UK, câu ví dụ và collocations chuẩn xác.",
-  "source": {
-    "document": "Oxford 3000 & Academic Word List (AWL)"
-  },
+  "source": { "document": "Từ vựng học thuật tự tuyển; số Sublist theo Academic Word List (Coxhead)" },
   "items": [
     {
       "id": "ielts-core-001",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 1" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "ubiquitous",
         "meaning": "phổ biến, có mặt khắp nơi cùng một lúc",
@@ -23,15 +21,15 @@
         "synonyms": ["omnipresent", "pervasive", "everywhere"]
       },
       "enrichment": {
-        "text": "Bắt nguồn từ tiếng Latin 'ubique' có nghĩa là 'mọi nơi'. Trong bài thi IELTS Writing Task 2, từ này thường được dùng thay cho cụm từ đơn giản 'very common'.",
+        "text": "Bắt nguồn từ tiếng Latin 'ubique' có nghĩa là 'mọi nơi'. Trong bài thi IELTS Writing Task 2, có thể dùng từ này thay cho cụm từ đơn giản 'very common'.",
         "confidence": "verified",
-        "reference": "Oxford Advanced Learner's Dictionary"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-002",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 1" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "resilient",
         "meaning": "kiên cường, có khả năng phục hồi nhanh sau khó khăn",
@@ -45,13 +43,13 @@
       "enrichment": {
         "text": "Danh từ tương ứng là 'resilience'. Rất thông dụng trong các chủ đề về môi trường (climate resilience) và kinh tế (economic resilience).",
         "confidence": "verified",
-        "reference": "Cambridge Academic Corpus"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-003",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 2" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "pragmatic",
         "meaning": "thực tế, thực dụng, dựa trên kết quả hành động hơn lý thuyết",
@@ -64,14 +62,13 @@
       },
       "enrichment": {
         "text": "Thường đối lập với 'idealistic' (duy tâm/lý tưởng hóa) hoặc 'ideological' (theo hệ tư tưởng).",
-        "confidence": "verified",
-        "reference": "Merriam-Webster Collegiate Dictionary"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "ielts-core-004",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 2" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "mitigate",
         "meaning": "giảm nhẹ, làm dịu bớt mức độ nghiêm trọng hoặc tác hại",
@@ -83,15 +80,15 @@
         "synonyms": ["alleviate", "reduce", "diminish", "lessen"]
       },
       "enrichment": {
-        "text": "Tránh nhầm lẫn với 'militate' (militate against sth: cản trở điều gì). 'Mitigation strategies' là thuật ngữ cốt lõi trong báo cáo biến đổi khí hậu IPCC.",
+        "text": "Tránh nhầm lẫn với 'militate' (militate against sth: cản trở điều gì). Danh từ là 'mitigation'.",
         "confidence": "verified",
-        "reference": "Oxford English Corpus"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-005",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 3" },
+      "source": { "ref": "AWL Sublist 7" },
       "content": {
         "term": "paradigm",
         "meaning": "mô hình, hệ hình mẫu mực, hệ thống các quan niệm chuẩn",
@@ -105,13 +102,13 @@
       "enrichment": {
         "text": "Cụm 'paradigm shift' (chuyển dịch hệ hình) được đặt ra bởi nhà triết học khoa học Thomas Kuhn trong cuốn 'The Structure of Scientific Revolutions' (1962).",
         "confidence": "verified",
-        "reference": "Thomas Kuhn, Structure of Scientific Revolutions"
+        "reference": "Wikipedia (Paradigm shift)"
       }
     },
     {
       "id": "ielts-core-006",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 3" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "scrutinize",
         "meaning": "xem xét kỹ lưỡng, kiểm tra tỉ mỉ và cẩn thận",
@@ -125,13 +122,13 @@
       "enrichment": {
         "text": "Dạng danh từ là 'scrutiny'. Thường đi với cụm 'come under close scrutiny' (bị kiểm tra, giám sát chặt chẽ).",
         "confidence": "verified",
-        "reference": "Cambridge Dictionary"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-007",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 4" },
+      "source": { "ref": "AWL Sublist 8" },
       "content": {
         "term": "ambiguity",
         "meaning": "sự mơ hồ, tính chất có thể hiểu theo nhiều nghĩa",
@@ -145,13 +142,13 @@
       "enrichment": {
         "text": "Tính từ là 'ambiguous' (mơ hồ), trái nghĩa là 'unambiguous' (rõ ràng, dứt khoát).",
         "confidence": "verified",
-        "reference": "Collins English Dictionary"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-008",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 4" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "lucrative",
         "meaning": "sinh lợi, mang lại nhiều tiền bạc hoặc lợi nhuận",
@@ -165,13 +162,13 @@
       "enrichment": {
         "text": "Xuất phát từ từ tiếng Latin 'lucrum' (lợi nhuận). Thường dùng trong văn cảnh kinh doanh, nghề nghiệp.",
         "confidence": "verified",
-        "reference": "Oxford Collocations Dictionary"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-009",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 5" },
+      "source": { "ref": "AWL Sublist 7" },
       "content": {
         "term": "comprehensive",
         "meaning": "toàn diện, bao quát mọi khía cạnh",
@@ -185,13 +182,13 @@
       "enrichment": {
         "text": "Lưu ý phân biệt với 'comprehensible' (có thể hiểu được). 'Comprehensive' nghĩa là bao quát, đầy đủ mọi phương diện.",
         "confidence": "verified",
-        "reference": "Oxford Learner's Dictionaries"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-010",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 5" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "deteriorate",
         "meaning": "xuống cấp, suy thoái, trở nên tồi tệ hơn theo thời gian",
@@ -205,13 +202,13 @@
       "enrichment": {
         "text": "Danh từ là 'deterioration'. Thường dùng để miêu tả chất lượng môi trường, cơ sở hạ tầng hoặc sức khỏe.",
         "confidence": "verified",
-        "reference": "Longman Dictionary of Contemporary English"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-011",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 6" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "prevalent",
         "meaning": "thịnh hành, phổ biến rộng rãi trong một thời điểm hoặc khu vực",
@@ -225,13 +222,13 @@
       "enrichment": {
         "text": "Danh từ là 'prevalence'. Từ rất hay gặp trong các bài báo cáo y tế công cộng (ví dụ: 'disease prevalence').",
         "confidence": "verified",
-        "reference": "Cambridge Academic English"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-012",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 6" },
+      "source": { "ref": "AWL Sublist 7" },
       "content": {
         "term": "advocate",
         "meaning": "chủ trương, ủng hộ công khai, biện hộ cho một chính sách",
@@ -245,13 +242,13 @@
       "enrichment": {
         "text": "Khi là danh từ, phát âm đuôi là /-kət/: an advocate (người ủng hộ). Khi là động từ, phát âm đuôi là /-keɪt/.",
         "confidence": "verified",
-        "reference": "Oxford Advanced Learner's Dictionary"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-013",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 7" },
+      "source": { "ref": "AWL Sublist 5" },
       "content": {
         "term": "facilitate",
         "meaning": "tạo điều kiện thuận lợi, hỗ trợ để tiến trình diễn ra dễ dàng hơn",
@@ -265,13 +262,13 @@
       "enrichment": {
         "text": "Từ gốc tiếng Latin 'facilis' (dễ dàng). Danh từ người điều phối là 'facilitator', cơ sở vật chất là 'facilities'.",
         "confidence": "verified",
-        "reference": "Collins English Dictionary"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-014",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 7" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "discrepancy",
         "meaning": "sự khác biệt, sai lệch, không nhất quán giữa hai dữ liệu",
@@ -284,14 +281,13 @@
       },
       "enrichment": {
         "text": "Thường dùng số nhiều 'discrepancies'. Rất đắc lực trong IELTS Writing Task 1 khi mô tả biểu đồ có số liệu không khớp nhau.",
-        "confidence": "verified",
-        "reference": "Cambridge Academic Corpus"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "ielts-core-015",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 8" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "feasible",
         "meaning": "khả thi, có thể thực hiện thành công trong thực tế",
@@ -305,13 +301,13 @@
       "enrichment": {
         "text": "Danh từ là 'feasibility', thường xuất hiện trong cụm 'feasibility study' (nghiên cứu tính khả thi của dự án).",
         "confidence": "verified",
-        "reference": "Oxford Advanced Learner's Dictionary"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-016",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 8" },
+      "source": { "ref": "AWL Sublist 7" },
       "content": {
         "term": "hierarchy",
         "meaning": "hệ thống cấp bậc, trật tự thứ bậc quyền lực",
@@ -325,13 +321,13 @@
       "enrichment": {
         "text": "Tính từ là 'hierarchical' (/ˌhaɪəˈrɑː.kɪ.kəl/). Maslow's hierarchy of needs (tháp nhu cầu Maslow) là ví dụ nổi tiếng.",
         "confidence": "verified",
-        "reference": "Merriam-Webster Collegiate Dictionary"
+        "reference": "Wiktionary"
       }
     },
     {
       "id": "ielts-core-017",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 9" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "substantiate",
         "meaning": "chứng minh, xác minh tính đúng đắn bằng chứng cứ cụ thể",
@@ -345,7 +341,7 @@
       "enrichment": {
         "text": "Trái nghĩa là 'unsubstantiated' (vô căn cứ, chưa được kiểm chứng), ví dụ 'unsubstantiated rumors'.",
         "confidence": "verified",
-        "reference": "Cambridge Dictionary"
+        "reference": "Wiktionary"
       }
     },
     {
@@ -365,13 +361,13 @@
       "enrichment": {
         "text": "Danh từ 'coherence' là một trong 4 tiêu chí chấm điểm chính của bài thi IELTS Writing (Coherence and Cohesion).",
         "confidence": "verified",
-        "reference": "IELTS Official Assessment Criteria"
+        "reference": "ielts.org (tiêu chí chấm bài Writing)"
       }
     },
     {
       "id": "ielts-core-019",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 10" },
+      "source": { "ref": "AWL Sublist 6" },
       "content": {
         "term": "incentive",
         "meaning": "động lực thúc đẩy, sự khích lệ hoặc phần thưởng khuyến khích hành động",
@@ -384,14 +380,13 @@
       },
       "enrichment": {
         "text": "Từ này đóng vai trò then chốt trong kinh tế học hành vi (nghiên cứu về cách con người phản ứng với các ưu đãi).",
-        "confidence": "verified",
-        "reference": "Economics Encyclopedia"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "ielts-core-020",
       "type": "vocabulary",
-      "source": { "ref": "AWL Sublist 10" },
+      "source": { "ref": "Ngoài danh sách AWL" },
       "content": {
         "term": "indispensable",
         "meaning": "không thể thiếu được, hoàn toàn thiết yếu",
@@ -404,8 +399,757 @@
       },
       "enrichment": {
         "text": "Cụm 'play an indispensable role in...' là cụm từ đắt giá thường dùng để mở bài hoặc khẳng định tầm quan trọng trong IELTS.",
-        "confidence": "verified",
-        "reference": "Oxford Collocations Dictionary"
+        "confidence": "uncertain"
+      }
+    },
+    {
+      "id": "ielts-core-021",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 1" },
+      "content": {
+        "term": "assess",
+        "meaning": "đánh giá, ước định",
+        "pronunciation": "/əˈses/",
+        "partOfSpeech": "verb",
+        "example": "Teachers assess students through essays and presentations.",
+        "translation": "Giáo viên đánh giá sinh viên qua bài luận và bài thuyết trình.",
+        "collocations": ["assess the impact", "assess the risk", "assess performance"],
+        "synonyms": ["evaluate", "judge", "appraise"]
+      }
+    },
+    {
+      "id": "ielts-core-022",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 1" },
+      "content": {
+        "term": "derive",
+        "meaning": "bắt nguồn từ; thu được từ",
+        "pronunciation": "/dɪˈraɪv/",
+        "partOfSpeech": "verb",
+        "example": "Many English words derive from Latin.",
+        "translation": "Nhiều từ tiếng Anh bắt nguồn từ tiếng Latin.",
+        "collocations": ["derive from", "derive benefit", "derive pleasure"],
+        "synonyms": ["originate", "obtain", "stem"]
+      }
+    },
+    {
+      "id": "ielts-core-023",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 1" },
+      "content": {
+        "term": "evident",
+        "meaning": "rõ ràng, hiển nhiên",
+        "pronunciation": "/ˈev.ɪ.dənt/",
+        "partOfSpeech": "adjective",
+        "example": "It is evident that the city needs more public transport.",
+        "translation": "Rõ ràng là thành phố cần thêm giao thông công cộng.",
+        "collocations": ["become evident", "clearly evident", "evident from"],
+        "synonyms": ["obvious", "clear", "apparent"]
+      }
+    },
+    {
+      "id": "ielts-core-024",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 2" },
+      "content": {
+        "term": "evaluate",
+        "meaning": "đánh giá (giá trị, chất lượng, hiệu quả)",
+        "pronunciation": "/ɪˈvæl.ju.eɪt/",
+        "partOfSpeech": "verb",
+        "example": "Researchers evaluate each method before publishing the results.",
+        "translation": "Các nhà nghiên cứu đánh giá từng phương pháp trước khi công bố kết quả.",
+        "collocations": ["evaluate the evidence", "evaluate performance", "critically evaluate"],
+        "synonyms": ["assess", "judge", "appraise"]
+      }
+    },
+    {
+      "id": "ielts-core-025",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 2" },
+      "content": {
+        "term": "acquire",
+        "meaning": "đạt được, thu được, học được",
+        "pronunciation": "/əˈkwaɪər/",
+        "partOfSpeech": "verb",
+        "example": "Children acquire language naturally from the people around them.",
+        "translation": "Trẻ em học được ngôn ngữ một cách tự nhiên từ những người xung quanh.",
+        "collocations": ["acquire knowledge", "acquire skills", "acquire a language"],
+        "synonyms": ["obtain", "gain", "learn"]
+      }
+    },
+    {
+      "id": "ielts-core-026",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 2" },
+      "content": {
+        "term": "distinct",
+        "meaning": "khác biệt, riêng biệt; rõ rệt",
+        "pronunciation": "/dɪˈstɪŋkt/",
+        "partOfSpeech": "adjective",
+        "example": "The two dialects are distinct from each other.",
+        "translation": "Hai phương ngữ này khác biệt với nhau.",
+        "collocations": ["distinct from", "distinct advantage", "distinct groups"],
+        "synonyms": ["separate", "different", "clear"]
+      }
+    },
+    {
+      "id": "ielts-core-027",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 3" },
+      "content": {
+        "term": "sufficient",
+        "meaning": "đủ, đầy đủ",
+        "pronunciation": "/səˈfɪʃ.ənt/",
+        "partOfSpeech": "adjective",
+        "example": "There is not sufficient evidence to support this claim.",
+        "translation": "Không có đủ bằng chứng để ủng hộ khẳng định này.",
+        "collocations": ["sufficient evidence", "sufficient time", "sufficient resources"],
+        "synonyms": ["enough", "adequate", "ample"]
+      }
+    },
+    {
+      "id": "ielts-core-028",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 3" },
+      "content": {
+        "term": "justify",
+        "meaning": "biện minh, chứng minh là hợp lý",
+        "pronunciation": "/ˈdʒʌs.tɪ.faɪ/",
+        "partOfSpeech": "verb",
+        "example": "It is difficult to justify such a high price.",
+        "translation": "Thật khó để biện minh cho một mức giá cao như vậy.",
+        "collocations": ["justify a decision", "justify the cost", "fully justify"],
+        "synonyms": ["defend", "explain", "warrant"]
+      }
+    },
+    {
+      "id": "ielts-core-029",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 3" },
+      "content": {
+        "term": "contribute",
+        "meaning": "đóng góp; góp phần gây ra",
+        "pronunciation": "/kənˈtrɪb.juːt/",
+        "partOfSpeech": "verb",
+        "example": "Vehicle emissions contribute to air pollution.",
+        "translation": "Khí thải xe cộ góp phần gây ô nhiễm không khí.",
+        "collocations": ["contribute to", "contribute significantly", "contribute ideas"],
+        "synonyms": ["add", "give", "help"]
+      }
+    },
+    {
+      "id": "ielts-core-030",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 3" },
+      "content": {
+        "term": "proportion",
+        "meaning": "tỷ lệ, phần",
+        "pronunciation": "/prəˈpɔː.ʃən/",
+        "partOfSpeech": "noun",
+        "example": "A large proportion of the population lives in cities.",
+        "translation": "Một tỷ lệ lớn dân số sống ở thành phố.",
+        "collocations": ["a large proportion of", "in proportion to", "a small proportion"],
+        "synonyms": ["share", "percentage", "part"]
+      }
+    },
+    {
+      "id": "ielts-core-031",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 3" },
+      "content": {
+        "term": "dominate",
+        "meaning": "chi phối, thống trị, chiếm ưu thế",
+        "pronunciation": "/ˈdɒm.ɪ.neɪt/",
+        "partOfSpeech": "verb",
+        "example": "A few large companies dominate the market.",
+        "translation": "Một vài công ty lớn chi phối thị trường.",
+        "collocations": ["dominate the market", "dominate the debate", "dominate an industry"],
+        "synonyms": ["control", "rule", "prevail"]
+      }
+    },
+    {
+      "id": "ielts-core-032",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 4" },
+      "content": {
+        "term": "emerge",
+        "meaning": "nổi lên, xuất hiện, lộ ra",
+        "pronunciation": "/ɪˈmɜːdʒ/",
+        "partOfSpeech": "verb",
+        "example": "New industries often emerge during periods of rapid change.",
+        "translation": "Những ngành mới thường xuất hiện trong các giai đoạn thay đổi nhanh.",
+        "collocations": ["emerge from", "emerge as", "new trends emerge"],
+        "synonyms": ["appear", "arise", "surface"]
+      }
+    },
+    {
+      "id": "ielts-core-033",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 4" },
+      "content": {
+        "term": "implement",
+        "meaning": "thực hiện, triển khai",
+        "pronunciation": "/ˈɪm.plɪ.ment/",
+        "partOfSpeech": "verb",
+        "example": "The council plans to implement the new policy next year.",
+        "translation": "Hội đồng dự định triển khai chính sách mới vào năm tới.",
+        "collocations": ["implement a policy", "implement changes", "implement a plan"],
+        "synonyms": ["carry out", "execute", "apply"]
+      }
+    },
+    {
+      "id": "ielts-core-034",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 4" },
+      "content": {
+        "term": "adequate",
+        "meaning": "đủ, thỏa đáng",
+        "pronunciation": "/ˈæd.ɪ.kwət/",
+        "partOfSpeech": "adjective",
+        "example": "Every child should have adequate access to health care.",
+        "translation": "Mọi trẻ em cần được tiếp cận đầy đủ với dịch vụ y tế.",
+        "collocations": ["adequate supply", "adequate training", "adequate housing"],
+        "synonyms": ["sufficient", "enough", "satisfactory"]
+      }
+    },
+    {
+      "id": "ielts-core-035",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 4" },
+      "content": {
+        "term": "undertake",
+        "meaning": "đảm nhận, tiến hành",
+        "pronunciation": "/ˌʌn.dəˈteɪk/",
+        "partOfSpeech": "verb",
+        "example": "Students must undertake a research project in their final year.",
+        "translation": "Sinh viên phải thực hiện một đề tài nghiên cứu trong năm cuối.",
+        "collocations": ["undertake research", "undertake a project", "undertake a task"],
+        "synonyms": ["carry out", "take on", "conduct"]
+      }
+    },
+    {
+      "id": "ielts-core-036",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 4" },
+      "content": {
+        "term": "attribute",
+        "meaning": "cho là do, quy cho",
+        "pronunciation": "/əˈtrɪb.juːt/",
+        "partOfSpeech": "verb",
+        "example": "Experts attribute the rise in prices to a shortage of housing.",
+        "translation": "Các chuyên gia cho rằng giá tăng là do thiếu nhà ở.",
+        "collocations": ["attribute to", "attribute success to", "widely attribute"],
+        "synonyms": ["ascribe", "credit", "assign"]
+      }
+    },
+    {
+      "id": "ielts-core-037",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 5" },
+      "content": {
+        "term": "decline",
+        "meaning": "sự giảm sút, sự suy giảm",
+        "pronunciation": "/dɪˈklaɪn/",
+        "partOfSpeech": "noun",
+        "example": "There was a sharp decline in the number of visitors.",
+        "translation": "Lượng khách tham quan đã giảm mạnh.",
+        "collocations": ["sharp decline", "steady decline", "decline in"],
+        "synonyms": ["decrease", "fall", "reduction"]
+      }
+    },
+    {
+      "id": "ielts-core-038",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 5" },
+      "content": {
+        "term": "sustain",
+        "meaning": "duy trì, giữ vững",
+        "pronunciation": "/səˈsteɪn/",
+        "partOfSpeech": "verb",
+        "example": "It is hard to sustain economic growth without skilled workers.",
+        "translation": "Khó mà duy trì tăng trưởng kinh tế nếu thiếu lao động có tay nghề.",
+        "collocations": ["sustain growth", "sustain interest", "sustain life"],
+        "synonyms": ["maintain", "continue", "support"]
+      }
+    },
+    {
+      "id": "ielts-core-039",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 5" },
+      "content": {
+        "term": "fundamental",
+        "meaning": "cơ bản, nền tảng, chủ yếu",
+        "pronunciation": "/ˌfʌn.dəˈmen.təl/",
+        "partOfSpeech": "adjective",
+        "example": "Clean water is a fundamental human need.",
+        "translation": "Nước sạch là một nhu cầu cơ bản của con người.",
+        "collocations": ["fundamental change", "fundamental right", "fundamental principle"],
+        "synonyms": ["basic", "essential", "underlying"]
+      }
+    },
+    {
+      "id": "ielts-core-040",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 5" },
+      "content": {
+        "term": "modify",
+        "meaning": "sửa đổi, điều chỉnh",
+        "pronunciation": "/ˈmɒd.ɪ.faɪ/",
+        "partOfSpeech": "verb",
+        "example": "Engineers had to modify the design for safety reasons.",
+        "translation": "Các kỹ sư phải điều chỉnh thiết kế vì lý do an toàn.",
+        "collocations": ["modify behaviour", "modify a plan", "slightly modify"],
+        "synonyms": ["change", "adjust", "alter"]
+      }
+    },
+    {
+      "id": "ielts-core-041",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 6" },
+      "content": {
+        "term": "enhance",
+        "meaning": "nâng cao, tăng cường",
+        "pronunciation": "/ɪnˈhɑːns/",
+        "partOfSpeech": "verb",
+        "example": "Regular exercise can enhance both physical and mental health.",
+        "translation": "Tập thể dục đều đặn có thể nâng cao cả sức khỏe thể chất lẫn tinh thần.",
+        "collocations": ["enhance the quality", "enhance performance", "greatly enhance"],
+        "synonyms": ["improve", "strengthen", "boost"]
+      }
+    },
+    {
+      "id": "ielts-core-042",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 6" },
+      "content": {
+        "term": "exceed",
+        "meaning": "vượt quá",
+        "pronunciation": "/ɪkˈsiːd/",
+        "partOfSpeech": "verb",
+        "example": "The cost of the project may exceed the original budget.",
+        "translation": "Chi phí của dự án có thể vượt quá ngân sách ban đầu.",
+        "collocations": ["exceed expectations", "exceed the limit", "exceed the budget"],
+        "synonyms": ["surpass", "go beyond", "top"]
+      }
+    },
+    {
+      "id": "ielts-core-043",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 6" },
+      "content": {
+        "term": "diverse",
+        "meaning": "đa dạng",
+        "pronunciation": "/daɪˈvɜːs/",
+        "partOfSpeech": "adjective",
+        "example": "The university attracts a diverse group of students.",
+        "translation": "Trường đại học thu hút một nhóm sinh viên đa dạng.",
+        "collocations": ["culturally diverse", "diverse range", "diverse population"],
+        "synonyms": ["varied", "mixed", "different"]
+      }
+    },
+    {
+      "id": "ielts-core-044",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 6" },
+      "content": {
+        "term": "acknowledge",
+        "meaning": "thừa nhận, công nhận",
+        "pronunciation": "/əkˈnɒl.ɪdʒ/",
+        "partOfSpeech": "verb",
+        "example": "Many people acknowledge the need for change.",
+        "translation": "Nhiều người thừa nhận sự cần thiết phải thay đổi.",
+        "collocations": ["acknowledge the need", "acknowledge a problem", "widely acknowledge"],
+        "synonyms": ["admit", "recognise", "accept"]
+      }
+    },
+    {
+      "id": "ielts-core-045",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 6" },
+      "content": {
+        "term": "abstract",
+        "meaning": "trừu tượng",
+        "pronunciation": "/ˈæb.strækt/",
+        "partOfSpeech": "adjective",
+        "example": "Young children often find abstract ideas difficult to understand.",
+        "translation": "Trẻ nhỏ thường thấy những ý tưởng trừu tượng khó hiểu.",
+        "collocations": ["abstract idea", "abstract concept", "abstract art"],
+        "synonyms": ["theoretical", "conceptual", "non-concrete"]
+      }
+    },
+    {
+      "id": "ielts-core-046",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 6" },
+      "content": {
+        "term": "transform",
+        "meaning": "biến đổi hoàn toàn",
+        "pronunciation": "/trænsˈfɔːm/",
+        "partOfSpeech": "verb",
+        "example": "Technology continues to transform the way we work.",
+        "translation": "Công nghệ tiếp tục làm thay đổi hoàn toàn cách chúng ta làm việc.",
+        "collocations": ["transform into", "completely transform", "transform society"],
+        "synonyms": ["change", "convert", "remodel"]
+      }
+    },
+    {
+      "id": "ielts-core-047",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 7" },
+      "content": {
+        "term": "eliminate",
+        "meaning": "loại bỏ, xóa bỏ",
+        "pronunciation": "/ɪˈlɪm.ɪ.neɪt/",
+        "partOfSpeech": "verb",
+        "example": "The programme aims to eliminate child poverty.",
+        "translation": "Chương trình hướng tới việc xóa bỏ tình trạng trẻ em nghèo.",
+        "collocations": ["eliminate the need for", "eliminate waste", "completely eliminate"],
+        "synonyms": ["remove", "eradicate", "get rid of"]
+      }
+    },
+    {
+      "id": "ielts-core-048",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 7" },
+      "content": {
+        "term": "isolate",
+        "meaning": "cô lập, cách ly",
+        "pronunciation": "/ˈaɪ.sə.leɪt/",
+        "partOfSpeech": "verb",
+        "example": "Doctors had to isolate the patient to prevent infection.",
+        "translation": "Các bác sĩ phải cách ly bệnh nhân để ngăn lây nhiễm.",
+        "collocations": ["isolate from", "isolate a patient", "isolate the problem"],
+        "synonyms": ["separate", "detach", "cut off"]
+      }
+    },
+    {
+      "id": "ielts-core-049",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 7" },
+      "content": {
+        "term": "adapt",
+        "meaning": "thích nghi; điều chỉnh cho phù hợp",
+        "pronunciation": "/əˈdæpt/",
+        "partOfSpeech": "verb",
+        "example": "Some animals adapt quickly to city life.",
+        "translation": "Một số loài động vật thích nghi nhanh với cuộc sống thành thị.",
+        "collocations": ["adapt to", "adapt quickly", "adapt to change"],
+        "synonyms": ["adjust", "modify", "acclimatise"]
+      }
+    },
+    {
+      "id": "ielts-core-050",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 7" },
+      "content": {
+        "term": "empirical",
+        "meaning": "dựa trên thực nghiệm, dựa trên quan sát",
+        "pronunciation": "/ɪmˈpɪr.ɪ.kəl/",
+        "partOfSpeech": "adjective",
+        "example": "The theory is supported by empirical evidence.",
+        "translation": "Lý thuyết này được củng cố bởi bằng chứng thực nghiệm.",
+        "collocations": ["empirical evidence", "empirical research", "empirical data"],
+        "synonyms": ["observed", "experimental", "practical"]
+      }
+    },
+    {
+      "id": "ielts-core-051",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 8" },
+      "content": {
+        "term": "accumulate",
+        "meaning": "tích lũy, tích tụ",
+        "pronunciation": "/əˈkjuː.mjə.leɪt/",
+        "partOfSpeech": "verb",
+        "example": "Plastic waste can accumulate in the ocean for decades.",
+        "translation": "Rác thải nhựa có thể tích tụ trong đại dương hàng chục năm.",
+        "collocations": ["accumulate wealth", "accumulate knowledge", "accumulate over time"],
+        "synonyms": ["gather", "collect", "build up"]
+      }
+    },
+    {
+      "id": "ielts-core-052",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 8" },
+      "content": {
+        "term": "inevitable",
+        "meaning": "không thể tránh khỏi",
+        "pronunciation": "/ɪˈnev.ɪ.tə.bəl/",
+        "partOfSpeech": "adjective",
+        "example": "Some mistakes are inevitable when you learn a new skill.",
+        "translation": "Một số lỗi là không thể tránh khỏi khi bạn học một kỹ năng mới.",
+        "collocations": ["inevitable consequence", "inevitable result", "almost inevitable"],
+        "synonyms": ["unavoidable", "certain", "inescapable"]
+      }
+    },
+    {
+      "id": "ielts-core-053",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 8" },
+      "content": {
+        "term": "fluctuate",
+        "meaning": "dao động, lên xuống thất thường",
+        "pronunciation": "/ˈflʌk.tʃu.eɪt/",
+        "partOfSpeech": "verb",
+        "example": "Oil prices fluctuate throughout the year.",
+        "translation": "Giá dầu dao động trong suốt cả năm.",
+        "collocations": ["fluctuate wildly", "fluctuate between", "prices fluctuate"],
+        "synonyms": ["vary", "change", "swing"]
+      }
+    },
+    {
+      "id": "ielts-core-054",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 8" },
+      "content": {
+        "term": "crucial",
+        "meaning": "cực kỳ quan trọng, mang tính quyết định",
+        "pronunciation": "/ˈkruː.ʃəl/",
+        "partOfSpeech": "adjective",
+        "example": "Sleep plays a crucial role in learning.",
+        "translation": "Giấc ngủ đóng vai trò cực kỳ quan trọng trong việc học.",
+        "collocations": ["crucial role", "crucial factor", "crucial decision"],
+        "synonyms": ["vital", "essential", "critical"]
+      }
+    },
+    {
+      "id": "ielts-core-055",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 8" },
+      "content": {
+        "term": "contemporary",
+        "meaning": "đương đại, hiện đại",
+        "pronunciation": "/kənˈtem.pər.ər.i/",
+        "partOfSpeech": "adjective",
+        "example": "The gallery shows works by contemporary artists.",
+        "translation": "Phòng tranh trưng bày tác phẩm của các nghệ sĩ đương đại.",
+        "collocations": ["contemporary society", "contemporary art", "contemporary issues"],
+        "synonyms": ["modern", "current", "present-day"]
+      }
+    },
+    {
+      "id": "ielts-core-056",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 8" },
+      "content": {
+        "term": "reinforce",
+        "meaning": "củng cố, gia cố",
+        "pronunciation": "/ˌriː.ɪnˈfɔːs/",
+        "partOfSpeech": "verb",
+        "example": "Regular practice will reinforce what you have learned.",
+        "translation": "Luyện tập đều đặn sẽ củng cố những gì bạn đã học.",
+        "collocations": ["reinforce the idea", "reinforce a message", "reinforce stereotypes"],
+        "synonyms": ["strengthen", "support", "fortify"]
+      }
+    },
+    {
+      "id": "ielts-core-057",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 9" },
+      "content": {
+        "term": "diminish",
+        "meaning": "giảm bớt, thu nhỏ",
+        "pronunciation": "/dɪˈmɪn.ɪʃ/",
+        "partOfSpeech": "verb",
+        "example": "The pain should diminish after a few days.",
+        "translation": "Cơn đau sẽ giảm bớt sau vài ngày.",
+        "collocations": ["diminish the importance", "diminish over time", "rapidly diminish"],
+        "synonyms": ["decrease", "lessen", "reduce"]
+      }
+    },
+    {
+      "id": "ielts-core-058",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 9" },
+      "content": {
+        "term": "anticipate",
+        "meaning": "dự đoán, lường trước",
+        "pronunciation": "/ænˈtɪs.ɪ.peɪt/",
+        "partOfSpeech": "verb",
+        "example": "We do not anticipate any major problems.",
+        "translation": "Chúng tôi không lường trước vấn đề lớn nào.",
+        "collocations": ["anticipate problems", "anticipate changes", "widely anticipate"],
+        "synonyms": ["expect", "foresee", "predict"]
+      }
+    },
+    {
+      "id": "ielts-core-059",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 9" },
+      "content": {
+        "term": "inherent",
+        "meaning": "vốn có, cố hữu",
+        "pronunciation": "/ɪnˈher.ənt/",
+        "partOfSpeech": "adjective",
+        "example": "There are risks inherent in every investment.",
+        "translation": "Mọi khoản đầu tư đều có những rủi ro vốn có.",
+        "collocations": ["inherent in", "inherent risk", "inherent problem"],
+        "synonyms": ["intrinsic", "built-in", "natural"]
+      }
+    },
+    {
+      "id": "ielts-core-060",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 9" },
+      "content": {
+        "term": "erode",
+        "meaning": "xói mòn, làm suy giảm dần",
+        "pronunciation": "/ɪˈrəʊd/",
+        "partOfSpeech": "verb",
+        "example": "Strong waves erode the cliffs a little more every year.",
+        "translation": "Sóng mạnh làm xói mòn vách đá thêm một chút mỗi năm.",
+        "collocations": ["erode confidence", "erode trust", "gradually erode"],
+        "synonyms": ["wear away", "weaken", "undermine"]
+      }
+    },
+    {
+      "id": "ielts-core-061",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 9" },
+      "content": {
+        "term": "trigger",
+        "meaning": "gây ra, kích hoạt",
+        "pronunciation": "/ˈtrɪɡ.ər/",
+        "partOfSpeech": "verb",
+        "example": "Certain foods can trigger an allergic reaction.",
+        "translation": "Một số thực phẩm có thể gây ra phản ứng dị ứng.",
+        "collocations": ["trigger a reaction", "trigger a debate", "trigger a response"],
+        "synonyms": ["cause", "provoke", "set off"]
+      }
+    },
+    {
+      "id": "ielts-core-062",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 9" },
+      "content": {
+        "term": "rigid",
+        "meaning": "cứng nhắc; cứng",
+        "pronunciation": "/ˈrɪdʒ.ɪd/",
+        "partOfSpeech": "adjective",
+        "example": "The school was criticised for its rigid rules.",
+        "translation": "Ngôi trường bị chỉ trích vì những quy định cứng nhắc.",
+        "collocations": ["rigid rules", "rigid structure", "rigid control"],
+        "synonyms": ["strict", "inflexible", "stiff"]
+      }
+    },
+    {
+      "id": "ielts-core-063",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 10" },
+      "content": {
+        "term": "persist",
+        "meaning": "kéo dài, tiếp diễn; kiên trì",
+        "pronunciation": "/pəˈsɪst/",
+        "partOfSpeech": "verb",
+        "example": "If the symptoms persist, you should see a doctor.",
+        "translation": "Nếu các triệu chứng kéo dài, bạn nên đi khám bác sĩ.",
+        "collocations": ["persist in", "symptoms persist", "persist for years"],
+        "synonyms": ["continue", "last", "endure"]
+      }
+    },
+    {
+      "id": "ielts-core-064",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 10" },
+      "content": {
+        "term": "undergo",
+        "meaning": "trải qua, chịu (thay đổi, phẫu thuật)",
+        "pronunciation": "/ˌʌn.dəˈɡəʊ/",
+        "partOfSpeech": "verb",
+        "example": "The old station will undergo a complete renovation.",
+        "translation": "Nhà ga cũ sẽ trải qua một đợt cải tạo toàn diện.",
+        "collocations": ["undergo change", "undergo surgery", "undergo training"],
+        "synonyms": ["experience", "go through", "be subjected to"]
+      }
+    },
+    {
+      "id": "ielts-core-065",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 10" },
+      "content": {
+        "term": "reluctance",
+        "meaning": "sự miễn cưỡng, sự do dự",
+        "pronunciation": "/rɪˈlʌk.təns/",
+        "partOfSpeech": "noun",
+        "example": "Some patients show a reluctance to take medicine.",
+        "translation": "Một số bệnh nhân tỏ ra miễn cưỡng khi phải uống thuốc.",
+        "collocations": ["reluctance to change", "great reluctance", "show reluctance"],
+        "synonyms": ["unwillingness", "hesitation", "disinclination"]
+      }
+    },
+    {
+      "id": "ielts-core-066",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 10" },
+      "content": {
+        "term": "collapse",
+        "meaning": "sự sụp đổ",
+        "pronunciation": "/kəˈlæps/",
+        "partOfSpeech": "noun",
+        "example": "The collapse of the bridge caused serious delays.",
+        "translation": "Vụ sập cầu đã gây ra sự chậm trễ nghiêm trọng.",
+        "collocations": ["economic collapse", "collapse of", "sudden collapse"],
+        "synonyms": ["breakdown", "failure", "downfall"]
+      }
+    },
+    {
+      "id": "ielts-core-067",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 10" },
+      "content": {
+        "term": "straightforward",
+        "meaning": "đơn giản, dễ hiểu; thẳng thắn",
+        "pronunciation": "/ˌstreɪtˈfɔː.wəd/",
+        "partOfSpeech": "adjective",
+        "example": "The instructions are clear and straightforward.",
+        "translation": "Các hướng dẫn rất rõ ràng và dễ hiểu.",
+        "collocations": ["straightforward answer", "relatively straightforward", "straightforward process"],
+        "synonyms": ["simple", "easy", "direct"]
+      }
+    },
+    {
+      "id": "ielts-core-068",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 4" },
+      "content": {
+        "term": "subsequent",
+        "meaning": "tiếp theo, xảy ra sau đó",
+        "pronunciation": "/ˈsʌb.sɪ.kwənt/",
+        "partOfSpeech": "adjective",
+        "example": "The first test failed, but subsequent tests were successful.",
+        "translation": "Lần thử đầu thất bại, nhưng các lần thử tiếp theo đều thành công.",
+        "collocations": ["subsequent events", "subsequent research", "subsequent years"],
+        "synonyms": ["following", "later", "succeeding"]
+      }
+    },
+    {
+      "id": "ielts-core-069",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 4" },
+      "content": {
+        "term": "hypothesis",
+        "meaning": "giả thuyết",
+        "pronunciation": "/haɪˈpɒθ.ə.sɪs/",
+        "partOfSpeech": "noun",
+        "example": "The results of the experiment support our hypothesis.",
+        "translation": "Kết quả thí nghiệm ủng hộ giả thuyết của chúng tôi.",
+        "collocations": ["test a hypothesis", "support a hypothesis", "reject a hypothesis"],
+        "synonyms": ["theory", "assumption", "proposition"]
+      }
+    },
+    {
+      "id": "ielts-core-070",
+      "type": "vocabulary",
+      "source": { "ref": "AWL Sublist 2" },
+      "content": {
+        "term": "perceive",
+        "meaning": "nhận thấy, cảm nhận; coi là",
+        "pronunciation": "/pəˈsiːv/",
+        "partOfSpeech": "verb",
+        "example": "People often perceive risk differently.",
+        "translation": "Mọi người thường cảm nhận rủi ro theo cách khác nhau.",
+        "collocations": ["perceive as", "perceive a difference", "widely perceive"],
+        "synonyms": ["see", "notice", "regard"]
       }
     }
   ]

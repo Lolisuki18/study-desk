@@ -94,7 +94,7 @@ const SECTIONS: { label: string; icon: typeof Mic; tabs: { id: HubTab; label: st
     tabs: [
       { id: 'essay-bank', label: `Bài viết mẫu (${ESSAY_BANK.length})` },
       { id: 'cambridge-bank', label: `Bài đọc song ngữ (${CAMBRIDGE_READING_TESTS.length})` },
-      { id: 'forecast-bank', label: `Chủ đề dự đoán (${FORECAST_TOPICS.length})` },
+      { id: 'forecast-bank', label: `Chủ đề Nói & Viết (${FORECAST_TOPICS.length})` },
     ],
   },
 ]

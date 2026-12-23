@@ -9,6 +9,8 @@ import { loadSettings, saveSettings } from '../services/storage/settings'
 import { loadCustom, saveCustom, type PoolType } from '../services/quiz/examCustom'
 import { useStarred } from '../services/storage/starred'
 import QuizRunner from '../components/quiz/QuizRunner'
+import { IeltsMiniTest } from '../components/english/IeltsMiniTest'
+import { MINI_TEST_ID } from '../services/english/miniTest'
 import ExamHistory from '../components/quiz/ExamHistory'
 import { Button, Card, Empty, PageHeader } from '../components/ui'
 import { cx, shuffle } from '../utils'
@@ -16,7 +18,7 @@ import { cx, shuffle } from '../utils'
 const DEFAULT = { count: 40, minutes: 50 }
 
 const PRESETS_LIST = [
-  { label: 'Đề chuẩn đại học', sub: '40 câu · 50 phút', count: 40, minutes: 50, icon: FileCheck2 },
+  { label: 'Đề tiêu chuẩn', sub: '40 câu · 50 phút', count: 40, minutes: 50, icon: FileCheck2 },
   { label: 'Luyện tốc độ', sub: '20 câu · 20 phút', count: 20, minutes: 20, icon: Zap },
   { label: 'Tổng ôn Marathon', sub: '60 câu · 75 phút', count: 60, minutes: 75, icon: Sparkles },
 ]
@@ -32,6 +34,8 @@ export default function ExamPage() {
   const [run, setRun] = useState<{ qs: Question[]; n: number; exam?: ExamDraft['exam']; draft?: ExamDraft } | null>(null)
   // read again each time the setup screen comes back (`run` becomes null)
   const [draft, setDraft] = useState(loadExamDraft)
+  const [miniTest, setMiniTest] = useState(false)
+  const isEnglish = /tiếng anh|english|ielts/i.test(subject)
 
   // Custom mode states
   // remembered per subject, so the exam you built for a midterm is still there next time
@@ -112,6 +116,8 @@ export default function ExamPage() {
 
   if (!subjects.length) return <Empty>Chưa có bộ học nào để tạo đề.</Empty>
 
+  if (miniTest) return <IeltsMiniTest onExit={() => setMiniTest(false)} />
+
   if (run)
     return (
       <div className="mx-auto max-w-3xl xl:max-w-6xl">
@@ -145,7 +151,7 @@ export default function ExamPage() {
         qs,
         n: 0,
         exam: {
-          title: `Thi thử chuẩn · ${subject}`,
+          title: `${isEnglish ? 'Thi từ vựng' : 'Thi thử chuẩn'} · ${subject}`,
           collectionId: subjectExamId(subject),
           limitSec: preset.minutes > 0 ? Math.round(preset.minutes * 60) : undefined,
         },
@@ -256,6 +262,21 @@ export default function ExamPage() {
         </div>
       )}
 
+      {isEnglish && (
+        <Card className="space-y-4 p-5 sm:p-7">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="min-w-0 flex-1 basis-64">
+              <h2 className="text-base font-semibold text-ink">Bài ngắn Nghe + Đọc</h2>
+              <p className="mt-1 text-sm text-muted">5 câu nghe và 2 bài đọc, có tính giờ, chấm điểm khi nộp. Rời trang giữa chừng thì bài không được lưu.</p>
+            </div>
+            <Button variant="primary" onClick={() => setMiniTest(true)}>
+              Bắt đầu bài Nghe + Đọc
+            </Button>
+          </div>
+          <ExamHistory collectionId={MINI_TEST_ID} limit={8} compact />
+        </Card>
+      )}
+
       {/* Mode Switcher Tabs */}
       <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface-low p-1">
         <button
@@ -268,7 +289,7 @@ export default function ExamPage() {
           )}
         >
           <FileCheck2 size={16} />
-          <span>Đề chuẩn hóa ngẫu nhiên</span>
+          <span>{isEnglish ? 'Đề từ vựng ngẫu nhiên' : 'Đề chuẩn hóa ngẫu nhiên'}</span>
         </button>
         <button
           onClick={() => setExamMode('custom')}

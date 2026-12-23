@@ -1,17 +1,15 @@
 {
   "id": "ielts-writing-collocations",
-  "title": "IELTS Writing: Cụm từ Collocations Band 7.0+",
+  "title": "IELTS Writing: 15 cụm từ học thuật",
   "subject": "Tiếng Anh",
   "contentType": "vocabulary",
-  "description": "20 cụm Collocations học thuật đỉnh cao giúp bứt phá tiêu chí Lexical Resource và Coherence trong IELTS Writing Task 2.",
-  "source": {
-    "document": "Cambridge IELTS Writing Band Descriptors & Academic Collocations List (ACL)"
-  },
+  "description": "15 cụm từ học thuật (collocations) để luyện viết IELTS Writing Task 2.",
+  "source": { "document": "Cụm từ tự tuyển cho IELTS Writing Task 2; đối chiếu với Academic Collocation List (Pearson)" },
   "items": [
     {
       "id": "colloc-001",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "ACL: reach (a) consensus" },
       "content": {
         "term": "reach a consensus",
         "meaning": "đạt được sự nhất trí, đồng thuận chung giữa các bên",
@@ -24,14 +22,13 @@
       },
       "enrichment": {
         "text": "Rất hiệu quả khi viết đoạn kết bài hoặc đề xuất giải pháp trong các đề thi IELTS về chính sách môi trường và xã hội.",
-        "confidence": "verified",
-        "reference": "Oxford Collocations Dictionary"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-002",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "ACL: pose (a) threat (to)" },
       "content": {
         "term": "pose a severe threat",
         "meaning": "gây ra mối đe dọa hoặc nguy cơ nghiêm trọng",
@@ -43,15 +40,14 @@
         "synonyms": ["endanger", "jeopardize", "threaten"]
       },
       "enrichment": {
-        "text": "Thay thế cho cụm từ đơn giản 'is very dangerous for'. Động từ 'pose' kết hợp với danh từ threat/risk/danger là collocation chuẩn Band 7.0+.",
-        "confidence": "verified",
-        "reference": "Cambridge Academic English"
+        "text": "Thay thế cho cụm từ đơn giản 'is very dangerous for'. Động từ 'pose' kết hợp với danh từ threat/risk/danger là kết hợp từ tự nhiên.",
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-003",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "Ngoài danh sách ACL" },
       "content": {
         "term": "bridge the gap",
         "meaning": "thu hẹp khoảng cách (về giàu nghèo, công nghệ, thế hệ)",
@@ -64,14 +60,13 @@
       },
       "enrichment": {
         "text": "Đặc biệt hữu dụng trong các bài luận về bất bình đẳng xã hội (inequality), công nghệ (digital divide) hoặc khoảng cách thế hệ (generation gap).",
-        "confidence": "verified",
-        "reference": "IELTS Academic Word List"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-004",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "Ngoài danh sách ACL" },
       "content": {
         "term": "play an indispensable role",
         "meaning": "đóng một vai trò hoàn toàn không thể thiếu được",
@@ -84,14 +79,13 @@
       },
       "enrichment": {
         "text": "Collocation đắt giá dùng để nâng cấp câu 'X is very important' trong phần mở bài hoặc thân bài.",
-        "confidence": "verified",
-        "reference": "Oxford Advanced Learner's Dictionary"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-005",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "Ngoài danh sách ACL" },
       "content": {
         "term": "exert a detrimental impact",
         "meaning": "gây ra ảnh hưởng tai hại, tác động tiêu cực sâu sắc",
@@ -104,14 +98,13 @@
       },
       "enrichment": {
         "text": "Nâng cấp vượt bậc so với 'has a bad effect on'. 'Exert' + 'impact on' thể hiện văn phong học thuật chuẩn mực.",
-        "confidence": "verified",
-        "reference": "Collins Academic Corpus"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-006",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "Ngoài danh sách ACL" },
       "content": {
         "term": "foster innovation",
         "meaning": "bồi dưỡng, khuyến khích và thúc đẩy sự đổi mới sáng tạo",
@@ -123,15 +116,14 @@
         "synonyms": ["encourage creativity", "promote advancements", "stimulate innovation"]
       },
       "enrichment": {
-        "text": "Động từ 'foster' mang nghĩa nuôi dưỡng từ nền tảng để phát triển tự nhiên, rất được các giám khảo IELTS đánh giá cao.",
-        "confidence": "verified",
-        "reference": "Cambridge Academic English"
+        "text": "Động từ 'foster' mang nghĩa nuôi dưỡng từ nền tảng để phát triển tự nhiên.",
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-007",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "Ngoài danh sách ACL" },
       "content": {
         "term": "spark fierce debate",
         "meaning": "châm ngòi cho các cuộc tranh luận sôi nổi, nảy lửa",
@@ -144,14 +136,13 @@
       },
       "enrichment": {
         "text": "Cụm từ mẫu mực để viết câu dẫn (hook) trong mở bài IELTS dạng Discuss Both Views: 'Whether X or Y should be done has sparked fierce debate in recent years.'",
-        "confidence": "verified",
-        "reference": "IELTS Official Writing Guide"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-008",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "ACL: allocate resources" },
       "content": {
         "term": "allocate financial resources",
         "meaning": "phân bổ nguồn lực tài chính, cấp ngân sách cho mục đích cụ thể",
@@ -163,15 +154,14 @@
         "synonyms": ["distribute funds", "apportion budget", "earmark money"]
       },
       "enrichment": {
-        "text": "Thay thế cho 'spend money on'. Trong Writing Task 2 về chi tiêu công của chính phủ (government spending), đây là cụm từ bắt buộc phải có.",
-        "confidence": "verified",
-        "reference": "Cambridge Learner's Dictionary"
+        "text": "Thay thế cho 'spend money on'. Trong Writing Task 2 về chi tiêu công của chính phủ (government spending), cụm từ này rất hợp.",
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-009",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "Ngoài danh sách ACL" },
       "content": {
         "term": "reap substantial benefits",
         "meaning": "gặt hái, thu được những lợi ích to lớn và thiết thực",
@@ -184,14 +174,13 @@
       },
       "enrichment": {
         "text": "Nâng cấp cho 'get good results' hoặc 'have many advantages'. Collocation 'reap benefits/rewards' xuất phát từ hình ảnh thu hoạch mùa màng.",
-        "confidence": "verified",
-        "reference": "Oxford Collocations Dictionary"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-010",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "Ngoài danh sách ACL" },
       "content": {
         "term": "bear the brunt of",
         "meaning": "chịu đựng gánh nặng lớn nhất, mũi dùi tổn thất chính của vấn đề",
@@ -204,14 +193,13 @@
       },
       "enrichment": {
         "text": "Thành ngữ học thuật rất giàu hình tượng, dùng để nhấn mạnh đối tượng bị tổn thương nhất trong các vấn đề xã hội.",
-        "confidence": "verified",
-        "reference": "Merriam-Webster Dictionary"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-011",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "ACL: take precedence (over)" },
       "content": {
         "term": "take precedence over",
         "meaning": "được ưu tiên hơn, chiếm vị trí quan trọng hơn cái khác",
@@ -224,14 +212,13 @@
       },
       "enrichment": {
         "text": "Collocation cực đỉnh cho bài luận dạng Outweigh ('Do the advantages outweigh the disadvantages?'): 'The benefits clearly take precedence over any drawbacks.'",
-        "confidence": "verified",
-        "reference": "Cambridge Academic Corpus"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-012",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "Ngoài danh sách ACL" },
       "content": {
         "term": "yield tangible results",
         "meaning": "mang lại kết quả cụ thể, rõ ràng, có thể đo lường và cảm nhận được",
@@ -243,15 +230,14 @@
         "synonyms": ["bring concrete outcomes", "deliver real results"]
       },
       "enrichment": {
-        "text": "Thay thế cho cụm từ nhàm chán 'gives good results'. 'Tangible' (hữu hình, thực tế) là tính từ học thuật Band 7.5+.",
-        "confidence": "verified",
-        "reference": "Oxford Learner's Dictionary"
+        "text": "Thay thế cho cụm từ nhàm chán 'gives good results'. 'Tangible' (hữu hình, thực tế) là tính từ trang trọng.",
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-013",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "Ngoài danh sách ACL" },
       "content": {
         "term": "pave the way for",
         "meaning": "mở đường cho, tạo tiền đề thuận lợi cho sự xuất hiện của cái mới",
@@ -264,14 +250,13 @@
       },
       "enrichment": {
         "text": "Rất tự nhiên khi viết về công nghệ, phát minh khoa học hoặc sự thay đổi quan niệm xã hội.",
-        "confidence": "verified",
-        "reference": "Cambridge Idioms Dictionary"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-014",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "Ngoài danh sách ACL" },
       "content": {
         "term": "stem from",
         "meaning": "bắt nguồn từ, xuất phát từ nguyên nhân nào đó",
@@ -284,14 +269,13 @@
       },
       "enrichment": {
         "text": "Vũ khí phân tích nguyên nhân - kết quả trong IELTS Writing Task 2 dạng Causes & Solutions: 'This alarming phenomenon primarily stems from...'",
-        "confidence": "verified",
-        "reference": "Longman Academic Corpus"
+        "confidence": "uncertain"
       }
     },
     {
       "id": "colloc-015",
       "type": "vocabulary",
-      "source": { "ref": "ACL Core" },
+      "source": { "ref": "Ngoài danh sách ACL" },
       "content": {
         "term": "curb greenhouse emissions",
         "meaning": "kìm hãm, kiểm soát và cắt giảm lượng phát thải khí nhà kính",
@@ -304,8 +288,7 @@
       },
       "enrichment": {
         "text": "Động từ 'curb' (kiểm soát, ghìm lại) sang trọng hơn nhiều so với 'reduce' hay 'stop'. Chủ đề môi trường trong IELTS gặp rất nhiều.",
-        "confidence": "verified",
-        "reference": "Oxford Collocations Dictionary"
+        "confidence": "uncertain"
       }
     }
   ]
