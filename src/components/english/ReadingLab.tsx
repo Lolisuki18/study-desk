@@ -15,6 +15,7 @@ import { fireConfetti } from '../../utils/confetti'
 import {
   SPEED_READING_ARTICLES,
   computeReadingWpm,
+  countWords,
   evaluateWpm,
   isReadingCorrect,
   type ReadingDrillPassage,
@@ -30,6 +31,7 @@ import { useProgress } from '../../features/learning/ProgressContext'
 import { reportStorageError } from '../../services/storage/errors'
 import { Button, useToast } from '../ui'
 import { ReadingQuestionCard } from './ReadingQuestionCard'
+import { RoomTabs } from './RoomTabs'
 import { TaskBar } from './TaskBar'
 import { useCountdown } from './useCountdown'
 import { useRecordReading } from './useRecordReading'
@@ -53,7 +55,7 @@ function PassageClock({ minutes }: { minutes: number }) {
 
 /** `taskId`: the uploaded passage to open first; `review`: start with the questions answered wrong that are due. */
 export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review?: boolean; onOpen?: OnOpen }) {
-  const { record } = useProgress()
+  const { record, activity } = useProgress()
   const recordReading = useRecordReading()
   const { toast } = useToast()
   const [subMode, setSubMode] = useState<'tfng' | 'speed'>('tfng')
@@ -140,43 +142,41 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
   // -----------------------------------------------------------------------------------------------
   // SPEED READING WPM STATE
   // -----------------------------------------------------------------------------------------------
-  const [speedArticle] = useState<SpeedReadingArticle>(SPEED_READING_ARTICLES[0])
+  // an article read before is remembered, so its speed says little: one not done yet comes first
+  const [speedPicked, setSpeedPicked] = useState<SpeedReadingArticle>()
+  const speedArticle = speedPicked ?? SPEED_READING_ARTICLES.find((s) => !activity.some((r) => r.collectionId === `doc:${s.title}`)) ?? SPEED_READING_ARTICLES[0]
+  const speedWords = countWords(speedArticle.passage)
   const [speedState, setSpeedState] = useState<'idle' | 'reading' | 'finished'>('idle')
   const [speedElapsed, setSpeedElapsed] = useState(0)
   const [wpm, setWpm] = useState(0)
-  const speedIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const speedStart = useRef(0)
 
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({})
-  const [quizChecked, setQuizChecked] = useState(false)
 
   const startSpeedReading = () => {
     setSpeedState('reading')
     setSpeedElapsed(0)
     setWpm(0)
     setQuizAnswers({})
-    setQuizChecked(false)
-
-    if (speedIntervalRef.current) clearInterval(speedIntervalRef.current)
-    speedIntervalRef.current = setInterval(() => {
-      setSpeedElapsed((e) => e + 1)
-    }, 1000)
+    setSpeedPicked(speedArticle)
+    speedStart.current = Date.now()
   }
 
   const finishSpeedReading = () => {
-    if (speedIntervalRef.current) clearInterval(speedIntervalRef.current)
+    const seconds = Math.max(1, Math.round((Date.now() - speedStart.current) / 1000))
+    setSpeedElapsed(seconds)
     setSpeedState('finished')
-    const calculatedWpm = computeReadingWpm(speedArticle.wordCount, speedElapsed)
-    setWpm(calculatedWpm)
+    setWpm(computeReadingWpm(speedWords, seconds))
     playSound('fanfare')
     fireConfetti()
     haptic('success')
   }
 
   useEffect(() => {
-    return () => {
-      if (speedIntervalRef.current) clearInterval(speedIntervalRef.current)
-    }
-  }, [])
+    if (speedState !== 'reading') return
+    const t = setInterval(() => setSpeedElapsed(Math.floor((Date.now() - speedStart.current) / 1000)), 500)
+    return () => clearInterval(t)
+  }, [speedState])
 
   const wpmEval = evaluateWpm(wpm)
 
@@ -188,33 +188,14 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
       </header>
       {/* Top Segmented Sub Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
-        <div className="flex items-center gap-1.5 p-1 bg-surface-low rounded-xl">
-          <button
-            onClick={() => setSubMode('tfng')}
-            className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
-              subMode === 'tfng'
-                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'text-muted hover:text-ink'
-            )}
-          >
-            <Bookmark size={14} />
-            <span>Đọc hiểu</span>
-          </button>
-
-          <button
-            onClick={() => setSubMode('speed')}
-            className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
-              subMode === 'speed'
-                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'text-muted hover:text-ink'
-            )}
-          >
-            <Gauge size={14} />
-            <span>Đo tốc độ đọc WPM (Speed Reading)</span>
-          </button>
-        </div>
+        <RoomTabs
+          active={subMode}
+          onChange={setSubMode}
+          tabs={[
+            { id: 'tfng', label: 'Đọc hiểu', icon: Bookmark },
+            { id: 'speed', label: 'Đo tốc độ đọc', icon: Gauge },
+          ]}
+        />
 
         {/* Reading Typography Controls */}
         <div className="flex items-center gap-2 px-2">
@@ -375,15 +356,31 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
       {/* ------------------------------------------------------------- */}
       {subMode === 'speed' && (
         <div className="max-w-3xl mx-auto space-y-6">
+          <select
+            aria-label="Chọn bài đo tốc độ"
+            value={speedArticle.id}
+            onChange={(e) => {
+              setSpeedPicked(SPEED_READING_ARTICLES.find((a) => a.id === e.target.value))
+              setSpeedState('idle')
+              setSpeedElapsed(0)
+              setQuizAnswers({})
+            }}
+            className="min-h-11 w-full cursor-pointer rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink outline-none focus:border-primary"
+          >
+            {SPEED_READING_ARTICLES.map((a) => (
+              <option key={a.id} value={a.id}>{a.title}</option>
+            ))}
+          </select>
           <div className="rounded-2xl border border-line bg-card p-6 sm:p-8 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
               <div>
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary">
-                  IELTS SPEED READING LAB · {speedArticle.wordCount} TỪ
+                  Đo tốc độ đọc · {speedWords} từ
                 </span>
                 <h3 className="text-xl font-bold text-ink mt-0.5">
                   {speedArticle.title}
                 </h3>
+                {speedArticle.madeUp && <p className="text-xs text-muted">Bài tự soạn, nhân vật và địa danh không có thật.</p>}
               </div>
 
               {/* Timer HUD */}
@@ -483,17 +480,18 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
                         <button
                           key={oIdx}
                           onClick={() => {
-                            // the first check shows every answer: only that try says something
-                            if (!quizChecked) record([{ collectionId: `doc:${speedArticle.title}`, itemId: quiz.question, correct: oIdx === quiz.correctIndex }], 'reading')
+                            // the first try shows the answer: only that one says something
+                            if (quizAnswers[qIdx] !== undefined) return
+                            record([{ collectionId: `doc:${speedArticle.title}`, itemId: quiz.question, correct: oIdx === quiz.correctIndex }], 'reading')
                             setQuizAnswers((prev) => ({ ...prev, [qIdx]: oIdx }))
-                            setQuizChecked(true)
                           }}
                           className={cx(
                             'w-full text-left rounded-xl p-3 text-xs font-medium transition-all border cursor-pointer',
-                            quizAnswers[qIdx] === oIdx
-                              ? 'border-primary bg-primary/10 text-indigo-950 dark:text-indigo-200 font-bold'
-                              : 'border-line bg-card hover:border-primary/60 text-ink',
-                            quizChecked && oIdx === quiz.correctIndex && 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold'
+                            quizAnswers[qIdx] !== undefined && oIdx === quiz.correctIndex
+                              ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-200 font-bold'
+                              : quizAnswers[qIdx] === oIdx
+                                ? 'border-err bg-err/10 text-err font-bold'
+                                : 'border-line bg-card hover:border-primary/60 text-ink'
                           )}
                         >
                           {opt}
@@ -501,7 +499,7 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
                       ))}
                     </div>
 
-                    {quizChecked && (
+                    {quizAnswers[qIdx] !== undefined && (
                       <div className="text-[11px] text-muted border-t border-line/60 pt-2 font-serif italic">
                         {quiz.explanation}
                       </div>

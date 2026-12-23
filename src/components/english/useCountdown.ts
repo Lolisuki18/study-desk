@@ -20,5 +20,14 @@ export function useCountdown(seconds: number, onEnd: () => void, autoStart = fal
     return () => clearInterval(t)
   }, [deadline])
   const toggle = () => setDeadline(deadline === null && left > 0 ? Date.now() + left * 1000 : null)
-  return { left, running: deadline !== null, toggle }
+  /** (Re)start from the top; `s` for another length. */
+  const start = (s = seconds) => {
+    setLeft(s)
+    setDeadline(Date.now() + s * 1000)
+  }
+  const reset = (s = seconds) => {
+    setLeft(s)
+    setDeadline(null)
+  }
+  return { left, running: deadline !== null, toggle, start, reset }
 }

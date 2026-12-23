@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import {
   PenTool,
   Play,
@@ -31,11 +31,12 @@ import { AskAiReview } from './AskAiReview'
 import { RoomTabs } from './RoomTabs'
 import { TaskBar } from './TaskBar'
 import { TaskChart } from './TaskChart'
+import { useCountdown } from './useCountdown'
 import { useReportOpen, type OnOpen } from './useReportOpen'
 
 /** `taskId`: the uploaded prompt to open first. */
 export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpen }) {
-  const { record } = useProgress()
+  const { record, activity } = useProgress()
   const [activeTab, setActiveTab] = useState<'editor' | 'paraphrase'>('editor')
 
   // -----------------------------------------------------------------------------------------------
@@ -46,54 +47,21 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
   const [selectedPrompt, setSelectedPrompt] = useState<WritingPrompt>(() => prompts.find((p) => p.id === taskId) ?? prompts[0])
   useReportOpen(selectedPrompt.id, onOpen)
   const [essayText, setEssayText] = useState(() => getEssayDraft(selectedPrompt.id))
-  const [timeLeft, setTimeLeft] = useState(selectedPrompt.recommendedMinutes * 60)
-  const [timerRunning, setTimerRunning] = useState(false)
+  const { left: timeLeft, running: timerRunning, toggle: toggleTimer, reset: resetTimer } = useCountdown(selectedPrompt.recommendedMinutes * 60, () => playSound('fanfare'))
   const [showModel, setShowModel] = useState(false)
   const [isZenMode, setIsZenMode] = useState(false)
   // a draft that is already long enough was celebrated when it was written
   const reachesGoal = (text: string, prompt: WritingPrompt) => analyzeWritingText(text).wordCount >= prompt.targetWordCount
   const [hasCelebratedWordGoal, setHasCelebratedWordGoal] = useState(() => reachesGoal(essayText, selectedPrompt))
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const handleSelectPrompt = (prompt: WritingPrompt) => {
     setSelectedPrompt(prompt)
     const draft = getEssayDraft(prompt.id)
     setEssayText(draft)
-    setTimeLeft(prompt.recommendedMinutes * 60)
-    setTimerRunning(false)
+    resetTimer(prompt.recommendedMinutes * 60)
     setShowModel(false)
     setHasCelebratedWordGoal(reachesGoal(draft, prompt))
-    if (timerRef.current) clearInterval(timerRef.current)
   }
-
-  const toggleTimer = () => {
-    setTimerRunning((r) => !r)
-  }
-
-  const resetTimer = () => {
-    if (timerRef.current) clearInterval(timerRef.current)
-    setTimerRunning(false)
-    setTimeLeft(selectedPrompt.recommendedMinutes * 60)
-  }
-
-  useEffect(() => {
-    if (!timerRunning) return
-    timerRef.current = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timerRef.current!)
-          setTimerRunning(false)
-          playSound('fanfare')
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current)
-    }
-  }, [timerRunning])
 
   // every change is kept at once: switching tabs or closing the page must not lose an essay
   useEffect(() => saveEssayDraft(selectedPrompt.id, essayText), [selectedPrompt, essayText])
@@ -127,26 +95,38 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
   // -----------------------------------------------------------------------------------------------
   // PARAPHRASE DRILLS STATE
   // -----------------------------------------------------------------------------------------------
-  const [paraIndex, setParaIndex] = useState(0)
-  const [paraInput, setParaInput] = useState('')
+  // the sentence after the one done last, until the learner starts working on it
+  const lastDone = activity.reduce((a, b) => (b.collectionId === 'viet' && PARAPHRASE_DRILLS.some((d) => d.original === b.itemId) && b.ts >= a.ts ? b : a), { ts: '', itemId: '' as string | undefined })
+  const nextPara = (PARAPHRASE_DRILLS.findIndex((d) => d.original === lastDone.itemId) + 1) % PARAPHRASE_DRILLS.length
+  const [paraPicked, setParaPicked] = useState<number | null>(null)
+  const paraIndex = paraPicked ?? nextPara
+  const curPara = PARAPHRASE_DRILLS[paraIndex]
+  const [paraTyped, setParaTyped] = useState<string | null>(null)
+  const paraInput = paraTyped ?? getEssayDraft(curPara.id)
   const [paraChecked, setParaChecked] = useState(false)
 
-  const curPara = PARAPHRASE_DRILLS[paraIndex]
+  const handleParaType = (text: string) => {
+    setParaPicked(paraIndex)
+    setParaTyped(text)
+    if (!paraChecked) saveEssayDraft(curPara.id, text)
+  }
 
   const handleParaCheck = () => {
+    handleParaType(paraInput) // stays on this sentence once it is in the log
     setParaChecked(true)
+    // only reading the model answer is not practice
+    if (paraInput.trim()) {
+      saveEssayDraft(curPara.id, '')
+      record([{ collectionId: 'viet', itemId: curPara.original, correct: true }], 'writing')
+    }
     playSound('correct')
     haptic('success')
   }
 
   const handleParaNext = () => {
-    setParaInput('')
+    setParaTyped(null)
     setParaChecked(false)
-    if (paraIndex < PARAPHRASE_DRILLS.length - 1) {
-      setParaIndex((i) => i + 1)
-    } else {
-      setParaIndex(0)
-    }
+    setParaPicked((paraIndex + 1) % PARAPHRASE_DRILLS.length)
   }
 
   return (
@@ -250,7 +230,7 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
 
                     <button
                       type="button"
-                      onClick={resetTimer}
+                      onClick={() => resetTimer()}
                       className="flex h-11 w-11 items-center justify-center rounded-lg border border-line hover:bg-surface-hover text-muted transition-colors cursor-pointer"
                       title="Đặt lại giờ" aria-label="Đặt lại giờ"
                     >
@@ -482,12 +462,14 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
               <textarea
                 rows={3}
                 value={paraInput}
-                onChange={(e) => setParaInput(e.target.value)}
+                onChange={(e) => handleParaType(e.target.value)}
+                aria-label="Câu viết lại của bạn"
                 placeholder="Viết lại câu trên bằng cách dùng danh từ hóa, từ đồng nghĩa học thuật hoặc chuyển đổi cấu trúc..."
                 className="w-full rounded-2xl border border-line bg-card p-4 text-sm text-ink outline-none focus:border-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none leading-relaxed"
               />
 
-              <div className="flex justify-end gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="min-w-0 flex-1 basis-52 text-xs text-muted">Viết câu của bạn trước khi xem đáp án thì mới tính vào mục tiêu ngày. Câu đang viết được lưu trên máy này.</p>
                 <button
                   type="button"
                   onClick={paraChecked ? handleParaNext : handleParaCheck}
