@@ -15,7 +15,8 @@ export function getCustomCollections(): Collection[] {
   if (customCache) return customCache
   try {
     const raw = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
-    customCache = raw ? JSON.parse(raw) : []
+    const parsed: unknown = raw ? JSON.parse(raw) : []
+    customCache = Array.isArray(parsed) ? (parsed.filter((c) => c && typeof c === 'object') as Collection[]) : []
   } catch {
     customCache = []
   }

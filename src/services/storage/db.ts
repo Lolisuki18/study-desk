@@ -112,15 +112,42 @@ export async function putNote(note: NoteRecord | { key: string; text?: undefined
 export async function replaceAll(progress: ProgressRecord[], activity: ActivityRecord[], exams: ExamRecord[] = [], notes?: NoteRecord[]) {
   const db = await open()
   const tx = db.transaction([PROGRESS, ACTIVITY, EXAMS, NOTES], 'readwrite')
-  tx.objectStore(PROGRESS).clear()
-  tx.objectStore(ACTIVITY).clear()
-  tx.objectStore(EXAMS).clear()
-  progress.forEach((r) => tx.objectStore(PROGRESS).put(r))
-  activity.forEach(({ id: _id, ...r }) => tx.objectStore(ACTIVITY).add(r))
-  exams.forEach(({ id: _id, ...r }) => tx.objectStore(EXAMS).add(r))
-  if (notes) {
-    tx.objectStore(NOTES).clear()
-    notes.forEach((n) => tx.objectStore(NOTES).put(n))
+  // A bad record makes put/add throw synchronously, which does NOT abort the transaction: it would commit with the
+  // stores already cleared. Abort explicitly so a failed replace leaves the old data untouched.
+  try {
+    tx.objectStore(PROGRESS).clear()
+    tx.objectStore(ACTIVITY).clear()
+    tx.objectStore(EXAMS).clear()
+    progress.forEach((r) => tx.objectStore(PROGRESS).put(r))
+    activity.forEach(({ id: _id, ...r }) => tx.objectStore(ACTIVITY).add(r))
+    exams.forEach(({ id: _id, ...r }) => tx.objectStore(EXAMS).add(r))
+    if (notes) {
+      tx.objectStore(NOTES).clear()
+      notes.forEach((n) => tx.objectStore(NOTES).put(n))
+    }
+  } catch (e) {
+    try {
+      tx.abort()
+    } catch {
+      /* already finished */
+    }
+    throw e
+  }
+  await done(tx)
+}
+
+/** Delete one collection's progress, activity and exams in a single transaction (nothing is read back and rewritten). */
+export async function deleteCollectionData(collectionId: string) {
+  const db = await open()
+  const tx = db.transaction([PROGRESS, ACTIVITY, EXAMS], 'readwrite')
+  for (const name of [PROGRESS, ACTIVITY, EXAMS]) {
+    const cursorReq = tx.objectStore(name).openCursor()
+    cursorReq.onsuccess = () => {
+      const cursor = cursorReq.result
+      if (!cursor) return
+      if ((cursor.value as { collectionId?: string }).collectionId === collectionId) cursor.delete()
+      cursor.continue()
+    }
   }
   await done(tx)
 }

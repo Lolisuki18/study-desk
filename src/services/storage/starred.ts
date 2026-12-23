@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { reportStorageError } from './errors'
 
 const STORAGE_KEY = 'psh.starred_items'
 
@@ -13,7 +14,8 @@ export function getStarredSet(): Set<string> {
   if (cachedSet) return cachedSet
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    cachedSet = new Set(raw ? JSON.parse(raw) : [])
+    const parsed: unknown = raw ? JSON.parse(raw) : []
+    cachedSet = new Set(Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [])
   } catch {
     cachedSet = new Set()
   }
@@ -35,7 +37,9 @@ export function setStarred(collectionId: string, itemId: string, starred: boolea
   }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]))
-  } catch {}
+  } catch (e) {
+    reportStorageError(e)
+  }
   notify()
 }
 
