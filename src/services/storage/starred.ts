@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { reportStorageError } from './errors'
+import { extrasChanged } from './extras'
+import { onOtherTab } from './otherTab'
 
 const STORAGE_KEY = 'psh.starred_items'
 
@@ -9,6 +11,11 @@ const listeners = new Set<() => void>()
 function notify() {
   listeners.forEach((l) => l())
 }
+
+onOtherTab(STORAGE_KEY, () => {
+  cachedSet = null
+  notify()
+})
 
 export function getStarredSet(): Set<string> {
   if (cachedSet) return cachedSet
@@ -40,6 +47,7 @@ export function setStarred(collectionId: string, itemId: string, starred: boolea
   } catch (e) {
     reportStorageError(e)
   }
+  extrasChanged()
   notify()
 }
 
@@ -56,10 +64,8 @@ export function useStarred() {
   useEffect(() => {
     const update = () => setSet(new Set(getStarredSet()))
     listeners.add(update)
-    window.addEventListener('storage', update)
     return () => {
       listeners.delete(update)
-      window.removeEventListener('storage', update)
     }
   }, [])
 

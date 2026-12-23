@@ -126,7 +126,7 @@ export interface NoteRecord {
   updatedAt: string // ISO
 }
 
-export type ActivityKind ='flashcard' | 'quiz' | 'review'
+export type ActivityKind = 'flashcard' | 'quiz' | 'review' | 'listening'
 
 export interface ActivityRecord {
   id?: number
@@ -194,4 +194,6 @@ export interface BackupFile {
   survivalHighScore?: number
   /** the learner's verdicts on answer keys */
   answerFlags?: Record<string, { status: 'suspect' | 'verified'; at: string }>
+  /** settings, stars, drafts and other small entries, as stored (see services/storage/extras.ts) */
+  extras?: Record<string, string>
 }

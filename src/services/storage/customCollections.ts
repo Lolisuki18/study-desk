@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { Collection } from '../../types'
 import { validateCollection } from '../../utils/validate'
+import { onOtherTab } from './otherTab'
 
-const STORAGE_KEY = 'psh.custom_collections'
+export const STORAGE_KEY = 'psh.custom_collections'
 
 let customCache: Collection[] | null = null
 const listeners = new Set<() => void>()
@@ -10,6 +11,11 @@ const listeners = new Set<() => void>()
 function notify() {
   listeners.forEach((l) => l())
 }
+
+onOtherTab(STORAGE_KEY, () => {
+  customCache = null
+  notify()
+})
 
 export function getCustomCollections(): Collection[] {
   if (customCache) return customCache
@@ -79,10 +85,8 @@ export function useCustomCollections() {
   useEffect(() => {
     const update = () => setList([...getCustomCollections()])
     listeners.add(update)
-    window.addEventListener('storage', update)
     return () => {
       listeners.delete(update)
-      window.removeEventListener('storage', update)
     }
   }, [])
 

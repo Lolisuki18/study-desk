@@ -1,4 +1,5 @@
 import type { Settings } from '../../types'
+import { extrasChanged } from './extras'
 
 const KEY = 'psh.settings'
 const MIGRATION_KEY = 'psh.theme.force_light_default_v3'
@@ -55,6 +56,7 @@ export function loadSettings(): Settings {
 export function saveSettings(s: Settings) {
   try {
     localStorage.setItem(KEY, JSON.stringify(s))
+    extrasChanged()
   } catch {
     /* ignore */
   }

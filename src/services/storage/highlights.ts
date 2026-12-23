@@ -9,6 +9,8 @@
  * separate texts, so a range in one must never colour the other.
  */
 
+import { onOtherTab } from './otherTab'
+
 export type HighlightColor = 'yellow' | 'green' | 'orange' | 'pink'
 export type HighlightField = 'q' | 'e'
 
@@ -87,6 +89,7 @@ export function withHighlight(list: TextHighlight[], h: TextHighlight): TextHigh
 // ---------------------------------------------------------------------------------------------- storage
 
 let cache: HighlightsMap | null = null
+onOtherTab(STORAGE_KEY, () => (cache = null))
 
 function load(): HighlightsMap {
   if (cache) return cache

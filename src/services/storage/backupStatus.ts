@@ -1,4 +1,7 @@
 const DAY = 86_400_000
+
+/** After a restore or merge every screen must read the restored settings again; the pause lets the message be read. */
+export const reloadSoon = () => void setTimeout(() => location.reload(), 1500)
 export const STALE_DAYS = 7
 
 export type BackupNotice =

@@ -93,7 +93,8 @@ async function write(data: BackupFile) {
     }
     if (!allowOverwrite) {
       const remote = await readRemote()
-      if (remote && remoteIsNewer(remote.exportedAt, state.lastAt)) {
+      // once a newer file was found, nothing is written until the learner has chosen
+      if (remote && (state.remoteNewerAt || remoteIsNewer(remote.exportedAt, state.lastAt))) {
         remoteBackup = remote
         set({ remoteNewerAt: remote.exportedAt })
         return
@@ -130,6 +131,39 @@ export async function enableAutoBackup(data: BackupFile) {
   await kvSet(HANDLE_KEY, handle)
   set({ enabled: true, fileName: handle.name, needsPermission: false, error: undefined })
   await write(data)
+}
+
+/**
+ * Use a backup file that already exists. The "save" dialog of enableAutoBackup empties the chosen file at once, so an
+ * existing file must come through the "open" dialog. Its contents are never overwritten here: the learner is asked to merge.
+ */
+export async function connectAutoBackup(data: BackupFile) {
+  const [picked] = await (window as unknown as { showOpenFilePicker(o: unknown): Promise<Handle[]> }).showOpenFilePicker({
+    types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }],
+  })
+  const empty = !(await (await picked.getFile()).text()).trim()
+  const previous = handle
+  handle = picked
+  const remote = await readRemote()
+  if (!remote && !empty) {
+    handle = previous
+    throw new Error('File này không phải file sao lưu của ứng dụng nên không được dùng, để tránh ghi đè lên nó.')
+  }
+  const perm = await picked.requestPermission({ mode: 'readwrite' })
+  await kvSet(HANDLE_KEY, picked)
+  if (remote) {
+    // forget the last backup time: until the merge, the file counts as newer than this device, also after a reload
+    localStorage.removeItem(LAST_KEY)
+    remoteBackup = remote
+  }
+  set({
+    enabled: true,
+    fileName: picked.name,
+    needsPermission: perm !== 'granted',
+    error: undefined,
+    ...(remote ? { lastAt: undefined, remoteNewerAt: remote.exportedAt } : {}),
+  })
+  if (!remote && perm === 'granted') await write(data)
 }
 
 export async function disableAutoBackup() {

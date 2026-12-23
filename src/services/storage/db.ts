@@ -31,10 +31,22 @@ function open(): Promise<IDBDatabase> {
         }
         resolve(req.result)
       }
-      req.onerror = () => reject(req.error)
+      req.onerror = () => {
+        dbPromise = null // so "try again" really tries again
+        reject(req.error)
+      }
     })
   }
   return dbPromise
+}
+
+/**
+ * Used when the saved data could not be read and the learner continues anyway: every write now fails (and is
+ * reported) instead of replacing real progress with records that start from zero.
+ */
+export function refuseWrites() {
+  dbPromise = Promise.reject(new Error('Dữ liệu chưa đọc được nên không ghi đè lên'))
+  dbPromise.catch(() => {})
 }
 
 const done = (tx: IDBTransaction) =>

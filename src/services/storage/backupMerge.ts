@@ -1,3 +1,4 @@
+import { mergeExtras } from './extras'
 import type { ActivityRecord, BackupFile, ExamRecord, NoteRecord, ProgressRecord } from '../../types'
 
 /**
@@ -60,5 +61,6 @@ export function mergeBackups(local: BackupFile, remote: BackupFile): BackupFile 
     listeningLessons,
     survivalHighScore: Math.max(local.survivalHighScore ?? 0, remote.survivalHighScore ?? 0) || undefined,
     answerFlags,
+    extras: mergeExtras(local.extras, remote.extras),
   }
 }

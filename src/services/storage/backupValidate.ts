@@ -20,6 +20,7 @@ export function backupProblem(b: unknown): string | null {
     badList('exams', b.exams, false) ??
     badList('notes', b.notes, true) ??
     badList('listeningLessons', b.listeningLessons, false) ??
-    (b.customCollections !== undefined && !Array.isArray(b.customCollections) ? '"customCollections" phải là một danh sách' : null)
+    (b.customCollections !== undefined && !Array.isArray(b.customCollections) ? '"customCollections" phải là một danh sách' : null) ??
+    (b.extras !== undefined && !isObj(b.extras) ? '"extras" phải là một object' : null)
   )
 }
