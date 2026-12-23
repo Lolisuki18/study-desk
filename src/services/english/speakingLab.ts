@@ -1,5 +1,6 @@
 import { reportStorageError } from '../storage/errors'
 import { extrasChanged } from '../storage/extras'
+import { MORE_CUE_CARDS, MORE_PART1_TOPICS } from './speakingMore'
 
 export interface SpeakingPart1Topic {
   id: string
@@ -68,6 +69,7 @@ export const SPEAKING_PART1_TOPICS: SpeakingPart1Topic[] = [
       },
     ],
   },
+  ...MORE_PART1_TOPICS,
 ]
 
 export const SPEAKING_PART2_CUE_CARDS: SpeakingPart2CueCard[] = [
@@ -115,6 +117,7 @@ export const SPEAKING_PART2_CUE_CARDS: SpeakingPart2CueCard[] = [
     translation: 'Một thử thách đáng chú ý mà tôi nhớ tới là trong dự án tốt nghiệp học kỳ cuối. Nhóm chúng tôi phát triển một hệ thống xử lý dữ liệu tự động, nhưng chỉ hai tuần trước ngày nộp, một lỗi phần mềm nghiêm trọng đã làm hỏng nặng dữ liệu. Không khí căng thẳng và tinh thần cả nhóm sa sút. Nhận ra rằng hoảng loạn chẳng ích gì, tôi tổ chức một buổi họp khẩn để phân loại vấn đề. Chúng tôi lần lượt cô lập các thành phần thuật toán bị lỗi và đặt ra quy trình quản lý phiên bản liên tục. Làm việc suốt ngày đêm, chúng tôi thiết kế lại các truy vấn cơ sở dữ liệu và kiểm tra mọi trường hợp đặc biệt. Vượt qua trở ngại này là một cột mốc vô cùng mãn nguyện, dạy tôi sự kiên cường và bình tĩnh dưới áp lực rất lớn.',
     lexicalHighlights: ['notable challenge', 'capstone project', 'morale plummeted', 'emergency triage', 'methodically isolated', 'immensely gratifying'],
   },
+  ...MORE_CUE_CARDS,
 ]
 
 export const DEFAULT_SHADOW_SENTENCE =
