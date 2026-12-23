@@ -114,7 +114,7 @@ export default function UploadTab({ s }: { s: ImportState }) {
                 <Headphones size={17} className="text-primary" /> {parsedLesson.title}
               </h4>
               <p className="text-xs text-muted">
-                {parsedLesson.form.length} câu điền đáp án · {parsedLesson.dictation.length} câu chép chính tả · Giọng {parsedLesson.accent === 'US' ? 'Mỹ' : 'Anh'}
+                {parsedLesson.form.length} câu điền đáp án · {parsedLesson.long.length} đoạn dài · {parsedLesson.dictation.length} câu chép chính tả · Giọng {parsedLesson.accent === 'US' ? 'Mỹ' : 'Anh'}
               </p>
             </div>
             <div className="flex justify-end">

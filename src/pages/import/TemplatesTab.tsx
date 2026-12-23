@@ -91,7 +91,8 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
               {english === 'speaking' && (<>
                 <li><b className="text-ink">part1:</b> danh sách câu hỏi, bắt buộc <code>question</code>. Tùy chọn: <code>modelAnswer</code>, <code>translation</code>, <code>keyVocab</code>.</li>
                 <li><b className="text-ink">part2:</b> một thẻ, bắt buộc <code>cuePrompt</code>. Tùy chọn: <code>bulletPoints</code>, <code>modelAnswer</code>, <code>keyVocab</code>.</li>
-                <li>Cần ít nhất một trong hai phần. <code>tip</code> (lời khuyên) là tùy chọn.</li>
+                <li><b className="text-ink">part3:</b> danh sách câu hỏi thảo luận, viết giống <code>part1</code>.</li>
+                <li>Cần ít nhất một trong ba phần. <code>tip</code> (lời khuyên) là tùy chọn.</li>
               </>)}
               {english === 'writing' && (<>
                 <li><b className="text-ink">taskType:</b> <code>Task 1</code> (150 từ, 20 phút) hoặc <code>Task 2</code> (250 từ, 40 phút). <b className="text-ink">prompt:</b> đề bài.</li>
@@ -104,7 +105,9 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
               <li><b className="text-ink">accent:</b> <code>UK</code> (mặc định) hoặc <code>US</code>.</li>
               <li><b className="text-ink">form:</b> Nghe rồi điền đáp án. Bắt buộc: <code>label</code> (tên ô cần điền), <code>spokenText</code> (lời được đọc), <code>answer</code>. Tùy chọn: <code>question</code> (lời người hỏi, đọc bằng giọng thứ hai), <code>tip</code>, <code>context</code> (ngữ cảnh, chỉ hiện sau khi kiểm tra đáp án).</li>
               <li><b className="text-ink">dictation:</b> Nghe rồi chép cả câu. Bắt buộc: <code>text</code>. Tùy chọn: <code>title</code>, <code>translation</code>, <code>keyFocus</code>.</li>
-              <li>Chỉ cần có <code>form</code> hoặc <code>dictation</code>, không bắt buộc cả hai.</li>
+              <li><b className="text-ink">long:</b> Đoạn nghe dài có câu hỏi. Bắt buộc: <code>title</code>, <code>lines</code> (các lượt nói, mỗi lượt có <code>text</code>; người thứ hai thêm <code>"second": true</code>) và <code>questions</code>. Tùy chọn: <code>kind</code>.</li>
+              <li><b className="text-ink">Câu hỏi của long:</b> <code>statement</code>, <code>quote</code> (câu chứa đáp án, chép nguyên văn trong một lượt nói), cùng với <code>options</code> và <code>correct</code> (trắc nghiệm) hoặc <code>answers</code> (điền từ, <code>statement</code> có <code>___</code>).</li>
+              <li>Chỉ cần có một trong ba phần <code>form</code>, <code>long</code>, <code>dictation</code>.</li>
             </ul>
             ) : (
             <ul className="space-y-1 text-muted leading-relaxed list-disc pl-5">
