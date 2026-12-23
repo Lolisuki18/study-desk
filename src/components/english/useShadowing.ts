@@ -25,7 +25,7 @@ interface IWindowSpeechRecognition extends Window {
 }
 
 /** Shadowing with the microphone (Web Speech API): records the learner and compares with `targetShadowSentence`. */
-export function useShadowing(targetShadowSentence: string) {
+export function useShadowing(targetShadowSentence: string, onScore: (good: boolean) => void) {
   const [micSupported] = useState<boolean>(() => isSpeechRecognitionSupported())
   const [isRecording, setIsRecording] = useState(false)
   const [spokenTranscript, setSpokenTranscript] = useState('')
@@ -59,6 +59,7 @@ export function useShadowing(targetShadowSentence: string) {
         setSpokenTranscript(transcript)
         const score = computePronunciationAccuracy(transcript, targetShadowSentence)
         setRecognitionScore(score)
+        onScore(score.accuracy >= 75)
         if (score.accuracy >= 75) {
           playSound('correct')
           haptic('success')

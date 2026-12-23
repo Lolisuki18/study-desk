@@ -29,13 +29,17 @@ import {
   type SpeakingPart2CueCard,
 } from '../../services/english/speakingLab'
 import { toCueCard, toPart1, useTasks, type SpeakingTask } from '../../services/english/englishTasks'
+import { useProgress } from '../../features/learning/ProgressContext'
 import { TaskBar } from './TaskBar'
+import { VoiceRecorder } from './VoiceRecorder'
 import { useShadowing } from './useShadowing'
 
 const hasPart2 = (t: SpeakingTask): t is SpeakingTask & { part2: object } => !!t.part2
 
 /** `taskId`: the uploaded task to open first. */
 export function SpeakingLab({ taskId }: { taskId?: string }) {
+  const { record } = useProgress()
+  const practised = (what: string, correct = true) => record([{ collectionId: 'noi', itemId: what, correct }], 'speaking')
   const allTasks = useTasks()
   const tasks = useMemo(() => allTasks.filter((t) => t.skill === 'speaking'), [allTasks])
   const topics = useMemo(() => [...SPEAKING_PART1_TOPICS, ...tasks.filter((t) => t.part1.length).map(toPart1)], [tasks])
@@ -107,6 +111,12 @@ export function SpeakingLab({ taskId }: { taskId?: string }) {
     }
   }, [cueTimerRunning, cuePhase])
 
+  // spoken until the end of the two minutes
+  useEffect(() => {
+    if (cuePhase === 'review') practised(selectedCueCard.title)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once each time the end is reached
+  }, [cuePhase])
+
   // Total seconds for current phase (used for circular progress)
   const totalPhaseSeconds = cuePhase === 'prep' ? 60 : cuePhase === 'speaking' ? 120 : 60
   const timerProgressPct = Math.max(0, Math.min(100, ((totalPhaseSeconds - cueTimeLeft) / totalPhaseSeconds) * 100))
@@ -117,7 +127,7 @@ export function SpeakingLab({ taskId }: { taskId?: string }) {
   const shadowSentences = useMemo(() => shadowText.split(/\n+/).flatMap(splitSentences), [shadowText])
   const shadowAt = Math.min(shadowIndex, Math.max(0, shadowSentences.length - 1))
   const targetShadowSentence = shadowSentences[shadowAt] ?? DEFAULT_SHADOW_SENTENCE
-  const { micSupported, isRecording, spokenTranscript, recognitionScore, startMicRecording, stopMicRecording } = useShadowing(targetShadowSentence)
+  const { micSupported, isRecording, spokenTranscript, recognitionScore, startMicRecording, stopMicRecording } = useShadowing(targetShadowSentence, (good) => practised(targetShadowSentence, good))
 
   // -----------------------------------------------------------------------------------------------
   // PART 1 STATE
@@ -375,6 +385,8 @@ export function SpeakingLab({ taskId }: { taskId?: string }) {
               </div>
             )}
 
+            <VoiceRecorder key={selectedCueCard.id} onRecorded={() => practised(selectedCueCard.title)} />
+
             {/* Speaking Framework Guide */}
             <div hidden={!selectedCueCard.frameworkGuide.length} className="space-y-2.5">
               <div className="text-xs font-bold uppercase tracking-wider text-muted">
@@ -531,7 +543,7 @@ export function SpeakingLab({ taskId }: { taskId?: string }) {
                     {isRecording ? 'Đang lắng nghe... Hãy đọc to câu trên vào Micro' : 'Bấm vào Micro và đọc to câu mẫu'}
                   </div>
                   <p className="mx-auto mt-2 max-w-md text-xs text-muted">
-                    Nhận diện giọng nói là chức năng của trình duyệt: Chrome và Edge có thể gửi đoạn ghi âm lên máy chủ của họ để xử lý. Ứng dụng không lưu đoạn ghi âm này.
+                    Nhận diện giọng nói là chức năng của trình duyệt: Chrome và Edge có thể gửi đoạn ghi âm lên máy chủ của họ để xử lý. Muốn nghe lại giọng mình, dùng nút "Ghi âm để nghe lại" bên dưới.
                   </p>
                 </div>
               ) : (
@@ -540,6 +552,8 @@ export function SpeakingLab({ taskId }: { taskId?: string }) {
                 </div>
               )}
             </div>
+
+            <VoiceRecorder key={targetShadowSentence} onRecorded={() => practised(targetShadowSentence)} />
 
             {/* Transcript & Scoring */}
             {spokenTranscript && (
@@ -639,6 +653,8 @@ export function SpeakingLab({ taskId }: { taskId?: string }) {
                 "{curP1Q.question}"
               </div>
             </div>
+
+            <VoiceRecorder key={curP1Q.question} onRecorded={() => practised(curP1Q.question)} />
 
             {/* Examiner Tip */}
             <div hidden={!selectedP1Topic.examinerTip} className="rounded-xl border border-line bg-[#ffdea5] text-[#5d4200] dark:bg-[#5d4200] dark:text-[#ffdea5] p-3 text-sm">

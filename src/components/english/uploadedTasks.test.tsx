@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
+import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { ToastProvider } from '../ui'
+import { ProgressProvider } from '../../features/learning/ProgressContext'
 import { saveTasks } from '../../services/english/englishTasks'
 import { SAMPLES } from '../../services/english/englishFiles'
 import { ReadingLab } from './ReadingLab'
@@ -16,7 +18,7 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-const mount = (ui: ReactElement) => render(<ToastProvider>{ui}</ToastProvider>)
+const mount = (ui: ReactElement) => render(<ToastProvider><ProgressProvider>{ui}</ProgressProvider></ToastProvider>)
 const upload = (label: string, data: object) => fireEvent.change(screen.getByLabelText(label), { target: { files: [{ text: async () => JSON.stringify(data) }] } })
 const remove = () => {
   fireEvent.click(screen.getByText('Xoá bài'))
@@ -30,9 +32,27 @@ it('reading: opens an uploaded passage, marks it, and goes back when it is delet
   fireEvent.click(screen.getAllByRole('button', { name: 'TRUE' })[0])
   fireEvent.click(screen.getByText(/Nộp bài/))
   expect(screen.getByText('Đúng tuyệt đối')).toBeTruthy()
-  expect(screen.getAllByText(/Trích dẫn văn bản/)).toHaveLength(2) // the NOT GIVEN one has no quote
+  expect(screen.getAllByText(/Trích dẫn văn bản/)).toHaveLength(4) // the NOT GIVEN one has no quote
   remove()
   expect(screen.getByRole('heading', { name: /Neurological Foundations/ })).toBeTruthy()
+})
+
+it('reading: a wrong answer comes back as a review round until it is right', async () => {
+  mount(<ReadingLab />)
+  upload('File bài đọc', { skill: 'reading', title: 'Hai câu', passage: 'x', questions: [{ statement: 'Pick', options: ['cat', 'dog'], correct: 'B' }, { statement: 'Say ___', answers: ['hello'] }] })
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Hai câu' })).toBeTruthy())
+  fireEvent.click(screen.getByText('A. cat'))
+  fireEvent.change(screen.getByLabelText('Từ cần điền, câu 2'), { target: { value: 'Hello' } })
+  fireEvent.click(screen.getByText(/Nộp bài/))
+  expect(screen.getByText('Đáp án đúng: B. dog')).toBeTruthy()
+  expect(screen.getByText(/Hai câu · 1\/2/)).toBeTruthy()
+  fireEvent.click(screen.getByText(/Ôn 1 câu đọc sai/))
+  expect(screen.queryByLabelText(/Từ cần điền/)).toBeNull() // only the wrong one
+  fireEvent.click(screen.getByText('B. dog'))
+  fireEvent.click(screen.getByText(/Nộp bài/))
+  fireEvent.click(screen.getByText('Bài tiếp'))
+  expect(screen.queryByText(/Đang ôn/)).toBeNull()
+  expect(screen.queryByText(/câu đọc sai đến hạn/)).toBeNull()
 })
 
 it('refuses a file made for another room', async () => {

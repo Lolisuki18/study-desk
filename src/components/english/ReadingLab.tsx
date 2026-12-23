@@ -19,14 +19,23 @@ import {
   SPEED_READING_ARTICLES,
   computeReadingWpm,
   evaluateWpmBand,
+  isReadingCorrect,
+  optionLetter,
+  type ReadingDrillPassage,
   type TFNGChoice,
   type SpeedReadingArticle,
 } from '../../services/english/readingLab'
-import { toPassage, useTasks } from '../../services/english/englishTasks'
+import { useTasks } from '../../services/english/englishTasks'
+import { allPassages, duePassages, saveReadingScore, trackReading, useDueReading, useReadingScores } from '../../services/english/readingReview'
+import { useProgress } from '../../features/learning/ProgressContext'
+import { reportStorageError } from '../../services/storage/errors'
+import { Button, useToast } from '../ui'
 import { TaskBar } from './TaskBar'
 
-/** `taskId`: the uploaded passage to open first. */
-export function ReadingLab({ taskId }: { taskId?: string }) {
+/** `taskId`: the uploaded passage to open first; `review`: start with the questions answered wrong that are due. */
+export function ReadingLab({ taskId, review }: { taskId?: string; review?: boolean }) {
+  const { record } = useProgress()
+  const { toast } = useToast()
   const [subMode, setSubMode] = useState<'tfng' | 'speed'>('tfng')
 
   // Reading Typography Customization (IELTS Accessibility Toolbar)
@@ -37,9 +46,17 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
   // TFNG LAB STATE
   // -----------------------------------------------------------------------------------------------
   const tasks = useTasks()
-  const passages = useMemo(() => [...TFNG_DRILLS, ...tasks.flatMap((t) => (t.skill === 'reading' ? toPassage(t) : []))], [tasks])
+  const everyPassage = useMemo(() => allPassages(tasks), [tasks])
+  // a review round: only the questions that were due when it began, so none disappears while it is being answered
+  const [round, setRound] = useState<ReadingDrillPassage[] | null>(() => {
+    const due = review ? duePassages(everyPassage) : []
+    return due.length ? due : null
+  })
+  const passages = round ?? everyPassage
+  const dueCount = useDueReading()
+  const scores = useReadingScores()
   const [passageId, setPassageId] = useState(taskId)
-  const [userAnswers, setUserAnswers] = useState<Record<string, TFNGChoice>>({})
+  const [userAnswers, setUserAnswers] = useState<Record<string, string>>({})
   const [submitted, setSubmitted] = useState(false)
 
   const passageIndex = Math.max(0, passages.findIndex((p) => p.id === passageId))
@@ -50,7 +67,18 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
     setSubmitted(false)
   }
 
-  const handleSelectAnswer = (qId: string, choice: TFNGChoice) => {
+  const startReview = () => {
+    const due = duePassages(everyPassage)
+    setRound(due.length ? due : null)
+    openPassage(due[0]?.id)
+    return due.length > 0
+  }
+  const leaveReview = () => {
+    setRound(null)
+    openPassage()
+  }
+
+  const handleSelectAnswer = (qId: string, choice: string) => {
     if (submitted) return
     playMechSound('keydown')
     setUserAnswers((prev) => ({ ...prev, [qId]: choice }))
@@ -58,10 +86,15 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
 
   const handleCheckTfng = () => {
     setSubmitted(true)
-    let correctCount = 0
-    curPassage.questions.forEach((q) => {
-      if (userAnswers[q.id] === q.correct) correctCount++
-    })
+    // a question left empty was not tried: it is neither counted nor scheduled
+    const answered = curPassage.questions.filter((q) => userAnswers[q.id]?.trim())
+    const results = answered.map((question) => ({ question, correct: isReadingCorrect(question, userAnswers[question.id]) }))
+    const correctCount = results.filter((r) => r.correct).length
+    if (results.length) {
+      record(results.map((r) => ({ collectionId: `doc:${curPassage.title}`, itemId: r.question.statement, correct: r.correct })), 'reading')
+      const stored = trackReading(curPassage.id, results) && (!!round || saveReadingScore(curPassage.id, correctCount, curPassage.questions.length))
+      if (!stored) reportStorageError(new Error('Không lưu được kết quả bài đọc'))
+    }
     if (correctCount === curPassage.questions.length) {
       playSound('fanfare')
       fireConfetti()
@@ -72,7 +105,11 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
     }
   }
 
-  const handleNextPassage = () => openPassage(passages[(passageIndex + 1) % passages.length].id)
+  const handleNextPassage = () => {
+    if (!round || passageIndex < passages.length - 1) return openPassage(passages[(passageIndex + 1) % passages.length].id)
+    // the end of a review round: what is still wrong comes again
+    if (!startReview()) toast.success('Đã ôn hết câu đọc đến hạn hôm nay.')
+  }
 
   // -----------------------------------------------------------------------------------------------
   // SPEED READING WPM STATE
@@ -121,7 +158,7 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
     <div className="space-y-6">
       <header>
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Đọc IELTS</h2>
-        <p className="text-sm text-muted">Chuyên đề True / False / Not Given & Đo tốc độ đọc WPM</p>
+        <p className="text-sm text-muted">Đọc hiểu có lịch ôn câu sai & Đo tốc độ đọc WPM</p>
       </header>
       {/* Top Segmented Sub Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
@@ -136,7 +173,7 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
             )}
           >
             <Bookmark size={14} />
-            <span>Chuyên đề True / False / Not Given (T/F/NG)</span>
+            <span>Đọc hiểu</span>
           </button>
 
           <button
@@ -203,7 +240,19 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
       {/* ------------------------------------------------------------- */}
       {subMode === 'tfng' && (
         <div className="space-y-4">
-          <TaskBar skill="reading" selectedId={curPassage.id} onAdd={(t) => openPassage(t.id)} onDelete={() => openPassage()} />
+          {round ? (
+            <div className="flex flex-wrap items-center gap-3 rounded-xl bg-primary/10 px-4 py-3 text-sm text-ink">
+              <span className="min-w-0 flex-1 basis-60">Đang ôn {round.reduce((n, p) => n + p.questions.length, 0)} câu từng làm sai. Làm đúng thì câu đó hẹn lại sau 3, 7, 14 rồi 30 ngày.</span>
+              <Button onClick={leaveReview}>Về các bài đọc</Button>
+            </div>
+          ) : (
+            <TaskBar skill="reading" selectedId={curPassage.id} onAdd={(t) => openPassage(t.id)} onDelete={() => openPassage()} />
+          )}
+          {!round && dueCount > 0 && (
+            <Button onClick={startReview}>
+              <RotateCcw size={15} /> Ôn {dueCount} câu đọc sai đến hạn
+            </Button>
+          )}
           {/* Passage Switcher */}
           <div className="flex flex-wrap items-center gap-2">
             {passages.map((p, idx) => (
@@ -217,7 +266,8 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
                     : 'border border-line bg-card text-muted hover:border-primary/60'
                 )}
               >
-                Passage {idx + 1}: {idx < TFNG_DRILLS.length ? p.academicField.split('&')[0] : p.title}
+                Passage {idx + 1}: {TFNG_DRILLS.some((d) => d.id === p.id) ? p.academicField.split('&')[0] : p.title}
+                {!round && scores[p.id] && ` · ${scores[p.id].correct}/${scores[p.id].total}`}
               </button>
             ))}
           </div>
@@ -257,7 +307,7 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
             <div className="lg:col-span-5 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-muted">
-                  Questions 1 - {curPassage.questions.length}: Do the statements agree?
+                  {curPassage.questions.length} câu hỏi
                 </span>
                 {submitted && (
                   <button
@@ -273,7 +323,8 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
 
               {curPassage.questions.map((q, idx) => {
                 const userChoice = userAnswers[q.id]
-                const isCorrect = userChoice === q.correct
+                const isCorrect = isReadingCorrect(q, userChoice)
+                const rightAnswer = q.answers ? q.answers.join(' / ') : q.options ? `${q.correct}. ${q.options[q.correct.charCodeAt(0) - 65]}` : q.correct
 
                 return (
                   <div
@@ -294,15 +345,28 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
                       </p>
                     </div>
 
-                    {/* Choices: TRUE / FALSE / NOT GIVEN */}
-                    <div className="grid grid-cols-3 gap-2 pt-1">
-                      {(['TRUE', 'FALSE', 'NOT GIVEN'] as TFNGChoice[]).map((c) => (
+                    {q.answers ? (
+                      <input
+                        value={userChoice ?? ''}
+                        disabled={submitted}
+                        onChange={(e) => setUserAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                        aria-label={`Từ cần điền, câu ${idx + 1}`}
+                        placeholder="Gõ từ cần điền"
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        spellCheck={false}
+                        className="min-h-[44px] w-full rounded-lg border border-line bg-card px-3 text-sm text-ink outline-none focus:border-primary"
+                      />
+                    ) : (
+                    <div className={cx('grid gap-2 pt-1', !q.options && 'grid-cols-3')}>
+                      {(q.options ? q.options.map((_, i) => optionLetter(i)) : ['TRUE', 'FALSE', 'NOT GIVEN'] satisfies TFNGChoice[]).map((c, i) => (
                         <button
                           key={c}
                           disabled={submitted}
                           onClick={() => handleSelectAnswer(q.id, c)}
                           className={cx(
-                            'min-h-[44px] rounded-lg py-2.5 text-center text-sm font-semibold transition-all cursor-pointer border',
+                            'min-h-[44px] rounded-lg py-2.5 text-sm font-semibold transition-all cursor-pointer border',
+                            q.options ? 'px-3 text-left' : 'text-center',
                             userChoice === c
                               ? 'bg-primary text-white dark:text-indigo-950 border-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                               : 'border-line bg-card text-muted hover:border-primary/60',
@@ -310,10 +374,11 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
                             submitted && userChoice === c && q.correct !== c && 'bg-[#ba1a1a] text-white border-[#ba1a1a]'
                           )}
                         >
-                          {c}
+                          {q.options ? `${c}. ${q.options[i]}` : c}
                         </button>
                       ))}
                     </div>
+                    )}
 
                     {/* Feedback & In-depth Explanation */}
                     {submitted && (
@@ -325,7 +390,7 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
                             </span>
                           ) : (
                             <span className="text-[#ba1a1a] dark:text-[#ffb4ab] flex items-center gap-1">
-                              <AlertCircle size={15} /> Đáp án đúng: {q.correct}
+                              <AlertCircle size={15} /> Đáp án đúng: {rightAnswer}
                             </span>
                           )}
                         </div>
@@ -470,6 +535,8 @@ export function ReadingLab({ taskId }: { taskId?: string }) {
                         <button
                           key={oIdx}
                           onClick={() => {
+                            // the first check shows every answer: only that try says something
+                            if (!quizChecked) record([{ collectionId: `doc:${speedArticle.title}`, itemId: quiz.question, correct: oIdx === quiz.correctIndex }], 'reading')
                             setQuizAnswers((prev) => ({ ...prev, [qIdx]: oIdx }))
                             setQuizChecked(true)
                           }}
