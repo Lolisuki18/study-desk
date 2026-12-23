@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   ArrowRight,
   BookA,
@@ -41,6 +41,7 @@ import {
   type SpellingMistakeRecord,
 } from '../services/english/ielts'
 import { ListeningLab } from '../components/english/ListeningLab'
+import { VoiceGate } from '../components/english/VoiceGate'
 import { SpeakingLab } from '../components/english/SpeakingLab'
 import { ReadingLab } from '../components/english/ReadingLab'
 import { WritingLab } from '../components/english/WritingLab'
@@ -67,7 +68,9 @@ type HubTab =
 
 export default function EnglishPage() {
   const { get } = useProgress()
-  const [activeTab, setActiveTab] = useState<HubTab>('overview')
+  // set by "Học ngay" on an uploaded listening lesson (/import)
+  const lessonId = (useLocation().state as { lessonId?: string } | null)?.lessonId
+  const [activeTab, setActiveTab] = useState<HubTab>(lessonId ? 'listening' : 'overview')
   const [targetBand, setTargetBandState] = useState<IeltsBandTarget>(() => getIeltsTargetBand())
   const [isDictOpen, setIsDictOpen] = useState(false)
   const [dictInitialWord, setDictInitialWord] = useState('')
@@ -215,7 +218,8 @@ export default function EnglishPage() {
         </div>
       </div>
 
-      <VoiceDownload suggestion />
+      {/* the listening room has its own download screen */}
+      {activeTab !== 'listening' && <VoiceDownload suggestion />}
 
       {/* 2. Interactive Navigation Tabs */}
       <div className="space-y-2 border-b border-line pb-3">
@@ -391,7 +395,11 @@ export default function EnglishPage() {
       {/* ----------------------------------------------------------------------------------------- */}
       {/* 4 CORE SKILL LABS */}
       {/* ----------------------------------------------------------------------------------------- */}
-      {activeTab === 'listening' && <ListeningLab />}
+      {activeTab === 'listening' && (
+        <VoiceGate>
+          <ListeningLab lessonId={lessonId} />
+        </VoiceGate>
+      )}
       {activeTab === 'speaking' && <SpeakingLab />}
       {activeTab === 'reading' && <ReadingLab />}
       {activeTab === 'writing' && <WritingLab />}

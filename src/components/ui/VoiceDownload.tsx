@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AudioLines, Download, Play, Trash2 } from 'lucide-react'
-import { downloadKokoro, kokoroSupported, removeKokoro, useKokoro, warmUpKokoro } from '../../services/tts/kokoro'
-import { MODEL_BYTES } from '../../services/tts/protocol'
+import { checkPartial, chooseVoice, chosenVoice, downloadKokoro, kokoroSupported, pauseKokoro, removeKokoro, useKokoro, warmUpKokoro } from '../../services/tts/kokoro'
+import { MODEL_BYTES, VOICES, type VoiceId } from '../../services/tts/protocol'
 import { formatBytes } from '../../services/storage/persistence'
 import { speakEnglish } from '../../utils/speech'
 import { Button, Card, ConfirmDialog, ProgressBar, useToast } from '.'
@@ -24,10 +24,13 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
   const [dismissed, setDismissed] = useState(wasDismissed)
   const [preparing, setPreparing] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(false)
+  const [voices, setVoices] = useState(() => ({ US: chosenVoice('US'), UK: chosenVoice('UK') }))
+  const partial = status === 'none' && pct > 0
 
   useEffect(() => {
     void kokoroSupported().then(setSupported)
     void warmUpKokoro()
+    void checkPartial()
   }, [])
 
   if (suggestion && (status === 'installed' || !supported || (dismissed && status === 'none'))) return null
@@ -50,6 +53,12 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
     speakEnglish(SAMPLE, { accent, rate: 1 })
   }
 
+  const pick = (accent: 'US' | 'UK', id: VoiceId) => {
+    chooseVoice(accent, id)
+    setVoices((v) => ({ ...v, [accent]: id }))
+    void preview(accent)
+  }
+
   return (
     <Card className="flex flex-wrap items-center gap-4 p-5">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -59,7 +68,7 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
         <h2 className="text-sm font-semibold text-ink">{status === 'installed' ? 'Giọng đọc AI Kokoro đang bật' : 'Muốn giọng đọc tiếng Anh tự nhiên hơn?'}</h2>
         <p className="text-xs leading-relaxed text-muted">
           {status === 'installed'
-            ? 'Tiếng Anh được đọc bằng giọng Kokoro (Mỹ và Anh). Tiếng Việt vẫn dùng giọng của trình duyệt.'
+            ? 'Tiếng Anh được đọc bằng giọng Kokoro dưới đây; đổi giọng là nghe thử ngay. Tiếng Việt vẫn dùng giọng của trình duyệt.'
             : supported === false
               ? 'Trình duyệt hoặc máy này không có WebGPU nên chưa dùng được giọng Kokoro. Hãy thử Chrome hoặc Edge bản mới trên máy tính.'
               : `Tải giọng AI Kokoro (khoảng ${formatBytes(MODEL_BYTES)}, chỉ một lần, nên dùng Wi-Fi). Giọng chạy ngay trên máy bạn, văn bản không gửi đi đâu.`}
@@ -70,12 +79,18 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
             <p className="text-xs text-muted">{pct < 100 ? `Đang tải ${pct}%. Bạn cứ học tiếp, đừng đóng trang.` : 'Đang chuẩn bị giọng đọc…'}</p>
           </div>
         )}
+        {partial && <p className="text-xs text-muted">Đã có sẵn {pct}% từ lần tải trước.</p>}
         {error && <p className="text-xs text-err">Chưa tải được: {error}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
         {status === 'none' && supported && (
           <Button variant="primary" onClick={() => void download()}>
-            <Download size={15} /> {error ? 'Thử lại' : 'Tải giọng đọc'}
+            <Download size={15} /> {partial ? 'Tải tiếp' : error ? 'Thử lại' : 'Tải giọng đọc'}
+          </Button>
+        )}
+        {partial && (
+          <Button variant="ghost" onClick={() => void removeKokoro()}>
+            Xoá phần đã tải
           </Button>
         )}
         {status === 'none' && suggestion && (
@@ -83,15 +98,28 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
             Để sau
           </Button>
         )}
-        {status === 'downloading' && <Button onClick={() => void removeKokoro()}>Huỷ tải</Button>}
+        {status === 'downloading' && <Button onClick={() => void pauseKokoro()}>Tạm dừng</Button>}
         {status === 'installed' && (
           <>
-            <Button disabled={preparing} onClick={() => void preview('US')}>
-              <Play size={15} /> Giọng Mỹ
-            </Button>
-            <Button disabled={preparing} onClick={() => void preview('UK')}>
-              <Play size={15} /> Giọng Anh
-            </Button>
+            {(['US', 'UK'] as const).map((accent) => (
+              <span key={accent} className="flex items-center gap-1.5">
+                <select
+                  aria-label={accent === 'US' ? 'Giọng Mỹ' : 'Giọng Anh'}
+                  value={voices[accent]}
+                  onChange={(e) => pick(accent, e.target.value as VoiceId)}
+                  className="cursor-pointer rounded-xl border border-line bg-card px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-primary"
+                >
+                  {VOICES.filter((v) => v.accent === accent).map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {accent === 'US' ? 'Mỹ' : 'Anh'}: {v.name} ({v.gender})
+                    </option>
+                  ))}
+                </select>
+                <Button disabled={preparing} aria-label={accent === 'US' ? 'Nghe thử giọng Mỹ' : 'Nghe thử giọng Anh'} onClick={() => void preview(accent)}>
+                  <Play size={15} />
+                </Button>
+              </span>
+            ))}
             <Button variant="ghost" onClick={() => setConfirmRemove(true)}>
               <Trash2 size={15} /> Xoá
             </Button>

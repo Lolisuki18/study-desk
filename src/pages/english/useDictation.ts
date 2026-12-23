@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { shuffle } from '../../utils'
-import { speakEnglish } from '../../utils/speech'
+import { prefetchEnglish, speakEnglish } from '../../utils/speech'
 import { playSound } from '../../utils/sound'
 import { playMechSound } from '../../utils/mechSound'
 import { haptic } from '../../utils/haptic'
@@ -37,6 +37,8 @@ export function useDictation(englishEntries: Entries, active: boolean) {
   const playDictWord = (accent: 'US' | 'UK' = dictAccent, rate: number = dictRate) => {
     if (!curVocab) return
     speakEnglish(curVocab.term, { accent, rate })
+    const next = dictationPool[dictIndex + 1]?.item.content as VocabularyContent | undefined
+    if (next) prefetchEnglish(next.term, { accent, rate })
   }
 
   useEffect(() => {

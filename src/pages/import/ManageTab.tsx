@@ -1,17 +1,18 @@
-import { BookOpen, Layers, ListChecks, Trash2, Upload } from 'lucide-react'
+import { BookOpen, Headphones, Layers, ListChecks, Trash2, Upload } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, Card, Empty } from '../../components/ui'
 import { getContentTypeBadge, getSubjectColor } from '../../components/dashboard/CollectionCard'
+import { lessonSize } from '../../services/english/listeningLessons'
 import { cx } from '../../utils'
 import type { ImportState } from './useImportState'
 
 export default function ManageTab({ s }: { s: ImportState }) {
-  const { setDeleteTarget, customCollections, setActiveTab } = s
+  const { setDeleteTarget, customCollections, setActiveTab, lessons, setDeleteLessonTarget } = s
   return (
       <div className="space-y-4">
-        {customCollections.length === 0 ? (
+        {customCollections.length + lessons.length === 0 ? (
           <Empty icon={<BookOpen size={36} />}>
-            <div className="font-semibold text-ink text-base mb-1">Chưa có bộ học tự tải lên nào</div>
+            <div className="font-semibold text-ink text-base mb-1">Chưa có bộ học hay bài nghe tự tải lên nào</div>
             <p className="text-xs text-muted max-w-sm mx-auto leading-relaxed mb-4">
               Bạn có thể nạp file JSON bài học của riêng mình để học Flashcard, Trắc nghiệm và Thi thử hoàn toàn offline.
             </p>
@@ -72,6 +73,36 @@ export default function ManageTab({ s }: { s: ImportState }) {
                 </Card>
               )
             })}
+            {lessons.map((l) => (
+              <Card key={`nghe-${l.id}`} className="flex flex-col justify-between space-y-4 p-5">
+                <div>
+                  <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                    <Headphones size={12} /> Bài nghe tiếng Anh
+                  </span>
+                  <h4 className="text-base font-semibold text-ink">{l.title}</h4>
+                  <p className="mt-1 text-xs text-muted">
+                    {lessonSize(l)} câu · Giọng {l.accent === 'US' ? 'Mỹ' : 'Anh'}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between border-t border-line pt-3">
+                  <Link
+                    to="/english"
+                    state={{ lessonId: l.id }}
+                    className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-primary/50"
+                  >
+                    <Headphones size={13} /> Học ngay
+                  </Link>
+                  <button
+                    onClick={() => setDeleteLessonTarget(l)}
+                    className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/40"
+                    title="Xóa bài nghe này"
+                    aria-label={`Xóa bài nghe ${l.title}`}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </Card>
+            ))}
           </div>
         )}
       </div>

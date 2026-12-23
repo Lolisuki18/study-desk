@@ -11,18 +11,18 @@ const TABS: { id: ImportTab; label: (s: ImportState) => string; icon: typeof Spa
   { id: 'raw', label: () => 'Nhập văn bản thô / AI', icon: Sparkles },
   { id: 'upload', label: () => 'Tải lên file JSON', icon: Upload },
   { id: 'templates', label: () => 'Thư viện JSON mẫu', icon: FileCode },
-  { id: 'manage', label: (s) => `Bộ tự tải lên (${s.customCollections.length})`, icon: Layers },
+  { id: 'manage', label: (s) => `Bộ tự tải lên (${s.customCollections.length + s.lessons.length})`, icon: Layers },
 ]
 
 export default function ImportPage() {
   const s = useImportState()
-  const { activeTab, setActiveTab, deleteTarget, setDeleteTarget, handleDelete } = s
+  const { activeTab, setActiveTab, deleteTarget, setDeleteTarget, handleDelete, deleteLessonTarget, setDeleteLessonTarget, handleDeleteLesson } = s
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Tải lên bộ học & Mẫu JSON"
-        subtitle="Tự do nạp ngân hàng câu hỏi cá nhân vào ứng dụng hoặc tải các khung JSON chuẩn"
+        subtitle="Tự do nạp ngân hàng câu hỏi, bài nghe tiếng Anh của bạn hoặc tải các khung JSON chuẩn"
       />
 
       {/* Main Tabs */}
@@ -59,6 +59,17 @@ export default function ImportPage() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => {
           if (deleteTarget) handleDelete(deleteTarget.id)
+        }}
+      />
+      <ConfirmDialog
+        open={!!deleteLessonTarget}
+        title="Xóa bài nghe đã tải lên"
+        description={`Bài nghe "${deleteLessonTarget?.title}" sẽ bị xóa khỏi trình duyệt. Muốn dùng lại, bạn phải tải file JSON lên lần nữa.`}
+        confirmText="Xóa vĩnh viễn"
+        tone="danger"
+        onClose={() => setDeleteLessonTarget(null)}
+        onConfirm={() => {
+          if (deleteLessonTarget) handleDeleteLesson(deleteLessonTarget.id)
         }}
       />
     </div>

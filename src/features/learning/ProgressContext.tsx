@@ -6,6 +6,7 @@ import { getAllHighlights, replaceAllHighlights } from '../../services/storage/h
 import { getAllAnswerFlags, replaceAllAnswerFlags } from '../../services/storage/answerFlags'
 import { getCustomCollections, saveCustomCollections } from '../../services/storage/customCollections'
 import { getSavedHighScore, saveHighScore } from '../../services/survival'
+import { getLessons, saveLessons, validLessons } from '../../services/english/listeningLessons'
 import { validateCollection } from '../../utils/validate'
 import { getTwinIndex, planTwinSync, refKey } from '../../services/twins'
 import { requestPersistenceOnce } from '../../services/storage/persistence'
@@ -165,6 +166,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       // everything else the learner made lives in localStorage: it belongs in the backup too
       highlights: getAllHighlights(),
       customCollections: getCustomCollections(),
+      listeningLessons: getLessons(),
       survivalHighScore: getSavedHighScore(),
       answerFlags: getAllAnswerFlags(),
     }),
@@ -180,7 +182,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   // highlights, uploaded decks and the Survival record are not part of the progress state: they announce changes
   useEffect(() => {
-    const events = ['highlights-changed', 'custom-collections-changed', 'survival-highscore-changed', 'answer-flags-changed']
+    const events = ['highlights-changed', 'custom-collections-changed', 'listening-lessons-changed', 'survival-highscore-changed', 'answer-flags-changed']
     const onChange = () => {
       if (loaded) scheduleAutoBackup(() => exportRef.current())
     }
@@ -211,6 +213,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         saveCustomCollections(b.customCollections.filter((c) => validateCollection(c).ok && !isBundledId(c.id)))
         refreshDataCollections()
       }
+      if (Array.isArray(b.listeningLessons)) saveLessons(validLessons(b.listeningLessons))
       if (typeof b.survivalHighScore === 'number') saveHighScore(b.survivalHighScore)
       if (b.answerFlags && typeof b.answerFlags === 'object') replaceAllAnswerFlags(b.answerFlags)
       await reload()
