@@ -201,7 +201,6 @@ export const toWritingPrompt = (t: WritingTask): WritingPrompt => ({
   prompt: t.prompt,
   targetWordCount: t.taskType === 'Task 1' ? 150 : 250,
   recommendedMinutes: t.taskType === 'Task 1' ? 20 : 40,
-  modelOutline: [],
   band8Sample: t.sample ?? '',
   modelHighlights: t.keyVocab,
 })

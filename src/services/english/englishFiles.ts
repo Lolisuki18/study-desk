@@ -66,7 +66,7 @@ const RULES: Record<FileKind, string[]> = {
     'Mỗi cụm trong "keyVocab" phải xuất hiện nguyên văn trong "modelAnswer".',
   ],
   writing: [
-    '"taskType" là "Task 1" hoặc "Task 2". Với Task 1, hãy ghi đầy đủ số liệu bằng chữ trong "prompt" vì ứng dụng không hiện biểu đồ.',
+    '"taskType" là "Task 1" hoặc "Task 2". Với Task 1, hãy ghi đầy đủ số liệu bằng chữ trong "prompt" vì đề tải lên không hiện được biểu đồ.',
     '"sample" là bài mẫu 260 đến 300 từ (Task 1: 160 đến 190 từ), các đoạn cách nhau bằng \\n\\n.',
     'Mỗi cụm trong "keyVocab" phải xuất hiện nguyên văn trong "sample".',
   ],

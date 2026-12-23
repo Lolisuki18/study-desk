@@ -5,6 +5,8 @@ import { isReadingCorrect } from './readingLab'
 import { MORE_PASSAGES } from './readingPassages'
 import { BUNDLED_PASSAGES } from './readingReview'
 import { SPEAKING_PART1_TOPICS, SPEAKING_PART2_CUE_CARDS } from './speakingLab'
+import { ESSAY_BANK } from './essayBank'
+import { PARAPHRASE_DRILLS, promptText, WRITING_PROMPTS } from './writingLab'
 import { MORE_CUE_CARDS, MORE_PART1_TOPICS, SPEAKING_PART3_TOPICS } from './speakingMore'
 
 describe('bundled exercises', () => {
@@ -51,6 +53,22 @@ describe('bundled exercises', () => {
     for (const c of MORE_CUE_CARDS) for (const w of c.lexicalHighlights) expect(c.modelAnswer.toLowerCase(), c.id).toContain(w.toLowerCase())
     for (const q of [...MORE_PART1_TOPICS, ...SPEAKING_PART3_TOPICS].flatMap((t) => t.questions))
       for (const w of q.keyVocab) expect(q.modelAnswer.toLowerCase(), q.question).toContain(w.toLowerCase())
+  })
+
+  it('has a complete chart for every Task 1, unique writing ids, and key phrases that are in the samples', () => {
+    for (const p of [...WRITING_PROMPTS, ...ESSAY_BANK]) {
+      expect(!!p.chart, p.id).toBe(p.taskType === 'Task 1')
+      if (!p.chart) continue
+      expect(p.chart.series.length, p.id).toBeLessThanOrEqual(4)
+      for (const s of p.chart.series) {
+        expect(s.values.length, p.id).toBe(p.chart.categories.length)
+        expect(promptText(p), p.id).toContain(`${s.name}: ${p.chart.categories[0]} = ${s.values[0]}`)
+      }
+    }
+    const ids = [...WRITING_PROMPTS, ...PARAPHRASE_DRILLS].map((x) => x.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const p of WRITING_PROMPTS.slice(2)) for (const w of p.modelHighlights) expect(p.band8Sample.toLowerCase(), p.id).toContain(w.toLowerCase())
+    for (const d of PARAPHRASE_DRILLS) for (const w of d.keyElements) expect(d.modelAnswer.toLowerCase(), d.id).toContain(w.toLowerCase())
   })
 
   it('has unique listening ids and spells the names out correctly', () => {

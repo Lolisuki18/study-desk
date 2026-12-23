@@ -1,3 +1,5 @@
+import type { TaskChartData } from './writingLab'
+
 import { fold } from '../../utils/search'
 
 export type EssayTopic =
@@ -22,6 +24,7 @@ export interface ModelEssay {
   questionType: EssayQuestionType
   title: string
   prompt: string
+  chart?: TaskChartData
   wordCount: number
   essay: string
   vietnameseTranslation: string
@@ -123,6 +126,20 @@ In conclusion, although the concept of universal free higher education possesses
     title: 'European Renewable Energy Consumption (2000-2020)',
     prompt:
       'The graph below compares the percentage of total electricity consumed from renewable sources in four European countries between 2000 and 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.',
+    // agrees with every figure of the essay; the years between are made up
+    chart: {
+      type: 'line',
+      title: 'Electricity consumed from renewable sources',
+      unit: '% of all electricity',
+      step: 20,
+      categories: ['2000', '2005', '2010', '2015', '2020'],
+      series: [
+        { name: 'Denmark', values: [28, 35, 43, 51, 58] },
+        { name: 'Germany', values: [10, 17, 25, 33, 40] },
+        { name: 'Spain', values: [14, 20, 27, 34, 38] },
+        { name: 'UK', values: [2, 4, 7, 22, 36] },
+      ],
+    },
     wordCount: 167,
     essay: `The line graph delineates the proportion of electricity consumption derived from renewable energy resources across four European nations—namely Denmark, Germany, Spain, and the United Kingdom—over a twenty-year period starting from 2000.
 

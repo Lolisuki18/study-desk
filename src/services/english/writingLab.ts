@@ -1,3 +1,21 @@
+import { MORE_PARAPHRASE_DRILLS, MORE_WRITING_PROMPTS } from './writingMore'
+
+/** The figure of a Task 1. At most 4 series (the chart has 4 checked colours); `step` is the distance between two axis marks. */
+export interface TaskChartData {
+  type: 'bar' | 'line' | 'table'
+  title: string
+  unit: string
+  step: number
+  categories: string[]
+  series: { name: string; values: number[] }[]
+}
+
+/** The question as text, with the figures of its chart: an AI service cannot see the chart. */
+export const promptText = ({ prompt, chart }: Pick<WritingPrompt, 'prompt' | 'chart'>): string =>
+  chart
+    ? `${prompt}\n\n${chart.title} (${chart.unit}):\n${chart.series.map((s) => `- ${s.name}: ${s.values.map((v, i) => `${chart.categories[i]} = ${v}`).join(', ')}`).join('\n')}`
+    : prompt
+
 export interface WritingPrompt {
   id: string
   taskType: 'Task 1' | 'Task 2'
@@ -5,10 +23,8 @@ export interface WritingPrompt {
   prompt: string
   targetWordCount: number
   recommendedMinutes: number
-  modelOutline: {
-    section: string
-    focus: string
-  }[]
+  /** Task 1 only; an uploaded task has none */
+  chart?: TaskChartData
   band8Sample: string
   modelHighlights: string[]
 }
@@ -30,12 +46,6 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
     prompt: 'Some people argue that technological advancements have isolated individuals from authentic social interactions, while others believe technology has fostered unprecedented global connectivity. Discuss both views and give your own opinion.',
     targetWordCount: 250,
     recommendedMinutes: 40,
-    modelOutline: [
-      { section: 'Introduction (approx. 40 words)', focus: 'Paraphrase the prompt & state a clear balanced thesis statement.' },
-      { section: 'Body Paragraph 1 (approx. 90 words)', focus: 'Discuss how screen dependency and superficial online interactions erode real-life bonding.' },
-      { section: 'Body Paragraph 2 (approx. 90 words)', focus: 'Discuss how digital platforms transcend geographic borders to unite communities and empower education.' },
-      { section: 'Conclusion (approx. 40 words)', focus: 'Reiterate thesis with a synthesis of mindful technological adoption.' },
-    ],
     band8Sample: `The pervasive integration of digital technology into contemporary life has sparked intense debate regarding its social repercussions. While detractors contend that screen saturation breeds emotional alienation, proponents argue that digital communication bridges geographical divides. In my view, although excessive virtual immersion undoubtedly erodes face-to-face interpersonal rapport, technology fundamentally acts as an empowering conduit for global solidarity when utilized with deliberate moderation.
 
 On the one hand, excessive reliance on digital devices can precipitate acute social atomization. Modern communication often favors brief, curated interactions on social media platforms over spontaneous, nuanced dialogue. Consequently, individuals frequently experience psychological isolation despite being perpetually connected. Furthermore, the addictive design of algorithmic feeds diverts valuable hours away from communal activities and familial bonding, thereby diminishing authentic conversational competence among younger generations.
@@ -52,11 +62,18 @@ In conclusion, while unrestricted screen usage poses undeniable hazards to organ
     prompt: 'The chart details the proportion of electricity produced from renewable energy sources across four European nations between 2000 and 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.',
     targetWordCount: 150,
     recommendedMinutes: 20,
-    modelOutline: [
-      { section: 'Introduction & Overview', focus: 'Paraphrase prompt & highlight key trends (overall upward trajectory for all countries).' },
-      { section: 'Detail Paragraph 1', focus: 'Analyze the leading nations (e.g. Germany and Denmark) with specific percentages.' },
-      { section: 'Detail Paragraph 2', focus: 'Compare the moderate or lagging nations with contrasting linkers.' },
-    ],
+    // read off the sample below
+    chart: {
+      type: 'bar',
+      title: 'Electricity from renewable sources',
+      unit: '% of all electricity',
+      step: 20,
+      categories: ['Denmark', 'Germany', 'Spain', 'UK'],
+      series: [
+        { name: '2000', values: [25, 12, 15, 3] },
+        { name: '2020', values: [52, 40, 38, 35] },
+      ],
+    },
     band8Sample: `The bar chart illustrates the percentage of electrical power generated from renewable alternatives across four European nations—namely Germany, Denmark, Spain, and the United Kingdom—over a twenty-year period from 2000 to 2020.
 
 Overall, it is immediately apparent that all four countries experienced substantial upward trajectories in their clean energy adoption. Denmark consistently dominated the cohort throughout the entire timeframe, while the United Kingdom exhibited the most dramatic acceleration despite starting from the lowest base.
@@ -66,6 +83,7 @@ In 2000, Denmark generated approximately 25% of its electricity through renewabl
 In stark contrast, the United Kingdom began with a negligible renewable share of just 3% in 2000. However, spurred by massive offshore wind investments, British renewable production surged precipitously to reach 35% in 2020, effectively bridging the statistical disparity with Spain and Germany.`,
     modelHighlights: ['upward trajectories', 'consistently dominated', 'dramatic acceleration', 'lowest base', 'upward momentum', 'in stark contrast', 'negligible renewable share', 'surged precipitously', 'bridging the statistical disparity'],
   },
+  ...MORE_WRITING_PROMPTS,
 ]
 
 export const ACADEMIC_WORD_LIST: string[] = [
@@ -122,6 +140,7 @@ export const PARAPHRASE_DRILLS: ParaphraseDrill[] = [
     keyElements: ['habitual consumption', 'precipitates', 'induces chronic metabolic conditions'],
     explanation: 'Thay "makes people gain weight" bằng "precipitates rapid weight gain", "causes health problems" bằng "induces chronic metabolic conditions".',
   },
+  ...MORE_PARAPHRASE_DRILLS,
 ]
 
 export function analyzeWritingText(text: string): {
