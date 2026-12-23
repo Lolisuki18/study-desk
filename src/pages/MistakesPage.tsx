@@ -12,6 +12,7 @@ import FlashcardSession from '../components/flashcards/FlashcardSession'
 import QuizRunner from '../components/quiz/QuizRunner'
 import ItemSummary from '../components/ui/ItemSummary'
 import { Button, Card, Empty, PageHeader } from '../components/ui'
+import { SkillMistakes, useSkillMistakes } from '../components/english/SkillMistakes'
 import { cx } from '../utils'
 
 const LIMIT = 100
@@ -62,6 +63,7 @@ type Run = { kind: 'quiz'; qs: Question[]; n: number } | { kind: 'cards'; entrie
 /** Notebook of every item answered wrong at least once, hardest first, with radar and reason tagging. */
 export default function MistakesPage() {
   const { progress, notes } = useProgress()
+  const skillGroups = useSkillMistakes()
   const [subject, setSubject] = useState('')
   const [chapter, setChapter] = useState('')
   const [tagFilter, setTagFilter] = useState('')
@@ -327,6 +329,8 @@ export default function MistakesPage() {
           </div>
         )}
 
+        {/* nothing to filter or redo yet */}
+        {subjectMistakes.length > 0 && (<>
         {/* Reason Tag Filters */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
           <span className="text-xs text-muted font-medium mr-1 flex items-center gap-1">
@@ -421,14 +425,23 @@ export default function MistakesPage() {
           </div>
         </div>
 
-        {!rows.length ? (
+        </>)}
+
+        {(!subject || subject === 'Tiếng Anh') && <SkillMistakes groups={skillGroups} />}
+
+        {!subjectMistakes.length && skillGroups.length > 0 ? null : !rows.length ? (
           <Empty icon={<NotebookPen size={36} />}>
-            <div className="font-bold text-ink text-base mb-1">Không có câu sai nào phù hợp</div>
+            <div className="font-bold text-ink text-base mb-1">{subjectMistakes.length > 0 ? 'Không có câu sai nào phù hợp' : 'Chưa có câu sai nào'}</div>
             <p className="text-xs text-muted leading-relaxed">
               {subjectMistakes.length > 0
                 ? 'Thử điều chỉnh lại bộ lọc chương, lý do sai hoặc số lần sai để xem danh sách câu hỏi.'
                 : 'Các câu bạn trả lời sai ở Thẻ ghi nhớ, Trắc nghiệm hay Thi thử sẽ tự động được ghi nhận về đây để bạn ôn tập lại.'}
             </p>
+            {!subjectMistakes.length && (
+              <Link to="/today" className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-primary px-5 text-sm font-semibold text-white dark:text-indigo-950">
+                Học hôm nay
+              </Link>
+            )}
           </Empty>
         ) : (
           <div className="space-y-3">

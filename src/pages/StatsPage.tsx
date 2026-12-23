@@ -8,6 +8,7 @@ import { pomodoroLog } from '../services/pomodoro'
 import { loadSettings } from '../services/storage/settings'
 import { computeBadges } from '../services/badges'
 import RecentActivity from '../components/dashboard/RecentActivity'
+import SkillCards from '../components/dashboard/SkillCards'
 import WeaknessCards from '../components/dashboard/WeaknessCards'
 import ExamHistory from '../components/quiz/ExamHistory'
 import { Card, PageHeader, ProgressBar, Stat } from '../components/ui'
@@ -81,6 +82,8 @@ export default function StatsPage() {
         <Stat label="Số ngày đã học" value={byDay.size} />
         <Stat label="Ngày đạt mục tiêu" value={goalDays} hint={`mục tiêu ${goal} câu/ngày`} />
       </div>
+
+      <SkillCards />
 
       {/* Huy hiệu & Cột mốc */}
       <div className="mb-3 mt-10 flex items-center justify-between">

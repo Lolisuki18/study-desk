@@ -14,6 +14,8 @@ export interface ReadingQuestion {
 }
 export const GAP = '___'
 export const optionLetter = (i: number) => String.fromCharCode(65 + i)
+/** The right answer, readable on its own. */
+export const readingAnswer = (q: ReadingQuestion) => (q.answers ? q.answers.join(' / ') : q.options ? `${q.correct}. ${q.options[q.correct.charCodeAt(0) - 65]}` : q.correct)
 export const isReadingCorrect = (q: ReadingQuestion, answer = '') =>
   q.answers ? q.answers.some((a) => normalizeAnswer(a) === normalizeAnswer(answer)) : answer === q.correct
 

@@ -56,6 +56,16 @@ export function duePassages(passages: ReadingDrillPassage[], now = new Date(), a
     return questions.length ? [{ ...p, questions }] : []
   })
 }
+/** Every question still being reviewed, due or not. */
+export function useWrongReading() {
+  const all = store.use()
+  return allPassages(useTasks()).flatMap((passage) =>
+    passage.questions.flatMap((question) => {
+      const key = keyOf(passage.id, question)
+      return all[key] ? [{ key, passage, question, progress: all[key].progress }] : []
+    }),
+  )
+}
 export function useDueReading(): number {
   const all = store.use()
   return duePassages(allPassages(useTasks()), new Date(), all).reduce((n, p) => n + p.questions.length, 0)
