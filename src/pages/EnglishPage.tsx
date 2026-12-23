@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -26,16 +26,8 @@ import {
 } from 'lucide-react'
 import { useProgress } from '../features/learning/ProgressContext'
 import { Card } from '../components/ui'
-import { cx, pct, shuffle } from '../utils'
+import { cx, pct } from '../utils'
 import { speakEnglish } from '../utils/speech'
-import { playSound } from '../utils/sound'
-import { playMechSound } from '../utils/mechSound'
-import { haptic } from '../utils/haptic'
-import { fireConfetti } from '../utils/confetti'
-import {
-  computeSpellingDiff,
-  type DiffPart,
-} from '../services/english/diff'
 import {
   getEnglishCollections,
   getEnglishEntries,
@@ -43,12 +35,10 @@ import {
   getIeltsTargetBand,
   setIeltsTargetBand,
   getSpellingMistakes,
-  recordSpellingMistake,
   removeSpellingMistake,
   type IeltsBandTarget,
   type SpellingMistakeRecord,
 } from '../services/english/ielts'
-import type { VocabularyContent } from '../types'
 import { ListeningLab } from '../components/english/ListeningLab'
 import { SpeakingLab } from '../components/english/SpeakingLab'
 import { ReadingLab } from '../components/english/ReadingLab'
@@ -57,6 +47,8 @@ import { EssayBankViewer } from '../components/english/EssayBankViewer'
 import { CambridgeBankViewer } from '../components/english/CambridgeBankViewer'
 import { ForecastBankViewer } from '../components/english/ForecastBankViewer'
 import { DictionaryModal } from '../components/english/DictionaryModal'
+import { useDictation } from './english/useDictation'
+import { useVocabSprint } from './english/useVocabSprint'
 
 type HubTab =
   | 'overview'
@@ -101,88 +93,12 @@ export default function EnglishPage() {
 
   const masteryPct = pct(masteredCount, Math.max(1, englishEntries.length))
 
-  // ---------------------------------------------------------------------------------------------
-  // DICTATION LAB STATE (VOCABULARY SPELLING)
-  // ---------------------------------------------------------------------------------------------
-  const [dictationPool, setDictationPool] = useState<typeof englishEntries>([])
-  const [dictIndex, setDictIndex] = useState(0)
-  const [dictInput, setDictInput] = useState('')
-  const [dictRate, setDictRate] = useState<number>(1.0)
-  const [dictAccent, setDictAccent] = useState<'US' | 'UK'>('US')
-  const [dictStatus, setDictStatus] = useState<'unsubmitted' | 'correct' | 'wrong'>('unsubmitted')
-  const [dictDiff, setDictDiff] = useState<DiffPart[]>([])
-  const [dictStreak, setDictStreak] = useState(0)
-  const [dictShowHint, setDictShowHint] = useState(false)
-  const [dictCompletedCount, setDictCompletedCount] = useState(0)
-
-  useEffect(() => {
-    if (!dictationPool.length && englishEntries.length) {
-      setDictationPool(shuffle(englishEntries))
-      setDictIndex(0)
-    }
-  }, [englishEntries, dictationPool.length])
-
-  const curDictEntry = dictationPool[dictIndex]
-  const curVocab = curDictEntry?.item.content as VocabularyContent | undefined
-
-  const playDictWord = (accent: 'US' | 'UK' = dictAccent, rate: number = dictRate) => {
-    if (!curVocab) return
-    speakEnglish(curVocab.term, { accent, rate })
-  }
-
-  useEffect(() => {
-    setDictInput('')
-    setDictStatus('unsubmitted')
-    setDictDiff([])
-    setDictShowHint(false)
-    if (activeTab === 'dictation' && curVocab) {
-      const timer = setTimeout(() => {
-        playDictWord(dictAccent, dictRate)
-      }, 400)
-      return () => clearTimeout(timer)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dictIndex, activeTab])
-
-  const checkDictation = () => {
-    if (!curVocab) return
-    const expected = curVocab.term.trim().toLowerCase()
-    const typed = dictInput.trim().toLowerCase()
-
-    if (typed === expected) {
-      setDictStatus('correct')
-      setDictStreak((s) => s + 1)
-      setDictCompletedCount((c) => c + 1)
-      playSound('correct')
-      playMechSound('enter')
-      haptic('success')
-
-      removeSpellingMistake(curVocab.term)
-
-      setTimeout(() => {
-        nextDictation()
-      }, 1200)
-    } else {
-      setDictStatus('wrong')
-      setDictStreak(0)
-      playSound('wrong')
-      haptic('error')
-
-      const diffResult = computeSpellingDiff(typed, expected)
-      setDictDiff(diffResult.parts)
-
-      recordSpellingMistake(curVocab.term, dictInput.trim(), curVocab.meaning)
-    }
-  }
-
-  const nextDictation = () => {
-    if (dictIndex < dictationPool.length - 1) {
-      setDictIndex((i) => i + 1)
-    } else {
-      setDictationPool(shuffle(englishEntries))
-      setDictIndex(0)
-    }
-  }
+  const {
+    dictationPool, dictIndex, dictInput, setDictInput, dictRate, setDictRate, dictAccent, setDictAccent, dictStatus,
+    dictDiff, dictStreak, dictShowHint, setDictShowHint, dictCompletedCount, curVocab, playDictWord, checkDictation, nextDictation, setDictStatus,
+  } = useDictation(englishEntries, activeTab === 'dictation')
+  const { sprintRunning, sprintTimeLeft, sprintScore, sprintStreak, sprintHigh, sprintCur, startSprint, handleSprintPick } =
+    useVocabSprint(englishEntries)
 
   // ---------------------------------------------------------------------------------------------
   // COLLOCATIONS STATE
@@ -198,100 +114,6 @@ export default function EnglishPage() {
         c.term.toLowerCase().includes(q)
     )
   }, [collocations, collocSearch])
-
-  // ---------------------------------------------------------------------------------------------
-  // 60-SECOND VOCABULARY SPRINT STATE
-  // ---------------------------------------------------------------------------------------------
-  const [sprintRunning, setSprintRunning] = useState(false)
-  const [sprintTimeLeft, setSprintTimeLeft] = useState(60)
-  const [sprintScore, setSprintScore] = useState(0)
-  const [sprintStreak, setSprintStreak] = useState(0)
-  const [sprintHigh, setSprintHigh] = useState<number>(() => {
-    try {
-      return Number(localStorage.getItem('psh.ielts.sprint_high') || 0)
-    } catch {
-      return 0
-    }
-  })
-  const [sprintCur, setSprintCur] = useState<{
-    word: string
-    pronunciation?: string
-    correct: string
-    options: string[]
-  } | null>(null)
-
-  const sprintTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-
-  const generateSprintQuestion = () => {
-    if (englishEntries.length < 4) return
-    const chosen = englishEntries[Math.floor(Math.random() * englishEntries.length)]
-    const it = chosen.item.content as VocabularyContent
-    const distractors = shuffle(englishEntries.filter((e) => e.item.id !== chosen.item.id))
-      .slice(0, 3)
-      .map((e) => (e.item.content as VocabularyContent).meaning)
-
-    const options = shuffle([it.meaning, ...distractors])
-
-    setSprintCur({
-      word: it.term,
-      pronunciation: it.pronunciation,
-      correct: it.meaning,
-      options,
-    })
-  }
-
-  const startSprint = () => {
-    setSprintScore(0)
-    setSprintStreak(0)
-    setSprintTimeLeft(60)
-    setSprintRunning(true)
-    generateSprintQuestion()
-
-    if (sprintTimerRef.current) clearInterval(sprintTimerRef.current)
-    sprintTimerRef.current = setInterval(() => {
-      setSprintTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(sprintTimerRef.current!)
-          setSprintRunning(false)
-          playSound('fanfare')
-          fireConfetti()
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-  }
-
-  const handleSprintPick = (chosenMeaning: string) => {
-    if (!sprintCur || !sprintRunning) return
-    if (chosenMeaning === sprintCur.correct) {
-      playSound('correct')
-      playMechSound('keydown')
-      setSprintScore((s) => {
-        const next = s + 1
-        if (next > sprintHigh) {
-          setSprintHigh(next)
-          try {
-            localStorage.setItem('psh.ielts.sprint_high', String(next))
-          } catch {}
-        }
-        return next
-      })
-      setSprintStreak((s) => s + 1)
-      generateSprintQuestion()
-    } else {
-      playSound('wrong')
-      haptic('error')
-      setSprintStreak(0)
-      generateSprintQuestion()
-    }
-  }
-
-  useEffect(() => {
-    return () => {
-      if (sprintTimerRef.current) clearInterval(sprintTimerRef.current)
-    }
-  }, [])
 
   // ---------------------------------------------------------------------------------------------
   // SPELLING MISTAKES LIST
@@ -762,7 +584,7 @@ export default function EnglishPage() {
       {/* ------------------------------------------------------------- */}
       {(activeTab === 'dictation' || activeTab === 'speed' || activeTab === 'mistakes') && (
         <header>
-          <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Chính tả, Phản xạ 60s &amp; Sổ từ bẫy</h1>
+          <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Chính tả, Phản xạ 60s &amp; Sổ từ bẫy</h2>
           <p className="text-sm text-muted">Ba bài luyện tốc độ giúp khắc phục lỗi chính tả và phản xạ nghĩa từ vựng</p>
         </header>
       )}

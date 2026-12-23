@@ -10,6 +10,7 @@ import { validateCollection } from '../../utils/validate'
 import { getTwinIndex, planTwinSync, refKey } from '../../services/twins'
 import { requestPersistenceOnce } from '../../services/storage/persistence'
 import { reportStorageError } from '../../services/storage/errors'
+import { backupProblem } from '../../services/storage/backupValidate'
 import { loadSettings } from '../../services/storage/settings'
 import { applyResult, emptyProgress, isMastered, isStudied, reviewReasons } from '../../services/review/srs'
 import { collections, isBundledId, progressKey, refreshDataCollections } from '../../data'
@@ -110,7 +111,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     db.putProgress(changed).catch(reportStorageError)
     db.addActivity(acts)
       .then((saved) => setActivity((a) => [...a, ...saved]))
-      .catch(console.error)
+      .catch(reportStorageError)
   }, [])
 
   const syncTwinProgress = useCallback(async () => {
@@ -199,7 +200,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const importBackup = useCallback(
     async (b: BackupFile) => {
-      if (b?.app !== 'personal-study-hub' || !Array.isArray(b.progress)) throw new Error('File sao lưu không hợp lệ')
+      const problem = backupProblem(b)
+      if (problem) throw new Error(problem)
       // older backups have no notes: keep the current ones in that case
       await db.replaceAll(b.progress, b.activity ?? [], b.exams ?? [], Array.isArray(b.notes) ? b.notes : undefined)
       // older backups lack the sections below: leave what is on this device alone in that case
@@ -227,17 +229,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const addExam: Ctx['addExam'] = useCallback((e) => {
     db.addExam(e)
       .then((saved) => setExams((x) => [...x, saved]))
-      .catch(console.error)
+      .catch(reportStorageError)
   }, [])
 
   const resetCollection = useCallback(
     async (collectionId: string) => {
-      const d = await db.loadAll()
-      await db.replaceAll(
-        d.progress.filter((p) => p.collectionId !== collectionId),
-        d.activity.filter((a) => a.collectionId !== collectionId),
-        d.exams.filter((x) => x.collectionId !== collectionId),
-      )
+      await db.deleteCollectionData(collectionId)
       await reload()
     },
     [reload],

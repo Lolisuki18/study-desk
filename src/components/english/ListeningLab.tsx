@@ -168,7 +168,7 @@ export function ListeningLab() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nghe IELTS</h1>
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nghe IELTS</h2>
         <p className="text-sm text-muted">Luyện nghe điền biểu mẫu Section 1 & chép chính tả câu học thuật</p>
       </header>
       {/* Top Mode Segmented Bar */}

@@ -131,7 +131,7 @@ export function WritingLab() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Viết IELTS</h1>
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Viết IELTS</h2>
         <p className="text-sm text-muted">Phòng thi Essay có đếm giờ & Luyện viết lại câu học thuật (Paraphrase)</p>
       </header>
       {/* Top Segmented Sub Mode Switcher */}
