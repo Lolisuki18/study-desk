@@ -141,7 +141,8 @@ export function VocabCardFront({ content }: { content: VocabularyContent }) {
       </div>
 
       <div className="mt-6 text-xs text-slate-500 dark:text-slate-400 font-medium">
-        Nhấn phím Cách (Space) hoặc bấm vào thẻ để xem nghĩa & ví dụ
+        <span className="pointer-coarse:hidden">Nhấn phím Cách (Space) hoặc bấm vào thẻ để xem nghĩa & ví dụ</span>
+        <span className="hidden pointer-coarse:inline">Chạm vào thẻ để xem nghĩa & ví dụ</span>
       </div>
     </div>
   )

@@ -5,6 +5,7 @@ import { useDueReading } from '../services/english/readingReview'
 import { ArrowLeft, BookOpen, CalendarClock, Headphones, CheckCircle2, Layers, ListChecks, Sparkles, XCircle, PartyPopper, Lightbulb } from 'lucide-react'
 import type { Entry } from '../types'
 import { allEntries } from '../data'
+import NewFromSelect from '../components/dashboard/NewFromSelect'
 import { useExamRows } from '../components/dashboard/useExamRows'
 import { useProgress } from '../features/learning/ProgressContext'
 import { buildToday, REVIEW_CAP } from '../services/review/today'
@@ -25,6 +26,7 @@ type Run = { kind: 'cards'; entries: Entry[] } | { kind: 'quiz'; qs: Question[];
 export default function TodayPage() {
   const { progress, activity, get, summary } = useProgress()
   const [run, setRun] = useState<Run | null>(null)
+  const [, reload] = useState(0) // settings are read from localStorage at every render
   const settings = loadSettings()
   const skillReviews = [
     { tab: 'listening', icon: Headphones, n: useDueListening(), what: 'câu nghe', action: 'Nghe lại' },
@@ -34,10 +36,10 @@ export default function TodayPage() {
   const goalLeft = Math.max(0, settings.dailyGoal - doneToday)
 
   const plan = useMemo(
-    () => buildToday({ entries: allEntries(), progress: get, goalLeft, examDates: settings.examDates }),
+    () => buildToday({ entries: allEntries(), progress: get, goalLeft, examDates: settings.examDates, newFrom: settings.newFrom }),
     // `progress` is the invalidation key; `get` reads it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [progress, goalLeft],
+    [progress, goalLeft, settings.newFrom],
   )
   const examRows = useExamRows(settings.examDates).filter((r) => r.daysLeft >= 0)
   // cards that fall due tomorrow or the day after: a short revision now keeps them from lapsing
@@ -97,8 +99,9 @@ export default function TodayPage() {
       icon: Sparkles,
       iconColor: 'bg-primary/10 text-primary',
       label: 'Thẻ kiến thức mới',
-      hint: 'Ưu tiên môn có ngày thi gần nhất để lấp đầy chỉ tiêu ngày',
+      hint: 'Bù cho đủ mục tiêu ngày. Học từ mới của bộ này trước, hết thì sang các bộ khác:',
       n: plan.fresh.length,
+      extra: <NewFromSelect onChange={() => reload((n) => n + 1)} />,
     },
   ]
   // every answer is saved at once, so a session left half way continues here: what was rated is no longer in the plan
@@ -170,7 +173,7 @@ export default function TodayPage() {
       {/* Ordered queue: due → wrong → new */}
       <section aria-label="Thứ tự học được đề xuất" className="space-y-3">
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Thứ tự học được đề xuất</h2>
-        {rows.map(({ icon: Icon, iconColor, label, hint, n }, i) => {
+        {rows.map(({ icon: Icon, iconColor, label, hint, n, extra }, i) => {
           const current = n > 0 && rows.findIndex((r) => r.n > 0) === i
           return (
             <div
@@ -195,6 +198,7 @@ export default function TodayPage() {
               <div className="min-w-0 flex-1">
                 <div className="text-base font-semibold text-ink">{label}</div>
                 <div className="mt-0.5 text-sm leading-relaxed text-muted">{hint}</div>
+                {extra && <div className="mt-2 max-w-md">{extra}</div>}
               </div>
               <div className="text-2xl font-bold tabular-nums text-ink">{n}</div>
             </div>

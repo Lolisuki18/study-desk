@@ -5,6 +5,7 @@ import { useProgress } from '../../features/learning/ProgressContext'
 import { loadSettings, saveSettings } from '../../services/storage/settings'
 import { cx } from '../../utils'
 import { Card } from '../ui'
+import NewFromSelect from './NewFromSelect'
 
 const DISMISSED = 'psh.first_steps.dismissed'
 const wasDismissed = () => {
@@ -36,6 +37,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 export default function FirstSteps({ onGoal }: { onGoal: () => void }) {
   const { loaded, activity, progress } = useProgress()
   const [dismissed, setDismissed] = useState(wasDismissed)
+  const [, reload] = useState(0)
   const [goal, setGoal] = useState(() => loadSettings().dailyGoal)
   if (!loaded || dismissed || activity.length > 0 || progress.size > 0) return null
 
@@ -78,7 +80,7 @@ export default function FirstSteps({ onGoal }: { onGoal: () => void }) {
           ))}
         </Step>
         <Step n={2} title="Học bộ nào?">
-          <Link to="/collections" className={cx(choice, plain)}>Xem bộ có sẵn</Link>
+          <NewFromSelect onChange={() => reload((n) => n + 1)} />
           <Link to="/import" className={cx(choice, plain)}>Tải bộ của bạn</Link>
         </Step>
         <Step n={3} title="Học những câu đầu tiên">

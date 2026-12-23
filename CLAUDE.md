@@ -72,7 +72,7 @@ Backup/restore of progress + notes: Settings → Export / Restore, or automatic 
 Mock exam per subject (`/exam`, chapters mixed in proportion; chapter = "Chương N" in the collection title, see
 `src/services/quiz/exam.ts`) · wrong-answer notebook (`/mistakes`) · global search (`/search`, `src/utils/search.ts`) ·
 daily goal, streak, heatmap, due forecast, estimated study time (`src/services/stats.ts`) ·
-"Học hôm nay" (`/today`, `src/services/review/today.ts`: due → wrong → new cards up to the daily goal) ·
+"Học hôm nay" (`/today`, `src/services/review/today.ts`: due → wrong → new cards up to the daily goal; new ones come first from the deck in `settings.newFrom`, chosen with `dashboard/NewFromSelect.tsx`) ·
 learn-until-known in `FlashcardSession` (a wrong card is re-queued 3 cards later; a repeat only earns the `hard` grade) ·
 exam readiness estimate (`src/services/readiness.ts`; the recall figures per box are assumptions, keep the on-screen caveat) ·
 Pomodoro (`src/services/pomodoro.ts`, state + log in localStorage) · print sheet on `/mistakes` (`print:` classes).
