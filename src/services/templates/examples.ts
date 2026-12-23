@@ -1,4 +1,4 @@
-import { SAMPLE_LESSON } from '../english/listeningLessons'
+import { SAMPLES, type FileKind } from '../english/englishFiles'
 
 export interface JsonTemplate {
   id: string
@@ -6,6 +6,8 @@ export interface JsonTemplate {
   desc: string
   badge: string
   data: object
+  /** English exercises: not study decks, each has its own format and an AI prompt */
+  english?: FileKind
 }
 
 export const TEMPLATES: JsonTemplate[] = [
@@ -312,8 +314,16 @@ export const LISTENING_TEMPLATE: JsonTemplate = {
   name: 'Bài nghe tiếng Anh',
   desc: 'Chỉ cần chữ, không cần file âm thanh: ứng dụng tự đọc bằng giọng AI Kokoro (hoặc giọng trình duyệt). Học ở IELTS & Tiếng Anh, mục Kỹ năng Nghe.',
   badge: 'Mới',
-  data: SAMPLE_LESSON,
+  data: SAMPLES.listening,
+  english: 'listening',
 }
+
+export const ENGLISH_TEMPLATES: JsonTemplate[] = [
+  LISTENING_TEMPLATE,
+  { id: 'bai-doc', name: 'Bài đọc tiếng Anh', desc: 'Một đoạn văn và các câu True / False / Not Given. Học ở IELTS & Tiếng Anh, mục Đọc.', badge: 'Mới', data: SAMPLES.reading, english: 'reading' },
+  { id: 'de-noi', name: 'Đề nói tiếng Anh', desc: 'Câu hỏi Part 1, thẻ gợi ý Part 2, hoặc cả hai. Học ở IELTS & Tiếng Anh, mục Nói.', badge: 'Mới', data: SAMPLES.speaking, english: 'speaking' },
+  { id: 'de-viet', name: 'Đề viết tiếng Anh', desc: 'Đề Task 1 hoặc Task 2, có thể kèm bài mẫu. Học ở IELTS & Tiếng Anh, mục Viết.', badge: 'Mới', data: SAMPLES.writing, english: 'writing' },
+]
 
 export function downloadJsonFile(filename: string, data: object): void {
   const jsonStr = JSON.stringify(data, null, 2)

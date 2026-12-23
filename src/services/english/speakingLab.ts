@@ -1,3 +1,6 @@
+import { reportStorageError } from '../storage/errors'
+import { extrasChanged } from '../storage/extras'
+
 export interface SpeakingPart1Topic {
   id: string
   topic: string
@@ -116,6 +119,28 @@ export const SPEAKING_PART2_CUE_CARDS: SpeakingPart2CueCard[] = [
     lexicalHighlights: ['notable challenge', 'capstone project', 'morale plummeted', 'emergency triage', 'methodically isolated', 'immensely gratifying'],
   },
 ]
+
+export const DEFAULT_SHADOW_SENTENCE =
+  'Technological innovation plays a pivotal role in boosting domestic productivity and international competitiveness.'
+
+/** The learner's own text for shadowing. */
+const SHADOW_KEY = 'psh.shadow_text'
+export function getShadowText(): string {
+  try {
+    return localStorage.getItem(SHADOW_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+export function saveShadowText(text: string) {
+  try {
+    if (text.trim()) localStorage.setItem(SHADOW_KEY, text)
+    else localStorage.removeItem(SHADOW_KEY)
+    extrasChanged()
+  } catch (e) {
+    reportStorageError(e)
+  }
+}
 
 // Speech recognition helper
 export function isSpeechRecognitionSupported(): boolean {

@@ -7,7 +7,7 @@ export type Extras = Record<string, string>
 export const EXTRAS_EVENT = 'psh-extras-changed'
 
 /** Keys copied into a backup. Per-device state (window layout, voice model, timers) is left out on purpose. */
-const TEXT_KEYS = ['psh.scratchpad.text', 'psh.ielts.target_band']
+const TEXT_KEYS = ['psh.scratchpad.text', 'psh.ielts.target_band', 'psh.shadow_text']
 const JSON_KEYS = [
   'psh.settings',
   'psh.starred_items',
@@ -18,6 +18,8 @@ const JSON_KEYS = [
   'psh.exam.custom',
   'psh.pomodoro.log',
   'psh.essay_drafts',
+  'psh.english_tasks',
+  'psh.listening_review',
 ]
 
 /** Tell the automatic backup that one of these entries changed. */
@@ -74,7 +76,7 @@ function mergeValue(key: string, l: string, r: string): string {
   if (a === undefined) return b === undefined ? l : r
   if (typeof a === 'number' && typeof b === 'number') return String(Math.max(a, b))
   if (Array.isArray(a) && Array.isArray(b)) {
-    const id = (x: unknown) => (isObj(x) && typeof x.term === 'string' ? x.term.toLowerCase() : JSON.stringify(x))
+    const id = (x: unknown) => (isObj(x) && typeof x.term === 'string' ? x.term.toLowerCase() : isObj(x) && typeof x.id === 'string' ? x.id : JSON.stringify(x))
     const have = new Set(a.map(id))
     return JSON.stringify([...a, ...b.filter((x) => !have.has(id(x)))])
   }
