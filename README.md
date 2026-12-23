@@ -1,6 +1,7 @@
 # Góc học tập (Personal Study Hub)
 
-Ứng dụng học tập cá nhân chạy **hoàn toàn trên máy bạn**: không có máy chủ, không tài khoản, không gửi dữ liệu đi đâu.
+Ứng dụng học tập cá nhân chạy **hoàn toàn trên máy bạn**: không có máy chủ, không tài khoản, tiến độ học không gửi đi đâu.
+Ngoại lệ: khi bạn bấm Micro ở phòng Nói, trình duyệt (Chrome, Edge) có thể gửi đoạn ghi âm lên máy chủ của hãng để nhận diện; giọng đọc Kokoro được tải về từ Hugging Face.
 Nội dung học (bộ câu hỏi, thuật ngữ, lý thuyết) được chuẩn bị sẵn dưới dạng file JSON; ứng dụng lo phần học, ôn tập và theo dõi tiến độ.
 
 Công nghệ: React 18, TypeScript, Tailwind CSS v4, Vite, Vitest. Tiến độ lưu trong IndexedDB của trình duyệt.

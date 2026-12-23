@@ -30,15 +30,15 @@ export function CambridgeBankViewer() {
   return (
     <div className="space-y-6">
       <header>
-        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Đề Cambridge</h2>
-        <p className="text-sm text-muted">Bộ đề chuẩn Cambridge 10–19 kèm chế độ song ngữ</p>
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Bài đọc song ngữ</h2>
+        <p className="text-sm text-muted">{CAMBRIDGE_READING_TESTS.length} bài đọc học thuật kèm bản dịch, từ vựng và giải thích</p>
       </header>
       {/* Test Selector Top Bar */}
       <div className="rounded-2xl border border-line bg-card p-5 space-y-4 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary">
-              CAMBRIDGE IELTS ACADEMIC READING VA GIAI THICH CHI TIET (STUDY4 / ZIM STYLE)
+              Bài đọc học thuật và giải thích chi tiết
             </div>
             <h3 className="text-base sm:text-lg font-bold text-ink">
               {activeTest.title}

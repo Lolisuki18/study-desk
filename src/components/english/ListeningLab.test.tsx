@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
+import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { ToastProvider } from '../ui'
+import { ProgressProvider, useProgress } from '../../features/learning/ProgressContext'
 import { saveLessons } from '../../services/english/listeningLessons'
 import type { SpeechPart } from '../../utils/speech'
 
@@ -21,10 +23,18 @@ beforeEach(() => {
 afterEach(cleanup)
 
 const upload = (content: string) => fireEvent.change(screen.getByLabelText('File bài nghe'), { target: { files: [{ text: async () => content }] } })
+let api: ReturnType<typeof useProgress>
+const Probe = () => {
+  api = useProgress()
+  return null
+}
 const mount = () =>
   render(
     <ToastProvider>
-      <ListeningLab />
+      <ProgressProvider>
+        <Probe />
+        <ListeningLab />
+      </ProgressProvider>
     </ToastProvider>,
   )
 
@@ -54,4 +64,20 @@ it('explains a bad file and keeps the current lesson', async () => {
   upload('{oops')
   await waitFor(() => expect(screen.getByRole('status').textContent).toContain('không phải JSON hợp lệ'))
   expect(screen.getByText('Applicant Surname:')).toBeTruthy()
+})
+
+it('hides the context until the answer is checked, and counts the first try as activity only', async () => {
+  mount()
+  await waitFor(() => expect(api.loaded).toBe(true))
+  upload(JSON.stringify({ title: 'Đếm', form: [{ label: 'City', context: 'He lives in Leeds.', spokenText: 'In Leeds.', answer: 'Leeds' }] }))
+  await waitFor(() => expect(screen.getByText('City:')).toBeTruthy())
+  expect(screen.queryByText(/He lives in Leeds/)).toBeNull()
+
+  const input = screen.getByRole('textbox')
+  fireEvent.change(input, { target: { value: 'London' } })
+  fireEvent.click(screen.getByText(/Kiểm tra/))
+  expect(screen.getByText(/He lives in Leeds/)).toBeTruthy()
+  await waitFor(() => expect(api.activity.filter((a) => a.kind === 'listening')).toHaveLength(1))
+  expect(api.activity.at(-1)?.result).toBe('incorrect')
+  expect(api.progress.size ?? Object.keys(api.progress).length).toBe(0)
 })

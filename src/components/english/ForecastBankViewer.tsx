@@ -26,8 +26,8 @@ export function ForecastBankViewer() {
   return (
     <div className="space-y-6">
       <header>
-        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Đề Forecast</h2>
-        <p className="text-sm text-muted">Bộ đề Forecast theo quý kèm chế độ song ngữ</p>
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Chủ đề dự đoán</h2>
+        <p className="text-sm text-muted">{FORECAST_TOPICS.length} chủ đề Nói và Viết kèm bài mẫu song ngữ</p>
       </header>
       {/* Top Header & Category Filter */}
       <div className="rounded-2xl border border-line bg-card p-5 space-y-4 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">

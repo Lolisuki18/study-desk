@@ -3,7 +3,7 @@ import { GitMerge, ShieldAlert } from 'lucide-react'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { finishMerge, grantAutoBackup, mergeWithRemote, overwriteRemote, useAutoBackup } from '../../services/storage/autoBackup'
 import { useToast } from '../ui'
-import { backupNotice } from '../../services/storage/backupStatus'
+import { backupNotice, reloadSoon } from '../../services/storage/backupStatus'
 
 /** Nudges the user when the study data is not being backed up: permission lost, or no backup for a week. */
 export default function BackupNotice() {
@@ -16,7 +16,8 @@ export default function BackupNotice() {
       if (!merged) return
       await importBackup(merged)
       await finishMerge(merged)
-      toast.success('Đã gộp dữ liệu từ file sao lưu và ghi lại file.')
+      toast.success('Đã gộp dữ liệu từ file sao lưu và ghi lại file. Đang tải lại ứng dụng…')
+      reloadSoon()
     } catch (e) {
       toast.error(`Không gộp được: ${(e as Error).message}`)
     }

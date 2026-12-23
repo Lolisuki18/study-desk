@@ -25,7 +25,7 @@ export default function RecentActivity({ limit = 8 }: { limit?: number }) {
             </span>
             <span className="min-w-0 flex-1 truncate">{item ? itemTitle(item) : a.itemId}</span>
             <span className="hidden shrink-0 text-xs text-muted sm:block">{c?.title}</span>
-            <span className="shrink-0 text-xs capitalize text-muted">{{ flashcard: 'thẻ', quiz: 'trắc nghiệm', review: 'ôn tập' }[a.kind]}</span>
+            <span className="shrink-0 text-xs capitalize text-muted">{{ flashcard: 'thẻ', quiz: 'trắc nghiệm', review: 'ôn tập', listening: 'nghe' }[a.kind]}</span>
             <span className="w-20 shrink-0 text-right text-xs text-muted">{timeAgo(a.ts)}</span>
           </div>
         )
