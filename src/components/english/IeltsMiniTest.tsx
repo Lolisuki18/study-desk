@@ -1,0 +1,241 @@
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, Clock, Volume2 } from 'lucide-react'
+import { useProgress } from '../../features/learning/ProgressContext'
+import { useTasks } from '../../services/english/englishTasks'
+import { formDialogue, isSection1AnswerCorrect } from '../../services/english/listeningLab'
+import { getLessons } from '../../services/english/listeningLessons'
+import { trackListening } from '../../services/english/listeningReview'
+import { buildMiniTest, MINI_TEST_ID } from '../../services/english/miniTest'
+import { isReadingCorrect } from '../../services/english/readingLab'
+import { allPassages } from '../../services/english/readingReview'
+import { reportStorageError } from '../../services/storage/errors'
+import { cx } from '../../utils'
+import { speakEnglishParts, stopSpeaking } from '../../utils/speech'
+import { fmtTime } from '../quiz/quizParts'
+import { Button, Card, ConfirmDialog } from '../ui'
+import { ReadingQuestionCard } from './ReadingQuestionCard'
+import { useCountdown } from './useCountdown'
+import { useRecordReading } from './useRecordReading'
+
+/** Short timed test: 5 things to hear (once each) and 2 passages. Nothing is marked before the end. */
+export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
+  const { record, addExam } = useProgress()
+  const recordReading = useRecordReading()
+  const tasks = useTasks()
+  const [test] = useState(() => buildMiniTest(getLessons(), allPassages(tasks)))
+  const [startedAt] = useState(() => Date.now())
+  /** 0 = listening, then one step per passage */
+  const [step, setStep] = useState(0)
+  const [heard, setHeard] = useState<number[]>([])
+  const [typed, setTyped] = useState<Record<number, string>>({})
+  const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [done, setDone] = useState(false)
+  const [ask, setAsk] = useState<'submit' | 'exit' | null>(null)
+  const finished = useRef(false)
+  useEffect(() => () => stopSpeaking(), [])
+
+  // the same question id can exist in two passages
+  const answerOf = (passageId: string, questionId: string) => answers[`${passageId}|${questionId}`]
+  const heardRight = (i: number) => isSection1AnswerCorrect(typed[i] ?? '', test.listening[i].item.answer)
+  const listeningScore = test.listening.filter((_, i) => heardRight(i)).length
+  const readingQuestions = test.reading.flatMap((p) => p.questions.map((question) => ({ p, question })))
+  const readingScore = readingQuestions.filter(({ p, question }) => isReadingCorrect(question, answerOf(p.id, question.id))).length
+  const total = test.listening.length + readingQuestions.length
+  const empty =
+    test.listening.filter((_, i) => !typed[i]?.trim()).length + readingQuestions.filter(({ p, question }) => !answerOf(p.id, question.id)?.trim()).length
+
+  const finish = () => {
+    if (finished.current) return
+    finished.current = true
+    stopSpeaking()
+    // a question left empty costs its point, but it was not tried: it is not scheduled for review
+    const tried = test.listening.flatMap((q, i) => (typed[i]?.trim() ? [{ ...q, correct: heardRight(i) }] : []))
+    if (tried.length) record(tried.map((q) => ({ collectionId: `nghe:${q.from}`, itemId: `Bài nghe: ${q.item.label}`, correct: q.correct })), 'listening')
+    if (!tried.map((q) => trackListening({ form: q.item }, q.accent, q.correct)).every(Boolean)) reportStorageError(new Error('Không lưu được lịch ôn câu nghe'))
+    for (const p of test.reading)
+      recordReading(
+        p,
+        p.questions.flatMap((question) => {
+          const a = answerOf(p.id, question.id)
+          return a?.trim() ? [{ question, correct: isReadingCorrect(question, a) }] : []
+        }),
+      )
+    const correct = listeningScore + readingScore
+    addExam({
+      ts: new Date().toISOString(),
+      collectionId: MINI_TEST_ID,
+      title: 'Bài ngắn Nghe + Đọc',
+      total,
+      correct,
+      score10: Math.round((correct / total) * 100) / 10,
+      durationSec: Math.round((Date.now() - startedAt) / 1000),
+      limitSec: test.minutes * 60,
+    })
+    setDone(true)
+    setAsk(null)
+    window.scrollTo({ top: 0 })
+  }
+  const { left, toggle } = useCountdown(test.minutes * 60, finish, true)
+
+  const go = (s: number) => {
+    setStep(s)
+    window.scrollTo({ top: 0 })
+  }
+  const steps = ['Nghe', ...test.reading.map((_, i) => `Đọc ${i + 1}`)]
+  const visible = (s: number) => done || step === s
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-5">
+      {done ? (
+        <Card className="space-y-3 p-5 sm:p-7">
+          <h1 className="text-xl font-bold text-ink">Kết quả bài ngắn Nghe + Đọc</h1>
+          <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm text-muted">
+            <span>
+              Nghe: <b className="text-lg text-ink">{listeningScore}/{test.listening.length}</b>
+            </span>
+            <span>
+              Đọc: <b className="text-lg text-ink">{readingScore}/{readingQuestions.length}</b>
+            </span>
+          </div>
+          <p className="text-sm text-muted">Bài ít câu nên không quy đổi ra band được. Câu trả lời sai đã vào Sổ câu sai và lịch ôn; câu bỏ trống thì không.</p>
+          <Button variant="primary" onClick={onExit}>
+            Về trang Thi thử
+          </Button>
+        </Card>
+      ) : (
+        <div className="sticky top-16 z-20 flex flex-wrap items-center gap-1 rounded-2xl border border-line bg-card p-2 shadow-xs md:top-2">
+          <button type="button" onClick={() => setAsk('exit')} aria-label="Thoát bài thi" className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-muted hover:text-ink">
+            <ArrowLeft size={18} />
+          </button>
+          {steps.map((s, i) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={step === i}
+              onClick={() => go(i)}
+              className={cx('min-h-10 cursor-pointer rounded-xl px-3 text-sm font-semibold', step === i ? 'bg-primary text-white dark:text-indigo-950' : 'text-muted hover:text-ink')}
+            >
+              {s}
+            </button>
+          ))}
+          <span className={cx('ml-auto inline-flex items-center gap-1.5 px-2 font-mono text-sm font-bold tabular-nums', left <= 60 ? 'text-err' : 'text-ink')}>
+            <Clock size={15} /> {fmtTime(left)}
+          </span>
+        </div>
+      )}
+
+      {visible(0) && (
+        <Card className="space-y-4 p-5 sm:p-7">
+          <h2 className="text-lg font-semibold text-ink">Phần Nghe</h2>
+          {!done && <p className="text-sm text-muted">Mỗi câu chỉ nghe được một lần, như khi thi thật. Nhớ bật loa trước.</p>}
+          <ol className="space-y-4">
+            {test.listening.map(({ item, accent }, i) => (
+              <li key={i} className="space-y-2 border-t border-line pt-4 first:border-t-0 first:pt-0">
+                <label htmlFor={`mini-${i}`} className="block text-sm font-semibold text-ink">
+                  {i + 1}. {item.label}
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {!done && (
+                    <Button
+                      disabled={heard.includes(i)}
+                      onClick={() => {
+                        setHeard((h) => [...h, i])
+                        speakEnglishParts(formDialogue(item), { accent, rate: 0.9 })
+                      }}
+                    >
+                      <Volume2 size={16} /> {heard.includes(i) ? 'Đã nghe' : 'Nghe'}
+                    </Button>
+                  )}
+                  <input
+                    id={`mini-${i}`}
+                    value={typed[i] ?? ''}
+                    disabled={done}
+                    onChange={(e) => setTyped((t) => ({ ...t, [i]: e.target.value }))}
+                    placeholder={done ? 'Bỏ trống' : 'Gõ thông tin nghe được'}
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    className={cx(
+                      'min-h-[44px] min-w-0 flex-1 basis-48 rounded-lg border bg-card px-3 text-sm text-ink outline-none focus:border-primary',
+                      !done ? 'border-line' : heardRight(i) ? 'border-ok' : 'border-err',
+                    )}
+                  />
+                </div>
+                {done && (
+                  <p className="text-sm text-muted">
+                    <b className={heardRight(i) ? 'text-ok' : 'text-err'}>{heardRight(i) ? 'Đúng' : `Đáp án: ${item.answer}`}</b> · "{item.spokenText}"
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </Card>
+      )}
+
+      {test.reading.map(
+        (p, pi) =>
+          visible(pi + 1) && (
+            <div key={p.id} className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+              <Card className="space-y-4 p-5 sm:p-7">
+                <h2 className="text-lg font-semibold text-ink">{p.title}</h2>
+                <div className="space-y-4 font-serif text-sm leading-relaxed text-ink">
+                  {p.passage.split(/\n+/).map((t, i) => (
+                    <p key={i}>{t}</p>
+                  ))}
+                </div>
+              </Card>
+              <div className="space-y-4">
+                {p.questions.map((q, i) => (
+                  <ReadingQuestionCard
+                    key={q.id}
+                    q={q}
+                    idx={i}
+                    value={answerOf(p.id, q.id)}
+                    revealed={done}
+                    onChange={(v) => setAnswers((a) => ({ ...a, [`${p.id}|${q.id}`]: v }))}
+                  />
+                ))}
+              </div>
+            </div>
+          ),
+      )}
+
+      {!done && (
+        <div className="flex">{/* left: the scroll-to-top button covers the right corner on a phone */}
+          {step < steps.length - 1 ? (
+            <Button variant="primary" onClick={() => go(step + 1)}>
+              Phần tiếp theo
+            </Button>
+          ) : (
+            <Button variant="primary" onClick={() => setAsk('submit')}>
+              Nộp bài
+            </Button>
+          )}
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={ask === 'submit'}
+        onClose={() => setAsk(null)}
+        onConfirm={() => {
+          toggle() // stops the clock
+          finish()
+        }}
+        title="Nộp bài?"
+        description={empty ? `Bạn còn ${empty} câu chưa trả lời.` : 'Bạn đã trả lời hết các câu.'}
+        confirmText="Nộp bài"
+        cancelText="Làm tiếp"
+      />
+      <ConfirmDialog
+        open={ask === 'exit'}
+        onClose={() => setAsk(null)}
+        onConfirm={onExit}
+        tone="danger"
+        title="Thoát bài thi?"
+        description="Bài đang làm sẽ không được lưu."
+        confirmText="Thoát"
+        cancelText="Làm tiếp"
+      />
+    </div>
+  )
+}

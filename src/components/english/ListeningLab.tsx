@@ -17,6 +17,7 @@ import { haptic } from '../../utils/haptic'
 import {
   SECTION1_DRILLS,
   SENTENCE_DICTATIONS,
+  formDialogue,
   isSection1AnswerCorrect,
 } from '../../services/english/listeningLab'
 import { computeSpellingDiff, type DiffPart } from '../../services/english/diff'
@@ -104,10 +105,6 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
     // the end of a recording that was replaced must not switch off the new one
     speakEnglishParts(parts, { accent, rate, onEnd: () => audioRun.current === run && setIsPlayingAudio(false) })
   }
-  const s1Dialogue = (item: ListeningLesson['form'][number]): SpeechPart[] => [
-    ...splitSentences(item.question ?? '').map((text) => ({ text, second: true })),
-    ...splitSentences(item.spokenText).map((text) => ({ text })),
-  ]
 
   const playS1Audio = () => {
     if (!curS1) return
@@ -116,7 +113,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
       return
     }
     setS1PlayCount((p) => p + 1)
-    triggerAudioPlay(s1Dialogue(curS1), lessonAccent, 0.9)
+    triggerAudioPlay(formDialogue(curS1), lessonAccent, 0.9)
   }
 
   useEffect(() => {
@@ -128,7 +125,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
     if (mode === 'section1' && curS1) {
       const t = setTimeout(() => {
         setS1PlayCount(1)
-        triggerAudioPlay(s1Dialogue(curS1), lessonAccent, 0.9)
+        triggerAudioPlay(formDialogue(curS1), lessonAccent, 0.9)
       }, 400)
       return () => clearTimeout(t)
     }
@@ -436,7 +433,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
                 className={curS1.tip ? "inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-muted hover:text-primary transition-colors cursor-pointer" : 'invisible'}
               >
                 <Lightbulb size={14} className={s1ShowTip ? 'text-amber-500' : ''} />
-                <span>{s1ShowTip ? 'Ẩn mẹo giám khảo' : 'Xem bẫy giám khảo'}</span>
+                <span>{s1ShowTip ? 'Ẩn mẹo' : 'Xem mẹo'}</span>
               </button>
 
               <button
@@ -475,7 +472,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
 
             {s1ShowTip && curS1.tip && (
               <div className="mt-3 rounded-xl border border-line bg-[#ffdea5]/60 dark:bg-[#5d4200]/50 p-3 text-xs text-[#8a6100] dark:text-[#ffdea5] animate-in fade-in">
-                <b>Lưu ý từ giám khảo:</b> {curS1.tip}
+                <b>Lưu ý:</b> {curS1.tip}
               </div>
             )}
           </div>

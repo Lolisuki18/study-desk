@@ -116,7 +116,6 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '', onSave }: 
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold">{entry.word}</span>
-                  <span className="font-mono text-[10px] opacity-80">{entry.band}</span>
                 </div>
                 <span className="text-[10px] truncate opacity-90">{entry.meaningVi}</span>
               </button>
@@ -136,9 +135,6 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '', onSave }: 
                       </h3>
                       <span className="rounded-full bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                         {selectedWord.pos}
-                      </span>
-                      <span className="rounded-full bg-[#d6f5d6] dark:bg-[#00390a] px-2 py-0.5 text-xs font-bold text-[#1b6d24] dark:text-[#7edc83]">
-                        Band {selectedWord.band}
                       </span>
                     </div>
 

@@ -1,7 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import {
-  CheckCircle2,
-  AlertCircle,
   Clock,
   ArrowRight,
   RotateCcw,
@@ -15,28 +13,48 @@ import { playMechSound } from '../../utils/mechSound'
 import { haptic } from '../../utils/haptic'
 import { fireConfetti } from '../../utils/confetti'
 import {
-  TFNG_DRILLS,
   SPEED_READING_ARTICLES,
   computeReadingWpm,
-  evaluateWpmBand,
+  evaluateWpm,
   isReadingCorrect,
-  optionLetter,
-  readingAnswer,
   type ReadingDrillPassage,
-  type TFNGChoice,
+  type ReadingQuestion,
   type SpeedReadingArticle,
 } from '../../services/english/readingLab'
 import { useTasks } from '../../services/english/englishTasks'
-import { allPassages, duePassages, saveReadingScore, trackReading, useDueReading, useReadingScores } from '../../services/english/readingReview'
+import { allPassages, BUNDLED_PASSAGES, duePassages, saveReadingScore, useDueReading, useReadingScores } from '../../services/english/readingReview'
+import { getReadingDraft, saveReadingDraft } from '../../services/english/readingDrafts'
+import { readingMinutes } from '../../services/english/miniTest'
+import { fmtTime } from '../quiz/quizParts'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { reportStorageError } from '../../services/storage/errors'
 import { Button, useToast } from '../ui'
+import { ReadingQuestionCard } from './ReadingQuestionCard'
 import { TaskBar } from './TaskBar'
+import { useCountdown } from './useCountdown'
+import { useRecordReading } from './useRecordReading'
 import { useReportOpen, type OnOpen } from './useReportOpen'
+
+/** Optional clock at the pace of the real test. It only warns: handing in stays with the learner. */
+function PassageClock({ minutes }: { minutes: number }) {
+  const { toast } = useToast()
+  const { left, running, toggle } = useCountdown(minutes * 60, () => {
+    playSound('fanfare')
+    toast.info('Hết giờ. Nộp bài khi bạn sẵn sàng.')
+  })
+  return (
+    <div className="flex items-center gap-2 text-sm text-muted">
+      <Clock size={16} />
+      <span className={cx('font-mono font-bold tabular-nums', left <= 60 ? 'text-err' : 'text-ink')}>{fmtTime(left)}</span>
+      {left > 0 ? <Button onClick={toggle}>{running ? 'Tạm dừng' : 'Bấm giờ'}</Button> : <span>Hết giờ</span>}
+    </div>
+  )
+}
 
 /** `taskId`: the uploaded passage to open first; `review`: start with the questions answered wrong that are due. */
 export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review?: boolean; onOpen?: OnOpen }) {
   const { record } = useProgress()
+  const recordReading = useRecordReading()
   const { toast } = useToast()
   const [subMode, setSubMode] = useState<'tfng' | 'speed'>('tfng')
 
@@ -58,33 +76,38 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
   const dueCount = useDueReading()
   const scores = useReadingScores()
   const [passageId, setPassageId] = useState(taskId)
-  const [userAnswers, setUserAnswers] = useState<Record<string, string>>({})
-  const [submitted, setSubmitted] = useState(false)
-
   const passageIndex = Math.max(0, passages.findIndex((p) => p.id === passageId))
   const curPassage = passages[passageIndex]
   useReportOpen(round ? undefined : curPassage.id, onOpen)
-  const openPassage = (id?: string) => {
+  // answers not handed in yet are kept, except in a review round (a few questions of a passage)
+  const [userAnswers, setUserAnswers] = useState<Record<string, string>>(() => (round ? {} : getReadingDraft(curPassage.id)))
+  const [submitted, setSubmitted] = useState(false)
+  const keepDraft = (id: string, answers: Record<string, string>) => {
+    if (!saveReadingDraft(id, answers)) reportStorageError(new Error('Không lưu được bài đọc đang làm'))
+  }
+  const openPassage = (id?: string, inRound = !!round) => {
     setPassageId(id)
-    setUserAnswers({})
+    setUserAnswers(inRound ? {} : getReadingDraft(id ?? everyPassage[0].id))
     setSubmitted(false)
   }
 
   const startReview = () => {
     const due = duePassages(everyPassage)
     setRound(due.length ? due : null)
-    openPassage(due[0]?.id)
+    openPassage(due[0]?.id, due.length > 0)
     return due.length > 0
   }
   const leaveReview = () => {
     setRound(null)
-    openPassage()
+    openPassage(undefined, false)
   }
 
-  const handleSelectAnswer = (qId: string, choice: string) => {
+  const handleAnswer = (q: ReadingQuestion, value: string) => {
     if (submitted) return
-    playMechSound('keydown')
-    setUserAnswers((prev) => ({ ...prev, [qId]: choice }))
+    if (!q.answers) playMechSound('keydown')
+    const next = { ...userAnswers, [q.id]: value }
+    setUserAnswers(next)
+    if (!round) keepDraft(curPassage.id, next)
   }
 
   const handleCheckTfng = () => {
@@ -93,10 +116,10 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
     const answered = curPassage.questions.filter((q) => userAnswers[q.id]?.trim())
     const results = answered.map((question) => ({ question, correct: isReadingCorrect(question, userAnswers[question.id]) }))
     const correctCount = results.filter((r) => r.correct).length
-    if (results.length) {
-      record(results.map((r) => ({ collectionId: `doc:${curPassage.title}`, itemId: r.question.statement, correct: r.correct })), 'reading')
-      const stored = trackReading(curPassage.id, results) && (!!round || saveReadingScore(curPassage.id, correctCount, curPassage.questions.length))
-      if (!stored) reportStorageError(new Error('Không lưu được kết quả bài đọc'))
+    recordReading(curPassage, results)
+    if (!round) {
+      keepDraft(curPassage.id, {})
+      if (results.length && !saveReadingScore(curPassage.id, correctCount, curPassage.questions.length)) reportStorageError(new Error('Không lưu được kết quả bài đọc'))
     }
     if (correctCount === curPassage.questions.length) {
       playSound('fanfare')
@@ -155,7 +178,7 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
     }
   }, [])
 
-  const wpmEval = evaluateWpmBand(wpm)
+  const wpmEval = evaluateWpm(wpm)
 
   return (
     <div className="space-y-6">
@@ -249,7 +272,10 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
               <Button onClick={leaveReview}>Về các bài đọc</Button>
             </div>
           ) : (
-            <TaskBar skill="reading" selectedId={curPassage.id} onAdd={(t) => openPassage(t.id)} onDelete={() => openPassage()} />
+            <TaskBar skill="reading" selectedId={curPassage.id} onAdd={(t) => {
+                keepDraft(t.id, {}) // uploaded again: its questions may have changed
+                openPassage(t.id)
+              }} onDelete={() => openPassage()} />
           )}
           {!round && dueCount > 0 && (
             <Button onClick={startReview}>
@@ -257,23 +283,25 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
             </Button>
           )}
           {/* Passage Switcher */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
             {passages.map((p, idx) => (
               <button
                 key={p.id}
                 onClick={() => openPassage(p.id)}
                 className={cx(
-                  'min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-all cursor-pointer',
+                  'min-h-[44px] rounded-lg px-3 sm:px-4 text-sm font-semibold transition-all cursor-pointer',
                   passageIndex === idx
                     ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                     : 'border border-line bg-card text-muted hover:border-primary/60'
                 )}
               >
-                Passage {idx + 1}: {TFNG_DRILLS.some((d) => d.id === p.id) ? p.academicField.split('&')[0] : p.title}
+                Passage {idx + 1}: {BUNDLED_PASSAGES.some((d) => d.id === p.id) ? p.academicField.split('&')[0] : p.title}
                 {!round && scores[p.id] && ` · ${scores[p.id].correct}/${scores[p.id].total}`}
               </button>
             ))}
           </div>
+
+          {!round && !submitted && <PassageClock key={curPassage.id} minutes={readingMinutes(curPassage.questions.length)} />}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Pane: Passage Reading (Sticky & Scrollable) */}
@@ -324,91 +352,9 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
                 )}
               </div>
 
-              {curPassage.questions.map((q, idx) => {
-                const userChoice = userAnswers[q.id]
-                const isCorrect = isReadingCorrect(q, userChoice)
-
-                return (
-                  <div
-                    key={q.id}
-                    className={cx(
-                      'rounded-2xl border-2 p-4 sm:p-5 space-y-3.5 transition-all bg-card',
-                      submitted && isCorrect && 'border-[#1b6d24] bg-[#d6f5d6]/30 dark:bg-[#00390a]/30',
-                      submitted && !isCorrect && 'border-[#ba1a1a] bg-[#ffdad6]/30 dark:bg-[#93000b]/30',
-                      !submitted && 'border-line hover:border-primary/50'
-                    )}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-mono text-xs font-semibold text-primary">
-                        {idx + 1}
-                      </span>
-                      <p className="text-xs sm:text-sm font-bold text-ink leading-snug">
-                        {q.statement}
-                      </p>
-                    </div>
-
-                    {q.answers ? (
-                      <input
-                        value={userChoice ?? ''}
-                        disabled={submitted}
-                        onChange={(e) => setUserAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
-                        aria-label={`Từ cần điền, câu ${idx + 1}`}
-                        placeholder="Gõ từ cần điền"
-                        autoComplete="off"
-                        autoCapitalize="off"
-                        spellCheck={false}
-                        className="min-h-[44px] w-full rounded-lg border border-line bg-card px-3 text-sm text-ink outline-none focus:border-primary"
-                      />
-                    ) : (
-                    <div className={cx('grid gap-2 pt-1', !q.options && 'grid-cols-3')}>
-                      {(q.options ? q.options.map((_, i) => optionLetter(i)) : ['TRUE', 'FALSE', 'NOT GIVEN'] satisfies TFNGChoice[]).map((c, i) => (
-                        <button
-                          key={c}
-                          disabled={submitted}
-                          onClick={() => handleSelectAnswer(q.id, c)}
-                          className={cx(
-                            'min-h-[44px] rounded-lg py-2.5 text-sm font-semibold transition-all cursor-pointer border',
-                            q.options ? 'px-3 text-left' : 'text-center',
-                            userChoice === c
-                              ? 'bg-primary text-white dark:text-indigo-950 border-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                              : 'border-line bg-card text-muted hover:border-primary/60',
-                            submitted && q.correct === c && 'bg-[#1b6d24] text-white border-[#1b6d24]',
-                            submitted && userChoice === c && q.correct !== c && 'bg-[#ba1a1a] text-white border-[#ba1a1a]'
-                          )}
-                        >
-                          {q.options ? `${c}. ${q.options[i]}` : c}
-                        </button>
-                      ))}
-                    </div>
-                    )}
-
-                    {/* Feedback & In-depth Explanation */}
-                    {submitted && (
-                      <div className="rounded-xl border border-line bg-surface-low p-3.5 space-y-2 text-xs animate-in fade-in">
-                        <div className="flex items-center gap-1.5 font-bold">
-                          {isCorrect ? (
-                            <span className="text-[#1b6d24] dark:text-[#7edc83] flex items-center gap-1">
-                              <CheckCircle2 size={15} /> Đúng tuyệt đối
-                            </span>
-                          ) : (
-                            <span className="text-[#ba1a1a] dark:text-[#ffb4ab] flex items-center gap-1">
-                              <AlertCircle size={15} /> Đáp án đúng: {readingAnswer(q)}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-ink leading-relaxed font-sans">
-                          {q.explanation || 'Đề này không có lời giải thích.'}
-                        </p>
-                        {q.referenceQuote && (
-                          <div className="text-[11px] text-muted italic border-t border-line/60 pt-1.5 font-serif">
-                            Trích dẫn văn bản: "{q.referenceQuote}"
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
+              {curPassage.questions.map((q, idx) => (
+                <ReadingQuestionCard key={q.id} q={q} idx={idx} value={userAnswers[q.id]} onChange={(v) => handleAnswer(q, v)} revealed={submitted} />
+              ))}
 
               {!submitted && (
                 <button
