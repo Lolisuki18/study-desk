@@ -19,6 +19,15 @@ describe('Offline IELTS Dictionary', () => {
     expect(entry).toBeNull()
   })
 
+  it('finds the words of the decks, the word itself before the others', () => {
+    expect(lookupWord('Assess')).toMatchObject({ ipa: '/əˈses/', meaningVi: 'đánh giá, ước định' })
+    // "evaluate" has it as a synonym
+    expect(searchDictionary('assess')[0].word).toBe('assess')
+    expect(searchDictionary('đánh giá').map((e) => e.word)).toContain('evaluate')
+    const words = searchDictionary('', 1000).map((e) => e.word.toLowerCase())
+    expect(new Set(words).size).toBe(words.length)
+  })
+
   it('should have valid fields in all entries', () => {
     for (const item of OFFLINE_DICTIONARY) {
       expect(item.word.length).toBeGreaterThan(0)

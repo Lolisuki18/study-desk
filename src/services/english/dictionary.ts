@@ -1,4 +1,5 @@
 import { fold } from '../../utils/search'
+import { getEnglishEntries } from './ielts'
 
 export interface DictionaryEntry {
   word: string
@@ -10,7 +11,8 @@ export interface DictionaryEntry {
   collocations: string[]
   synonyms: string[]
   antonyms: string[]
-  topic: 'Education' | 'Technology' | 'Environment' | 'Society' | 'Economy' | 'General Academic'
+  /** a theme, or the title of the deck the word comes from */
+  topic: string
 }
 
 export const OFFLINE_DICTIONARY: DictionaryEntry[] = [
@@ -271,31 +273,54 @@ export const OFFLINE_DICTIONARY: DictionaryEntry[] = [
   },
 ]
 
+/** The built-in entries, then the words of the English decks (the learner's word book included). The first one wins. */
+function allEntries(): DictionaryEntry[] {
+  const out = new Map(OFFLINE_DICTIONARY.map((e) => [e.word.toLowerCase(), e]))
+  for (const { collection, item } of getEnglishEntries()) {
+    if (item.type !== 'vocabulary') continue
+    const c = item.content
+    const key = c.term.trim().toLowerCase()
+    if (!out.has(key))
+      out.set(key, {
+        word: c.term,
+        ipa: c.pronunciation ?? '',
+        pos: c.partOfSpeech ?? '',
+        meaningVi: c.meaning,
+        definitionEn: '',
+        examples: c.example ? [c.example] : [],
+        collocations: c.collocations ?? [],
+        synonyms: c.synonyms ?? [],
+        antonyms: [],
+        topic: collection.title,
+      })
+  }
+  return [...out.values()]
+}
+
+const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
+
 export function lookupWord(query: string): DictionaryEntry | null {
   const clean = query.trim().toLowerCase()
   if (!clean) return null
-  return (
-    OFFLINE_DICTIONARY.find(
-      (entry) =>
-        entry.word.toLowerCase() === clean ||
-        entry.word.toLowerCase().replace(/[^a-z]/g, '') === clean.replace(/[^a-z]/g, '')
-    ) || null
-  )
+  const all = allEntries()
+  const bare = letters(clean)
+  return all.find((e) => e.word.toLowerCase() === clean) ?? all.find((e) => bare && letters(e.word) === bare) ?? null
 }
 
+/** The word itself first, then words starting with the query, then the other matches. */
 export function searchDictionary(query: string, limit: number = 8): DictionaryEntry[] {
   const clean = query.trim().toLowerCase()
-  if (!clean) return OFFLINE_DICTIONARY.slice(0, limit)
+  const all = allEntries()
+  if (!clean) return all.slice(0, limit)
+  const rank = (e: DictionaryEntry) => (e.word.toLowerCase() === clean ? 0 : e.word.toLowerCase().startsWith(clean) ? 1 : 2)
 
-  return OFFLINE_DICTIONARY.filter(
+  return all.filter(
     (entry) =>
       entry.word.toLowerCase().includes(clean) ||
       fold(entry.meaningVi).includes(fold(clean)) ||
       entry.collocations.some((c) => c.toLowerCase().includes(clean)) ||
       entry.synonyms.some((s) => s.toLowerCase().includes(clean))
-  ).slice(0, limit)
-}
-
-export function getWordsByTopic(topic: string): DictionaryEntry[] {
-  return OFFLINE_DICTIONARY.filter((entry) => entry.topic.toLowerCase() === topic.toLowerCase())
+  )
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, limit)
 }

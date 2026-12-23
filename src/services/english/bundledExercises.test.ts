@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { isSection1AnswerCorrect, SECTION1_DRILLS } from './listeningLab'
+import { LISTENING_SECTIONS } from './listeningSections'
 import { isReadingCorrect } from './readingLab'
 import { MORE_PASSAGES } from './readingPassages'
 import { BUNDLED_PASSAGES } from './readingReview'
+import { SPEAKING_PART1_TOPICS, SPEAKING_PART2_CUE_CARDS } from './speakingLab'
+import { MORE_CUE_CARDS, MORE_PART1_TOPICS, SPEAKING_PART3_TOPICS } from './speakingMore'
 
 describe('bundled exercises', () => {
   it('has unique passage ids, and unique statements inside a passage (the review key)', () => {
@@ -24,6 +27,30 @@ describe('bundled exercises', () => {
         } else if (q.options) expect(q.options['ABCD'.indexOf(q.correct)], where).toBeTruthy()
         else expect(['TRUE', 'FALSE', 'NOT GIVEN'], where).toContain(q.correct)
       }
+  })
+
+  it('finds every quote and gap of the long recordings in one turn, and can review it', () => {
+    for (const s of LISTENING_SECTIONS)
+      for (const q of s.questions) {
+        const where = `${s.id} ${q.id}`
+        expect(s.lines.some((l) => l.text.includes(q.referenceQuote)), where).toBe(true)
+        // the quote is dictated on its own in a review: whole sentences only
+        expect(q.referenceQuote, where).toMatch(/^[A-Z].*[.?!]$/)
+        if (q.answers) {
+          expect(q.statement, where).toContain('___')
+          expect(q.answers, where).toContain(q.correct)
+          expect(q.referenceQuote, where).toContain(q.correct)
+        } else expect(q.options!['ABC'.indexOf(q.correct)], where).toBeTruthy()
+      }
+  })
+
+  it('has a Part 3 for every cue card, unique ids, and key phrases that are in the answers', () => {
+    expect(SPEAKING_PART3_TOPICS.map((t) => t.id.slice(4)).sort()).toEqual(SPEAKING_PART2_CUE_CARDS.map((c) => c.id.slice(4)).sort())
+    const ids = [...SPEAKING_PART1_TOPICS, ...SPEAKING_PART2_CUE_CARDS, ...SPEAKING_PART3_TOPICS].map((x) => x.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const c of MORE_CUE_CARDS) for (const w of c.lexicalHighlights) expect(c.modelAnswer.toLowerCase(), c.id).toContain(w.toLowerCase())
+    for (const q of [...MORE_PART1_TOPICS, ...SPEAKING_PART3_TOPICS].flatMap((t) => t.questions))
+      for (const w of q.keyVocab) expect(q.modelAnswer.toLowerCase(), q.question).toContain(w.toLowerCase())
   })
 
   it('has unique listening ids and spells the names out correctly', () => {
