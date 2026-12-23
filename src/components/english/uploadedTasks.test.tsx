@@ -46,7 +46,7 @@ it('reading: a wrong answer comes back as a review round until it is right', asy
   fireEvent.change(screen.getByLabelText('Từ cần điền, câu 2'), { target: { value: 'Hello' } })
   fireEvent.click(screen.getByText(/Nộp bài/))
   expect(screen.getByText('Đáp án đúng: B. dog')).toBeTruthy()
-  expect(screen.getByText(/Hai câu · 1\/2/)).toBeTruthy()
+  expect(screen.getByRole('button', { name: /Hai câu · 1\/2/ })).toBeTruthy()
   fireEvent.click(screen.getByText(/Ôn 1 câu đọc sai/))
   expect(screen.queryByLabelText(/Từ cần điền/)).toBeNull() // only the wrong one
   fireEvent.click(screen.getByText('B. dog'))

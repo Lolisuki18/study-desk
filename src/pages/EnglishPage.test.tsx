@@ -70,7 +70,7 @@ it('saves a word selected in a passage, with its sentence, and lists it', async 
 
 it('keeps the open exercise in the address, so a reload opens it again', async () => {
   await mount('/english?tab=reading')
-  fireEvent.click(screen.getByText(/^Passage 2/))
+  fireEvent.click(screen.getByRole('button', { name: /^Passage 2/ }))
   const title = screen.getByRole('heading', { level: 3 }).textContent
   cleanup()
   await mount(address)

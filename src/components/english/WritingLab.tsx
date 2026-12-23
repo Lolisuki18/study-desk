@@ -130,8 +130,8 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
   }
 
   return (
-    <div className="space-y-6">
-      <header>
+    <div className="space-y-4 sm:space-y-6">
+      <header className="max-sm:sr-only">
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Viết IELTS</h2>
         <p className="text-sm text-muted">Phòng thi Essay có đếm giờ & Luyện viết lại câu học thuật (Paraphrase)</p>
       </header>
@@ -149,20 +149,12 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
       {/* ------------------------------------------------------------- */}
       {activeTab === 'editor' && (
         <div className="space-y-6">
-          {!isZenMode && (
-            <TaskBar
-              skill="writing"
-              selectedId={selectedPrompt.id}
-              onAdd={(t) => handleSelectPrompt(toWritingPrompt(t))}
-              onDelete={() => handleSelectPrompt(WRITING_PROMPTS[0])}
-            />
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
             <select
               aria-label="Chọn đề viết"
               value={selectedPrompt.id}
               onChange={(e) => handleSelectPrompt(prompts.find((p) => p.id === e.target.value)!)}
-              className="min-h-11 min-w-0 flex-1 basis-60 cursor-pointer rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink outline-none focus:border-primary"
+              className="min-h-11 min-w-0 flex-1 cursor-pointer rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink outline-none focus:border-primary"
             >
               {(['Task 1', 'Task 2'] as const).map((type) => (
                 <optgroup key={type} label={type}>
@@ -186,7 +178,8 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
               title="Chế độ tập trung không xao nhãng"
             >
               {isZenMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-              <span>{isZenMode ? 'Thoát Zen Mode' : 'Chế độ tập trung (Zen Mode)'}</span>
+              <span className="sm:hidden">{isZenMode ? 'Thoát' : 'Tập trung'}</span>
+              <span className="hidden sm:inline">{isZenMode ? 'Thoát Zen Mode' : 'Chế độ tập trung (Zen Mode)'}</span>
             </button>
           </div>
 
@@ -427,6 +420,14 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
               </div>
             )}
           </div>
+          {!isZenMode && (
+            <TaskBar
+              skill="writing"
+              selectedId={selectedPrompt.id}
+              onAdd={(t) => handleSelectPrompt(toWritingPrompt(t))}
+              onDelete={() => handleSelectPrompt(WRITING_PROMPTS[0])}
+            />
+          )}
         </div>
       )}
 

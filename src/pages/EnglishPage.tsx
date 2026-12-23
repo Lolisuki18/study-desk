@@ -174,6 +174,8 @@ export default function EnglishPage() {
   )
 
   const section = SECTIONS.find((s) => s.tabs.some((t) => t.id === activeTab))!
+  // in these rooms the exercise comes first: the rest gives way on a phone
+  const inRoom = ['listening', 'speaking', 'reading', 'writing'].includes(activeTab)
   const openTab = (id: HubTab) => {
     if (id === 'mistakes') setMistakesList(getSpellingMistakes())
     if (id !== activeTab) setParams({ tab: id })
@@ -185,13 +187,13 @@ export default function EnglishPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* 1. Header */}
-      <header className="rounded-2xl border border-line bg-card p-4 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">IELTS & Tiếng Anh</h1>
-            <p className="mt-1 text-sm text-muted">
+      <header className={cx('rounded-2xl border border-line bg-card sm:p-6', inRoom ? 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:block' : 'p-4')}>
+        <div className={cx('flex-wrap items-start justify-between gap-3 sm:flex', inRoom ? 'contents' : 'flex')}>
+          <div className={cx('min-w-0', inRoom && 'flex-1 sm:flex-none')}>
+            <h1 className={cx('font-bold tracking-tight text-ink sm:text-2xl', inRoom ? 'text-base' : 'text-xl')}>IELTS & Tiếng Anh</h1>
+            <p className={cx('mt-1 text-sm text-muted', inRoom && 'hidden sm:block')}>
               {englishEntries.length} từ vựng (đã thuộc {masteredCount}, {masteryPct}%) · {collocations.length} collocations
             </p>
           </div>
@@ -204,12 +206,12 @@ export default function EnglishPage() {
             className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-card px-3 text-sm font-semibold text-primary hover:border-primary/60"
             title="Mở từ điển tra cứu offline có phiên âm IPA và ví dụ"
           >
-            <BookA size={16} /> Tra từ điển
+            <BookA size={16} /> <span className={cx(inRoom && 'sr-only sm:not-sr-only')}>Tra từ điển</span>
           </button>
         </div>
 
-        <label className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-ink">
-          <Target size={15} className="text-primary" /> Mục tiêu
+        <label className={cx('inline-flex items-center gap-2 text-sm font-medium text-ink', inRoom ? 'sm:mt-2' : 'mt-2')}>
+          <Target size={15} className={cx('text-primary', inRoom && 'hidden sm:block')} /> <span className={cx(inRoom && 'sr-only sm:not-sr-only')}>Mục tiêu</span>
           <select
             value={targetBand}
             onChange={(e) => handleBandChange(e.target.value as IeltsBandTarget)}
@@ -225,11 +227,11 @@ export default function EnglishPage() {
       </header>
 
       {/* the listening room has its own download screen */}
-      {activeTab !== 'listening' && <VoiceDownload suggestion />}
+      {!inRoom && <VoiceDownload suggestion />}
 
       {/* 2. Sections, then the parts of the open section */}
       <nav aria-label="Các phần luyện tiếng Anh" className="space-y-3 border-b border-line pb-3">
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <div className="grid grid-cols-6 gap-1 sm:gap-2">
           {SECTIONS.map(({ label, icon: Icon, tabs }) => {
             const active = tabs.some((t) => t.id === activeTab)
             return (
@@ -238,7 +240,7 @@ export default function EnglishPage() {
                 onClick={() => openTab(tabs[0].id)}
                 aria-current={active ? 'true' : undefined}
                 className={cx(
-                  'flex min-h-[56px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-sm font-semibold transition-colors',
+                  'flex min-h-[56px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-0.5 py-2 text-xs font-semibold sm:px-2 sm:text-sm transition-colors',
                   active ? 'border-primary bg-primary text-white dark:text-indigo-950' : 'border-line bg-card text-muted hover:border-primary/60 hover:text-ink',
                 )}
               >
@@ -290,6 +292,7 @@ export default function EnglishPage() {
       {activeTab === 'cambridge-bank' && <CambridgeBankViewer />}
       {activeTab === 'forecast-bank' && <ForecastBankViewer />}
       </WordPicker>
+      {inRoom && activeTab !== 'listening' && <VoiceDownload suggestion />}
 
       {/* ----------------------------------------------------------------------------------------- */}
       {/* TAB: VOCABULARY DECKS */}
