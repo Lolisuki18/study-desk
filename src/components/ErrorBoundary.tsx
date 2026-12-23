@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { AlertTriangle, Copy, Home, Mail, RefreshCw, RotateCcw } from 'lucide-react'
-import { FEEDBACK_EMAIL } from '../config'
+import { AlertTriangle, Copy, Home, Mail, RefreshCw, RotateCcw, Send } from 'lucide-react'
+import { FEEDBACK_EMAIL, TELEGRAM_URL } from '../config'
 import { mailtoLink } from '../utils/mailto'
 
 interface Props {
@@ -89,6 +89,9 @@ export default class ErrorBoundary extends Component<Props, State> {
             </button>
             <a href={mailtoLink(FEEDBACK_EMAIL, `[Góc học tập] Báo lỗi: ${error.message.slice(0, 60)}`, this.report())} className={`${btn} border-line bg-card text-muted hover:text-ink`}>
               <Mail size={15} /> Gửi lỗi qua email
+            </a>
+            <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" onClick={this.copy} className={`${btn} border-line bg-card text-muted hover:text-ink`}>
+              <Send size={15} /> Sao chép lỗi và mở Telegram
             </a>
           </div>
         </div>

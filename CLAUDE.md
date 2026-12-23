@@ -126,7 +126,7 @@ NOTE: it overwrites those two JSON files).
 - Leech = `isLeech` in `srs.ts` (>=4 wrong and wrong >= right); category "leech" in `/review`.
 - Answer conflicts: `npm run import:mln131-full` also writes `src/data/answer-conflicts.json`; `conflictFor` + `AnswerNote` show it; the learner's
   own "doubtful" flags live in localStorage (`psh.answer_flags`, in the backup file).
-- Feedback page `/feedback`; the address is `FEEDBACK_EMAIL` in `src/config.ts`.
+- Feedback page `/feedback`; the email and Telegram addresses are in `src/config.ts`.
 - Pages are `React.lazy` (Dashboard eager); `manualChunks` in `vite.config.ts`; the service worker reuses hashed `/assets/` files of older caches.
 - Storage: `services/storage/persistence.ts` (persist request, usage); write failures go through `reportStorageError` (`storage/errors.ts`) to a toast
   (`StorageErrorWatcher`); `addCustomCollection` returns `ok:false` when localStorage refuses.
@@ -140,4 +140,6 @@ NOTE: it overwrites those two JSON files).
 - Any module that caches a localStorage list in memory must drop it with `onOtherTab(key, …)` (`storage/otherTab.ts`), or a second tab's changes get overwritten.
 - `QuizRunner` saves an exam in progress to `psh.exam.draft` (`services/quiz/examDraft.ts`, continued from `/exam`) and commits checked practice questions on leave. `isDue` works by calendar day, like the forecast.
 - A failed load shows `features/learning/LoadError.tsx`; continuing from there makes every write fail on purpose (`db.refuseWrites`), so real progress is not replaced.
-- English page: `SECTIONS` in `EnglishPage.tsx` groups the tabs. Dictation and the 60 s sprint `record()` the first try of a word; listening questions are not cards, so they are logged with kind `listening` (activity only, no schedule).
+- English page: `SECTIONS` in `EnglishPage.tsx` groups the tabs. Dictation and the 60 s sprint `record()` the first try of a word; listening questions are not cards, so they are logged with kind `listening`; wrong ones are scheduled in `services/english/listeningReview.ts` (`psh.listening_review`, Leitner days, a copy of the question; opened from the lesson list or `/today`).
+- Uploaded reading / speaking / writing tasks: `services/english/englishTasks.ts` (`psh.english_tasks`; `skill` picks the room, the title identifies a task; `parseTask` checks, `toPassage` / `toPart1` / `toCueCard` / `toWritingPrompt` adapt to the rooms). Reading supports TRUE / FALSE / NOT GIVEN only. Samples and the prompts for ChatGPT / Claude: `englishFiles.ts` (a format change must update sample, prompt rules and the guide in `TemplatesTab`). Upload bar: `english/JsonBar.tsx` (shared by `LessonBar` and `TaskBar`).
+- New small localStorage lists: use `services/storage/localStore.ts` (cache, other tabs, backup event) and add the key to `extras.ts`. Shadowing text: `psh.shadow_text`.

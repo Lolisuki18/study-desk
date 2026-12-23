@@ -104,4 +104,4 @@ scripts/             script nạp dữ liệu, tạo icon, mẫu service worker
 
 ## Góp ý
 
-Mọi góp ý, báo lỗi hay chỉ ra câu sai đáp án: trang `/feedback` trong ứng dụng, hoặc email leninh2004@gmail.com.
+Mọi góp ý, báo lỗi hay chỉ ra câu sai đáp án: trang `/feedback` trong ứng dụng, Telegram [@LOLISUKI18](https://t.me/LOLISUKI18) hoặc email leninh2004@gmail.com.

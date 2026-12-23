@@ -145,6 +145,7 @@ describe('feedback page', () => {
     await mount('/feedback')
     noCrash()
     expect(document.body.textContent).toContain('leninh2004@gmail.com')
+    expect(screen.getByText('Mở Telegram').closest('a')!.getAttribute('href')).toBe('https://t.me/LOLISUKI18')
     const compose = screen.getByText('Mở thư để gửi').closest('a')!
     expect(compose.getAttribute('aria-disabled')).toBe('true') // nothing typed yet
     fireEvent.change(screen.getByLabelText('Nội dung'), { target: { value: 'Câu 5 sai đáp án' } })
