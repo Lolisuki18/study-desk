@@ -1,3 +1,5 @@
+import { fold } from '../../utils/search'
+
 export type EssayTopic =
   | 'Education'
   | 'Technology & AI'
@@ -18,7 +20,6 @@ export interface ModelEssay {
   taskType: 'Task 1' | 'Task 2'
   topic: EssayTopic
   questionType: EssayQuestionType
-  bandScore: '7.0' | '7.5' | '8.0' | '8.5'
   title: string
   prompt: string
   wordCount: number
@@ -40,38 +41,37 @@ export const ESSAY_BANK: ModelEssay[] = [
     taskType: 'Task 2',
     topic: 'Technology & AI',
     questionType: 'Discuss Both Views',
-    bandScore: '8.5',
     title: 'Artificial Intelligence & The Future of Human Employment',
     prompt:
       'Some people believe that artificial intelligence will eliminate millions of jobs and destabilize the economy, while others argue it will foster innovation and create more fulfilling career opportunities. Discuss both views and give your own opinion.',
-    wordCount: 288,
+    wordCount: 264,
     essay: `The proliferation of artificial intelligence into the modern workforce has elicited widespread apprehension alongside optimistic anticipation. While detractors caution that algorithmic automation could precipitate unprecedented waves of unemployment, proponents contend that technological disruption historically catalyzes novel economic frontiers. In my view, although robotic and digital automation will inevitably render certain repetitive occupations obsolete, it will ultimately generate high-value professions and amplify human productivity.
 
-On the one hand, justifiable anxiety surrounds the displacement of low-skilled and administrative labor. Machine learning models and automated assembly lines have already begun superseding human workers in routine data processing, telemarketing, and manufacturing. Unlike prior mechanical revolutions, cognitive automation now threatens white-collar vocations, such as financial analysis and paralegal research. Consequently, without proactive government-funded reskilling initiatives, marginalized demographics may experience prolonged socioeconomic disenfranchisement.
+On the one hand, justifiable anxiety surrounds the displacement of low-skilled and administrative labor. Machine learning models and automated assembly lines have already begun superseding human workers in routine data processing, telemarketing, and manufacturing. Unlike prior mechanical revolutions, cognitive automation now threatens white-collar vocations, such as financial analysis and paralegal research. Consequently, without proactive government-funded reskilling initiatives, marginalized demographics may experience prolonged socioeconomic disenfranchisement. This transition therefore cannot be treated as a purely private matter between companies and their staff.
 
 On the other hand, technological progress functions as an indispensable catalyst for employment diversification. Historically, the advent of computing eradicated manual bookkeeping but spawned massive software, cybersecurity, and digital marketing ecosystems. Similarly, AI implementation liberates professionals from tedious administrative overhead, empowering them to focus on creative synthesis, ethical governance, and complex strategic negotiation—domains where human empathy and critical discernment remain unassailable. Furthermore, entirely new specialized industries, including prompt engineering and robotic maintenance, are burgeoning rapidly.
 
 In conclusion, while the transitional phase will pose acute socioeconomic friction for displaced workers, artificial intelligence is far from a harbinger of universal redundancy. If governments prioritize lifelong retraining curricula, this technological leap will usher in an era of enhanced professional fulfillment and societal prosperity.`,
     vietnameseTranslation:
-      'Su pho bien cua tri tue nhan tao vao luc luong lao dong hien dai da lam day len su lo ngai sau sac ben canh nhung ky vong lac quan. Mac du nhung nguoi chi trich canh bao rang tu dong hoa bang thuat toan co the gay ra nhung lan song that nghiep chua tung co, nhung nguoi ung ho lai lap luan rang su dot pha cong nghe trong lich su luon thuc day nhung linh vuc kinh te moi...',
+      'Sự phổ biến của trí tuệ nhân tạo trong lực lượng lao động hiện đại đã làm dấy lên sự lo ngại rộng khắp bên cạnh những kỳ vọng lạc quan. Trong khi những người chỉ trích cảnh báo rằng tự động hóa bằng thuật toán có thể gây ra những làn sóng thất nghiệp chưa từng có, những người ủng hộ lại lập luận rằng sự đột phá công nghệ trong lịch sử luôn thúc đẩy những lĩnh vực kinh tế mới. Theo quan điểm của tôi, mặc dù robot và tự động hóa số chắc chắn sẽ khiến một số công việc lặp đi lặp lại trở nên lỗi thời, cuối cùng nó sẽ tạo ra những nghề nghiệp có giá trị cao và nâng cao năng suất của con người.\n\nMột mặt, nỗi lo về việc lao động kỹ năng thấp và lao động hành chính bị thay thế là có cơ sở. Các mô hình học máy và dây chuyền lắp ráp tự động đã bắt đầu thay thế con người trong xử lý dữ liệu thường nhật, tiếp thị qua điện thoại và sản xuất. Khác với các cuộc cách mạng cơ khí trước đây, tự động hóa nhận thức giờ còn đe dọa cả công việc văn phòng như phân tích tài chính và nghiên cứu pháp lý. Do đó, nếu chính phủ không chủ động tài trợ các chương trình đào tạo lại, những nhóm yếu thế có thể chịu thiệt thòi kinh tế xã hội kéo dài. Vì vậy, không thể coi giai đoạn chuyển tiếp này chỉ là chuyện riêng giữa công ty và nhân viên.\n\nMặt khác, tiến bộ công nghệ là chất xúc tác không thể thiếu cho sự đa dạng hóa việc làm. Trong lịch sử, sự ra đời của máy tính đã xóa bỏ việc ghi sổ thủ công nhưng lại sinh ra cả hệ sinh thái phần mềm, an ninh mạng và tiếp thị số khổng lồ. Tương tự, việc ứng dụng AI giải phóng người lao động khỏi những việc hành chính tẻ nhạt, giúp họ tập trung vào tổng hợp sáng tạo, quản trị có đạo đức và đàm phán chiến lược phức tạp - những lĩnh vực mà sự đồng cảm và óc phán đoán của con người vẫn không thể bị thay thế. Hơn nữa, những ngành chuyên môn hoàn toàn mới như kỹ thuật viết câu lệnh cho AI và bảo trì robot đang nở rộ nhanh chóng.\n\nTóm lại, dù giai đoạn chuyển tiếp sẽ gây ra những xáo trộn kinh tế xã hội gay gắt cho người lao động bị thay thế, trí tuệ nhân tạo hoàn toàn không phải là điềm báo của sự dư thừa lao động toàn diện. Nếu các chính phủ ưu tiên chương trình đào tạo lại suốt đời, bước nhảy vọt công nghệ này sẽ mở ra một kỷ nguyên nghề nghiệp mãn nguyện hơn và xã hội thịnh vượng hơn.',
     examinerCriteria: {
-      tr: 'Luan diem hai chieu duoc phan tich can bang va ket luan the hien quan diem ro rang xuyen suot bai viet.',
-      cc: 'Lien ket y chat che voi cac tu noi hoc thuat (On the one hand, Consequently, On the other hand, Similarly).',
-      lr: 'Von tu vung Band 8.5 xuat sac: algorithmic automation, precipitate unprecedented waves, socioeconomic disenfranchisement, unassailable, harbinger of universal redundancy.',
-      gra: 'Su dung da dang menh de quan he, the bi dong hoc thuat va cau dao ngu dieu kien.',
+      tr: 'Luận điểm hai chiều được phân tích cân bằng và kết luận thể hiện quan điểm rõ ràng xuyên suốt bài viết.',
+      cc: 'Liên kết ý chặt chẽ với các từ nối học thuật (On the one hand, Consequently, On the other hand, Similarly).',
+      lr: 'Từ vựng nâng cao: algorithmic automation, precipitate unprecedented waves, socioeconomic disenfranchisement, unassailable, harbinger of universal redundancy.',
+      gra: 'Sử dụng đa dạng mệnh đề quan hệ, thể bị động học thuật và câu đảo ngữ điều kiện.',
     },
     keyCollocations: [
-      { phrase: 'algorithmic automation', meaningVi: 'tu dong hoa bang thuat toan' },
-      { phrase: 'precipitate waves of unemployment', meaningVi: 'gay ra cac dot song that nghiep' },
-      { phrase: 'socioeconomic disenfranchisement', meaningVi: 'su thiet thoi ve kinh te xa hoi' },
-      { phrase: 'indispensable catalyst', meaningVi: 'chat xuc tac khong the thieu' },
-      { phrase: 'harbinger of universal redundancy', meaningVi: 'diem bao cua su du thua lao dong toan dien' },
+      { phrase: 'algorithmic automation', meaningVi: 'tự động hóa bằng thuật toán' },
+      { phrase: 'precipitate waves of unemployment', meaningVi: 'gây ra các đợt sóng thất nghiệp' },
+      { phrase: 'socioeconomic disenfranchisement', meaningVi: 'sự thiệt thòi về kinh tế xã hội' },
+      { phrase: 'indispensable catalyst', meaningVi: 'chất xúc tác không thể thiếu' },
+      { phrase: 'harbinger of universal redundancy', meaningVi: 'điềm báo của sự dư thừa lao động toàn diện' },
     ],
     structuralTakeaways: [
-      'Mo bai: Paraphrase de thi -> Neu 2 luong quan diem -> Dua ra Thesis Statement ro rang.',
-      'Than bai 1: Phan tich mat tieu cuc/nguy co mat viec lam voi dan chung cu the tu van phong toi nha may.',
-      'Than bai 2: Phan tich mat tich cuc/co hoi moi va vai tro khong the thay the cua con nguoi ve mat cam xuc.',
-      'Ket bai: Khang dinh lai quan diem tong the va de xuat giai phap dao tao lai ky nang cho xa hoi.',
+      'Mở bài: Paraphrase đề thi -> Nêu 2 luồng quan điểm -> Đưa ra Thesis Statement rõ ràng.',
+      'Thân bài 1: Phân tích mặt tiêu cực/nguy cơ mất việc làm với dẫn chứng cụ thể từ văn phòng tới nhà máy.',
+      'Thân bài 2: Phân tích mặt tích cực/cơ hội mới và vai trò không thể thay thế của con người về mặt cảm xúc.',
+      'Kết bài: Khẳng định lại quan điểm tổng thể và đề xuất giải pháp đào tạo lại kỹ năng cho xã hội.',
     ],
   },
   {
@@ -79,41 +79,40 @@ In conclusion, while the transitional phase will pose acute socioeconomic fricti
     taskType: 'Task 2',
     topic: 'Education',
     questionType: 'Agree or Disagree',
-    bandScore: '8.0',
     title: 'University Tuition Fees & Free Tertiary Education',
     prompt:
       'Some people believe that tertiary education should be fully funded by the state for all citizens, regardless of their financial background. To what extent do you agree or disagree?',
-    wordCount: 274,
+    wordCount: 268,
     essay: `The proposition that higher education ought to be universally accessible free of charge has ignited intense pedagogical and fiscal debates. While proponents highlight that tuition-free tertiary education promotes social mobility and equal opportunities, I predominantly disagree with state-funded universal waivers because it imposes an unsustainable fiscal burden on taxpayers and compromises academic quality.
 
-Admittedly, eliminating tuition barrier provides underprivileged scholars with an egalitarian pathway to professional advancement. Talented individuals from impoverished socio-economic strata are frequently deterred by exorbitant tuition debts, which perpetuates generational wealth disparities. By granting tuition exemptions, governments can unleash dormant intellectual capital and cultivate a meritocratic knowledge-based economy.
+Admittedly, eliminating tuition barriers provides underprivileged scholars with an egalitarian pathway to professional advancement. Talented individuals from impoverished socio-economic strata are frequently deterred by exorbitant tuition debts, which perpetuates generational wealth disparities. By granting tuition exemptions, governments can unleash dormant intellectual capital and cultivate a meritocratic knowledge-based economy.
 
 Nevertheless, universal state funding entails severe economic repercussions. Universities require colossal capital expenditures for cutting-edge laboratories, digital libraries, and competitive professorial salaries. If the government shoulders these expenses entirely, it inevitably necessitates substantial taxation hikes or the reallocation of public revenues away from essential sectors like healthcare and public transit. Furthermore, when degrees become entirely costless, graduation rates often drop due to perceived lack of personal financial accountability.
 
-A more pragmatic alternative lies in means-tested scholarship frameworks. Rather than subsidizing affluent households that are fully capable of financing their education, public expenditure should be channeled specifically towards targeted bursaries and income-contingent student loans. This approach reconciles educational equity with fiscal prudence.
+A more pragmatic alternative lies in means-tested scholarship frameworks. Rather than subsidizing affluent households that are fully capable of financing their education, public expenditure should be channeled specifically towards targeted bursaries and income-contingent student loans. Under such a system, nobody with genuine ability would be turned away for lack of money, while the cost to taxpayers would remain manageable. This approach reconciles educational equity with fiscal prudence.
 
 In conclusion, although the concept of universal free higher education possesses noble egalitarian ideals, it is practically unviable. Governments should instead implement targeted bursaries to empower underprivileged talent without compromising macroeconomic stability.`,
     vietnameseTranslation:
-      'Quan diem cho rang giao duc dai hoc nen duoc mien phi hoan toan cho tat ca cong dan da thoi bung nhung cuoc tranh luan gay gat. Mac du nhung nguoi ung ho nhan manh viec mien hoc phi thuc day su dich chuyen xa hoi, toi phan lon khong dong tinh vi no tao ra ganh nang ngan sach khong the duy tri va lam suy giam chat luong giang day...',
+      'Quan điểm cho rằng giáo dục đại học nên được miễn phí cho tất cả mọi người đã thổi bùng những cuộc tranh luận gay gắt về giáo dục và ngân sách. Trong khi những người ủng hộ nhấn mạnh rằng giáo dục đại học miễn học phí thúc đẩy sự dịch chuyển xã hội và cơ hội bình đẳng, tôi phần lớn không đồng tình với việc nhà nước miễn học phí cho tất cả, vì nó đặt gánh nặng tài khóa không thể duy trì lên người đóng thuế và làm giảm chất lượng đào tạo.\n\nPhải thừa nhận rằng xóa bỏ rào cản học phí mở ra cho sinh viên khó khăn một con đường bình đẳng để thăng tiến nghề nghiệp. Những người tài năng từ tầng lớp nghèo thường bị cản bước bởi các khoản nợ học phí cắt cổ, khiến chênh lệch giàu nghèo kéo dài qua nhiều thế hệ. Bằng cách miễn học phí, chính phủ có thể giải phóng nguồn vốn trí tuệ đang bị bỏ quên và xây dựng một nền kinh tế tri thức trọng dụng nhân tài.\n\nTuy nhiên, việc nhà nước chi trả toàn bộ kéo theo những hệ quả kinh tế nghiêm trọng. Các trường đại học cần những khoản đầu tư khổng lồ cho phòng thí nghiệm hiện đại, thư viện số và mức lương giảng viên cạnh tranh. Nếu chính phủ gánh hết các chi phí này, tất yếu phải tăng thuế đáng kể hoặc rút ngân sách khỏi các lĩnh vực thiết yếu như y tế và giao thông công cộng. Hơn nữa, khi bằng cấp hoàn toàn miễn phí, tỷ lệ tốt nghiệp thường giảm vì người học cảm thấy không có trách nhiệm tài chính cá nhân.\n\nMột lựa chọn thực tế hơn là các chương trình học bổng xét theo gia cảnh. Thay vì trợ cấp cho những gia đình khá giả hoàn toàn đủ khả năng chi trả việc học, chi tiêu công nên được dồn vào các suất học bổng có mục tiêu và các khoản vay sinh viên hoàn trả theo thu nhập. Với cơ chế như vậy, không ai có năng lực thật sự bị từ chối vì thiếu tiền, còn chi phí đối với người đóng thuế vẫn ở mức chấp nhận được. Cách làm này dung hòa công bằng giáo dục với sự thận trọng về ngân sách.\n\nTóm lại, mặc dù ý tưởng giáo dục đại học miễn phí cho tất cả mang lý tưởng bình đẳng cao đẹp, nó không khả thi trong thực tế. Thay vào đó, các chính phủ nên triển khai học bổng có mục tiêu để nâng đỡ những tài năng khó khăn mà không làm tổn hại sự ổn định kinh tế vĩ mô.',
     examinerCriteria: {
-      tr: 'Giai quyet triet de de bai Agree or Disagree voi lap truong "predominantly disagree" dut khoat tu mo bai den ket bai.',
-      cc: 'Luan diem phan bien duoc sap xep logic: thua nhan mat tich cuc (Admittedly) truoc khi bac bo bang he qua kinh te (Nevertheless).',
-      lr: 'Cac cum tu Band 8.0+: egalitarian pathway, exorbitant tuition debts, dormant intellectual capital, fiscal prudence, macroeconomic stability.',
-      gra: 'Cau truc phuc hop, su dung menh de rut gon va danh tu hoa dieu luyen.',
+      tr: 'Giải quyết triệt để đề bài Agree or Disagree với lập trường "predominantly disagree" dứt khoát từ mở bài đến kết bài.',
+      cc: 'Luận điểm phản biện được sắp xếp logic: thừa nhận mặt tích cực (Admittedly) trước khi bác bỏ bằng hệ quả kinh tế (Nevertheless).',
+      lr: 'Các cụm từ nâng cao: egalitarian pathway, exorbitant tuition debts, dormant intellectual capital, fiscal prudence, macroeconomic stability.',
+      gra: 'Cấu trúc phức hợp, sử dụng mệnh đề rút gọn và danh từ hóa điêu luyện.',
     },
     keyCollocations: [
-      { phrase: 'egalitarian pathway', meaningVi: 'con duong mang tinh binh dang xa hoi' },
-      { phrase: 'exorbitant tuition debts', meaningVi: 'khoan no hoc phi cat co' },
-      { phrase: 'dormant intellectual capital', meaningVi: 'nguon von tri tue dang bi bo quen' },
-      { phrase: 'fiscal prudence', meaningVi: 'su than trong ve mat tai khoa/ngan sach' },
-      { phrase: 'macroeconomic stability', meaningVi: 'su on dinh kinh te vi mo' },
+      { phrase: 'egalitarian pathway', meaningVi: 'con đường mang tính bình đẳng xã hội' },
+      { phrase: 'exorbitant tuition debts', meaningVi: 'khoản nợ học phí cắt cổ' },
+      { phrase: 'dormant intellectual capital', meaningVi: 'nguồn vốn trí tuệ đang bị bỏ quên' },
+      { phrase: 'fiscal prudence', meaningVi: 'sự thận trọng về mặt tài khóa/ngân sách' },
+      { phrase: 'macroeconomic stability', meaningVi: 'sự ổn định kinh tế vĩ mô' },
     ],
     structuralTakeaways: [
-      'Mo bai: Neu van de hoc phi -> Dua ra lap truong ro rang: predominantly disagree.',
-      'Than bai 1: Nhuong bo (Admittedly) thua nhan loi ich cua viec giup sinh vien ngheo.',
-      'Than bai 2: Phan bien (Nevertheless) neu ra ganh nang thue va suy giam co so vat chat.',
-      'Than bai 3: De xuat giai phap can bang (Pragmatic alternative) - cap hoc bong theo gia canh (means-tested).',
-      'Ket bai: Khang dinh lai su can thiet cua giai phap hoc bong co muc tieu.',
+      'Mở bài: Nêu vấn đề học phí -> Đưa ra lập trường rõ ràng: predominantly disagree.',
+      'Thân bài 1: Nhượng bộ (Admittedly) thừa nhận lợi ích của việc giúp sinh viên nghèo.',
+      'Thân bài 2: Phản biện (Nevertheless) nêu ra gánh nặng thuế và suy giảm cơ sở vật chất.',
+      'Thân bài 3: Đề xuất giải pháp cân bằng (Pragmatic alternative) - cấp học bổng theo gia cảnh (means-tested).',
+      'Kết bài: Khẳng định lại sự cần thiết của giải pháp học bổng có mục tiêu.',
     ],
   },
   {
@@ -121,11 +120,10 @@ In conclusion, although the concept of universal free higher education possesses
     taskType: 'Task 1',
     topic: 'Environment & Climate',
     questionType: 'Bar / Line Chart',
-    bandScore: '8.0',
     title: 'European Renewable Energy Consumption (2000-2020)',
     prompt:
       'The graph below compares the percentage of total electricity consumed from renewable sources in four European countries between 2000 and 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.',
-    wordCount: 172,
+    wordCount: 167,
     essay: `The line graph delineates the proportion of electricity consumption derived from renewable energy resources across four European nations—namely Denmark, Germany, Spain, and the United Kingdom—over a twenty-year period starting from 2000.
 
 Overall, it is immediately apparent that all four countries witnessed sustained upward trajectories in clean energy reliance throughout the timeframe. Denmark maintained an unassailable supremacy in renewable consumption, whereas the United Kingdom registered the most dramatic acceleration despite initiating from the lowest baseline.
@@ -134,25 +132,25 @@ In 2000, Denmark was the clear front-runner, generating approximately 28% of its
 
 Conversely, the United Kingdom recorded a negligible renewable share of less than 3% in 2000. However, propelled by massive offshore wind infrastructure investments, British green electricity generation surged precipitously after 2010, culminating at approximately 36% in 2020 and effectively bridging the historical deficit with Spain.`,
     vietnameseTranslation:
-      'Bieu do duong mieu ta ty le tieu thu dien nang co nguon goc tu nang luong tai tao o bon quoc gia chau Au gom Dan Mach, Duc, Tay Ban Nha va Vuong quoc Anh trong vong 20 nam tu nam 2000...',
+      'Biểu đồ đường miêu tả tỷ lệ tiêu thụ điện năng có nguồn gốc từ năng lượng tái tạo ở bốn quốc gia châu Âu gồm Đan Mạch, Đức, Tây Ban Nha và Vương quốc Anh trong vòng 20 năm từ năm 2000.\n\nNhìn chung, có thể thấy ngay rằng cả bốn nước đều có xu hướng tăng bền vững trong việc sử dụng năng lượng sạch suốt giai đoạn này. Đan Mạch giữ vị thế dẫn đầu tuyệt đối về tiêu thụ năng lượng tái tạo, còn Vương quốc Anh tăng tốc mạnh nhất dù xuất phát từ mức thấp nhất.\n\nNăm 2000, Đan Mạch dẫn đầu rõ rệt khi khoảng 28% điện năng đến từ nguồn tái tạo, rồi tăng đều đến gần 58% vào năm 2020. Đức và Tây Ban Nha có quỹ đạo gần như song song: cả hai bắt đầu ở khoảng 10% đến 14%, tăng đều rồi ổn định quanh mức lần lượt 40% và 38%.\n\nNgược lại, Vương quốc Anh có tỷ lệ tái tạo không đáng kể, dưới 3% vào năm 2000. Tuy nhiên, nhờ các khoản đầu tư lớn vào hạ tầng điện gió ngoài khơi, sản lượng điện xanh của Anh tăng vọt sau năm 2010, đạt khoảng 36% vào năm 2020 và gần như thu hẹp hẳn khoảng cách trước đây với Tây Ban Nha.',
     examinerCriteria: {
-      tr: 'Tong quan (Overview) xuat sac voi 2 dac diem then chot: xu huong tang chung va Dan Mach luon dan dau trong khi Anh tang truong manh nhat.',
-      cc: 'Bao cao so lieu duoc nhom hop ly: nhom Dan Mach, Duc, Tay Ban Nha o than bai 1 va nhom dot pha (Anh) o than bai 2.',
-      lr: 'Ngon ngu miêu ta bieu do Band 8.0: sustained upward trajectories, unassailable supremacy, parallel trajectories, negligible share, surged precipitously.',
-      gra: 'Menh de phuc, cau noi phu gia va su dung linh hoat cac moc thoi gian.',
+      tr: 'Tổng quan (Overview) xuất sắc với 2 đặc điểm then chốt: xu hướng tăng chung và Đan Mạch luôn dẫn đầu trong khi Anh tăng trưởng mạnh nhất.',
+      cc: 'Báo cáo số liệu được nhóm hợp lý: nhóm Đan Mạch, Đức, Tây Ban Nha ở thân bài 1 và nhóm đột phá (Anh) ở thân bài 2.',
+      lr: 'Ngôn ngữ miêu tả biểu đồ: sustained upward trajectories, unassailable supremacy, parallel trajectories, negligible share, surged precipitously.',
+      gra: 'Mệnh đề phức, câu nối phụ gia và sử dụng linh hoạt các mốc thời gian.',
     },
     keyCollocations: [
-      { phrase: 'sustained upward trajectories', meaningVi: 'quy dao tang truong ben vung' },
-      { phrase: 'unassailable supremacy', meaningVi: 'vi the dan dau tuyet doi khong the xo do' },
-      { phrase: 'parallel trajectories', meaningVi: 'cac quy dao dien bien song song' },
-      { phrase: 'negligible share', meaningVi: 'ty le khong dang ke' },
-      { phrase: 'surged precipitously', meaningVi: 'tang vot dot bien' },
+      { phrase: 'sustained upward trajectories', meaningVi: 'quỹ đạo tăng trưởng bền vững' },
+      { phrase: 'unassailable supremacy', meaningVi: 'vị thế dẫn đầu tuyệt đối không thể xô đổ' },
+      { phrase: 'parallel trajectories', meaningVi: 'các quỹ đạo diễn biến song song' },
+      { phrase: 'negligible share', meaningVi: 'tỷ lệ không đáng kể' },
+      { phrase: 'surged precipitously', meaningVi: 'tăng vọt đột biến' },
     ],
     structuralTakeaways: [
-      'Mo bai: Paraphrase de bai mau muc (delineates the proportion of electricity consumption derived from...).',
-      'Overview: Bat buoc neu duoc 2 diem: Xu huong chung cua ca 4 nuoc + Nuoc cao nhat/tang manh nhat.',
-      'Than bai 1: Chi tiet nuoc dan dau va cac nuoc co xu huong giong nhau (Dan Mach, Duc, Tay Ban Nha).',
-      'Than bai 2: Chi tiet nuoc co su khac biet hoac bứt pha dot bien (Vuong quoc Anh).',
+      'Mở bài: Paraphrase đề bài mẫu mực (delineates the proportion of electricity consumption derived from...).',
+      'Overview: Bắt buộc nêu được 2 điểm: Xu hướng chung của cả 4 nước + Nước cao nhất/tăng mạnh nhất.',
+      'Thân bài 1: Chi tiết nước dẫn đầu và các nước có xu hướng giống nhau (Đan Mạch, Đức, Tây Ban Nha).',
+      'Thân bài 2: Chi tiết nước có sự khác biệt hoặc bứt phá đột biến (Vương quốc Anh).',
     ],
   },
 ]
@@ -160,7 +158,6 @@ Conversely, the United Kingdom recorded a negligible renewable share of less tha
 export function filterEssays(filters: {
   taskType?: string
   topic?: string
-  bandScore?: string
   query?: string
 }): ModelEssay[] {
   return ESSAY_BANK.filter((essay) => {
@@ -170,16 +167,13 @@ export function filterEssays(filters: {
     if (filters.topic && filters.topic !== 'All' && essay.topic !== filters.topic) {
       return false
     }
-    if (filters.bandScore && filters.bandScore !== 'All' && essay.bandScore !== filters.bandScore) {
-      return false
-    }
     if (filters.query && filters.query.trim()) {
       const q = filters.query.toLowerCase().trim()
       const match =
         essay.title.toLowerCase().includes(q) ||
         essay.prompt.toLowerCase().includes(q) ||
         essay.essay.toLowerCase().includes(q) ||
-        essay.keyCollocations.some((c) => c.phrase.toLowerCase().includes(q) || c.meaningVi.toLowerCase().includes(q))
+        essay.keyCollocations.some((c) => c.phrase.toLowerCase().includes(q) || fold(c.meaningVi).includes(fold(q)))
       if (!match) return false
     }
     return true

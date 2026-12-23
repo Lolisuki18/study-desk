@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { filterEssays, ESSAY_BANK } from './essayBank'
+import { WRITING_PROMPTS } from './writingLab'
+
+const countWords = (s: string) => s.replace(/—/g, ' ').split(/\s+/).filter(Boolean).length
 
 describe('IELTS Essay Bank', () => {
   it('should return all essays when no filter is applied', () => {
@@ -26,6 +29,15 @@ describe('IELTS Essay Bank', () => {
   it('should filter essays by keyword query', () => {
     const results = filterEssays({ query: 'artificial intelligence' })
     expect(results.length).toBeGreaterThan(0)
+  })
+
+  it('shows the real word count, at or over the IELTS minimum', () => {
+    for (const e of ESSAY_BANK) {
+      const words = countWords(e.essay)
+      expect(e.wordCount, e.id).toBe(words)
+      expect(words, e.id).toBeGreaterThanOrEqual(e.taskType === 'Task 1' ? 150 : 250)
+    }
+    for (const p of WRITING_PROMPTS) expect(countWords(p.band8Sample), p.id).toBeGreaterThanOrEqual(p.targetWordCount)
   })
 
   it('each essay should have full 4 criteria breakdown', () => {

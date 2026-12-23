@@ -1,3 +1,5 @@
+import { splitSentences, type SpeechPart } from '../../utils/speech'
+
 export interface Section1Item {
   id: string
   category: 'name' | 'number' | 'postcode' | 'date' | 'price'
@@ -29,7 +31,7 @@ export const SECTION1_DRILLS: Section1Item[] = [
     question: 'Can I take your family name, please?',
     spokenText: 'Yes, it is Featherstone. That is spelled F. E. A. T. H. E. R. S. T. O. N. E.',
     answer: 'Featherstone',
-    tip: 'Chu y cac am de nham: E va I, A va R, H va Eight.',
+    tip: 'Chú ý các âm dễ nhầm: E và I, A và R, H và Eight.',
   },
   {
     id: 's1-name-2',
@@ -39,7 +41,7 @@ export const SECTION1_DRILLS: Section1Item[] = [
     question: 'And your last name?',
     spokenText: 'My surname is Mackenzie. M. A. C. K. E. N. Z. I. E.',
     answer: 'Mackenzie',
-    tip: 'Chu y am Mac/Mc va Z (Zed theo giong Anh).',
+    tip: 'Chú ý âm Mac/Mc và Z (Zed theo giọng Anh).',
   },
   {
     id: 's1-name-3',
@@ -49,7 +51,7 @@ export const SECTION1_DRILLS: Section1Item[] = [
     question: 'Could you tell me where the property is?',
     spokenText: 'The property is located on Blackwood Road. B. L. A. C. K. W. O. O. D.',
     answer: 'Blackwood',
-    tip: 'Ten duong pho thuong viet hoa chu cai dau.',
+    tip: 'Tên đường phố thường viết hoa chữ cái đầu.',
   },
   {
     id: 's1-num-1',
@@ -59,7 +61,7 @@ export const SECTION1_DRILLS: Section1Item[] = [
     question: 'What is the best number to reach you on?',
     spokenText: 'My mobile number is 0 7 8 9 2. 4 5 1. 9 0 2.',
     answer: '07892 451 902',
-    tip: 'So khong thuong doc la Oh hoac Zero. Chu y ngat nhip giua cac cum so.',
+    tip: 'Số không thường đọc là Oh hoặc Zero. Chú ý ngắt nhịp giữa các cụm số.',
   },
   {
     id: 's1-num-2',
@@ -69,7 +71,7 @@ export const SECTION1_DRILLS: Section1Item[] = [
     question: 'Could you tell me my booking reference, please?',
     spokenText: 'Your reference number is T. R. 4. 8. 2. 0. 9.',
     answer: 'TR 48209',
-    tip: 'Ket hop chu cai va con so, thuong gap trong ma dat cho.',
+    tip: 'Kết hợp chữ cái và con số, thường gặp trong mã đặt chỗ.',
   },
   {
     id: 's1-postcode-1',
@@ -79,7 +81,7 @@ export const SECTION1_DRILLS: Section1Item[] = [
     question: 'What is the postcode for the delivery?',
     spokenText: 'The postcode is S. W. 1. A. 1. A. A.',
     answer: 'SW1A 1AA',
-    tip: 'Ma buu chinh Anh thuong gom 2 phan: vi du SW1A (khu vuc) va 1AA (toa nha).',
+    tip: 'Mã bưu chính Anh thường gồm 2 phần: ví dụ SW1A (khu vực) và 1AA (tòa nhà).',
   },
   {
     id: 's1-postcode-2',
@@ -89,7 +91,7 @@ export const SECTION1_DRILLS: Section1Item[] = [
     question: 'And what is the postcode of your office?',
     spokenText: 'Our office postcode is C. B. 2. 1. T. N.',
     answer: 'CB2 1TN',
-    tip: 'Phan biet ro rang chu B va D, P va B khi nghe danh van nhanh.',
+    tip: 'Phân biệt rõ ràng chữ B và D, P và B khi nghe đánh vần nhanh.',
   },
   {
     id: 's1-date-1',
@@ -99,7 +101,7 @@ export const SECTION1_DRILLS: Section1Item[] = [
     question: 'When are you leaving?',
     spokenText: 'We are scheduled to depart on the fourteenth of July.',
     answer: '14th July',
-    tip: 'Chap nhan ca cach viet 14 July hoac July 14th.',
+    tip: 'Chấp nhận cả cách viết 14 July hoặc July 14th.',
   },
   {
     id: 's1-date-2',
@@ -109,7 +111,7 @@ export const SECTION1_DRILLS: Section1Item[] = [
     question: 'When does the seminar start?',
     spokenText: 'The international seminar will begin on the twenty-third of October.',
     answer: '23rd October',
-    tip: 'Chu y cac ngay dac biet nhu 1st, 2nd, 3rd, 21st, 22nd, 23rd.',
+    tip: 'Chú ý các ngày đặc biệt như 1st, 2nd, 3rd, 21st, 22nd, 23rd.',
   },
   {
     id: 's1-price-1',
@@ -119,7 +121,7 @@ export const SECTION1_DRILLS: Section1Item[] = [
     question: 'How much is a ticket for an adult?',
     spokenText: 'The adult admission ticket costs forty-five pounds and fifty pence.',
     answer: '45.50',
-    tip: 'Viet so gon gang, ki hieu tien te thuong da co san trong de bai.',
+    tip: 'Viết số gọn gàng, kí hiệu tiền tệ thường đã có sẵn trong đề bài.',
   },
   {
     id: 's1-price-2',
@@ -129,7 +131,157 @@ export const SECTION1_DRILLS: Section1Item[] = [
     question: 'How much deposit do I need to pay upfront?',
     spokenText: 'The required deposit upfront is six hundred and twenty dollars.',
     answer: '620',
-    tip: 'Chu y khong viet nham giua sixty (60) va sixteen (16), 620 va 602.',
+    tip: 'Chú ý không viết nhầm giữa sixty (60) và sixteen (16), 620 và 602.',
+  },
+  {
+    id: 's1-name-4',
+    category: 'name',
+    label: 'Driver Surname',
+    context: 'The driver is Mr Whitaker. That is W. H. I. T. A. K. E. R.',
+    question: 'What name should I put down for the driver?',
+    spokenText: 'The driver is Mr Whitaker. That is W. H. I. T. A. K. E. R.',
+    answer: 'Whitaker',
+    tip: 'Tên này chỉ có một chữ T ở giữa. Nghe đánh vần đến đâu viết đến đó, đừng tự thêm chữ.',
+  },
+  {
+    id: 's1-name-5',
+    category: 'name',
+    label: 'Guest House',
+    context: 'I am staying at the Rosemount Guest House. Rosemount is spelled R. O. S. E. M. O. U. N. T.',
+    question: 'And where are you staying at the moment?',
+    spokenText: 'I am staying at the Rosemount Guest House. Rosemount is spelled R. O. S. E. M. O. U. N. T.',
+    answer: 'Rosemount',
+    tip: 'Tên riêng ghép từ hai từ quen thuộc nhưng vẫn viết liền.',
+  },
+  {
+    id: 's1-name-6',
+    category: 'name',
+    label: 'Contact First Name',
+    context: 'Of course. It is Geoffrey. G. E. O. double F. R. E. Y.',
+    question: 'Could you spell your first name for me?',
+    spokenText: 'Of course. It is Geoffrey. G. E. O. double F. R. E. Y.',
+    answer: 'Geoffrey',
+    tip: '"Double F" nghĩa là hai chữ F liền nhau. Tên này đọc giống Jeffrey nhưng viết khác.',
+  },
+  {
+    id: 's1-num-3',
+    category: 'number',
+    label: 'Home Telephone',
+    context: 'Yes, it is 0 1 6 3 2. 9 6 0. Double 4 7.',
+    question: 'Can I take a contact number?',
+    spokenText: 'Yes, it is 0 1 6 3 2. 9 6 0. Double 4 7.',
+    answer: '01632 960 447',
+    tip: '"Double four seven" là 447, không phải 47.',
+  },
+  {
+    id: 's1-num-4',
+    category: 'number',
+    label: 'Membership Number',
+    context: 'Yes. The number is M. K. 3. 0. 7. 5. 1.',
+    question: 'Do you have your membership card with you?',
+    spokenText: 'Yes. The number is M. K. 3. 0. 7. 5. 1.',
+    answer: 'MK 30751',
+    tip: 'Viết đủ cả chữ cái ở đầu mã số.',
+  },
+  {
+    id: 's1-num-5',
+    category: 'number',
+    label: 'Number of Guests',
+    context: 'There will be fifteen of us. Oh, sorry, sixteen. My cousin is coming too.',
+    question: 'How many people will be coming to the dinner?',
+    spokenText: 'There will be fifteen of us. Oh, sorry, sixteen. My cousin is coming too.',
+    answer: '16',
+    tip: 'Người nói tự sửa lại thông tin. Đáp án là con số nói sau cùng.',
+  },
+  {
+    id: 's1-num-6',
+    category: 'number',
+    label: 'Flight Number',
+    context: 'I am arriving on flight Z. X. 1. 7. 0. 6.',
+    question: 'Which flight are you arriving on?',
+    spokenText: 'I am arriving on flight Z. X. 1. 7. 0. 6.',
+    answer: 'ZX 1706',
+    tip: 'Trong giọng Anh, chữ Z đọc là "zed".',
+  },
+  {
+    id: 's1-postcode-3',
+    category: 'postcode',
+    label: 'Home Postcode',
+    context: 'It is B. N. 3. 7. Q. E.',
+    question: 'And what is your postcode?',
+    spokenText: 'It is B. N. 3. 7. Q. E.',
+    answer: 'BN3 7QE',
+    tip: 'Nghe kỹ B và P, N và M: các cặp này rất dễ lẫn.',
+  },
+  {
+    id: 's1-postcode-4',
+    category: 'postcode',
+    label: 'Clinic Postcode',
+    context: 'Yes, the clinic is at E. H. 9. 4. L. P.',
+    question: 'Could you give me the postcode of the clinic?',
+    spokenText: 'Yes, the clinic is at E. H. 9. 4. L. P.',
+    answer: 'EH9 4LP',
+    tip: 'Chữ E đọc giống "i" trong tiếng Việt, đừng viết nhầm thành I.',
+  },
+  {
+    id: 's1-date-3',
+    category: 'date',
+    label: 'Interview Date',
+    context: 'The interview is on the fifth of March.',
+    question: 'When is the interview?',
+    spokenText: 'The interview is on the fifth of March.',
+    answer: '5th March',
+    tip: '"Fifth" có âm f ở giữa. Đừng nhầm với "first".',
+  },
+  {
+    id: 's1-date-4',
+    category: 'date',
+    label: 'Moving-in Date',
+    context: 'I was hoping for the twentieth of February, but the twelfth would be even better. Yes, let us say the twelfth of February.',
+    question: 'When would you like to move in?',
+    spokenText: 'I was hoping for the twentieth of February, but the twelfth would be even better. Yes, let us say the twelfth of February.',
+    answer: '12th February',
+    tip: 'Có hai ngày được nhắc tới. Chọn ngày người nói chốt lại ở cuối. Chú ý chữ R trong February.',
+  },
+  {
+    id: 's1-date-5',
+    category: 'date',
+    label: 'Course End Date',
+    context: 'The course finishes on the thirtieth of November.',
+    question: 'And when does the course finish?',
+    spokenText: 'The course finishes on the thirtieth of November.',
+    answer: '30th November',
+    tip: 'Phân biệt "thirtieth" (30) với "thirteenth" (13) qua trọng âm.',
+  },
+  {
+    id: 's1-price-3',
+    category: 'price',
+    label: 'Lunch Price',
+    context: 'The set lunch is twelve pounds seventy-five.',
+    question: 'How much is the set lunch?',
+    spokenText: 'The set lunch is twelve pounds seventy-five.',
+    answer: '12.75',
+    tip: 'Người Anh thường bỏ chữ "pence" khi đọc giá tiền.',
+  },
+  {
+    id: 's1-price-4',
+    category: 'price',
+    label: 'Weekly Rent',
+    context: 'The rent is one hundred and forty pounds a week, and that includes the bills.',
+    question: 'What is the rent for the room?',
+    spokenText: 'The rent is one hundred and forty pounds a week, and that includes the bills.',
+    answer: '140',
+    tip: 'Phân biệt "forty" (40) với "fourteen" (14) qua trọng âm.',
+  },
+  {
+    id: 's1-price-5',
+    category: 'price',
+    label: 'Student Ticket',
+    context: 'Yes. The full price is thirty pounds, but students pay only eighteen pounds fifty.',
+    question: 'Is there a discount for students?',
+    spokenText: 'Yes. The full price is thirty pounds, but students pay only eighteen pounds fifty.',
+    answer: '18.50',
+    tip: 'Có hai mức giá. Câu hỏi về vé sinh viên nên bỏ qua giá đầy đủ.',
   },
 ]
 
@@ -140,7 +292,7 @@ export const SENTENCE_DICTATIONS: SentenceDictationItem[] = [
     context: 'Academic Lecture - Environmental Science',
     audioText: 'Renewable energy sources have demonstrated substantial potential to diminish reliance on fossil fuels.',
     targetText: 'Renewable energy sources have demonstrated substantial potential to diminish reliance on fossil fuels.',
-    translation: 'Cac nguon nang luong tai tao da chung minh tiem nang to lon trong viec giam su phu thuoc vao nhien lieu hoa thach.',
+    translation: 'Các nguồn năng lượng tái tạo đã chứng minh tiềm năng to lớn trong việc giảm sự phụ thuộc vào nhiên liệu hóa thạch.',
     keyFocus: 'substantial, diminish, reliance',
   },
   {
@@ -149,7 +301,7 @@ export const SENTENCE_DICTATIONS: SentenceDictationItem[] = [
     context: 'Academic Seminar - Architecture & Urban Studies',
     audioText: 'Rapid urbanization poses unprecedented challenges for municipal transportation infrastructure.',
     targetText: 'Rapid urbanization poses unprecedented challenges for municipal transportation infrastructure.',
-    translation: 'Do thi hoa nhanh chong dat ra nhung thach thuc chua tung co cho ha tang giao thong do thi.',
+    translation: 'Đô thị hóa nhanh chóng đặt ra những thách thức chưa từng có cho hạ tầng giao thông đô thị.',
     keyFocus: 'urbanization, unprecedented, municipal infrastructure',
   },
   {
@@ -158,7 +310,7 @@ export const SENTENCE_DICTATIONS: SentenceDictationItem[] = [
     context: 'Research Presentation - Psychology',
     audioText: 'Excessive screen exposure may impede cognitive development and adversely affect attention span in adolescents.',
     targetText: 'Excessive screen exposure may impede cognitive development and adversely affect attention span in adolescents.',
-    translation: 'Tiep xuc qua muc voi man hinh co the can tro su phat trien nhan thuc va anh huong tieu cuc den do tap trung cua thanh thieu nien.',
+    translation: 'Tiếp xúc quá mức với màn hình có thể cản trở sự phát triển nhận thức và ảnh hưởng tiêu cực đến độ tập trung của thanh thiếu niên.',
     keyFocus: 'impede, cognitive, adversely, adolescents',
   },
   {
@@ -167,7 +319,7 @@ export const SENTENCE_DICTATIONS: SentenceDictationItem[] = [
     context: 'Economics Tutorial - Macroeconomics',
     audioText: 'Technological innovation plays a pivotal role in boosting domestic productivity and international competitiveness.',
     targetText: 'Technological innovation plays a pivotal role in boosting domestic productivity and international competitiveness.',
-    translation: 'Doi moi cong nghe dong vai tro then chot trong viec thuc day nang suat noi dia va suc canh tranh quoc te.',
+    translation: 'Đổi mới công nghệ đóng vai trò then chốt trong việc thúc đẩy năng suất nội địa và sức cạnh tranh quốc tế.',
     keyFocus: 'pivotal role, domestic productivity, competitiveness',
   },
 ]
@@ -191,10 +343,14 @@ export function isSection1AnswerCorrect(typed: string, expected: string): boolea
   const strippedExpected = normExpected.replace(/\s+/g, '')
   if (strippedTyped === strippedExpected) return true
 
-  // Date variations: '14th july' vs '14 july' or 'july 14'
-  const dateSimplifiedTyped = normTyped.replace(/(st|nd|rd|th)/g, '')
-  const dateSimplifiedExpected = normExpected.replace(/(st|nd|rd|th)/g, '')
-  if (dateSimplifiedTyped === dateSimplifiedExpected) return true
-
-  return false
+  // Dates: '14th july', '14 july', 'july 14' and 'the 14th of july' are the same answer
+  if (!/^\d{1,2}(st|nd|rd|th) [a-z]+$/.test(normExpected)) return false
+  const dateParts = (s: string) => s.replace(/(\d)(st|nd|rd|th)\b/g, '$1').split(' ').filter((w) => w !== 'the' && w !== 'of').sort().join(' ')
+  return dateParts(normTyped) === dateParts(normExpected)
 }
+
+/** The other person's question, then the line that holds the answer. */
+export const formDialogue = (item: { question?: string; spokenText: string }): SpeechPart[] => [
+  ...splitSentences(item.question ?? '').map((text) => ({ text, second: true })),
+  ...splitSentences(item.spokenText).map((text) => ({ text })),
+]

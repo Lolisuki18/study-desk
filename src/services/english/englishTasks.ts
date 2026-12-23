@@ -192,7 +192,6 @@ export const toCueCard = (t: SpeakingTask & { part2: object }): SpeakingPart2Cue
   frameworkGuide: [],
   modelAnswer: t.part2!.modelAnswer ?? '',
   translation: '',
-  bandScore: 'Đề của bạn',
   lexicalHighlights: t.part2!.keyVocab,
 })
 export const toWritingPrompt = (t: WritingTask): WritingPrompt => ({

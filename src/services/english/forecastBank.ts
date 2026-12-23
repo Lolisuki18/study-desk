@@ -1,14 +1,11 @@
 export interface ForecastTopic {
   id: string
-  quarter: string
   category: 'Speaking Part 1' | 'Speaking Part 2' | 'Writing Task 2'
   topicName: string
-  tag: 'HOT' | 'New' | 'High Frequency'
-  frequencyScore: number
   prompt: string
   bulletPoints?: string[]
-  band7Model: string
-  band8Model: string
+  simpleModel: string
+  advancedModel: string
   vietnameseTranslation: string
   highlightedCollocations: { term: string; meaningVi: string }[]
   examinerTips: string
@@ -17,11 +14,8 @@ export interface ForecastTopic {
 export const FORECAST_TOPICS: ForecastTopic[] = [
   {
     id: 'fc-sp2-crowded-place',
-    quarter: 'Q1-Q2 2026 Forecast',
     category: 'Speaking Part 2',
     topicName: 'A Memorable Crowded Place',
-    tag: 'HOT',
-    frequencyScore: 94,
     prompt: 'Describe a crowded place you visited that left an impression on you.',
     bulletPoints: [
       'Where the place is located',
@@ -29,66 +23,60 @@ export const FORECAST_TOPICS: ForecastTopic[] = [
       'What activities people were doing',
       'And explain how you felt being in that crowded environment',
     ],
-    band7Model:
+    simpleModel:
       'I would like to describe Ben Thanh Night Market in Ho Chi Minh City. I went there with my college friends during our summer vacation. The market was packed with domestic tourists and foreign travelers browsing street food stalls and souvenir shops. Although the vibrant atmosphere was energetic, the stifling humidity and loud bargaining made me feel somewhat overwhelmed after two hours.',
-    band8Model:
+    advancedModel:
       'I would like to recount my visit to the bustling Ben Thanh Market in the heart of Ho Chi Minh City during the lunar festive season. Stepping into the labyrinthine alleys, I was instantly engulfed by a kaleidoscopic sensory overload: aromatic culinary aromas wafting from sizzling street stalls, incandescent lantern illuminations, and the melodic cadence of local vendors negotiating prices. Navigating through the shoulder-to-shoulder throng was initially claustrophobic, yet the infectious communal camaraderie transformed the experience into an exhilarating celebration of metropolitan vibrancy.',
     vietnameseTranslation:
-      'Toi muon ke ve chuyen tham cho Ben Thanh nhon nhip o trung tam TP.HCM vao dip Tet. Buoc vao nhung con hem ngoan ngoeo, toi lap tuc bi cuon vao mot bua tiec giac quan da sac mau: mui thuc an thom lung tu cac quay bep lua, anh den long ruc ro va nhip dieu mac ca day am vang...',
+      'Tôi muốn kể về chuyến thăm chợ Bến Thành nhộn nhịp ở trung tâm TP.HCM vào dịp Tết. Bước vào những con hẻm quanh co như mê cung, tôi lập tức bị cuốn vào một bữa tiệc giác quan đa sắc màu: mùi thức ăn thơm lừng từ các quầy hàng xèo xèo trên bếp, ánh đèn lồng rực rỡ và nhịp điệu mặc cả du dương của người bán hàng. Len lỏi qua đám đông chen chúc vai sát vai lúc đầu khá ngột ngạt, nhưng không khí thân tình dễ lây lan đã biến trải nghiệm này thành một buổi hội hào hứng, tôn vinh sự sống động của đô thị lớn.',
     highlightedCollocations: [
-      { term: 'labyrinthine alleys', meaningVi: 'nhung con hem quanh co nhu me cung' },
-      { term: 'kaleidoscopic sensory overload', meaningVi: 'su qua tai giac quan da sac mau' },
-      { term: 'aromatic culinary aromas', meaningVi: 'huong vi am thuc thom lung' },
-      { term: 'shoulder-to-shoulder throng', meaningVi: 'dam dong chen chuc vai sat vai' },
-      { term: 'metropolitan vibrancy', meaningVi: 'su song dong cua do thi lon' },
+      { term: 'labyrinthine alleys', meaningVi: 'những con hẻm quanh co như mê cung' },
+      { term: 'kaleidoscopic sensory overload', meaningVi: 'sự quá tải giác quan đa sắc màu' },
+      { term: 'aromatic culinary aromas', meaningVi: 'hương vị ẩm thực thơm lừng' },
+      { term: 'shoulder-to-shoulder throng', meaningVi: 'đám đông chen chúc vai sát vai' },
+      { term: 'metropolitan vibrancy', meaningVi: 'sự sống động của đô thị lớn' },
     ],
     examinerTips:
-      'Tranh dung cac tinh tu co ban nhu "very crowded", "very noisy". Thay vao do, hay mieu ta da giac quan (am thanh, mui vi, thi giac) nhu kaleidoscopic, labyrinthine, aromatic.',
+      'Tránh dùng các tính từ cơ bản như "very crowded", "very noisy". Thay vào đó, hãy miêu tả đa giác quan (âm thanh, mùi vị, thị giác) như kaleidoscopic, labyrinthine, aromatic.',
   },
   {
     id: 'fc-sp1-video-games',
-    quarter: 'Q1-Q2 2026 Forecast',
     category: 'Speaking Part 1',
     topicName: 'Video Games & Digital Entertainment',
-    tag: 'New',
-    frequencyScore: 88,
     prompt: 'Do you often play video games in your leisure time?',
-    band7Model:
+    simpleModel:
       'Yes, I enjoy playing video games on weekends. It helps me relax after exhausting classes and allows me to connect with friends remotely through cooperative multiplayer matches.',
-    band8Model:
+    advancedModel:
       'To be entirely candid, I periodically indulge in story-driven video games as an avenue for cognitive decompression. Immersing myself in interactive virtual narratives enables me to temporarily disconnect from academic pressures, whilst fostering strategic problem-solving and rapid reflexes.',
     vietnameseTranslation:
-      'Thanh that ma noi, toi thi thoang dam chim vao cac tua game co cot truyen sau sac nhu mot lieu thuoc giai toa nhan thuc. Viec hoa minh vao cac the gioi tuong tac giup toi tam gac lai ap luc hoc tap, dong thoi ren luyen tu duy chien luoc va phan xa nhanh.',
+      'Thành thật mà nói, tôi thi thoảng đắm chìm vào các tựa game có cốt truyện sâu sắc như một liều thuốc giải tỏa nhận thức. Việc hòa mình vào các thế giới tương tác giúp tôi tạm gác lại áp lực học tập, đồng thời rèn luyện tư duy chiến lược và phản xạ nhanh.',
     highlightedCollocations: [
-      { term: 'cognitive decompression', meaningVi: 'su giai toa ap luc nhan thuc/tinh than' },
-      { term: 'interactive virtual narratives', meaningVi: 'cot truyen tuong tac the gioi ao' },
-      { term: 'strategic problem-solving', meaningVi: 'tu duy giai quyet van de chien luoc' },
+      { term: 'cognitive decompression', meaningVi: 'sự giải tỏa áp lực nhận thức/tinh thần' },
+      { term: 'interactive virtual narratives', meaningVi: 'cốt truyện tương tác thế giới ảo' },
+      { term: 'strategic problem-solving', meaningVi: 'tư duy giải quyết vấn đề chiến lược' },
     ],
     examinerTips:
-      'Mo dau tu nhien voi cac cum conversational fillers: "To be entirely candid", "I periodically indulge in".',
+      'Mở đầu tự nhiên với các cụm conversational fillers: "To be entirely candid", "I periodically indulge in".',
   },
   {
     id: 'fc-wt2-remote-work',
-    quarter: 'Q1-Q2 2026 Forecast',
     category: 'Writing Task 2',
     topicName: 'Remote Work vs Office Attendance',
-    tag: 'High Frequency',
-    frequencyScore: 96,
     prompt:
       'In many countries, an increasing number of companies are allowing employees to work remotely from home rather than attending physical offices. Do the advantages of this trend outweigh the disadvantages?',
-    band7Model:
+    simpleModel:
       'Remote work provides remarkable flexibility and reduces commuting expenses for staff. However, prolonged telecommuting can blur work-life boundaries and diminish corporate team unity. Overall, the benefits in productivity outweigh these drawbacks if appropriate communication protocols are maintained.',
-    band8Model:
+    advancedModel:
       'The paradigm shift towards telecommuting has restructured contemporary corporate culture. While virtual employment risks eroding workplace cohesion and precipitating sedentary isolation, I am firmly convinced that its socioeconomic merits—specifically substantial temporal savings, reduced overhead expenditures, and geographic recruitment flexibility—substantially outweigh the associated shortcomings.',
     vietnameseTranslation:
-      'Su thay doi mo hinh sang lam viec tu xa da tai cau truc van hoa doanh nghiep hien dai. Mac du viec lam ao co the lam suy giam su gan ket dong doi va gay ra su co lap it van dong, toi hoan toan tin rang cac loi ich ve kinh te xa hoi - dac biet la tiet kiem thoi gian, cat giam chi phi van hanh va linh hoat tuyen dung - vuot troi hon han cac bat cap.',
+      'Sự thay đổi mô hình sang làm việc từ xa đã tái cấu trúc văn hóa doanh nghiệp hiện đại. Mặc dù việc làm ảo có thể làm suy giảm sự gắn kết đồng đội và gây ra sự cô lập ít vận động, tôi hoàn toàn tin rằng các lợi ích về kinh tế xã hội - đặc biệt là tiết kiệm thời gian, cắt giảm chi phí vận hành và linh hoạt tuyển dụng - vượt trội hơn hẳn các bất cập.',
     highlightedCollocations: [
-      { term: 'paradigm shift', meaningVi: 'su thay doi mo hinh mang tinh buoc ngoat' },
-      { term: 'eroding workplace cohesion', meaningVi: 'lam suy giam su gan ket noi lam viec' },
-      { term: 'sedentary isolation', meaningVi: 'su co lap it van dong' },
-      { term: 'overhead expenditures', meaningVi: 'chi phi quan ly van hanh' },
+      { term: 'paradigm shift', meaningVi: 'sự thay đổi mô hình mang tính bước ngoặt' },
+      { term: 'eroding workplace cohesion', meaningVi: 'làm suy giảm sự gắn kết nơi làm việc' },
+      { term: 'sedentary isolation', meaningVi: 'sự cô lập ít vận động' },
+      { term: 'overhead expenditures', meaningVi: 'chi phí quản lý vận hành' },
     ],
     examinerTips:
-      'Voi dang bai "Do advantages outweigh disadvantages?", can dua ra ket luan dut khoat (substantially outweigh) va danh gia ca 2 mat theo ty le 60/40 hoac 70/30.',
+      'Với dạng bài "Do advantages outweigh disadvantages?", cần đưa ra kết luận dứt khoát (substantially outweigh) và đánh giá cả 2 mặt theo tỷ lệ 60/40 hoặc 70/30.',
   },
 ]
