@@ -3,6 +3,9 @@ import { KIND_NAME } from '../../services/english/englishFiles'
 import { useToast } from '../ui'
 import { JsonBar } from './JsonBar'
 
+/** The bar is at the foot of the room and the exercise at its top. Later, because a closing dialog gives the focus back to the bar. */
+const showExercise = () => setTimeout(() => globalThis.window?.scrollTo({ top: 0 })) // no window left when a test ends first
+
 /** Upload bar of the reading, speaking and writing rooms. `selectedId` is the task on screen, bundled or uploaded. */
 export function TaskBar<S extends Skill>({
   skill,
@@ -29,10 +32,13 @@ export function TaskBar<S extends Skill>({
         if (!ok) return ['Bộ nhớ của trình duyệt đã đầy hoặc đang bị chặn nên không lưu được bài này.']
         toast.success(`${replaced ? 'Đã cập nhật' : 'Đã thêm'} ${KIND_NAME[skill]} "${task.title}" (${taskSummary(task)}).`)
         onAdd(task as Extract<EnglishTask, { skill: S }>)
+        showExercise()
         return []
       }}
       onDelete={() => {
-        if (selected && deleteTask(selected.id)) onDelete()
+        if (!selected || !deleteTask(selected.id)) return
+        onDelete()
+        showExercise()
       }}
     />
   )

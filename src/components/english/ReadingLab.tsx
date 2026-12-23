@@ -32,6 +32,7 @@ import { reportStorageError } from '../../services/storage/errors'
 import { Button, useToast } from '../ui'
 import { ReadingQuestionCard } from './ReadingQuestionCard'
 import { RoomTabs } from './RoomTabs'
+import { ExercisePicker } from './ExercisePicker'
 import { TaskBar } from './TaskBar'
 import { useCountdown } from '../../utils/useCountdown'
 import { useRecordReading } from './useRecordReading'
@@ -181,8 +182,8 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
   const wpmEval = evaluateWpm(wpm)
 
   return (
-    <div className="space-y-6">
-      <header>
+    <div className="space-y-4 sm:space-y-6">
+      <header className="max-sm:sr-only">
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Đọc IELTS</h2>
         <p className="text-sm text-muted">Đọc hiểu có lịch ôn câu sai & Đo tốc độ đọc WPM</p>
       </header>
@@ -247,40 +248,28 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
       {/* ------------------------------------------------------------- */}
       {subMode === 'tfng' && (
         <div className="space-y-4">
-          {round ? (
+          {round && (
             <div className="flex flex-wrap items-center gap-3 rounded-xl bg-primary/10 px-4 py-3 text-sm text-ink">
               <span className="min-w-0 flex-1 basis-60">Đang ôn {round.reduce((n, p) => n + p.questions.length, 0)} câu từng làm sai. Làm đúng thì câu đó hẹn lại sau 3, 7, 14 rồi 30 ngày.</span>
               <Button onClick={leaveReview}>Về các bài đọc</Button>
             </div>
-          ) : (
-            <TaskBar skill="reading" selectedId={curPassage.id} onAdd={(t) => {
-                keepDraft(t.id, {}) // uploaded again: its questions may have changed
-                openPassage(t.id)
-              }} onDelete={() => openPassage()} />
           )}
           {!round && dueCount > 0 && (
             <Button onClick={startReview}>
               <RotateCcw size={15} /> Ôn {dueCount} câu đọc sai đến hạn
             </Button>
           )}
-          {/* Passage Switcher */}
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-            {passages.map((p, idx) => (
-              <button
-                key={p.id}
-                onClick={() => openPassage(p.id)}
-                className={cx(
-                  'min-h-[44px] rounded-lg px-3 sm:px-4 text-sm font-semibold transition-all cursor-pointer',
-                  passageIndex === idx
-                    ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                    : 'border border-line bg-card text-muted hover:border-primary/60'
-                )}
-              >
-                Passage {idx + 1}: {BUNDLED_PASSAGES.some((d) => d.id === p.id) ? p.academicField.split('&')[0] : p.title}
-                {!round && scores[p.id] && ` · ${scores[p.id].correct}/${scores[p.id].total}`}
-              </button>
-            ))}
-          </div>
+          <ExercisePicker
+            label="Chọn bài đọc"
+            value={curPassage.id}
+            onPick={openPassage}
+            items={passages.map((p, idx) => ({
+              id: p.id,
+              label:
+                `Passage ${idx + 1}: ${BUNDLED_PASSAGES.some((d) => d.id === p.id) ? p.academicField.split('&')[0].trim() : p.title}` +
+                (!round && scores[p.id] ? ` · ${scores[p.id].correct}/${scores[p.id].total}` : ''),
+            }))}
+          />
 
           {!round && !submitted && <PassageClock key={curPassage.id} minutes={readingMinutes(curPassage.questions.length)} />}
 
@@ -348,6 +337,17 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
               )}
             </div>
           </div>
+          {!round && (
+            <TaskBar
+              skill="reading"
+              selectedId={curPassage.id}
+              onAdd={(t) => {
+                keepDraft(t.id, {}) // uploaded again: its questions may have changed
+                openPassage(t.id)
+              }}
+              onDelete={() => openPassage()}
+            />
+          )}
         </div>
       )}
 

@@ -34,6 +34,7 @@ import { toCueCard, toPart1, toPart3, useTasks, type SpeakingTask } from '../../
 import { useProgress } from '../../features/learning/ProgressContext'
 import { AskAiReview } from './AskAiReview'
 import { RoomTabs } from './RoomTabs'
+import { ExercisePicker } from './ExercisePicker'
 import { TaskBar } from './TaskBar'
 import { useCountdown } from '../../utils/useCountdown'
 import { useReportOpen, type OnOpen } from './useReportOpen'
@@ -170,8 +171,8 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
   }, [])
 
   return (
-    <div className="space-y-6">
-      <header>
+    <div className="space-y-4 sm:space-y-6">
+      <header className="max-sm:sr-only">
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nói IELTS</h2>
         <p className="text-sm text-muted">Luyện phản xạ Part 1, Cue Card Part 2, thảo luận Part 3 & Shadowing nhận diện micro</p>
       </header>
@@ -186,44 +187,17 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
         ]}
       />
 
-      {activeTab !== 'shadowing' && (
-        <TaskBar
-          skill="speaking"
-          selectedId={openTaskId}
-          onAdd={handleTaskAdded}
-          onDelete={() => {
-            if (selectedP1Topic.id === openTaskId) openTopic(SPEAKING_PART1_TOPICS[0])
-            if (selectedCueCard.id === openTaskId) openCueCard(SPEAKING_PART2_CUE_CARDS[0])
-            if (selectedP3Topic.id === openTaskId) {
-              setSelectedP3Topic(SPEAKING_PART3_TOPICS[0])
-              setP1QuestionIdx(0)
-            }
-          }}
-        />
-      )}
-
       {/* ------------------------------------------------------------- */}
       {/* PART 2: CUE CARD SIMULATOR */}
       {/* ------------------------------------------------------------- */}
       {activeTab === 'part2' && (
         <div className="space-y-6">
-          {/* Card Selection */}
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-            {cueCards.map((card) => (
-              <button
-                key={card.id}
-                onClick={() => openCueCard(card)}
-                className={cx(
-                  'min-h-[44px] rounded-lg px-3 sm:px-4 text-sm font-semibold transition-all cursor-pointer',
-                  selectedCueCard.id === card.id
-                    ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                    : 'border border-line bg-card text-muted hover:border-primary/60'
-                )}
-              >
-                {card.title}
-              </button>
-            ))}
-          </div>
+          <ExercisePicker
+            label="Chọn đề Part 2"
+            value={selectedCueCard.id}
+            onPick={(id) => openCueCard(cueCards.find((c) => c.id === id)!)}
+            items={cueCards.map((c) => ({ id: c.id, label: c.title }))}
+          />
 
           <div className="relative overflow-hidden rounded-2xl border border-line bg-card p-6 sm:p-8 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none space-y-6">
             {/* Header & Status Indicator */}
@@ -581,22 +555,12 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
       {/* ------------------------------------------------------------- */}
       {(activeTab === 'part1' || inPart3) && (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-            {(inPart3 ? part3Topics : topics).map((t) => (
-              <button
-                key={t.id}
-                onClick={() => (inPart3 ? openPart3(t) : openTopic(t))}
-                className={cx(
-                  'min-h-[44px] rounded-lg px-3 sm:px-4 text-sm font-semibold transition-all cursor-pointer',
-                  curTopic.id === t.id
-                    ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                    : 'border border-line bg-card text-muted hover:border-primary/60'
-                )}
-              >
-                {t.topic}
-              </button>
-            ))}
-          </div>
+          <ExercisePicker
+            label="Chọn chủ đề"
+            value={curTopic.id}
+            onPick={(id) => (inPart3 ? openPart3(part3Topics.find((t) => t.id === id)!) : openTopic(topics.find((t) => t.id === id)!))}
+            items={(inPart3 ? part3Topics : topics).map((t) => ({ id: t.id, label: t.topic }))}
+          />
 
           <Card className="p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between border-b border-line pb-4">
@@ -695,6 +659,22 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
             </div>
           </Card>
         </div>
+      )}
+
+      {activeTab !== 'shadowing' && (
+        <TaskBar
+          skill="speaking"
+          selectedId={openTaskId}
+          onAdd={handleTaskAdded}
+          onDelete={() => {
+            if (selectedP1Topic.id === openTaskId) openTopic(SPEAKING_PART1_TOPICS[0])
+            if (selectedCueCard.id === openTaskId) openCueCard(SPEAKING_PART2_CUE_CARDS[0])
+            if (selectedP3Topic.id === openTaskId) {
+              setSelectedP3Topic(SPEAKING_PART3_TOPICS[0])
+              setP1QuestionIdx(0)
+            }
+          }}
+        />
       )}
     </div>
   )
