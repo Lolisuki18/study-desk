@@ -1,9 +1,9 @@
-import { AlertCircle, CheckCircle2, FileJson, Plus, UploadCloud } from 'lucide-react'
+import { AlertCircle, CheckCircle2, FileJson, Headphones, Plus, UploadCloud } from 'lucide-react'
 import { Button, Card } from '../../components/ui'
 import type { ImportState } from './useImportState'
 
 export default function UploadTab({ s }: { s: ImportState }) {
-  const { jsonInput, setJsonInput, fileName, parsedData, validationErrors, handleFileChange, validateRawJson, handleSaveCollection } = s
+  const { jsonInput, setJsonInput, fileName, parsedData, parsedLesson, handleSaveLesson, validationErrors, handleFileChange, validateRawJson, handleSaveCollection } = s
   return (
       <div className="space-y-6">
         <Card className="p-6 sm:p-8">
@@ -33,7 +33,7 @@ export default function UploadTab({ s }: { s: ImportState }) {
               {fileName ? fileName : 'Chọn hoặc kéo thả file .json vào đây'}
             </h3>
             <p className="mt-1 text-xs text-muted max-w-sm leading-relaxed">
-              Hệ thống sẽ tự động đọc, kiểm tra cấu trúc câu hỏi và cho phép bạn xem trước trước khi lưu.
+              Nhận cả bộ học và bài nghe tiếng Anh. Hệ thống tự nhận ra loại file, kiểm tra cấu trúc và cho bạn xem trước khi lưu.
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-card border border-line px-3 py-1.5 text-xs font-semibold text-primary">
               <FileJson size={14} /> Duyệt file từ máy tính
@@ -81,6 +81,28 @@ export default function UploadTab({ s }: { s: ImportState }) {
               Gợi ý: Mở tab <b>"Thư viện JSON mẫu"</b> để tham khảo cấu trúc chuẩn của từng trường dữ liệu.
             </p>
           </div>
+        )}
+
+        {parsedLesson && (
+          <Card className="space-y-4 p-6">
+            <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 size={18} />
+              <span>Bài nghe hợp lệ! Sẵn sàng thêm vào phòng Nghe.</span>
+            </div>
+            <div className="space-y-1 rounded-2xl border border-line p-4">
+              <h4 className="flex items-center gap-2 text-base font-semibold text-ink">
+                <Headphones size={17} className="text-primary" /> {parsedLesson.title}
+              </h4>
+              <p className="text-xs text-muted">
+                {parsedLesson.form.length} câu điền đáp án · {parsedLesson.dictation.length} câu chép chính tả · Giọng {parsedLesson.accent === 'US' ? 'Mỹ' : 'Anh'}
+              </p>
+            </div>
+            <div className="flex justify-end">
+              <Button variant="primary" onClick={handleSaveLesson}>
+                <Plus size={16} /> Lưu bài nghe
+              </Button>
+            </div>
+          </Card>
         )}
 
         {parsedData && (

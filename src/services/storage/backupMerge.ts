@@ -43,6 +43,7 @@ export function mergeBackups(local: BackupFile, remote: BackupFile): BackupFile 
   // highlights: per field, keep the local list when it has one; otherwise take the remote one
   const highlights = { ...(remote.highlights ?? {}), ...(local.highlights ?? {}) }
   const customCollections = unionBy(local.customCollections ?? [], remote.customCollections ?? [], (c) => c.id)
+  const listeningLessons = unionBy(local.listeningLessons ?? [], remote.listeningLessons ?? [], (l) => l.id)
   const answerFlags = { ...(remote.answerFlags ?? {}) }
   for (const [k, v] of Object.entries(local.answerFlags ?? {})) if (!answerFlags[k] || time(v.at) >= time(answerFlags[k].at)) answerFlags[k] = v
 
@@ -56,6 +57,7 @@ export function mergeBackups(local: BackupFile, remote: BackupFile): BackupFile 
     notes: [...notes.values()],
     highlights,
     customCollections,
+    listeningLessons,
     survivalHighScore: Math.max(local.survivalHighScore ?? 0, remote.survivalHighScore ?? 0) || undefined,
     answerFlags,
   }

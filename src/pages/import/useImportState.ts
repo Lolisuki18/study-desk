@@ -4,6 +4,7 @@ import { validateCollection } from '../../utils/validate'
 import { isBundledId, refreshDataCollections } from '../../data'
 import { useCustomCollections } from '../../services/storage/customCollections'
 import { TEMPLATES, downloadJsonFile, type JsonTemplate } from '../../services/templates/examples'
+import { addLesson, deleteLesson, lessonSize, looksLikeLesson, parseLesson, useLessons, type ListeningLesson } from '../../services/english/listeningLessons'
 import { useToast } from '../../components/ui'
 import { parseRawText } from '../../services/templates/rawParser'
 
@@ -30,8 +31,11 @@ export function useImportState() {
   const [jsonInput, setJsonInput] = useState('')
   const [fileName, setFileName] = useState('')
   const [parsedData, setParsedData] = useState<Collection | null>(null)
+  const [parsedLesson, setParsedLesson] = useState<ListeningLesson | null>(null)
   const [validationErrors, setValidationErrors] = useState<string[]>([])
   const [deleteTarget, setDeleteTarget] = useState<Collection | null>(null)
+  const lessons = useLessons()
+  const [deleteLessonTarget, setDeleteLessonTarget] = useState<ListeningLesson | null>(null)
 
   const handleFileChange = (file: File) => {
     setFileName(file.name)
@@ -45,6 +49,7 @@ export function useImportState() {
   }
 
   const validateRawJson = (text: string) => {
+    setParsedLesson(null)
     if (!text.trim()) {
       setParsedData(null)
       setValidationErrors([])
@@ -53,6 +58,13 @@ export function useImportState() {
 
     try {
       const parsed = JSON.parse(text)
+      if (looksLikeLesson(parsed)) {
+        const { lesson, errors } = parseLesson(parsed)
+        setParsedData(null)
+        setParsedLesson(lesson ?? null)
+        setValidationErrors(errors)
+        return
+      }
       const res = validateCollection(parsed)
       if (res.ok && isBundledId(parsed.id)) {
         setParsedData(null)
@@ -83,6 +95,27 @@ export function useImportState() {
     } else {
       setValidationErrors(res.errors)
     }
+  }
+
+  const handleSaveLesson = () => {
+    if (!parsedLesson) return
+    const { ok, replaced } = addLesson(parsedLesson)
+    if (!ok) {
+      setValidationErrors(['Bộ nhớ của trình duyệt đã đầy hoặc đang bị chặn nên không lưu được bài nghe này.'])
+      return
+    }
+    toast.info(`${replaced ? 'Đã cập nhật' : 'Đã thêm'} bài nghe "${parsedLesson.title}" (${lessonSize(parsedLesson)} câu).`)
+    setJsonInput('')
+    setFileName('')
+    setParsedLesson(null)
+    setValidationErrors([])
+    setActiveTab('manage')
+  }
+
+  const handleDeleteLesson = (id: string) => {
+    if (deleteLesson(id)) toast.info('Đã xóa bài nghe tự tải lên')
+    else toast.error('Trình duyệt không cho lưu thay đổi nên chưa xóa được bài nghe.')
+    setDeleteLessonTarget(null)
   }
 
   const handleParseRaw = () => {
@@ -159,6 +192,12 @@ export function useImportState() {
     setFileName,
     parsedData,
     setParsedData,
+    parsedLesson,
+    handleSaveLesson,
+    lessons,
+    deleteLessonTarget,
+    setDeleteLessonTarget,
+    handleDeleteLesson,
     validationErrors,
     setValidationErrors,
     deleteTarget,

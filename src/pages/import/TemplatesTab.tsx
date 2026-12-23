@@ -1,5 +1,5 @@
 import { Check, Copy, Download, FileJson, Lightbulb } from 'lucide-react'
-import { TEMPLATES } from '../../services/templates/examples'
+import { LISTENING_TEMPLATE, TEMPLATES } from '../../services/templates/examples'
 import { Button, Card } from '../../components/ui'
 import { cx } from '../../utils'
 import type { ImportState } from './useImportState'
@@ -10,7 +10,7 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
       <div className="space-y-6">
         {/* Template Category Pills */}
         <div className="flex flex-wrap items-center gap-2">
-          {TEMPLATES.map((tmpl) => {
+          {[...TEMPLATES, LISTENING_TEMPLATE].map((tmpl) => {
             const isSelected = selectedTemplate.id === tmpl.id
             return (
               <button
@@ -72,6 +72,15 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
           {/* Quick Schema Guide */}
           <div className="rounded-2xl border border-line bg-surface-low p-4 text-xs space-y-2">
             <div className="flex items-center gap-1.5 font-semibold text-ink"><Lightbulb size={14} className="text-amber-500" /> Hướng dẫn điền thông tin:</div>
+            {selectedTemplate === LISTENING_TEMPLATE ? (
+            <ul className="space-y-1 text-muted leading-relaxed list-disc pl-5">
+              <li><b className="text-ink">title:</b> Tên bài nghe. Tải lại file cùng <code>title</code> sẽ thay bài cũ.</li>
+              <li><b className="text-ink">accent:</b> <code>UK</code> (mặc định) hoặc <code>US</code>.</li>
+              <li><b className="text-ink">form:</b> Nghe rồi điền đáp án. Bắt buộc: <code>label</code> (tên ô cần điền), <code>spokenText</code> (lời được đọc), <code>answer</code>. Tùy chọn: <code>question</code> (lời người hỏi, đọc bằng giọng thứ hai), <code>tip</code>, <code>context</code> (luôn hiện trên màn hình nên đừng ghi đáp án vào đây).</li>
+              <li><b className="text-ink">dictation:</b> Nghe rồi chép cả câu. Bắt buộc: <code>text</code>. Tùy chọn: <code>title</code>, <code>translation</code>, <code>keyFocus</code>.</li>
+              <li>Chỉ cần có <code>form</code> hoặc <code>dictation</code>, không bắt buộc cả hai.</li>
+            </ul>
+            ) : (
             <ul className="space-y-1 text-muted leading-relaxed list-disc pl-5">
               <li><b className="text-ink">id:</b> Mã định danh chỉ gồm chữ thường, số và dấu gạch ngang (VD: <code>triet-hoc-chuong-1</code>), không trùng bộ nào có sẵn. Đổi <code>id</code> sau khi đã học sẽ mất tiến độ.</li>
               <li><b className="text-ink">title, subject, description:</b> Tên bộ học, tên môn học để lọc, và mô tả ngắn (<code>description</code> là bắt buộc).</li>
@@ -81,6 +90,7 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
               <li><b className="text-ink">answer:</b> Phím đáp án đúng (ví dụ <code>"A"</code>, hoặc <code>"ABC"</code> nếu câu hỏi chọn nhiều đáp án).</li>
               <li><b className="text-ink">explanation:</b> Lời giải thích hiển thị sau khi nộp bài hoặc khi lật mặt sau thẻ.</li>
             </ul>
+            )}
           </div>
         </Card>
       </div>

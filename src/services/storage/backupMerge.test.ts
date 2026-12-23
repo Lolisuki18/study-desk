@@ -54,3 +54,9 @@ describe('merging two backups', () => {
     expect(m.survivalHighScore).toBeUndefined()
   })
 })
+
+it('keeps the listening lessons of both devices', () => {
+  const lesson = (id: string) => ({ id, title: id, accent: 'UK' as const, form: [], dictation: [{ text: 'Hi.' }] })
+  const file = (...ids: string[]) => ({ app: 'personal-study-hub' as const, version: 1 as const, exportedAt: '', progress: [], activity: [], listeningLessons: ids.map(lesson) })
+  expect(mergeBackups(file('a', 'b'), file('b', 'c')).listeningLessons!.map((l) => l.id)).toEqual(['a', 'b', 'c'])
+})
