@@ -4,6 +4,8 @@ import { validateCollection } from '../../utils/validate'
 import { onOtherTab } from './otherTab'
 
 export const STORAGE_KEY = 'psh.custom_collections'
+/** the deck of words the learner saves while studying (services/english/myWords.ts) */
+export const MY_WORDS_ID = 'so-tu-cua-toi'
 
 let customCache: Collection[] | null = null
 const listeners = new Set<() => void>()

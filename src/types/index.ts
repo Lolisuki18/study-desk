@@ -126,7 +126,9 @@ export interface NoteRecord {
   updatedAt: string // ISO
 }
 
-export type ActivityKind = 'flashcard' | 'quiz' | 'review' | 'listening'
+export type ActivityKind = 'flashcard' | 'quiz' | 'review' | SkillKind
+/** Work in the English rooms: not cards, so it only counts for the daily goal and the streak. */
+export type SkillKind = 'listening' | 'reading' | 'speaking' | 'writing'
 
 export interface ActivityRecord {
   id?: number

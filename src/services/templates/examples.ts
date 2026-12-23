@@ -320,7 +320,7 @@ export const LISTENING_TEMPLATE: JsonTemplate = {
 
 export const ENGLISH_TEMPLATES: JsonTemplate[] = [
   LISTENING_TEMPLATE,
-  { id: 'bai-doc', name: 'Bài đọc tiếng Anh', desc: 'Một đoạn văn và các câu True / False / Not Given. Học ở IELTS & Tiếng Anh, mục Đọc.', badge: 'Mới', data: SAMPLES.reading, english: 'reading' },
+  { id: 'bai-doc', name: 'Bài đọc tiếng Anh', desc: 'Một đoạn văn kèm câu True / False / Not Given, trắc nghiệm, điền từ. Học ở IELTS & Tiếng Anh, mục Đọc.', badge: 'Mới', data: SAMPLES.reading, english: 'reading' },
   { id: 'de-noi', name: 'Đề nói tiếng Anh', desc: 'Câu hỏi Part 1, thẻ gợi ý Part 2, hoặc cả hai. Học ở IELTS & Tiếng Anh, mục Nói.', badge: 'Mới', data: SAMPLES.speaking, english: 'speaking' },
   { id: 'de-viet', name: 'Đề viết tiếng Anh', desc: 'Đề Task 1 hoặc Task 2, có thể kèm bài mẫu. Học ở IELTS & Tiếng Anh, mục Viết.', badge: 'Mới', data: SAMPLES.writing, english: 'writing' },
 ]

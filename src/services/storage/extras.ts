@@ -20,6 +20,8 @@ const JSON_KEYS = [
   'psh.essay_drafts',
   'psh.english_tasks',
   'psh.listening_review',
+  'psh.reading_review',
+  'psh.reading_scores',
 ]
 
 /** Tell the automatic backup that one of these entries changed. */
