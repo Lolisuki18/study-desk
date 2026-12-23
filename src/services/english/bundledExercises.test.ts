@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { isSection1AnswerCorrect, SECTION1_DRILLS } from './listeningLab'
 import { LISTENING_SECTIONS } from './listeningSections'
 import { isReadingCorrect } from './readingLab'
+import { MORE_SPEED_ARTICLES } from './speedReading'
 import { MORE_PASSAGES } from './readingPassages'
 import { BUNDLED_PASSAGES } from './readingReview'
 import { SPEAKING_PART1_TOPICS, SPEAKING_PART2_CUE_CARDS } from './speakingLab'
@@ -69,6 +70,14 @@ describe('bundled exercises', () => {
     expect(new Set(ids).size).toBe(ids.length)
     for (const p of WRITING_PROMPTS.slice(2)) for (const w of p.modelHighlights) expect(p.band8Sample.toLowerCase(), p.id).toContain(w.toLowerCase())
     for (const d of PARAPHRASE_DRILLS) for (const w of d.keyElements) expect(d.modelAnswer.toLowerCase(), d.id).toContain(w.toLowerCase())
+  })
+
+  it('quotes the speed reading passages word for word, and has an answer for every question', () => {
+    for (const a of MORE_SPEED_ARTICLES)
+      for (const q of a.comprehensionQuiz) {
+        expect(q.options[q.correctIndex], q.question).toBeTruthy()
+        expect(a.passage, q.question).toContain(q.explanation.match(/"(.+)"/)![1])
+      }
   })
 
   it('has unique listening ids and spells the names out correctly', () => {

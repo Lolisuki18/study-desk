@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
@@ -35,6 +35,7 @@ import { useProgress } from '../../features/learning/ProgressContext'
 import { AskAiReview } from './AskAiReview'
 import { RoomTabs } from './RoomTabs'
 import { TaskBar } from './TaskBar'
+import { useCountdown } from './useCountdown'
 import { useReportOpen, type OnOpen } from './useReportOpen'
 import { VoiceRecorder } from './VoiceRecorder'
 import { useShadowing } from './useShadowing'
@@ -64,63 +65,36 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
   // -----------------------------------------------------------------------------------------------
   const [selectedCueCard, setSelectedCueCard] = useState<SpeakingPart2CueCard>(() => cueCards.find((c) => c.id === taskId) ?? cueCards[0])
   const [cuePhase, setCuePhase] = useState<'idle' | 'prep' | 'speaking' | 'review'>('idle')
-  const [cueTimeLeft, setCueTimeLeft] = useState(60)
+  // real clock: a phone that sleeps or another tab must not slow it down
+  const cueClock = useCountdown(60, () => {
+    if (cuePhase === 'prep') return startCueSpeaking()
+    setCuePhase('review')
+    playSound('fanfare')
+  })
+  const cueTimeLeft = cueClock.left
   const [prepNotes, setPrepNotes] = useState('')
-  const [cueTimerRunning, setCueTimerRunning] = useState(false)
   const [selectedVocabHighlight, setSelectedVocabHighlight] = useState<string | null>(null)
-  const cueIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const startCuePrep = () => {
     setCuePhase('prep')
-    setCueTimeLeft(60)
-    setCueTimerRunning(true)
+    cueClock.start(60)
     playSound('fanfare')
     haptic('success')
   }
 
   const startCueSpeaking = () => {
     setCuePhase('speaking')
-    setCueTimeLeft(120)
-    setCueTimerRunning(true)
+    cueClock.start(120)
     playSound('fanfare')
     haptic('success')
   }
 
   const resetCueCard = () => {
-    if (cueIntervalRef.current) clearInterval(cueIntervalRef.current)
     setCuePhase('idle')
-    setCueTimeLeft(60)
-    setCueTimerRunning(false)
+    cueClock.reset(60)
     setPrepNotes('')
     stopSpeaking()
   }
-
-  useEffect(() => {
-    if (!cueTimerRunning) return
-
-    cueIntervalRef.current = setInterval(() => {
-      setCueTimeLeft((prev) => {
-        if (prev <= 1) {
-          if (cuePhase === 'prep') {
-            playSound('fanfare')
-            setCuePhase('speaking')
-            return 120
-          } else if (cuePhase === 'speaking') {
-            clearInterval(cueIntervalRef.current!)
-            setCueTimerRunning(false)
-            setCuePhase('review')
-            playSound('fanfare')
-            return 0
-          }
-        }
-        return prev - 1
-      })
-    }, 1000)
-
-    return () => {
-      if (cueIntervalRef.current) clearInterval(cueIntervalRef.current)
-    }
-  }, [cueTimerRunning, cuePhase])
 
   // spoken until the end of the two minutes
   useEffect(() => {
