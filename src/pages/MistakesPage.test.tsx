@@ -48,6 +48,9 @@ it('guides a new learner until the first answer', async () => {
   await mount(<><FirstSteps onGoal={() => {}} /><Answer /></>)
   fireEvent.click(screen.getByText(/60 · /))
   expect(loadSettings().dailyGoal).toBe(60)
+  const deck = screen.getByLabelText('Học từ mới của bộ nào trước') as HTMLSelectElement
+  fireEvent.change(deck, { target: { value: 'topic-city' } })
+  expect([deck.value, loadSettings().newFrom]).toEqual(['topic-city', 'topic-city'])
   fireEvent.click(screen.getByText('trả lời'))
   expect(screen.queryByText('Bắt đầu trong 3 bước')).toBeNull()
 })

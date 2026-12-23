@@ -179,7 +179,7 @@ export default function TodayPage() {
             <div
               key={label}
               className={cx(
-                'flex items-center gap-4 rounded-2xl border bg-card p-4 sm:p-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none',
+                'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border bg-card p-4 sm:p-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none',
                 current ? 'border-2 border-primary' : 'border-line',
                 n === 0 && 'opacity-60',
               )}
@@ -198,9 +198,9 @@ export default function TodayPage() {
               <div className="min-w-0 flex-1">
                 <div className="text-base font-semibold text-ink">{label}</div>
                 <div className="mt-0.5 text-sm leading-relaxed text-muted">{hint}</div>
-                {extra && <div className="mt-2 max-w-md">{extra}</div>}
               </div>
               <div className="text-2xl font-bold tabular-nums text-ink">{n}</div>
+              {extra && <div className="basis-full">{extra}</div>}
             </div>
           )
         })}

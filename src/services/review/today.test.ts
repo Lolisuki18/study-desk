@@ -44,6 +44,11 @@ describe("today's session", () => {
     expect(ids(plan.fresh)).toEqual(['a-5', 'a-6'])
   })
 
+  it('takes new cards from the chosen deck first, before the exam order, and goes on with the others', () => {
+    const plan = buildToday({ entries: entries(a, b), progress: store([]), goalLeft: 7, examDates: { History: '2026-01-12' }, newFrom: 'b', now })
+    expect(ids(plan.fresh)).toEqual(['b-1', 'b-2', 'b-3', 'b-4', 'b-5', 'b-6', 'a-1'])
+  })
+
   it('takes new cards from the subject with the nearest upcoming exam', () => {
     const plan = buildToday({
       entries: entries(a, b),
