@@ -69,18 +69,29 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const ref = useRef(progress)
   ref.current = progress
 
+  // a load or a save can end after the app was closed: the data is stored, but there is no screen left to update
+  const mounted = useRef(false)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
   const loadFromDb = useCallback(() => {
     setLoadError(null)
     db.loadAll()
       .then((d) => {
+        if (!mounted.current) return
         setProgress(new Map(d.progress.map((p) => [p.key, p])))
         setActivity(d.activity)
         setExams(d.exams)
         setNotes(noteMap(d.notes))
       })
-      .then(initAutoBackup)
-      .then(() => setLoaded(true))
+      .then(() => (mounted.current ? initAutoBackup() : undefined))
+      .then(() => mounted.current && setLoaded(true))
       .catch((e: unknown) => {
+        if (!mounted.current) return
         console.error(e)
         setLoadError(e instanceof Error ? e.message : String(e))
       })
@@ -124,7 +135,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setProgress(next)
     db.putProgress(changed).catch(reportStorageError)
     db.addActivity(acts)
-      .then((saved) => setActivity((a) => [...a, ...saved]))
+      .then((saved) => mounted.current && setActivity((a) => [...a, ...saved]))
       .catch(reportStorageError)
   }, [])
 
