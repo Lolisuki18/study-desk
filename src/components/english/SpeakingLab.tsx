@@ -14,6 +14,7 @@ import {
 import { Card } from '../ui'
 import { cx } from '../../utils'
 import { speakEnglish, stopSpeaking } from '../../utils/speech'
+import { SpokenButton, SpokenText, useSpokenText } from '../ui/SpokenText'
 import { playSound } from '../../utils/sound'
 import { haptic } from '../../utils/haptic'
 import {
@@ -104,6 +105,9 @@ export function SpeakingLab() {
   const [showP1Model, setShowP1Model] = useState(false)
 
   const curP1Q = selectedP1Topic.questions[p1QuestionIdx]
+
+  const cueSpoken = useSpokenText(selectedCueCard.modelAnswer, { accent: 'UK', rate: 0.95 })
+  const p1Spoken = useSpokenText(curP1Q.modelAnswer, { accent: 'US', rate: 0.95 })
 
   useEffect(() => {
     return () => {
@@ -343,18 +347,15 @@ export function SpeakingLab() {
                   <Award size={15} className="text-amber-500" />
                   <span>Bài nói mẫu Band 8.0+</span>
                 </span>
-                <button
-                  type="button"
-                  onClick={() => speakEnglish(selectedCueCard.modelAnswer, { accent: 'UK', rate: 0.95 })}
+                <SpokenButton
+                  spoken={cueSpoken}
+                  label="Nghe audio mẫu (UK)"
                   className="inline-flex items-center gap-1.5 rounded-xl bg-surface-hover hover:bg-primary/10 min-h-[44px] px-3 text-sm font-semibold text-primary transition-colors cursor-pointer"
-                >
-                  <Volume2 size={15} />
-                  <span>Nghe audio mẫu (UK)</span>
-                </button>
+                />
               </div>
 
               <p className="text-xs sm:text-sm text-ink leading-relaxed italic bg-surface-low p-4 rounded-2xl border border-line font-serif">
-                "{selectedCueCard.modelAnswer}"
+                <SpokenText spoken={cueSpoken} />
               </p>
 
               {/* Interactive Lexical Highlights Chips */}
@@ -582,14 +583,11 @@ export function SpeakingLab() {
                 </button>
 
                 {showP1Model && (
-                  <button
-                    type="button"
-                    onClick={() => speakEnglish(curP1Q.modelAnswer, { accent: 'US', rate: 0.95 })}
+                  <SpokenButton
+                    spoken={p1Spoken}
+                    label="Nghe audio US"
                     className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
-                  >
-                    <Volume2 size={14} />
-                    <span>Nghe audio US</span>
-                  </button>
+                  />
                 )}
               </div>
 
@@ -599,7 +597,7 @@ export function SpeakingLab() {
                     Model Answer (Band 8.0+):
                   </div>
                   <p className="text-xs sm:text-sm text-ink leading-relaxed font-medium">
-                    "{curP1Q.modelAnswer}"
+                    <SpokenText spoken={p1Spoken} />
                   </p>
                   <p className="text-xs text-muted italic border-t border-line/60 pt-2">
                     Dịch nghĩa: {curP1Q.translation}

@@ -130,5 +130,8 @@ NOTE: it overwrites those two JSON files).
 - Pages are `React.lazy` (Dashboard eager); `manualChunks` in `vite.config.ts`; the service worker reuses hashed `/assets/` files of older caches.
 - Storage: `services/storage/persistence.ts` (persist request, usage); write failures go through `reportStorageError` (`storage/errors.ts`) to a toast
   (`StorageErrorWatcher`); `addCustomCollection` returns `ok:false` when localStorage refuses.
-- English voice: all speech goes through `utils/speech.ts`; it uses the optional Kokoro model (`services/tts/`, WebGPU, ~310 MB, downloaded only on request via `ui/VoiceDownload.tsx`) when loaded,
+- English voice: all speech goes through `utils/speech.ts`; it uses the optional Kokoro model (`services/tts/`, WebGPU, ~310 MB, downloaded on request via `ui/VoiceDownload.tsx`, or automatically on entering the listening room, `english/VoiceGate.tsx`) when loaded,
   else the browser voice. Its worker + WebAssembly files are left out of the precache and cached on first use (`VOICE_FILE` in `vite.config.ts`, `kokoro-app` cache in `sw-template.js`).
+  Long passages use `useSpokenText` + `ui/SpokenText.tsx` (sentence highlight, click to read from there); dialogues use `speakEnglishParts` with `second: true`; `prefetchEnglish` prepares the next word.
+  The model is downloaded in 16 MB parts so it can be paused and continued (`tts/modelCache.ts`); selectable voices are listed in `tts/protocol.ts`.
+- Uploaded listening lessons (`services/english/listeningLessons.ts`, localStorage `psh.listening_lessons`, in the backup file): JSON `{ title, accent?, id?, form: [{ label, spokenText, answer, question?, context?, tip? }], dictation: [{ text, title?, translation?, keyFocus? }] }`, uploaded on `/import` (the upload tab recognises the format) or in the listening room (`english/LessonBar.tsx`); text only, read by the app voice.

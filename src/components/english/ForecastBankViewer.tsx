@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import {
   Flame,
-  Volume2,
   Lightbulb,
 } from 'lucide-react'
 import { cx } from '../../utils'
-import { speakEnglish } from '../../utils/speech'
+import { SpokenButton, SpokenText, useSpokenText } from '../ui/SpokenText'
 import {
   FORECAST_TOPICS,
 } from '../../services/english/forecastBank'
@@ -22,6 +21,7 @@ export function ForecastBankViewer() {
 
   const activeTopic =
     FORECAST_TOPICS.find((t) => t.id === activeTopicId) || filteredTopics[0] || FORECAST_TOPICS[0]
+  const spoken = useSpokenText(activeBandView === 'band8' ? activeTopic.band8Model : activeTopic.band7Model, { accent: 'UK' })
 
   return (
     <div className="space-y-6">
@@ -136,18 +136,11 @@ export function ForecastBankViewer() {
                 </div>
 
                 {/* Audio Button */}
-                <button
-                  type="button"
-                  onClick={() =>
-                    speakEnglish(activeBandView === 'band8' ? activeTopic.band8Model : activeTopic.band7Model, {
-                      accent: 'UK',
-                    })
-                  }
+                <SpokenButton
+                  spoken={spoken}
+                  label="Nghe bài mẫu"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-ink hover:text-indigo-600 transition-colors cursor-pointer"
-                >
-                  <Volume2 size={15} />
-                  <span>Nghe bài mẫu</span>
-                </button>
+                />
               </div>
 
               {/* Prompt box */}
@@ -196,7 +189,7 @@ export function ForecastBankViewer() {
                 </div>
 
                 <div className="p-4 rounded-2xl border border-line bg-slate-50/60 dark:bg-slate-800/30 text-sm leading-relaxed text-ink font-serif italic text-justify">
-                  "{activeBandView === 'band8' ? activeTopic.band8Model : activeTopic.band7Model}"
+                  <SpokenText spoken={spoken} />
                 </div>
 
                 <div className="text-xs text-slate-600 dark:text-slate-400 font-sans italic border-t border-line/60 pt-2">

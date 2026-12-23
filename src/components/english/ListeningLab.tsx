@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { Card } from '../ui'
 import { cx } from '../../utils'
-import { speakEnglish, stopSpeaking } from '../../utils/speech'
+import { prefetchEnglish, speakEnglishParts, splitSentences, stopSpeaking, type SpeechPart } from '../../utils/speech'
 import { playSound } from '../../utils/sound'
 import { playMechSound } from '../../utils/mechSound'
 import { haptic } from '../../utils/haptic'
@@ -20,13 +20,40 @@ import {
   isSection1AnswerCorrect,
 } from '../../services/english/listeningLab'
 import { computeSpellingDiff, type DiffPart } from '../../services/english/diff'
+import { getLessons, type ListeningLesson } from '../../services/english/listeningLessons'
+import { LessonBar } from './LessonBar'
 
-export function ListeningLab() {
-  const [mode, setMode] = useState<'section1' | 'sentences'>('section1')
+const BUILT_IN: Pick<ListeningLesson, 'accent' | 'form' | 'dictation'> = {
+  accent: 'UK',
+  form: SECTION1_DRILLS,
+  dictation: SENTENCE_DICTATIONS.map((d) => ({ ...d, text: d.targetText })),
+}
+
+/** `lessonId`: the uploaded lesson to open first. */
+export function ListeningLab({ lessonId }: { lessonId?: string }) {
+  // `version` restarts the exercise when a lesson is uploaded again under the same id
+  const [{ lesson, version }, setChoice] = useState<{ lesson?: ListeningLesson; version: number }>(() => ({
+    lesson: getLessons().find((l) => l.id === lessonId),
+    version: 0,
+  }))
+  return (
+    <div className="space-y-6">
+      <header>
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nghe IELTS</h2>
+        <p className="text-sm text-muted">Luyện nghe điền biểu mẫu Section 1 & chép chính tả câu học thuật</p>
+      </header>
+      <LessonBar lesson={lesson} onChange={(l) => setChoice((c) => ({ lesson: l, version: c.version + 1 }))} />
+      <ListeningPractice key={version} lesson={lesson ?? BUILT_IN} />
+    </div>
+  )
+}
+
+function ListeningPractice({ lesson: { accent: lessonAccent, form, dictation } }: { lesson: typeof BUILT_IN }) {
+  const [mode, setMode] = useState<'section1' | 'sentences'>(form.length ? 'section1' : 'sentences')
 
   // Audio playing visualizer state
   const [isPlayingAudio, setIsPlayingAudio] = useState(false)
-  const audioTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const audioRun = useRef(0)
 
   // -----------------------------------------------------------------------------------------------
   // SECTION 1 EXAM FORM STATE
@@ -39,23 +66,18 @@ export function ListeningLab() {
   const [s1PlayCount, setS1PlayCount] = useState(0)
   const [examSimulationMode, setExamSimulationMode] = useState(false)
 
-  const curS1 = SECTION1_DRILLS[s1Index]
+  const curS1 = form[s1Index]
 
-  const triggerAudioPlay = (text: string, accent: 'UK' | 'US' = 'UK', rate: number = 0.9) => {
-    stopSpeaking()
-    if (audioTimerRef.current) clearTimeout(audioTimerRef.current)
+  const triggerAudioPlay = (parts: SpeechPart[], accent: 'UK' | 'US' = 'UK', rate: number = 0.9) => {
+    const run = ++audioRun.current
     setIsPlayingAudio(true)
-
-    // Calculate approximate duration based on word count
-    const words = text.split(/\s+/).length
-    const durationMs = Math.max(2500, (words / (rate * 2.2)) * 1000)
-
-    speakEnglish(text, { accent, rate })
-
-    audioTimerRef.current = setTimeout(() => {
-      setIsPlayingAudio(false)
-    }, durationMs)
+    // the end of a recording that was replaced must not switch off the new one
+    speakEnglishParts(parts, { accent, rate, onEnd: () => audioRun.current === run && setIsPlayingAudio(false) })
   }
+  const s1Dialogue = (item: ListeningLesson['form'][number]): SpeechPart[] => [
+    ...splitSentences(item.question ?? '').map((text) => ({ text, second: true })),
+    ...splitSentences(item.spokenText).map((text) => ({ text })),
+  ]
 
   const playS1Audio = () => {
     if (!curS1) return
@@ -64,7 +86,7 @@ export function ListeningLab() {
       return
     }
     setS1PlayCount((p) => p + 1)
-    triggerAudioPlay(curS1.spokenText, 'UK', 0.9)
+    triggerAudioPlay(s1Dialogue(curS1), lessonAccent, 0.9)
   }
 
   useEffect(() => {
@@ -76,11 +98,11 @@ export function ListeningLab() {
     if (mode === 'section1' && curS1) {
       const t = setTimeout(() => {
         setS1PlayCount(1)
-        triggerAudioPlay(curS1.spokenText, 'UK', 0.9)
+        triggerAudioPlay(s1Dialogue(curS1), lessonAccent, 0.9)
       }, 400)
       return () => clearTimeout(t)
     }
-  }, [s1Index, mode, curS1])
+  }, [s1Index, mode, curS1, lessonAccent])
 
   const handleS1Check = () => {
     if (!curS1 || !s1Input.trim()) return
@@ -99,7 +121,7 @@ export function ListeningLab() {
   }
 
   const handleS1Next = () => {
-    if (s1Index < SECTION1_DRILLS.length - 1) {
+    if (s1Index < form.length - 1) {
       setS1Index((i) => i + 1)
     } else {
       setS1Index(0)
@@ -114,13 +136,15 @@ export function ListeningLab() {
   const [sdStatus, setSdStatus] = useState<'unsubmitted' | 'checked'>('unsubmitted')
   const [sdDiff, setSdDiff] = useState<DiffPart[]>([])
   const [sdRate, setSdRate] = useState<number>(1.0)
-  const [sdAccent, setSdAccent] = useState<'UK' | 'US'>('UK')
+  const [sdAccent, setSdAccent] = useState<'UK' | 'US'>(lessonAccent)
 
-  const curSd = SENTENCE_DICTATIONS[sdIndex]
+  const curSd = dictation[sdIndex]
 
   const playSdAudio = (rate = sdRate, accent = sdAccent) => {
     if (!curSd) return
-    triggerAudioPlay(curSd.audioText, accent, rate)
+    triggerAudioPlay(splitSentences(curSd.text).map((text) => ({ text })), accent, rate)
+    const next = dictation[sdIndex + 1]
+    if (next) prefetchEnglish(next.text, { accent, rate })
   }
 
   useEffect(() => {
@@ -138,7 +162,7 @@ export function ListeningLab() {
 
   const handleSdCheck = () => {
     if (!curSd || !sdInput.trim()) return
-    const diff = computeSpellingDiff(sdInput.trim(), curSd.targetText.trim())
+    const diff = computeSpellingDiff(sdInput.trim(), curSd.text.trim())
     setSdDiff(diff.parts)
     setSdStatus('checked')
     if (diff.similarity >= 0.9) {
@@ -151,7 +175,7 @@ export function ListeningLab() {
   }
 
   const handleSdNext = () => {
-    if (sdIndex < SENTENCE_DICTATIONS.length - 1) {
+    if (sdIndex < dictation.length - 1) {
       setSdIndex((i) => i + 1)
     } else {
       setSdIndex(0)
@@ -161,21 +185,17 @@ export function ListeningLab() {
   useEffect(() => {
     return () => {
       stopSpeaking()
-      if (audioTimerRef.current) clearTimeout(audioTimerRef.current)
     }
   }, [])
 
   return (
     <div className="space-y-6">
-      <header>
-        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nghe IELTS</h2>
-        <p className="text-sm text-muted">Luyện nghe điền biểu mẫu Section 1 & chép chính tả câu học thuật</p>
-      </header>
       {/* Top Mode Segmented Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
         <div className="flex items-center gap-1.5 p-1 bg-surface-low rounded-xl">
           <button
             onClick={() => setMode('section1')}
+            hidden={!form.length}
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
               mode === 'section1'
@@ -189,6 +209,7 @@ export function ListeningLab() {
 
           <button
             onClick={() => setMode('sentences')}
+            hidden={!dictation.length}
             className={cx(
               'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
               mode === 'sentences'
@@ -259,7 +280,7 @@ export function ListeningLab() {
                 <div className="flex-1 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-ink">
-                      {isPlayingAudio ? 'Đang phát hội thoại (Giọng UK)…' : 'Bấm để nghe đoạn hội thoại'}
+                      {isPlayingAudio ? `Đang phát hội thoại (Giọng ${lessonAccent})…` : 'Bấm để nghe đoạn hội thoại'}
                     </span>
                     <span className="font-mono text-xs tabular-nums text-muted">
                       Đã nghe: {s1PlayCount} lần {examSimulationMode ? '(Tối đa 1 lần)' : ''}
@@ -274,7 +295,7 @@ export function ListeningLab() {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <span className="rounded-lg border border-line bg-surface-low px-3 py-2 font-mono text-xs text-muted">
-                  Giọng UK · 0.9x
+                  Giọng {lessonAccent} · 0.9x
                 </span>
                 <button
                   type="button"
@@ -312,7 +333,7 @@ export function ListeningLab() {
                   Listening Section 1: Notes Completion
                 </h3>
               </div>
-              <span className="text-xs font-semibold text-muted">Câu {s1Index + 1} / {SECTION1_DRILLS.length} · Đúng: {s1Score}</span>
+              <span className="text-xs font-semibold text-muted">Câu {s1Index + 1} / {form.length} · Đúng: {s1Score}</span>
             </div>
 
             {/* Instruction Banner */}
@@ -327,9 +348,11 @@ export function ListeningLab() {
               </div>
 
               {/* Context prompt */}
-              <div className="text-sm text-muted italic">
-                "{curS1.context}"
-              </div>
+              {curS1.context && (
+                <div className="text-sm text-muted italic">
+                  "{curS1.context}"
+                </div>
+              )}
 
               {/* Target field line */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-line/60">
@@ -374,7 +397,7 @@ export function ListeningLab() {
               <button
                 type="button"
                 onClick={() => setS1ShowTip((t) => !t)}
-                className="inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-muted hover:text-primary transition-colors cursor-pointer"
+                className={curS1.tip ? "inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-muted hover:text-primary transition-colors cursor-pointer" : 'invisible'}
               >
                 <Lightbulb size={14} className={s1ShowTip ? 'text-amber-500' : ''} />
                 <span>{s1ShowTip ? 'Ẩn mẹo giám khảo' : 'Xem bẫy giám khảo'}</span>
@@ -414,7 +437,7 @@ export function ListeningLab() {
               </div>
             )}
 
-            {s1ShowTip && (
+            {s1ShowTip && curS1.tip && (
               <div className="mt-3 rounded-xl border border-line bg-[#ffdea5]/60 dark:bg-[#5d4200]/50 p-3 text-xs text-[#8a6100] dark:text-[#ffdea5] animate-in fade-in">
                 <b>Lưu ý từ giám khảo:</b> {curS1.tip}
               </div>
@@ -432,10 +455,10 @@ export function ListeningLab() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                  Bài {sdIndex + 1} / {SENTENCE_DICTATIONS.length} · {curSd.context}
+                  Bài {sdIndex + 1} / {dictation.length}
                 </span>
                 <h3 className="text-lg font-bold text-ink">
-                  {curSd.title}
+                  {curSd.title ?? `Câu ${sdIndex + 1}`}
                 </h3>
               </div>
 
@@ -531,14 +554,18 @@ export function ListeningLab() {
                     </div>
                   )}
                   <div className="text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
-                    {curSd.targetText}
+                    {curSd.text}
                   </div>
-                  <div className="text-xs text-muted italic border-t border-line/60 pt-2">
-                    Nghĩa tiếng Việt: {curSd.translation}
-                  </div>
-                  <div className="rounded-xl bg-primary/10 p-2.5 text-xs text-primary">
-                    <b>Từ vựng trọng tâm:</b> {curSd.keyFocus}
-                  </div>
+                  {curSd.translation && (
+                    <div className="text-xs text-muted italic border-t border-line/60 pt-2">
+                      Nghĩa tiếng Việt: {curSd.translation}
+                    </div>
+                  )}
+                  {curSd.keyFocus && (
+                    <div className="rounded-xl bg-primary/10 p-2.5 text-xs text-primary">
+                      <b>Từ vựng trọng tâm:</b> {curSd.keyFocus}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
