@@ -5,7 +5,9 @@ import { getTwinIndex, twinStats } from '../services/twins'
 import { formatBytes, requestPersistence, storageStatus, type StorageStatus } from '../services/storage/persistence'
 import { useProgress } from '../features/learning/ProgressContext'
 import { loadSettings, saveSettings } from '../services/storage/settings'
-import { disableAutoBackup, enableAutoBackup, grantAutoBackup, markBackedUp, useAutoBackup } from '../services/storage/autoBackup'
+import BackupNotice from '../components/dashboard/BackupNotice'
+import { connectAutoBackup, disableAutoBackup, enableAutoBackup, grantAutoBackup, markBackedUp, useAutoBackup } from '../services/storage/autoBackup'
+import { reloadSoon } from '../services/storage/backupStatus'
 import { pomodoro } from '../services/pomodoro'
 import { ACCENTS, applyAccent, applyTheme } from '../services/theme'
 import type { Accent, BackupFile, Theme } from '../types'
@@ -36,7 +38,7 @@ export default function SettingsPage() {
   const file = useRef<HTMLInputElement>(null)
 
   const update = (patch: Partial<typeof settings>) => {
-    const s = { ...settings, ...patch }
+    const s = { ...loadSettings(), ...patch }
     setSettings(s)
     saveSettings(s)
   }
@@ -76,8 +78,9 @@ export default function SettingsPage() {
     if (!pendingImport) return
     try {
       await importBackup(pendingImport)
-      toast.success(`Đã khôi phục ${pendingImport.progress.length} bản ghi tiến độ.`)
+      toast.success(`Đã khôi phục ${pendingImport.progress.length} bản ghi tiến độ. Đang tải lại ứng dụng…`)
       setPendingImport(null)
+      reloadSoon()
     } catch (e) {
       toast.error((e as Error).message)
     }
@@ -165,6 +168,7 @@ export default function SettingsPage() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Âm lượng hiệu ứng"
                   min={0}
                   max={100}
                   value={volume}
@@ -255,6 +259,7 @@ export default function SettingsPage() {
               type="number"
               min={1}
               max={200}
+              aria-label="Số câu Quiz mặc định"
               value={settings.quizCount}
               onChange={(e) => update({ quizCount: Math.max(1, Number(e.target.value) || 1) })}
               className="w-20 rounded-xl border border-line bg-card px-2.5 py-1 text-right font-semibold text-ink outline-none focus:border-primary"
@@ -264,6 +269,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between p-4 text-sm font-medium">
             <span>Giao diện màu sắc</span>
             <select
+              aria-label="Giao diện màu sắc"
               value={settings.theme}
               onChange={(e) => {
                 const theme = e.target.value as Theme
@@ -283,6 +289,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between p-4 text-sm font-medium">
             <span>Phông chữ hiển thị nội dung</span>
             <select
+              aria-label="Phông chữ hiển thị nội dung"
               value={fontFamily}
               onChange={(e) => {
                 const f = e.target.value as ReadingFont
@@ -333,6 +340,7 @@ export default function SettingsPage() {
                 type="number"
                 min={1}
                 max={180}
+                aria-label="Số phút tập trung"
                 value={settings.pomodoroWork}
                 onChange={(e) => {
                   update({ pomodoroWork: Math.max(1, Math.min(180, Number(e.target.value) || 1)) })
@@ -345,6 +353,7 @@ export default function SettingsPage() {
                 type="number"
                 min={1}
                 max={60}
+                aria-label="Số phút nghỉ"
                 value={settings.pomodoroBreak}
                 onChange={(e) => {
                   update({ pomodoroBreak: Math.max(1, Math.min(60, Number(e.target.value) || 1)) })
@@ -361,6 +370,7 @@ export default function SettingsPage() {
               type="number"
               min={1}
               max={999}
+              aria-label="Mục tiêu mỗi ngày"
               value={settings.dailyGoal}
               onChange={(e) => update({ dailyGoal: Math.max(1, Math.min(999, Number(e.target.value) || 1)) })}
               className="w-20 rounded-xl border border-line bg-card px-2.5 py-1 text-right font-semibold text-ink outline-none focus:border-primary"
@@ -378,7 +388,7 @@ export default function SettingsPage() {
         <h2 className="mb-3 text-lg font-semibold text-ink">Quản lý & Sao lưu tiến độ</h2>
         <Card className="p-5 space-y-4">
           <p className="text-xs text-muted leading-relaxed">
-            Dữ liệu được lưu trong trình duyệt (IndexedDB) hoàn toàn offline trên máy bạn. File sao lưu gồm tiến độ, ghi chú, đánh dấu bôi màu, bộ học và bài nghe tự tải lên, kỷ lục Sinh tồn. Hãy sao lưu định kỳ để tránh mất dữ liệu khi dọn dẹp trình duyệt.
+            Dữ liệu được lưu trong trình duyệt (IndexedDB) hoàn toàn offline trên máy bạn. File sao lưu gồm tiến độ, ghi chú, đánh dấu bôi màu, bộ học và bài nghe tự tải lên, câu gắn sao, ngày thi, cài đặt, bài viết nháp và kỷ lục. Hãy sao lưu định kỳ để tránh mất dữ liệu khi dọn dẹp trình duyệt.
             {backup.lastAt && ` Lần sao lưu gần nhất: ${new Date(backup.lastAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}.`}
           </p>
 
@@ -408,10 +418,19 @@ export default function SettingsPage() {
                 <p className="mt-1 text-xs text-muted">
                   Chọn 1 file (nên để trong thư mục Google Drive / OneDrive), ứng dụng sẽ tự động ghi đè bản mới nhất sau mỗi thay đổi. Dùng chung một file cho nhiều máy cũng được: nếu file có dữ liệu mới hơn từ máy khác, ứng dụng sẽ dừng ghi và hỏi bạn gộp hai bản thay vì ghi đè.
                 </p>
-                <Button className="mt-3" onClick={() => auto(() => enableAutoBackup(exportBackup()), 'Đã kích hoạt sao lưu tự động.')}>
-                  Chọn file sao lưu tự động…
-                </Button>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button onClick={() => auto(() => enableAutoBackup(exportBackup()), 'Đã kích hoạt sao lưu tự động.')}>Tạo file sao lưu mới…</Button>
+                  <Button onClick={() => auto(() => connectAutoBackup(exportBackup()), 'Đã kết nối với file sao lưu.')}>Dùng file sao lưu có sẵn…</Button>
+                </div>
+                <p className="mt-2 text-xs text-muted">
+                  Đã có file từ máy khác hoặc từ trước? Hãy bấm <b className="text-ink">Dùng file sao lưu có sẵn</b>. Nút tạo mới sẽ xoá nội dung của file bạn chọn.
+                </p>
               </>
+            )}
+            {backup.enabled && backup.remoteNewerAt && (
+              <div className="mt-3">
+                <BackupNotice />
+              </div>
             )}
             {backup.error && <p className="mt-2 text-xs text-err">Lỗi: {backup.error}</p>}
           </div>

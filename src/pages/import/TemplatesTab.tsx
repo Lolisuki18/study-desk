@@ -76,7 +76,7 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
             <ul className="space-y-1 text-muted leading-relaxed list-disc pl-5">
               <li><b className="text-ink">title:</b> Tên bài nghe. Tải lại file cùng <code>title</code> sẽ thay bài cũ.</li>
               <li><b className="text-ink">accent:</b> <code>UK</code> (mặc định) hoặc <code>US</code>.</li>
-              <li><b className="text-ink">form:</b> Nghe rồi điền đáp án. Bắt buộc: <code>label</code> (tên ô cần điền), <code>spokenText</code> (lời được đọc), <code>answer</code>. Tùy chọn: <code>question</code> (lời người hỏi, đọc bằng giọng thứ hai), <code>tip</code>, <code>context</code> (luôn hiện trên màn hình nên đừng ghi đáp án vào đây).</li>
+              <li><b className="text-ink">form:</b> Nghe rồi điền đáp án. Bắt buộc: <code>label</code> (tên ô cần điền), <code>spokenText</code> (lời được đọc), <code>answer</code>. Tùy chọn: <code>question</code> (lời người hỏi, đọc bằng giọng thứ hai), <code>tip</code>, <code>context</code> (ngữ cảnh, chỉ hiện sau khi kiểm tra đáp án).</li>
               <li><b className="text-ink">dictation:</b> Nghe rồi chép cả câu. Bắt buộc: <code>text</code>. Tùy chọn: <code>title</code>, <code>translation</code>, <code>keyFocus</code>.</li>
               <li>Chỉ cần có <code>form</code> hoặc <code>dictation</code>, không bắt buộc cả hai.</li>
             </ul>

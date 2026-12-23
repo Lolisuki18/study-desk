@@ -73,7 +73,8 @@ export default function ReviewPage() {
           <select
             value={cid}
             onChange={(e) => nav(e.target.value ? `/review?c=${e.target.value}` : '/review')}
-            className="min-h-[44px] rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink"
+            aria-label="Lọc theo bộ học"
+            className="min-h-[44px] w-full max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink sm:w-auto"
           >
             <option value="">Tất cả bộ học</option>
             {collections.map((c) => (

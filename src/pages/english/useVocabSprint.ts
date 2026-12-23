@@ -9,7 +9,9 @@ import type { getEnglishEntries } from '../../services/english/ielts'
 type Entries = ReturnType<typeof getEnglishEntries>
 
 /** 60-second vocabulary sprint: state and actions, moved out of EnglishPage unchanged. */
-export function useVocabSprint(englishEntries: Entries) {
+export function useVocabSprint(englishEntries: Entries, onAnswer: (entry: Entries[number], correct: boolean) => void) {
+  /** words already recorded in this run: one that comes up twice in a minute counts once */
+  const recorded = useRef(new Set<Entries[number]>())
   const [sprintRunning, setSprintRunning] = useState(false)
   const [sprintTimeLeft, setSprintTimeLeft] = useState(60)
   const [sprintScore, setSprintScore] = useState(0)
@@ -22,6 +24,7 @@ export function useVocabSprint(englishEntries: Entries) {
     }
   })
   const [sprintCur, setSprintCur] = useState<{
+    entry: Entries[number]
     word: string
     pronunciation?: string
     correct: string
@@ -41,6 +44,7 @@ export function useVocabSprint(englishEntries: Entries) {
     const options = shuffle([it.meaning, ...distractors])
 
     setSprintCur({
+      entry: chosen,
       word: it.term,
       pronunciation: it.pronunciation,
       correct: it.meaning,
@@ -49,6 +53,7 @@ export function useVocabSprint(englishEntries: Entries) {
   }
 
   const startSprint = () => {
+    recorded.current.clear()
     setSprintScore(0)
     setSprintStreak(0)
     setSprintTimeLeft(60)
@@ -72,6 +77,10 @@ export function useVocabSprint(englishEntries: Entries) {
 
   const handleSprintPick = (chosenMeaning: string) => {
     if (!sprintCur || !sprintRunning) return
+    if (!recorded.current.has(sprintCur.entry)) {
+      recorded.current.add(sprintCur.entry)
+      onAnswer(sprintCur.entry, chosenMeaning === sprintCur.correct)
+    }
     if (chosenMeaning === sprintCur.correct) {
       playSound('correct')
       playMechSound('keydown')

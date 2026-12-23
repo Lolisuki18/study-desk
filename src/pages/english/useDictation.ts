@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { shuffle } from '../../utils'
 import { prefetchEnglish, speakEnglish } from '../../utils/speech'
 import { playSound } from '../../utils/sound'
@@ -11,7 +11,11 @@ import type { getEnglishEntries } from '../../services/english/ielts'
 type Entries = ReturnType<typeof getEnglishEntries>
 
 /** Vocabulary dictation (spelling) lab: state and actions, moved out of EnglishPage unchanged. */
-export function useDictation(englishEntries: Entries, active: boolean) {
+export function useDictation(englishEntries: Entries, active: boolean, onAnswer: (entry: Entries[number], correct: boolean) => void) {
+  /** the word whose first try was already recorded: retyping it after seeing the answer proves nothing */
+  const recorded = useRef<Entries[number] | null>(null)
+  const nextTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(nextTimer.current), [])
   const activeTab = active ? 'dictation' : 'other'
   const [dictationPool, setDictationPool] = useState<typeof englishEntries>([])
   const [dictIndex, setDictIndex] = useState(0)
@@ -59,6 +63,10 @@ export function useDictation(englishEntries: Entries, active: boolean) {
     if (!curVocab) return
     const expected = curVocab.term.trim().toLowerCase()
     const typed = dictInput.trim().toLowerCase()
+    if (recorded.current !== curDictEntry) {
+      recorded.current = curDictEntry
+      onAnswer(curDictEntry, typed === expected)
+    }
 
     if (typed === expected) {
       setDictStatus('correct')
@@ -70,7 +78,7 @@ export function useDictation(englishEntries: Entries, active: boolean) {
 
       removeSpellingMistake(curVocab.term)
 
-      setTimeout(() => {
+      nextTimer.current = setTimeout(() => {
         nextDictation()
       }, 1200)
     } else {
@@ -87,6 +95,9 @@ export function useDictation(englishEntries: Entries, active: boolean) {
   }
 
   const nextDictation = () => {
+    // moving on by hand must not be followed by the automatic step, which would skip a word
+    clearTimeout(nextTimer.current)
+    recorded.current = null
     if (dictIndex < dictationPool.length - 1) {
       setDictIndex((i) => i + 1)
     } else {
