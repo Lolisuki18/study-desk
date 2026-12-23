@@ -35,6 +35,7 @@ vi.mock('../../utils/speech', () => ({
   stopSpeaking: () => {},
   speakText: () => {},
   speakEnglish: () => {},
+  prefetchEnglish: () => {},
   isVietnameseText: () => false,
 }))
 

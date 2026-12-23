@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BookOpen, CheckCircle2, Eye, EyeOff, Link2, Tags, Volume2 } from 'lucide-react'
 import type { Item, VocabularyContent } from '../../types'
 import { cx } from '../../utils'
-import { speakEnglish } from '../../utils/speech'
+import { prefetchEnglish, speakEnglish } from '../../utils/speech'
 import AnswerNote from '../ui/AnswerNote'
 import { Enrichment } from './cardShared'
 
@@ -50,6 +50,8 @@ export function VocabCardFront({ content }: { content: VocabularyContent }) {
   const [playing, setPlaying] = useState<'US' | 'UK' | null>(null)
   const [rate, setRate] = useState<number>(1.0)
   const posBadge = getPosBadge(content.partOfSpeech)
+
+  useEffect(() => prefetchEnglish(content.term, { accent: 'US', rate }), [content.term, rate])
 
   const handleSpeak = (e: React.MouseEvent, accent: 'US' | 'UK') => {
     e.stopPropagation()

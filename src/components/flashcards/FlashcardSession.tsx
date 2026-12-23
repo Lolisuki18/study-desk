@@ -15,7 +15,7 @@ import { isSoundEnabled, playSound, setSoundEnabled } from '../../utils/sound'
 import { playMechSound } from '../../utils/mechSound'
 import { haptic } from '../../utils/haptic'
 import { exitZen } from '../../utils/zen'
-import { isSpeaking, speakEnglish, speakText, stopSpeaking } from '../../utils/speech'
+import { isSpeaking, prefetchEnglish, speakEnglish, speakText, stopSpeaking } from '../../utils/speech'
 import { useStarred } from '../../services/storage/starred'
 import {
   REQUEUE_GAP,
@@ -193,9 +193,12 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
       const term = cur.item.content.term
       const timer = setTimeout(() => {
         speakEnglish(term, { accent: 'US' })
+        const next = order[idx + 1]?.e.item
+        if (next?.type === 'vocabulary') prefetchEnglish(next.content.term, { accent: 'US' })
       }, 350)
       return () => clearTimeout(timer)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `order` only picks the word to prepare; re-queued cards must not replay this one
   }, [idx, autoPronounce, flipped, cur])
 
   const checkSpelling = () => {
