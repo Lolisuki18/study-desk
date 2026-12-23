@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { shuffle } from '../../utils'
+import { useCountdown } from '../../utils/useCountdown'
 import { playSound } from '../../utils/sound'
 import { playMechSound } from '../../utils/mechSound'
 import { haptic } from '../../utils/haptic'
@@ -8,12 +9,14 @@ import type { VocabularyContent } from '../../types'
 import type { getEnglishEntries } from '../../services/english/ielts'
 type Entries = ReturnType<typeof getEnglishEntries>
 
-/** 60-second vocabulary sprint: state and actions, moved out of EnglishPage unchanged. */
+/** 60-second vocabulary sprint: state and actions. */
 export function useVocabSprint(englishEntries: Entries, onAnswer: (entry: Entries[number], correct: boolean) => void) {
   /** words already recorded in this run: one that comes up twice in a minute counts once */
   const recorded = useRef(new Set<Entries[number]>())
-  const [sprintRunning, setSprintRunning] = useState(false)
-  const [sprintTimeLeft, setSprintTimeLeft] = useState(60)
+  const { left: sprintTimeLeft, running: sprintRunning, start: startClock } = useCountdown(60, () => {
+    playSound('fanfare')
+    fireConfetti()
+  })
   const [sprintScore, setSprintScore] = useState(0)
   const [sprintStreak, setSprintStreak] = useState(0)
   const [sprintHigh, setSprintHigh] = useState<number>(() => {
@@ -30,8 +33,6 @@ export function useVocabSprint(englishEntries: Entries, onAnswer: (entry: Entrie
     correct: string
     options: string[]
   } | null>(null)
-
-  const sprintTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const generateSprintQuestion = () => {
     if (englishEntries.length < 4) return
@@ -56,23 +57,8 @@ export function useVocabSprint(englishEntries: Entries, onAnswer: (entry: Entrie
     recorded.current.clear()
     setSprintScore(0)
     setSprintStreak(0)
-    setSprintTimeLeft(60)
-    setSprintRunning(true)
+    startClock()
     generateSprintQuestion()
-
-    if (sprintTimerRef.current) clearInterval(sprintTimerRef.current)
-    sprintTimerRef.current = setInterval(() => {
-      setSprintTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(sprintTimerRef.current!)
-          setSprintRunning(false)
-          playSound('fanfare')
-          fireConfetti()
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
   }
 
   const handleSprintPick = (chosenMeaning: string) => {
@@ -103,12 +89,6 @@ export function useVocabSprint(englishEntries: Entries, onAnswer: (entry: Entrie
       generateSprintQuestion()
     }
   }
-
-  useEffect(() => {
-    return () => {
-      if (sprintTimerRef.current) clearInterval(sprintTimerRef.current)
-    }
-  }, [])
 
   return { sprintRunning, sprintTimeLeft, sprintScore, sprintStreak, sprintHigh, sprintCur, startSprint, handleSprintPick }
 }

@@ -29,5 +29,6 @@ export function useCountdown(seconds: number, onEnd: () => void, autoStart = fal
     setLeft(s)
     setDeadline(null)
   }
-  return { left, running: deadline !== null, toggle, start, reset }
+  const stop = () => setDeadline(null)
+  return { left, running: deadline !== null, toggle, start, stop, reset }
 }

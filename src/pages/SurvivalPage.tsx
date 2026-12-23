@@ -13,6 +13,7 @@ import { playSound } from '../utils/sound'
 import { playLevelUp, playPerfectScore, playMechSound } from '../utils/mechSound'
 import { fireConfetti } from '../utils/confetti'
 import { haptic } from '../utils/haptic'
+import { useCountdown } from '../utils/useCountdown'
 import type { Entry, MultipleChoiceContent } from '../types'
 
 export default function SurvivalPage() {
@@ -44,7 +45,8 @@ export default function SurvivalPage() {
 
   const [queue, setQueue] = useState<Entry[]>([])
   const [curIndex, setCurIndex] = useState(0)
-  const [timeLeft, setTimeLeft] = useState(QUESTION_TIME_LIMIT)
+  const clock = useCountdown(QUESTION_TIME_LIMIT, () => submit(multi ? picked : ''))
+  const timeLeft = clock.left
   const [selectedKey, setSelectedKey] = useState<string | null>(null) // what was submitted
   const [picked, setPicked] = useState('') // select-all questions: keys ticked so far
   const [answerLocked, setAnswerLocked] = useState(false)
@@ -70,7 +72,7 @@ export default function SurvivalPage() {
     setLives(MAX_LIVES)
     setScore(0)
     setCombo(0)
-    setTimeLeft(QUESTION_TIME_LIMIT)
+    clock.start()
     setSelectedKey(null)
     setPicked('')
     setAnswerLocked(false)
@@ -100,7 +102,7 @@ export default function SurvivalPage() {
   const advance = (currentScore: number) => {
     if (curIndex + 1 >= queue.length) return finishGame(currentScore, 'cleared')
     setCurIndex((i) => i + 1)
-    setTimeLeft(QUESTION_TIME_LIMIT)
+    clock.start()
     setSelectedKey(null)
     setPicked('')
     setAnswerLocked(false)
@@ -112,6 +114,7 @@ export default function SurvivalPage() {
   const submit = (keys: string) => {
     if (lockRef.current || !mcContent || !curEntry) return
     lockRef.current = true
+    clock.stop() // stands still while the answer is shown
     setAnswerLocked(true)
     setSelectedKey(keys)
     setAnsweredCount((n) => n + 1)
@@ -158,17 +161,6 @@ export default function SurvivalPage() {
   }
   const chooseRef = useRef(chooseOption)
   chooseRef.current = chooseOption
-
-  // clock: only counts down (a pure state update); running out is handled in the next effect
-  useEffect(() => {
-    if (!playing || answerLocked) return
-    const timer = setInterval(() => setTimeLeft((t) => (t > 0 ? t - 1 : 0)), 1000)
-    return () => clearInterval(timer)
-  }, [playing, answerLocked, curIndex])
-
-  useEffect(() => {
-    if (playing && !answerLocked && timeLeft <= 0) submitRef.current(multi ? picked : '')
-  }, [timeLeft, playing, answerLocked]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // keyboard: 1-4 / A-D pick an option, Enter confirms a select-all answer
   useEffect(() => {
