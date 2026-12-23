@@ -341,12 +341,12 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
             {/* Live Lexical Resource Panel (Right Pane - hidden in Zen Mode) */}
             {!isZenMode && (
               <div className="lg:col-span-4 space-y-4">
-                {/* Academic Vocabulary AWL Scanner */}
+                {/* Academic vocabulary scanner (our own list, not the AWL) */}
                 <div className="rounded-2xl border border-line bg-card p-5 space-y-3 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
                   <div className="flex items-center justify-between border-b border-line pb-2.5">
                     <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
                       <Zap size={14} className="text-primary" />
-                      <span>Từ vựng học thuật (AWL)</span>
+                      <span>Từ vựng học thuật</span>
                     </span>
                     <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-mono font-bold text-primary">
                       {analysis.awlWords.length} từ
@@ -354,7 +354,7 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
                   </div>
 
                   <p className="text-[11px] text-muted leading-relaxed">
-                    Hệ thống tự động phát hiện các từ thuộc Danh mục Học thuật (AWL) bạn đã dùng trong bài viết.
+                    Những từ học thuật trong danh sách của ứng dụng mà bạn đã dùng trong bài viết.
                   </p>
 
                   {analysis.awlWords.length === 0 ? (
@@ -430,7 +430,7 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
                       <Award size={15} className="text-amber-500" />
-                      <span>{tasks.some((t) => t.id === selectedPrompt.id) ? 'Bài mẫu' : 'Bài mẫu Band 8.0+'}</span>
+                      <span>Bài mẫu</span>
                     </span>
                     <button
                       type="button"
@@ -524,7 +524,7 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
               {paraChecked && (
                 <div className="rounded-2xl border border-line bg-surface-low p-5 space-y-3 animate-in fade-in">
                   <div className="text-xs font-semibold text-primary uppercase tracking-wider">
-                    Model Paraphrase (Band 8.0+):
+                    Câu viết lại mẫu:
                   </div>
                   <p className="text-sm font-bold text-ink leading-relaxed font-serif">
                     "{curPara.modelAnswer}"

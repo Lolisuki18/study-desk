@@ -3,15 +3,13 @@
   "title": "IELTS Listening: 35 Từ bẫy chính tả kinh điển",
   "subject": "Tiếng Anh",
   "contentType": "vocabulary",
-  "description": "Tổng hợp 35 từ vựng xuất hiện tần suất cao trong IELTS Listening Part 1 & 4 với các bẫy phụ âm đôi, nguyên âm câm thường gây mất điểm oan.",
-  "source": {
-    "document": "IELTS Cambridge Practice Tests (1-19) & Official British Council Spelling Corpus"
-  },
+  "description": "35 từ dễ viết sai chính tả khi làm IELTS Listening: phụ âm đôi, nguyên âm không nghe rõ.",
+  "source": { "document": "Bộ từ luyện chính tả theo dạng IELTS Listening" },
   "items": [
     {
       "id": "spelling-trap-001",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 12 Test 1" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "accommodation",
         "meaning": "chỗ ở, phòng ở tạm thời hoặc lâu dài",
@@ -23,15 +21,15 @@
         "synonyms": ["housing", "lodging", "residence"]
       },
       "enrichment": {
-        "text": "Bẫy chính tả kinh điển số 1 trong IELTS: Có 2 chữ C và 2 chữ M (ac-com-mo-da-tion). Thí sinh thường viết nhầm thành 'accomodation' (thiếu m).",
+        "text": "Bẫy chính tả kinh điển: Có 2 chữ C và 2 chữ M (ac-com-mo-da-tion). Thí sinh thường viết nhầm thành 'accomodation' (thiếu m).",
         "confidence": "verified",
-        "reference": "Cambridge English Corpus"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-002",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 14 Test 2" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "questionnaire",
         "meaning": "bản câu hỏi khảo sát, phiếu điều tra",
@@ -45,13 +43,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Có 2 chữ N và kết thúc bằng đuôi -aire (question-n-aire). Tránh viết thiếu chữ N hoặc nhầm thành 'questionaire'.",
         "confidence": "verified",
-        "reference": "Oxford Collocations Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-003",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 11 Test 3" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "environment",
         "meaning": "môi trường tự nhiên hoặc môi trường sống xung quanh",
@@ -63,15 +61,15 @@
         "synonyms": ["habitat", "surroundings", "ecosystem"]
       },
       "enrichment": {
-        "text": "Bẫy chính tả: Có chữ N câm trước chữ M (en-vi-ron-ment). Thí sinh thường viết nhầm thành 'enviroment' (quên chữ n).",
+        "text": "Bẫy chính tả: Có chữ N ngay trước chữ M, nhiều người đọc lướt nên không nghe thấy (en-vi-ron-ment). Thí sinh thường viết nhầm thành 'enviroment' (quên chữ n).",
         "confidence": "verified",
-        "reference": "IELTS Academic Word List"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-004",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 15 Test 1" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "privilege",
         "meaning": "đặc ân, đặc quyền, vinh dự đặc biệt",
@@ -85,13 +83,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Chữ 'i' ở cả hai âm tiết đầu (pri-vi) và đuôi là -lege (không có d). Tránh viết nhầm thành 'privelege' hoặc 'priviledge'.",
         "confidence": "verified",
-        "reference": "Oxford Advanced Learner's Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-005",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 16 Test 4" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "recommendation",
         "meaning": "sự đề xuất, lời gợi ý hoặc thư giới thiệu",
@@ -105,13 +103,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Chỉ có 1 chữ C nhưng có 2 chữ M (re-com-men-da-tion). Thí sinh thường nhầm thành 'recommandation' hoặc viết 2 chữ c.",
         "confidence": "verified",
-        "reference": "Cambridge Learner's Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-006",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 13 Test 2" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "occurrence",
         "meaning": "sự việc xảy ra, sự biến cố hoặc tần suất xảy ra",
@@ -125,13 +123,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Có 2 chữ C, 2 chữ R và đuôi -ence (oc-cur-rence). Tránh viết nhầm thành 'occurence' (thiếu r) hoặc 'occurance' (đuôi ance).",
         "confidence": "verified",
-        "reference": "Collins English Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-007",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 10 Test 3" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "millennium",
         "meaning": "thiên niên kỷ, khoảng thời gian 1000 năm",
@@ -145,13 +143,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Có 2 chữ L và 2 chữ N (mil-len-ni-um). Số nhiều có thể là millennia hoặc millenniums.",
         "confidence": "verified",
-        "reference": "Merriam-Webster Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-008",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 9 Test 4" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "embarrassment",
         "meaning": "sự ngượng ngùng, xấu hổ hoặc lúng túng",
@@ -165,13 +163,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Có 2 chữ R và 2 chữ S (em-bar-rass-ment). Rất nhiều thí sinh viết thiếu 1 chữ r hoặc 1 chữ s.",
         "confidence": "verified",
-        "reference": "Oxford Collocations Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-009",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 15 Test 3" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "maintenance",
         "meaning": "sự bảo trì, bảo dưỡng thiết bị hoặc duy trì hiện trạng",
@@ -185,13 +183,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Động từ là 'maintain' (chữ ai), nhưng danh từ biến âm thành 'main-ten-ance' (chữ ten, không phải tain).",
         "confidence": "verified",
-        "reference": "Longman Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-010",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 17 Test 1" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "pronunciation",
         "meaning": "sự phát âm, cách phát âm các từ ngữ",
@@ -205,13 +203,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Động từ là 'pronounce' (có chữ o: -nounce), nhưng danh từ lại là 'pro-nun-ci-a-tion' (chữ nun, mất chữ o).",
         "confidence": "verified",
-        "reference": "Cambridge Academic English"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-011",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 8 Test 2" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "conscientious",
         "meaning": "tận tâm, chu đáo, có trách nhiệm cao trong công việc",
@@ -225,13 +223,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Bắt đầu bằng 'con-scien' (như science) và kết thúc bằng '-tious'. Thường viết nhầm thành 'conscencious'.",
         "confidence": "verified",
-        "reference": "Oxford Advanced Learner's Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-012",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 14 Test 4" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "accessible",
         "meaning": "dễ tiếp cận, có thể tới được hoặc dễ hiểu",
@@ -245,13 +243,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Có 2 chữ C, 2 chữ S và kết thúc bằng đuôi '-ible' (không phải '-able').",
         "confidence": "verified",
-        "reference": "Cambridge Learner's Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-013",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 13 Test 3" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "hierarchy",
         "meaning": "hệ thống cấp bậc, trật tự tôn ti phân cấp",
@@ -265,13 +263,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Bắt đầu bằng 'h-i-e' (chữ i đứng trước chữ e: h-i-e-r-a-r-c-h-y). Tránh viết nhầm thành 'heirarchy'.",
         "confidence": "verified",
-        "reference": "Oxford English Corpus"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-014",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 12 Test 4" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "separate",
         "meaning": "riêng biệt, tách rời, phân chia",
@@ -285,13 +283,13 @@
       "enrichment": {
         "text": "Bẫy chính tả kinh điển: Ở giữa là chữ 'a' (sep-a-rate), tuyệt đối không phải chữ 'e'. Mẹo nhớ: 'There is A RAT in sep-a-rat-e'.",
         "confidence": "verified",
-        "reference": "Cambridge English Pronunciation in Use"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-015",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 16 Test 2" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "bureaucracy",
         "meaning": "bộ máy hành chính, thủ tục quan liêu rườm rà",
@@ -305,13 +303,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Gốc từ 'bureau' tiếng Pháp (b-u-r-e-a-u) kết hợp với '-cracy'. Tránh viết nhầm thành 'beurocracy' hoặc 'burocracy'.",
         "confidence": "verified",
-        "reference": "Oxford Learner's Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-016",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 11 Test 1" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "personnel",
         "meaning": "nhân sự, đội ngũ nhân viên trong một tổ chức",
@@ -325,13 +323,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Có 2 chữ N và kết thúc bằng '-el' với trọng âm rơi vào âm tiết cuối (person-nel). Tránh nhầm với 'personal' (cá nhân).",
         "confidence": "verified",
-        "reference": "Cambridge Business English Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-017",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 17 Test 3" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "independent",
         "meaning": "độc lập, tự chủ, không lệ thuộc vào người khác",
@@ -345,13 +343,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Cả hai đuôi đều dùng chữ E: in-de-pen-dent (không phải '-dant'). Danh từ là 'independence'.",
         "confidence": "verified",
-        "reference": "Oxford Advanced Learner's Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-018",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 18 Test 2" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "exaggerate",
         "meaning": "phóng đại, nói quá, thổi phồng sự thật",
@@ -365,13 +363,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Có 2 chữ G (ex-ag-ger-ate). Thí sinh thường viết thiếu 1 chữ G.",
         "confidence": "verified",
-        "reference": "Collins English Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-019",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 15 Test 2" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "vacuum",
         "meaning": "khoảng chân không, máy hút bụi, tình trạng trống rỗng",
@@ -385,13 +383,13 @@
       "enrichment": {
         "text": "Bẫy chính tả: Có 1 chữ C nhưng có 2 chữ U (vac-u-um). Là một trong số rất ít từ tiếng Anh có hai chữ U liền nhau.",
         "confidence": "verified",
-        "reference": "Oxford English Dictionary"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {
       "id": "spelling-trap-020",
       "type": "vocabulary",
-      "source": { "ref": "Cambridge IELTS 18 Test 4" },
+      "source": { "ref": "Bài luyện theo dạng IELTS" },
       "content": {
         "term": "liaison",
         "meaning": "sự liên lạc, sự phối hợp gắn kết giữa hai tổ chức",
@@ -403,9 +401,9 @@
         "synonyms": ["coordination", "intermediary", "contact"]
       },
       "enrichment": {
-        "text": "Bẫy chính tả: Có 2 chữ I: l-i-a-i-s-o-n (lia-i-son). Thường xuất hiện trong IELTS Listening Part 1 và Part 2 khi nhắc đến chức danh công việc.",
+        "text": "Bẫy chính tả: Có 2 chữ I: l-i-a-i-s-o-n (lia-i-son).",
         "confidence": "verified",
-        "reference": "Cambridge Academic Corpus"
+        "reference": "Wiktionary (chính tả, phiên âm)"
       }
     },
     {

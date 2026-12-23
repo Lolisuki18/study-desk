@@ -18,6 +18,7 @@ import {
   PanelLeftOpen,
   RefreshCw,
   Search,
+  Send,
   Settings,
   Sparkles,
   Upload,
@@ -31,7 +32,9 @@ import ShortcutsModal from './ShortcutsModal'
 import ScrollToTop from './ScrollToTop'
 import ErrorBoundary from '../ErrorBoundary'
 import StorageErrorWatcher from './StorageErrorWatcher'
-import { ToastProvider } from '../ui'
+import { Modal, ToastProvider } from '../ui'
+import telegramQr from '../../assets/telegram-qr.svg'
+import { FEEDBACK_TELEGRAM, TELEGRAM_URL } from '../../config'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { cx } from '../../utils'
 import { Keyboard } from 'lucide-react'
@@ -86,6 +89,7 @@ export default function Layout() {
   const { summary, loaded } = useProgress()
   const [cmdOpen, setCmdOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [telegramOpen, setTelegramOpen] = useState(false)
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -136,6 +140,16 @@ export default function Layout() {
 
         {/* Global Shortcuts Modal */}
         <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+        <Modal open={telegramOpen} onClose={() => setTelegramOpen(false)} title="Liên hệ qua Telegram" className="max-w-xs">
+          <div className="space-y-4 text-center">
+            {/* white behind the code in both themes, or a phone cannot read it */}
+            <img src={telegramQr} alt={`Mã QR mở Telegram @${FEEDBACK_TELEGRAM}`} className="mx-auto h-56 w-56 rounded-xl bg-white p-2" />
+            <p className="text-sm text-muted">Quét bằng camera điện thoại để nhắn @{FEEDBACK_TELEGRAM}</p>
+            <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center rounded-xl bg-primary px-5 text-sm font-semibold text-white dark:text-indigo-950">
+              Mở Telegram
+            </a>
+          </div>
+        </Modal>
 
         {/* Smooth Scroll To Top */}
         <ScrollToTop />
@@ -320,6 +334,14 @@ export default function Layout() {
                   >
                     <Keyboard size={15} />
                   </button>
+                  <button
+                    onClick={() => setTelegramOpen(true)}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-ink transition-colors cursor-pointer"
+                    title="Liên hệ qua Telegram (mã QR)"
+                    aria-label="Mở mã QR Telegram"
+                  >
+                    <Send size={15} />
+                  </button>
                 </div>
                 <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 select-none">
                   v1.2 · Offline
@@ -336,6 +358,14 @@ export default function Layout() {
                 aria-label="Phím tắt học tập"
               >
                 <Keyboard size={15} />
+              </button>
+              <button
+                onClick={() => setTelegramOpen(true)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-line text-slate-600 dark:text-muted hover:text-ink cursor-pointer"
+                title="Liên hệ qua Telegram (mã QR)"
+                aria-label="Mở mã QR Telegram"
+              >
+                <Send size={15} />
               </button>
             </div>
           )}

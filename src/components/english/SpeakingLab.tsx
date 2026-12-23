@@ -268,7 +268,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
               <div>
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-semibold text-primary uppercase tracking-wider">
                   <Mic size={13} />
-                  <span>IELTS Speaking Part 2 · {selectedCueCard.bandScore}</span>
+                  <span>IELTS Speaking Part 2{tasks.some((t) => t.id === selectedCueCard.id) && ' · Đề của bạn'}</span>
                 </div>
                 <h3 className="mt-1 text-[22px] font-semibold leading-[30px] text-ink">
                   {selectedCueCard.title}
@@ -396,7 +396,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
             {/* Speaking Framework Guide */}
             <div hidden={!selectedCueCard.frameworkGuide.length} className="space-y-2.5">
               <div className="text-xs font-bold uppercase tracking-wider text-muted">
-                Khung sườn phát triển ý Band 8.0+:
+                Khung sườn phát triển ý:
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {selectedCueCard.frameworkGuide.map((f, i) => (
@@ -413,7 +413,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
                   <Award size={15} className="text-amber-500" />
-                  <span>{tasks.some((t) => t.id === selectedCueCard.id) ? 'Bài nói mẫu' : 'Bài nói mẫu Band 8.0+'}</span>
+                  <span>Bài nói mẫu</span>
                 </span>
                 <SpokenButton
                   spoken={cueSpoken}
@@ -425,12 +425,18 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
               <p className="text-xs sm:text-sm text-ink leading-relaxed italic bg-surface-low p-4 rounded-2xl border border-line font-serif">
                 <SpokenText spoken={cueSpoken} />
               </p>
+              {selectedCueCard.translation && (
+                <details className="text-sm text-muted">
+                  <summary className="min-h-[44px] cursor-pointer py-3 font-semibold text-primary">Xem bản dịch</summary>
+                  <p className="leading-relaxed">{selectedCueCard.translation}</p>
+                </details>
+              )}
 
               {/* Interactive Lexical Highlights Chips */}
               <div hidden={!selectedCueCard.lexicalHighlights.length} className="space-y-2">
                 <div className="text-[11px] font-bold text-muted flex items-center gap-1">
                   <Info size={12} />
-                  <span>Bấm vào từ vựng ăn điểm để nghe phát âm riêng:</span>
+                  <span>Bấm vào từ vựng để nghe phát âm riêng:</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {selectedCueCard.lexicalHighlights.map((w, i) => (
@@ -675,7 +681,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
                   onClick={() => setShowP1Model((m) => !m)}
                   className="rounded-xl bg-primary hover:opacity-90 px-4 py-2 text-xs font-bold text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none transition-all cursor-pointer"
                 >
-                  {showP1Model ? 'Ẩn câu trả lời mẫu' : tasks.some((t) => t.id === selectedP1Topic.id) ? 'Xem câu trả lời mẫu' : 'Xem câu trả lời Band 8.0+'}
+                  {showP1Model ? 'Ẩn câu trả lời mẫu' : 'Xem câu trả lời mẫu'}
                 </button>
 
                 {showP1Model && (
