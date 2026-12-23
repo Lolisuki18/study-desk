@@ -1,19 +1,28 @@
+import { normalizeAnswer } from '../../utils'
+
 export type TFNGChoice = 'TRUE' | 'FALSE' | 'NOT GIVEN'
 
-export interface TFNGQuestion {
+/** True / False / Not Given by default; with `options` it is multiple choice (`correct` = "B"); with `answers` a gap to fill. */
+export interface ReadingQuestion {
   id: string
   statement: string
-  correct: TFNGChoice
+  correct: string
+  options?: string[]
+  answers?: string[]
   explanation: string
   referenceQuote: string
 }
+export const GAP = '___'
+export const optionLetter = (i: number) => String.fromCharCode(65 + i)
+export const isReadingCorrect = (q: ReadingQuestion, answer = '') =>
+  q.answers ? q.answers.some((a) => normalizeAnswer(a) === normalizeAnswer(answer)) : answer === q.correct
 
 export interface ReadingDrillPassage {
   id: string
   title: string
   academicField: string
   passage: string
-  questions: TFNGQuestion[]
+  questions: ReadingQuestion[]
 }
 
 export interface SpeedReadingArticle {
