@@ -3,7 +3,8 @@ import { Check, Clock, FileCheck2, Settings2, Sparkles, Zap } from 'lucide-react
 import { allEntries, collections, examCollections, standaloneCollections } from '../data'
 import { useProgress } from '../features/learning/ProgressContext'
 import { availableKinds, buildQuiz, type Question } from '../services/quiz/generate'
-import { allocate, chapterGroups, sampleExam, subjectExamId } from '../services/quiz/exam'
+import { allocate, chapterGroups, chapterLabel, sampleExam, subjectExamId } from '../services/quiz/exam'
+import { clearExamDraft, loadExamDraft, type ExamDraft } from '../services/quiz/examDraft'
 import { loadSettings, saveSettings } from '../services/storage/settings'
 import { loadCustom, saveCustom, type PoolType } from '../services/quiz/examCustom'
 import { useStarred } from '../services/storage/starred'
@@ -28,7 +29,9 @@ export default function ExamPage() {
   const [subject, setSubject] = useState(subjects[0] ?? '')
   const [examMode, setExamMode] = useState<'standard' | 'custom'>('standard')
   const [presets, setPresets] = useState(() => loadSettings().examPresets)
-  const [run, setRun] = useState<{ qs: Question[]; n: number; limitSec?: number; title: string } | null>(null)
+  const [run, setRun] = useState<{ qs: Question[]; n: number; exam?: ExamDraft['exam']; draft?: ExamDraft } | null>(null)
+  // read again each time the setup screen comes back (`run` becomes null)
+  const [draft, setDraft] = useState(loadExamDraft)
 
   // Custom mode states
   // remembered per subject, so the exam you built for a midterm is still there next time
@@ -56,10 +59,8 @@ export default function ExamPage() {
 
   // Filtered pool for Custom Mode
   const customPool = useMemo(() => {
-    let pool = rawEntries.filter((e) => {
-      const g = groups.find((grp) => grp.entries.some((item) => item.item.id === e.item.id))
-      return g ? activeChapters.includes(g.label) : true
-    })
+    // by the chapter of its own deck: item ids repeat between decks
+    let pool = rawEntries.filter((e) => activeChapters.includes(chapterLabel(e.collection)))
 
     if (poolType === 'unseen') {
       pool = pool.filter((e) => {
@@ -76,7 +77,7 @@ export default function ExamPage() {
     }
 
     return pool
-  }, [rawEntries, groups, activeChapters, poolType, get, isStarred])
+  }, [rawEntries, activeChapters, poolType, get, isStarred])
 
   // Subject past exams history
   const examId = subjectExamId(subject)
@@ -118,9 +119,14 @@ export default function ExamPage() {
           key={run.n}
           questions={run.qs}
           mode="exam"
-          exam={run.n === 0 ? { title: run.title, collectionId: subjectExamId(subject), limitSec: run.limitSec } : undefined}
-          onExit={() => setRun(null)}
-          onRetry={(qs) => setRun({ ...run, qs: qs.map((q) => ({ ...q, id: `${q.id}r` })), n: run.n + 1 })}
+          exam={run.exam}
+          draft={run.draft}
+          onExit={() => {
+            setRun(null)
+            // after the runner has closed and saved its last state
+            setTimeout(() => setDraft(loadExamDraft()))
+          }}
+          onRetry={(qs) => setRun({ qs: qs.map((q) => ({ ...q, id: `${q.id}r` })), n: run.n + 1 })}
         />
       </div>
     )
@@ -138,8 +144,11 @@ export default function ExamPage() {
       setRun({
         qs,
         n: 0,
-        title: `Thi thử chuẩn · ${subject}`,
-        limitSec: preset.minutes > 0 ? Math.round(preset.minutes * 60) : undefined,
+        exam: {
+          title: `Thi thử chuẩn · ${subject}`,
+          collectionId: subjectExamId(subject),
+          limitSec: preset.minutes > 0 ? Math.round(preset.minutes * 60) : undefined,
+        },
       })
   }
 
@@ -157,8 +166,11 @@ export default function ExamPage() {
       setRun({
         qs,
         n: 0,
-        title: `Thi tùy biến (${activeChapters.join(', ')}) · ${subject}`,
-        limitSec: customMinutes > 0 ? Math.round(customMinutes * 60) : undefined,
+        exam: {
+          title: `Thi tùy biến (${activeChapters.join(', ')}) · ${subject}`,
+          collectionId: subjectExamId(subject),
+          limitSec: customMinutes > 0 ? Math.round(customMinutes * 60) : undefined,
+        },
       })
   }
 
@@ -171,6 +183,29 @@ export default function ExamPage() {
         title="Thi thử chuẩn hóa & Tùy biến"
         subtitle="Mô phỏng kỳ thi chính thức, chọn chương ôn thi giữa kỳ, chấm điểm và phân tích nhịp độ"
       />
+
+      {draft && (
+        <Card className="flex flex-wrap items-center gap-3 border-primary/40 p-4">
+          <div className="min-w-0 flex-1 basis-56 text-sm">
+            <div className="font-semibold text-ink">Bạn có một bài thi đang làm dở</div>
+            <div className="text-xs text-muted">
+              {draft.exam?.title ?? 'Làm lại câu sai'} · đã làm {Object.keys(draft.answers).length}/{draft.questions.length} câu. Bắt đầu đề mới sẽ thay bài này.
+            </div>
+          </div>
+          <Button variant="primary" onClick={() => setRun({ qs: draft.questions, n: 0, exam: draft.exam, draft })}>
+            Làm tiếp
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              clearExamDraft()
+              setDraft(null)
+            }}
+          >
+            Bỏ bài này
+          </Button>
+        </Card>
+      )}
 
       {/* Subject Filter Pills */}
       <div className="flex flex-wrap items-center gap-2">

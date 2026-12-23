@@ -7,21 +7,16 @@ import {
   CheckCircle2,
   Flame,
   Headphones,
-  Languages,
   Layers,
   Lightbulb,
   Mic,
-  PenLine,
   PenTool,
   Play,
-  RotateCcw,
   Search,
   Sparkles,
   Target,
   Trash2,
   Volume2,
-  Zap,
-  Award,
   FileText,
 } from 'lucide-react'
 import { useProgress } from '../features/learning/ProgressContext'
@@ -49,6 +44,11 @@ import { EssayBankViewer } from '../components/english/EssayBankViewer'
 import { CambridgeBankViewer } from '../components/english/CambridgeBankViewer'
 import { ForecastBankViewer } from '../components/english/ForecastBankViewer'
 import { DictionaryModal } from '../components/english/DictionaryModal'
+import { ESSAY_BANK } from '../services/english/essayBank'
+import { CAMBRIDGE_READING_TESTS } from '../services/english/cambridgeBank'
+import { FORECAST_TOPICS } from '../services/english/forecastBank'
+import { isMastered } from '../services/review/srs'
+import type { Entry } from '../types'
 import { useDictation } from './english/useDictation'
 import { useVocabSprint } from './english/useVocabSprint'
 
@@ -66,8 +66,36 @@ type HubTab =
   | 'speed'
   | 'mistakes'
 
+const SECTIONS: { label: string; icon: typeof Mic; tabs: { id: HubTab; label: string }[] }[] = [
+  {
+    label: 'Từ vựng',
+    icon: Layers,
+    tabs: [
+      { id: 'overview', label: 'Bộ từ' },
+      { id: 'dictation', label: 'Chính tả' },
+      { id: 'speed', label: 'Phản xạ 60s' },
+      { id: 'collocations', label: 'Collocations' },
+      { id: 'mistakes', label: 'Sổ từ bẫy' },
+    ],
+  },
+  { label: 'Nghe', icon: Headphones, tabs: [{ id: 'listening', label: 'Nghe' }] },
+  { label: 'Nói', icon: Mic, tabs: [{ id: 'speaking', label: 'Nói' }] },
+  { label: 'Đọc', icon: BookOpen, tabs: [{ id: 'reading', label: 'Đọc' }] },
+  { label: 'Viết', icon: PenTool, tabs: [{ id: 'writing', label: 'Viết' }] },
+  {
+    label: 'Bài mẫu',
+    icon: FileText,
+    tabs: [
+      { id: 'essay-bank', label: `Bài viết mẫu (${ESSAY_BANK.length})` },
+      { id: 'cambridge-bank', label: `Bài đọc song ngữ (${CAMBRIDGE_READING_TESTS.length})` },
+      { id: 'forecast-bank', label: `Chủ đề dự đoán (${FORECAST_TOPICS.length})` },
+    ],
+  },
+]
+
 export default function EnglishPage() {
-  const { get } = useProgress()
+  const { get, progress, record } = useProgress()
+  const recordWord = (e: Entry, correct: boolean) => record([{ collectionId: e.collection.id, itemId: e.item.id, correct }], 'quiz')
   // set by "Học ngay" on an uploaded listening lesson (/import)
   const lessonId = (useLocation().state as { lessonId?: string } | null)?.lessonId
   const [activeTab, setActiveTab] = useState<HubTab>(lessonId ? 'listening' : 'overview')
@@ -89,20 +117,21 @@ export default function EnglishPage() {
   const masteredCount = useMemo(() => {
     let count = 0
     for (const e of englishEntries) {
-      const p = get(e.collection.id, e.item.id)
-      if (p?.status === 'known') count++
+      if (isMastered(get(e.collection.id, e.item.id))) count++
     }
     return count
-  }, [englishEntries, get])
+    // `get` never changes identity: `progress` is what tells that an answer was recorded
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [englishEntries, progress])
 
   const masteryPct = pct(masteredCount, Math.max(1, englishEntries.length))
 
   const {
     dictationPool, dictIndex, dictInput, setDictInput, dictRate, setDictRate, dictAccent, setDictAccent, dictStatus,
     dictDiff, dictStreak, dictShowHint, setDictShowHint, dictCompletedCount, curVocab, playDictWord, checkDictation, nextDictation, setDictStatus,
-  } = useDictation(englishEntries, activeTab === 'dictation')
+  } = useDictation(englishEntries, activeTab === 'dictation', recordWord)
   const { sprintRunning, sprintTimeLeft, sprintScore, sprintStreak, sprintHigh, sprintCur, startSprint, handleSprintPick } =
-    useVocabSprint(englishEntries)
+    useVocabSprint(englishEntries, recordWord)
 
   // ---------------------------------------------------------------------------------------------
   // COLLOCATIONS STATE
@@ -126,6 +155,12 @@ export default function EnglishPage() {
     getSpellingMistakes()
   )
 
+  const section = SECTIONS.find((s) => s.tabs.some((t) => t.id === activeTab))!
+  const openTab = (id: HubTab) => {
+    if (id === 'mistakes') setMistakesList(getSpellingMistakes())
+    setActiveTab(id)
+  }
+
   const handleRemoveMistake = (term: string) => {
     removeSpellingMistake(term)
     setMistakesList(getSpellingMistakes())
@@ -133,264 +168,87 @@ export default function EnglishPage() {
 
   return (
     <div className="space-y-6">
-      {/* 1. Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-line bg-card p-6 sm:p-7 shadow-[0_4px_20px_rgba(99,102,241,0.06)] dark:shadow-none transition-colors">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-indigo-400/10 dark:bg-indigo-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute -left-12 -bottom-12 h-48 w-48 rounded-full bg-sky-400/10 dark:bg-sky-500/10 blur-2xl" />
-
-        <div className="relative z-1 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-primary/10 px-3 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-300">
-                <Languages size={14} className="text-primary" />
-                <span>Chuyên mục IELTS & Academic English</span>
-              </div>
-
-              {/* Offline Dictionary Quick Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setDictInitialWord('')
-                  setIsDictOpen(true)
-                }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/90 dark:bg-card hover:bg-indigo-50 dark:hover:bg-slate-800 px-3 py-1 text-xs font-bold text-primary transition-all cursor-pointer"
-                title="Mở từ điển tra cứu offline có phiên âm IPA và ví dụ"
-              >
-                <BookA size={14} />
-                <span>Tra từ điển Offline</span>
-              </button>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-              Trung tâm Luyện thi IELTS Toàn diện 4 Kỹ năng
-            </h1>
-            <p className="text-sm text-muted leading-relaxed">
-              Trạm luyện thi tích hợp tài liệu chuẩn Cambridge 10 - 19, kho bài luận mẫu Task 1 & 2 từ Kaggle/Ngọc Bách, đề Forecast theo quý và từ điển tra cứu offline 100%.
+      {/* 1. Header */}
+      <header className="rounded-2xl border border-line bg-card p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">IELTS & Tiếng Anh</h1>
+            <p className="mt-1 text-sm text-muted">
+              {englishEntries.length} từ vựng (đã thuộc {masteredCount}, {masteryPct}%) · {collocations.length} collocations
             </p>
-
-            {/* Target Band Picker */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                <Target size={14} className="text-primary" />
-                <span>Mục tiêu Band điểm:</span>
-              </span>
-              {(['6.0', '6.5', '7.0', '7.5', '8.0+'] as const).map((b) => (
-                <button
-                  key={b}
-                  onClick={() => handleBandChange(b)}
-                  className={cx(
-                    'rounded-xl px-2.5 py-1 text-xs font-bold transition-all cursor-pointer',
-                    targetBand === b
-                      ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none scale-105'
-                      : 'border border-line bg-white/80 dark:bg-card text-ink hover:border-primary/60'
-                  )}
-                >
-                  Band {b}
-                </button>
-              ))}
-            </div>
           </div>
-
-          {/* Quick Metrics Cards */}
-          <div className="grid grid-cols-2 gap-3 shrink-0">
-            <div className="rounded-2xl border border-line bg-white/90 dark:bg-card p-3.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
-                Từ vựng IELTS
-              </div>
-              <div className="mt-1 text-xl sm:text-2xl font-bold text-primary">
-                {englishEntries.length}
-              </div>
-              <div className="mt-0.5 text-[10px] text-muted">
-                Đã thuộc {masteredCount} ({masteryPct}%)
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-line bg-white/90 dark:bg-card p-3.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
-                Collocations
-              </div>
-              <div className="mt-1 text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                {collocations.length}
-              </div>
-              <div className="mt-0.5 text-[10px] text-muted">Cụm từ Band 7.0+</div>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setDictInitialWord('')
+              setIsDictOpen(true)
+            }}
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-card px-3 text-sm font-semibold text-primary hover:border-primary/60"
+            title="Mở từ điển tra cứu offline có phiên âm IPA và ví dụ"
+          >
+            <BookA size={16} /> Tra từ điển
+          </button>
         </div>
-      </div>
+
+        <label className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-ink">
+          <Target size={15} className="text-primary" /> Mục tiêu
+          <select
+            value={targetBand}
+            onChange={(e) => handleBandChange(e.target.value as IeltsBandTarget)}
+            className="min-h-[40px] cursor-pointer rounded-xl border border-line bg-card px-3 text-sm text-ink outline-none focus:border-primary"
+          >
+            {(['6.0', '6.5', '7.0', '7.5', '8.0+'] as const).map((b) => (
+              <option key={b} value={b}>
+                Band {b}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
 
       {/* the listening room has its own download screen */}
       {activeTab !== 'listening' && <VoiceDownload suggestion />}
 
-      {/* 2. Interactive Navigation Tabs */}
-      <div className="space-y-2 border-b border-line pb-3">
-        {/* Row 1: The 4 Core Skills */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setActiveTab('listening')}
-            className={cx(
-              'flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer',
-              activeTab === 'listening'
-                ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none scale-105'
-                : 'border border-line bg-card text-muted hover:text-ink hover:border-primary/60'
-            )}
-          >
-            <Headphones size={16} />
-            <span>Kỹ năng Nghe (Listening)</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('speaking')}
-            className={cx(
-              'flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer',
-              activeTab === 'speaking'
-                ? 'bg-rose-600 text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none scale-105'
-                : 'border border-line bg-card text-muted hover:text-ink hover:border-rose-300'
-            )}
-          >
-            <Mic size={16} />
-            <span>Kỹ năng Nói (Speaking)</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('reading')}
-            className={cx(
-              'flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer',
-              activeTab === 'reading'
-                ? 'bg-sky-600 text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none scale-105'
-                : 'border border-line bg-card text-muted hover:text-ink hover:border-sky-300'
-            )}
-          >
-            <BookOpen size={16} />
-            <span>Kỹ năng Đọc (Reading)</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('writing')}
-            className={cx(
-              'flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer',
-              activeTab === 'writing'
-                ? 'bg-emerald-600 text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'border border-line bg-card text-muted hover:text-ink hover:border-emerald-300'
-            )}
-          >
-            <PenTool size={16} />
-            <span>Kỹ năng Viết (Writing)</span>
-          </button>
+      {/* 2. Sections, then the parts of the open section */}
+      <nav aria-label="Các phần luyện tiếng Anh" className="space-y-3 border-b border-line pb-3">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {SECTIONS.map(({ label, icon: Icon, tabs }) => {
+            const active = tabs.some((t) => t.id === activeTab)
+            return (
+              <button
+                key={label}
+                onClick={() => openTab(tabs[0].id)}
+                aria-current={active ? 'true' : undefined}
+                className={cx(
+                  'flex min-h-[56px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-sm font-semibold transition-colors',
+                  active ? 'border-primary bg-primary text-white dark:text-indigo-950' : 'border-line bg-card text-muted hover:border-primary/60 hover:text-ink',
+                )}
+              >
+                <Icon size={18} />
+                {label}
+              </button>
+            )
+          })}
         </div>
-
-        {/* Row 2: Premium Data Banks (Kaggle Essay Bank, Cambridge 18-19, Forecast Q1-Q2) */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <button
-            onClick={() => setActiveTab('essay-bank')}
-            className={cx(
-              'flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer border',
-              activeTab === 'essay-bank'
-                ? 'bg-purple-600 text-white border-purple-600 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'border-line bg-card text-purple-700 dark:text-purple-300 hover:border-purple-400'
-            )}
-          >
-            <Award size={14} className={activeTab === 'essay-bank' ? 'text-white' : 'text-purple-500'} />
-            <span>Kho Bài mẫu Writing (Band 7.0 - 8.5)</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('cambridge-bank')}
-            className={cx(
-              'flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer border',
-              activeTab === 'cambridge-bank'
-                ? 'bg-blue-600 text-white border-blue-600 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'border-line bg-card text-blue-700 dark:text-blue-300 hover:border-blue-400'
-            )}
-          >
-            <FileText size={14} className={activeTab === 'cambridge-bank' ? 'text-white' : 'text-blue-500'} />
-            <span>Đề Cambridge 10-19 & Study4 (Song ngữ)</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('forecast-bank')}
-            className={cx(
-              'flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer border',
-              activeTab === 'forecast-bank'
-                ? 'bg-amber-600 text-white border-amber-600 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'border-line bg-card text-amber-700 dark:text-amber-300 hover:border-amber-400'
-            )}
-          >
-            <Flame size={14} className={activeTab === 'forecast-bank' ? 'text-white' : 'text-amber-500'} />
-            <span>Bộ đề Forecast Quý (HOT)</span>
-          </button>
-        </div>
-
-        {/* Row 3: Secondary / Supporting Modules */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <button
-            onClick={() => setActiveTab('overview')}
-            className={cx(
-              'flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-all cursor-pointer',
-              activeTab === 'overview'
-                ? 'bg-primary text-white dark:text-indigo-950'
-                : 'text-muted hover:text-ink hover:bg-surface-hover'
-            )}
-          >
-            <Layers size={13} />
-            <span>Kho Bộ đề ({englishCols.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('dictation')}
-            className={cx(
-              'flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-all cursor-pointer',
-              activeTab === 'dictation'
-                ? 'bg-primary text-white dark:text-indigo-950'
-                : 'text-muted hover:text-ink hover:bg-surface-hover'
-            )}
-          >
-            <PenLine size={13} />
-            <span>Chính tả từ vựng</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('collocations')}
-            className={cx(
-              'flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-all cursor-pointer',
-              activeTab === 'collocations'
-                ? 'bg-primary text-white dark:text-indigo-950'
-                : 'text-muted hover:text-ink hover:bg-surface-hover'
-            )}
-          >
-            <BookA size={13} />
-            <span>Collocations ({collocations.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('speed')}
-            className={cx(
-              'flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-all cursor-pointer',
-              activeTab === 'speed'
-                ? 'bg-primary text-white dark:text-indigo-950'
-                : 'text-muted hover:text-ink hover:bg-surface-hover'
-            )}
-          >
-            <Flame size={13} />
-            <span>Phản xạ 60s</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setActiveTab('mistakes')
-              setMistakesList(getSpellingMistakes())
-            }}
-            className={cx(
-              'flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-all cursor-pointer',
-              activeTab === 'mistakes'
-                ? 'bg-primary text-white dark:text-indigo-950'
-                : 'text-muted hover:text-ink hover:bg-surface-hover'
-            )}
-          >
-            <RotateCcw size={13} />
-            <span>Sổ từ bẫy ({mistakesList.length})</span>
-          </button>
-        </div>
-      </div>
+        {section.tabs.length > 1 && (
+          <div className="flex flex-wrap gap-1.5">
+            {section.tabs.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => openTab(t.id)}
+                aria-current={t.id === activeTab ? 'true' : undefined}
+                className={cx(
+                  'min-h-[40px] cursor-pointer rounded-lg px-3 text-sm font-semibold transition-colors',
+                  t.id === activeTab ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-surface-hover hover:text-ink',
+                )}
+              >
+                {t.label}
+                {t.id === 'mistakes' && ` (${mistakesList.length})`}
+              </button>
+            ))}
+          </div>
+        )}
+      </nav>
 
       {/* ----------------------------------------------------------------------------------------- */}
       {/* 4 CORE SKILL LABS */}
@@ -412,104 +270,10 @@ export default function EnglishPage() {
       {activeTab === 'forecast-bank' && <ForecastBankViewer />}
 
       {/* ----------------------------------------------------------------------------------------- */}
-      {/* TAB: OVERVIEW & 4-SKILL READINESS MATRIX */}
+      {/* TAB: VOCABULARY DECKS */}
       {/* ----------------------------------------------------------------------------------------- */}
       {activeTab === 'overview' && (
         <div className="space-y-6">
-          {/* 4-Skill Readiness Matrix */}
-          <div className="space-y-3">
-            <h2 className="text-base font-bold text-ink flex items-center gap-2">
-              <Zap size={18} className="text-amber-500" />
-              <span>Phòng luyện 4 Kỹ năng Chuyên sâu:</span>
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Skill 1: Listening */}
-              <button
-                type="button"
-                onClick={() => setActiveTab('listening')}
-                className="group relative overflow-hidden rounded-2xl border-2 border-line bg-card p-5 text-left transition-all hover:-translate-y-1 hover:shadow-md hover:border-primary/60 cursor-pointer"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-white dark:text-indigo-950 group-hover:scale-105 transition-transform">
-                  <Headphones size={20} />
-                </div>
-                <h3 className="mt-3.5 text-base font-bold text-ink group-hover:text-primary transition-colors">
-                  Kỹ năng Nghe
-                </h3>
-                <p className="mt-1 text-xs text-muted leading-relaxed line-clamp-2">
-                  Điền form Section 1 số/tên/ngày tháng & chép chính tả câu học thuật.
-                </p>
-                <div className="mt-4 flex items-center gap-1 text-xs font-bold text-primary">
-                  <span>Vào phòng Nghe</span>
-                  <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
-
-              {/* Skill 2: Speaking */}
-              <button
-                type="button"
-                onClick={() => setActiveTab('speaking')}
-                className="group relative overflow-hidden rounded-2xl border-2 border-line bg-card p-5 text-left transition-all hover:-translate-y-1 hover:shadow-md hover:border-rose-400 cursor-pointer"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-600 text-white group-hover:scale-105 transition-transform">
-                  <Mic size={20} />
-                </div>
-                <h3 className="mt-3.5 text-base font-bold text-ink group-hover:text-rose-600 transition-colors">
-                  Kỹ năng Nói
-                </h3>
-                <p className="mt-1 text-xs text-muted leading-relaxed line-clamp-2">
-                  Phòng thi Cue Card 60s/120s, bài mẫu Band 8.0 & đo phát âm qua Micro.
-                </p>
-                <div className="mt-4 flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400">
-                  <span>Vào phòng Nói</span>
-                  <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
-
-              {/* Skill 3: Reading */}
-              <button
-                type="button"
-                onClick={() => setActiveTab('reading')}
-                className="group relative overflow-hidden rounded-2xl border-2 border-line bg-card p-5 text-left transition-all hover:-translate-y-1 hover:shadow-md hover:border-sky-400 cursor-pointer"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-600 text-white group-hover:scale-105 transition-transform">
-                  <BookOpen size={20} />
-                </div>
-                <h3 className="mt-3.5 text-base font-bold text-ink group-hover:text-sky-600 transition-colors">
-                  Kỹ năng Đọc
-                </h3>
-                <p className="mt-1 text-xs text-muted leading-relaxed line-clamp-2">
-                  Chuyên đề True/False/Not Given & Đo tốc độ đọc Words Per Minute (WPM).
-                </p>
-                <div className="mt-4 flex items-center gap-1 text-xs font-bold text-sky-600 dark:text-sky-400">
-                  <span>Vào phòng Đọc</span>
-                  <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
-
-              {/* Skill 4: Writing */}
-              <button
-                type="button"
-                onClick={() => setActiveTab('writing')}
-                className="group relative overflow-hidden rounded-2xl border-2 border-line bg-card p-5 text-left transition-all hover:-translate-y-1 hover:shadow-md hover:border-emerald-400 cursor-pointer"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-white group-hover:scale-105 transition-transform">
-                  <PenTool size={20} />
-                </div>
-                <h3 className="mt-3.5 text-base font-bold text-ink group-hover:text-emerald-600 transition-colors">
-                  Kỹ năng Viết
-                </h3>
-                <p className="mt-1 text-xs text-muted leading-relaxed line-clamp-2">
-                  Phòng viết Essay Task 1 & 2, đếm từ, quét từ học thuật AWL & sửa từ yếu.
-                </p>
-                <div className="mt-4 flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  <span>Vào phòng Viết</span>
-                  <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
-            </div>
-          </div>
-
           {/* Quick Flashcard Link for All English */}
           <Link to="/flashcards/oxford-ielts-core" className="block group">
             <div className="relative overflow-hidden rounded-2xl border border-line bg-card p-5 sm:p-6 shadow-[0_4px_20px_rgba(99,102,241,0.06)] dark:shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/60">

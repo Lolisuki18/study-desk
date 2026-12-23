@@ -4,6 +4,7 @@ import AppIcon from '../components/ui/AppIcon'
 import { ArrowLeft, Layers, ListChecks, NotebookPen, Printer, Target, Zap, Tag, Sparkles, X } from 'lucide-react'
 import type { Entry } from '../types'
 import { allEntries, collections, itemTitle, progressKey } from '../data'
+import { extrasChanged } from '../services/storage/extras'
 import { useProgress } from '../features/learning/ProgressContext'
 import { availableKinds, buildQuiz, type Question } from '../services/quiz/generate'
 import { chapterLabel } from '../services/quiz/exam'
@@ -86,6 +87,7 @@ export default function MistakesPage() {
       }
       try {
         localStorage.setItem(STORAGE_TAGS_KEY, JSON.stringify(next))
+        extrasChanged()
       } catch {}
       return next
     })

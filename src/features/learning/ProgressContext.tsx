@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ActivityKind, ActivityRecord, BackupFile, ExamRecord, Grade, NoteRecord, ProgressRecord } from '../../types'
 import * as db from '../../services/storage/db'
+import LoadError from './LoadError'
+import { EXTRAS_EVENT, getExtras, restoreExtras } from '../../services/storage/extras'
 import { initAutoBackup, scheduleAutoBackup } from '../../services/storage/autoBackup'
 import { getAllHighlights, replaceAllHighlights } from '../../services/storage/highlights'
 import { getAllAnswerFlags, replaceAllAnswerFlags } from '../../services/storage/answerFlags'
@@ -59,6 +61,7 @@ const noteMap = (list: NoteRecord[]) => new Map(list.map((n) => [n.key, n]))
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [progress, setProgress] = useState<Map<string, ProgressRecord>>(new Map())
   const [activity, setActivity] = useState<ActivityRecord[]>([])
   const [exams, setExams] = useState<ExamRecord[]>([])
@@ -66,7 +69,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const ref = useRef(progress)
   ref.current = progress
 
-  useEffect(() => {
+  const loadFromDb = useCallback(() => {
+    setLoadError(null)
     db.loadAll()
       .then((d) => {
         setProgress(new Map(d.progress.map((p) => [p.key, p])))
@@ -75,9 +79,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         setNotes(noteMap(d.notes))
       })
       .then(initAutoBackup)
-      .catch(console.error)
-      .finally(() => setLoaded(true))
+      .then(() => setLoaded(true))
+      .catch((e: unknown) => {
+        console.error(e)
+        setLoadError(e instanceof Error ? e.message : String(e))
+      })
   }, [])
+  useEffect(loadFromDb, [loadFromDb])
 
   const get = useCallback((c: string, i: string) => ref.current.get(progressKey(c, i)), [])
 
@@ -93,6 +101,11 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     const explicit = new Set(results.map((r) => progressKey(r.collectionId, r.itemId)))
     const touched = new Set<string>()
     for (const r of results) {
+      // a listening question is not a card: it counts for the daily goal and streak, but has nothing to schedule
+      if (kind === 'listening') {
+        acts.push({ ts, collectionId: r.collectionId, itemId: r.itemId, kind, result: r.correct ? 'correct' : 'incorrect' })
+        continue
+      }
       const own = { collectionId: r.collectionId, itemId: r.itemId }
       const targets = [own, ...(twins.get(refKey(own)) ?? []).filter((t) => !explicit.has(refKey(t)))]
       targets.forEach((t, n) => {
@@ -169,6 +182,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       listeningLessons: getLessons(),
       survivalHighScore: getSavedHighScore(),
       answerFlags: getAllAnswerFlags(),
+      extras: getExtras(),
     }),
     [activity, exams, notes],
   )
@@ -182,7 +196,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   // highlights, uploaded decks and the Survival record are not part of the progress state: they announce changes
   useEffect(() => {
-    const events = ['highlights-changed', 'custom-collections-changed', 'listening-lessons-changed', 'survival-highscore-changed', 'answer-flags-changed']
+    const events = ['highlights-changed', 'custom-collections-changed', 'listening-lessons-changed', 'survival-highscore-changed', 'answer-flags-changed', EXTRAS_EVENT]
     const onChange = () => {
       if (loaded) scheduleAutoBackup(() => exportRef.current())
     }
@@ -216,6 +230,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       if (Array.isArray(b.listeningLessons)) saveLessons(validLessons(b.listeningLessons))
       if (typeof b.survivalHighScore === 'number') saveHighScore(b.survivalHighScore)
       if (b.answerFlags && typeof b.answerFlags === 'object') replaceAllAnswerFlags(b.answerFlags)
+      restoreExtras(b.extras)
       await reload()
     },
     [reload],
@@ -267,7 +282,23 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     () => ({ loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, get, record, toggleReview, syncTwinProgress, exportBackup, importBackup, resetAll, summary }),
     [loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, get, record, toggleReview, syncTwinProgress, exportBackup, importBackup, resetAll, summary],
   )
-  return <ProgressCtx.Provider value={value}>{children}</ProgressCtx.Provider>
+  return (
+    <ProgressCtx.Provider value={value}>
+      {loadError === null ? (
+        children
+      ) : (
+        <LoadError
+          message={loadError}
+          onRetry={loadFromDb}
+          onContinue={() => {
+            db.refuseWrites()
+            setLoadError(null)
+            setLoaded(true)
+          }}
+        />
+      )}
+    </ProgressCtx.Provider>
+  )
 }
 
 export function useProgress() {
