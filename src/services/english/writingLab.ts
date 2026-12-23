@@ -40,7 +40,7 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
 
 On the one hand, excessive reliance on digital devices can precipitate acute social atomization. Modern communication often favors brief, curated interactions on social media platforms over spontaneous, nuanced dialogue. Consequently, individuals frequently experience psychological isolation despite being perpetually connected. Furthermore, the addictive design of algorithmic feeds diverts valuable hours away from communal activities and familial bonding, thereby diminishing authentic conversational competence among younger generations.
 
-On the other hand, technological advancements have democratized human connection across unprecedented distances. Online platforms enable geographically dispersed diaspora communities to preserve their cultural heritage and maintain vital connections with kin. Moreover, collaborative educational forums and digital support groups provide an indispensable sanctuary for marginalized populations who might otherwise lack empathetic local companionship. Remote collaboration tools have similarly proven that international partnerships can flourish seamlessly without physical proximity.
+On the other hand, technological advancements have democratized human connection across unprecedented distances. Online platforms enable geographically dispersed diaspora communities to preserve their cultural heritage and maintain vital connections with kin. Moreover, collaborative educational forums and digital support groups provide an indispensable sanctuary for marginalized populations who might otherwise lack empathetic local companionship. Without such tools, many elderly or disabled people would find it considerably harder to take part in everyday social life. Remote collaboration tools have similarly proven that international partnerships can flourish seamlessly without physical proximity.
 
 In conclusion, while unrestricted screen usage poses undeniable hazards to organic interpersonal interactions, technology itself remains an extraordinary instrument of cohesion. The pivotal imperative lies not in rejecting digital progress, but in cultivating digital mindfulness to preserve genuine human empathy alongside virtual efficiency.`,
     modelHighlights: ['pervasive integration', 'social repercussions', 'emotional alienation', 'empowering conduit', 'social atomization', 'curated interactions', 'psychological isolation', 'democratized human connection', 'indispensable sanctuary', 'digital mindfulness'],
@@ -81,20 +81,20 @@ export const ACADEMIC_WORD_LIST: string[] = [
 ]
 
 export const INFORMAL_WARNINGS: { phrase: string; alternative: string; explanation: string }[] = [
-  { phrase: 'a lot of', alternative: 'a substantial number of / a considerable amount of', explanation: 'Cum tu qua thong tuc trong van viet hoc thuat.' },
-  { phrase: 'lots of', alternative: 'a great deal of / numerous', explanation: 'Nen thay bang cac tu chi so luong mang tinh hoc thuat.' },
-  { phrase: 'kids', alternative: 'children / adolescents / youth', explanation: 'Tu ngu giao tiep hang ngay, tranh dung trong Writing Task 1 & 2.' },
-  { phrase: 'good', alternative: 'beneficial / advantageous / favorable / commendable', explanation: 'Tu qua chung chung, hay dung tinh tu hoc thuat chinh xac hon.' },
-  { phrase: 'bad', alternative: 'detrimental / adverse / deleterious / catastrophic', explanation: 'Tu qua so sai va mo nhat trong tieu luan hoc thuat.' },
-  { phrase: 'stuff', alternative: 'aspects / factors / components / materials', explanation: 'Khong bao gio dung stuff trong IELTS Academic Writing.' },
-  { phrase: 'things', alternative: 'elements / issues / dimensions / variables', explanation: 'Nen chi ro ban chat cu the thay vi dung thing/things mo ho.' },
-  { phrase: 'really', alternative: 'profoundly / significantly / remarkably / extraordinarily', explanation: 'Trang tu really thuong chi hop voi van noi.' },
-  { phrase: 'very', alternative: 'exceedingly / substantially / inherently', explanation: 'Luyen tap dung cac dong tu hoac tinh tu manh thay vi them very.' },
-  { phrase: 'gonna', alternative: 'going to', explanation: 'Tieng long van noi tuyet doi tranh.' },
-  { phrase: 'wanna', alternative: 'want to / wish to', explanation: 'Tieng long van noi tuyet doi tranh.' },
-  { phrase: 'nowadays', alternative: 'in contemporary society / in recent decades', explanation: 'Nowadays bi giam khao danh gia la sao chep rap khuon, ton kem vi the.' },
-  { phrase: 'in a nutshell', alternative: 'in conclusion / to synthesize', explanation: 'Thanh ngu thong tuc qua than mat, khong hop Academic Writing.' },
-  { phrase: 'more and more', alternative: 'an increasing number of / increasingly', explanation: 'Cum tu lap lap, nen dung pho tu increasingly.' },
+  { phrase: 'a lot of', alternative: 'a substantial number of / a considerable amount of', explanation: 'Cụm từ quá thông tục trong văn viết học thuật.' },
+  { phrase: 'lots of', alternative: 'a great deal of / numerous', explanation: 'Nên thay bằng các từ chỉ số lượng mang tính học thuật.' },
+  { phrase: 'kids', alternative: 'children / adolescents / youth', explanation: 'Từ ngữ giao tiếp hằng ngày, tránh dùng trong Writing Task 1 & 2.' },
+  { phrase: 'good', alternative: 'beneficial / advantageous / favorable / commendable', explanation: 'Từ quá chung chung, hãy dùng tính từ học thuật chính xác hơn.' },
+  { phrase: 'bad', alternative: 'detrimental / adverse / deleterious / catastrophic', explanation: 'Từ quá sơ sài và mờ nhạt trong tiểu luận học thuật.' },
+  { phrase: 'stuff', alternative: 'aspects / factors / components / materials', explanation: 'Không bao giờ dùng stuff trong IELTS Academic Writing.' },
+  { phrase: 'things', alternative: 'elements / issues / dimensions / variables', explanation: 'Nên chỉ rõ bản chất cụ thể thay vì dùng thing/things mơ hồ.' },
+  { phrase: 'really', alternative: 'profoundly / significantly / remarkably / extraordinarily', explanation: 'Trạng từ really thường chỉ hợp với văn nói.' },
+  { phrase: 'very', alternative: 'exceedingly / substantially / inherently', explanation: 'Luyện tập dùng các động từ hoặc tính từ mạnh thay vì thêm very.' },
+  { phrase: 'gonna', alternative: 'going to', explanation: 'Tiếng lóng văn nói tuyệt đối tránh.' },
+  { phrase: 'wanna', alternative: 'want to / wish to', explanation: 'Tiếng lóng văn nói tuyệt đối tránh.' },
+  { phrase: 'nowadays', alternative: 'in contemporary society / in recent decades', explanation: 'Nowadays bị dùng quá nhiều nên dễ thành câu mở bài rập khuôn.' },
+  { phrase: 'in a nutshell', alternative: 'in conclusion / to synthesize', explanation: 'Thành ngữ thông tục quá thân mật, không hợp Academic Writing.' },
+  { phrase: 'more and more', alternative: 'an increasing number of / increasingly', explanation: 'Cụm từ lặp, nên dùng phó từ increasingly.' },
 ]
 
 export const PARAPHRASE_DRILLS: ParaphraseDrill[] = [
@@ -104,7 +104,7 @@ export const PARAPHRASE_DRILLS: ParaphraseDrill[] = [
     strategy: 'Nominalization & Academic Vocabulary',
     modelAnswer: 'A substantial proportion of students resort to smartphone usage in lectures primarily due to perceived disengagement with teaching materials.',
     keyElements: ['substantial proportion', 'resort to', 'perceived disengagement'],
-    explanation: 'Chuyen dong tu "use" thanh cum danh tu "smartphone usage", thay "find lectures boring" bang "perceived disengagement with teaching materials".',
+    explanation: 'Chuyển động từ "use" thành cụm danh từ "smartphone usage", thay "find lectures boring" bằng "perceived disengagement with teaching materials".',
   },
   {
     id: 'para-2',
@@ -112,7 +112,7 @@ export const PARAPHRASE_DRILLS: ParaphraseDrill[] = [
     strategy: 'Passive Construction & Formal Verbs',
     modelAnswer: 'Increased public funding ought to be allocated toward municipal transit infrastructure to alleviate vehicular congestion.',
     keyElements: ['allocated toward', 'municipal transit infrastructure', 'alleviate vehicular congestion'],
-    explanation: 'Dung the bi dong "ought to be allocated toward", nang cap "traffic congestion" thanh "vehicular congestion", "reduce" thanh "alleviate".',
+    explanation: 'Dùng thể bị động "ought to be allocated toward", nâng cấp "traffic congestion" thành "vehicular congestion", "reduce" thành "alleviate".',
   },
   {
     id: 'para-3',
@@ -120,7 +120,7 @@ export const PARAPHRASE_DRILLS: ParaphraseDrill[] = [
     strategy: 'Cause-and-effect Nominalization',
     modelAnswer: 'The habitual consumption of processed fast foods precipitates rapid weight gain and induces chronic metabolic conditions, such as diabetes.',
     keyElements: ['habitual consumption', 'precipitates', 'induces chronic metabolic conditions'],
-    explanation: 'Thay "makes people gain weight" bang "precipitates rapid weight gain", "causes health problems" bang "induces chronic metabolic conditions".',
+    explanation: 'Thay "makes people gain weight" bằng "precipitates rapid weight gain", "causes health problems" bằng "induces chronic metabolic conditions".',
   },
 ]
 

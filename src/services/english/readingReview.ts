@@ -1,14 +1,17 @@
 import type { ProgressRecord } from '../../types'
 import { isDue } from '../review/srs'
 import { localStore } from '../storage/localStore'
+import { BILINGUAL_PASSAGES } from './cambridgeBank'
 import { toPassage, useTasks, type EnglishTask } from './englishTasks'
 import { TFNG_DRILLS, type ReadingDrillPassage, type ReadingQuestion } from './readingLab'
+import { MORE_PASSAGES } from './readingPassages'
 import { reschedule } from './wrongReview'
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
+export const BUNDLED_PASSAGES = [...TFNG_DRILLS, ...BILINGUAL_PASSAGES, ...MORE_PASSAGES]
 /** Bundled passages, then the uploaded ones. */
-export const allPassages = (tasks: EnglishTask[]): ReadingDrillPassage[] => [...TFNG_DRILLS, ...tasks.flatMap((t) => (t.skill === 'reading' ? toPassage(t) : []))]
+export const allPassages = (tasks: EnglishTask[]): ReadingDrillPassage[] => [...BUNDLED_PASSAGES, ...tasks.flatMap((t) => (t.skill === 'reading' ? toPassage(t) : []))]
 
 // --- the last score of each passage
 export interface ReadingScore {

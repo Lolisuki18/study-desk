@@ -26,7 +26,6 @@ export interface SpeakingPart2CueCard {
   }[]
   modelAnswer: string
   translation: string
-  bandScore: string
   lexicalHighlights: string[]
 }
 
@@ -34,18 +33,18 @@ export const SPEAKING_PART1_TOPICS: SpeakingPart1Topic[] = [
   {
     id: 'sp1-tech',
     topic: 'Artificial Intelligence & Technology',
-    examinerTip: 'Su dung thi hien tai hoan thanh de noi ve su thay doi va dua ra vi du thuc te tu cuoc song hang ngay.',
+    examinerTip: 'Sử dụng thì hiện tại hoàn thành để nói về sự thay đổi và đưa ra ví dụ thực tế từ cuộc sống hàng ngày.',
     questions: [
       {
         question: 'Do you often use artificial intelligence tools in your daily study?',
         modelAnswer: 'Yes, absolutely. AI assistants have become an indispensable part of my study routine. I regularly utilize them to summarize dense academic papers, brainstorm research outlines, and clarify complex theoretical concepts.',
-        translation: 'Vang, chac chan roi. Cac cong cu AI da tro thanh mot phan khong the thieu trong thoi quen hoc tap cua toi. Toi thuong xuyen su dung chung de tom tat cac bai bao khoa hoc hoc thuat, phac thao de cuong nghien cuu va lam sang to cac khai niem ly thuyet phuc tap.',
+        translation: 'Vâng, chắc chắn rồi. Các công cụ AI đã trở thành một phần không thể thiếu trong thói quen học tập của tôi. Tôi thường xuyên sử dụng chúng để tóm tắt các bài báo khoa học học thuật, phác thảo đề cương nghiên cứu và làm sáng tỏ các khái niệm lý thuyết phức tạp.',
         keyVocab: ['indispensable part', 'dense academic papers', 'brainstorm outlines', 'theoretical concepts'],
       },
       {
         question: 'Do you think AI will replace human teachers in the future?',
         modelAnswer: 'In my perspective, it is highly unlikely. While artificial intelligence can effectively deliver factual information and automate grading, it fundamentally lacks emotional empathy, moral mentorship, and the ability to inspire students.',
-        translation: 'Theo quan diem cua toi, dieu do rat kho xay ra. Mac du tri tue nhan tao co the truyen dat thong tin xac thuc va cham diem tu dong mot cach hieu qua, no can ban thieu su dong cam cam xuc, su dinh huong dao duc va kha nang truyen cam hung cho hoc sinh.',
+        translation: 'Theo quan điểm của tôi, điều đó rất khó xảy ra. Mặc dù trí tuệ nhân tạo có thể truyền đạt thông tin xác thực và chấm điểm tự động một cách hiệu quả, nó căn bản thiếu sự đồng cảm cảm xúc, sự định hướng đạo đức và khả năng truyền cảm hứng cho học sinh.',
         keyVocab: ['highly unlikely', 'factual information', 'emotional empathy', 'moral mentorship'],
       },
     ],
@@ -53,18 +52,18 @@ export const SPEAKING_PART1_TOPICS: SpeakingPart1Topic[] = [
   {
     id: 'sp1-study',
     topic: 'Work & Academic Routine',
-    examinerTip: 'Tranh tra loi cu cut co 1 cau. Hay mo rong bang ly do, cam xuc hoac du dinh tuong lai.',
+    examinerTip: 'Tránh trả lời cụt ngủn chỉ có 1 câu. Hãy mở rộng bằng lý do, cảm xúc hoặc dự định tương lai.',
     questions: [
       {
         question: 'What do you find most demanding about your current course?',
         modelAnswer: 'Undoubtedly, the sheer volume of reading materials and the tight deadlines for semester essays. Balancing rigorous analytical coursework with practical project assignments requires exceptional time management.',
-        translation: 'Khong con nghi ngo gi, khoi luong tai lieu doc do so va cac han chot nop tieu luan gap gap la ap luc nhat. Viec can bang giua cac mon hoc phan tich chuyen sau voi cac bai tap du an thuc te doi hoi ky nang quan ly thoi gian vuot troi.',
+        translation: 'Không còn nghi ngờ gì, khối lượng tài liệu đọc đồ sộ và các hạn chót nộp tiểu luận gấp gáp là áp lực nhất. Việc cân bằng giữa các môn học phân tích chuyên sâu với các bài tập dự án thực tế đòi hỏi kỹ năng quản lý thời gian vượt trội.',
         keyVocab: ['sheer volume', 'rigorous coursework', 'exceptional time management'],
       },
       {
         question: 'Do you prefer studying alone or in a study group?',
         modelAnswer: 'I lean towards studying independently when tackling intricate concepts that require deep concentration. However, collaborative study sessions are truly invaluable for peer feedback and brainstorming alternative viewpoints.',
-        translation: 'Toi thien ve tu hoc mot minh khi giai quyet cac khai niem phuc tap can su tap trung cao do. Tuy nhien, cac buoi hoc nhom hop tac lai rat vo gia de nhan gop y tu ban be va tim kiem cac goc nhin moi.',
+        translation: 'Tôi thiên về tự học một mình khi giải quyết các khái niệm phức tạp cần sự tập trung cao độ. Tuy nhiên, các buổi học nhóm hợp tác lại rất vô giá để nhận góp ý từ bạn bè và tìm kiếm các góc nhìn mới.',
         keyVocab: ['lean towards', 'intricate concepts', 'deep concentration', 'invaluable for peer feedback'],
       },
     ],
@@ -91,8 +90,7 @@ export const SPEAKING_PART2_CUE_CARDS: SpeakingPart2CueCard[] = [
       { part: 'Personal Reflection (30s)', prompt: 'Explain the lasting takeaway and how it reshaped your mindset.' },
     ],
     modelAnswer: 'I would like to talk about an exceptional presentation delivered by a renowned environmental scientist at our university annual symposium last year. The keynote address focused on accelerating renewable energy adoption in developing nations. What struck me most was not just the speaker authoritative command of quantitative data, but his captivating delivery. Rather than bombarding the audience with overwhelming statistics, he wove real-world case studies into a cohesive narrative. He illustrated vividly how solar micro-grids transformed remote mountainous villages. By the conclusion, the entire auditorium gave a standing ovation. This speech profoundly shifted my perspective on sustainable technology, proving that innovative solutions can bridge socioeconomic disparities.',
-    translation: 'Toi xin chia se ve mot bai thuyet trinh xuat sac cua mot nha khoa hoc moi truong danh tieng tai hoi thao thuong nien cua truong toi nam ngoai. Bai phat bieu chu dao tap trung vao viec day nhanh ung dung nang luong tai tao o cac quoc gia dang phat trien. Dieu gay an tuong nhat khong chi la su am hieu chuyen sau ve du lieu ma con o phong cach truyen dat loi cuon...',
-    bandScore: 'Band 8.0+',
+    translation: 'Tôi xin chia sẻ về một bài thuyết trình xuất sắc của một nhà khoa học môi trường danh tiếng tại hội thảo thường niên của trường tôi năm ngoái. Bài phát biểu chủ đạo tập trung vào việc đẩy nhanh ứng dụng năng lượng tái tạo ở các quốc gia đang phát triển. Điều gây ấn tượng nhất với tôi không chỉ là sự am hiểu vững vàng về số liệu mà còn ở phong cách truyền đạt lôi cuốn. Thay vì dồn dập đưa ra những con số thống kê quá tải, ông đan các ví dụ thực tế thành một câu chuyện mạch lạc. Ông minh họa sống động cách các lưới điện mặt trời nhỏ đã thay đổi những ngôi làng miền núi xa xôi. Khi bài nói kết thúc, cả khán phòng đứng dậy vỗ tay. Bài phát biểu này đã thay đổi sâu sắc góc nhìn của tôi về công nghệ bền vững, chứng minh rằng các giải pháp sáng tạo có thể thu hẹp chênh lệch kinh tế xã hội.',
     lexicalHighlights: ['exceptional presentation', 'keynote address', 'authoritative command', 'captivating delivery', 'standing ovation', 'socioeconomic disparities'],
   },
   {
@@ -114,8 +112,7 @@ export const SPEAKING_PART2_CUE_CARDS: SpeakingPart2CueCard[] = [
       { part: 'Outcome & Learning (30s)', prompt: 'Describe the sense of relief and lifelong lesson gained.' },
     ],
     modelAnswer: 'A notable challenge that comes to mind occurred during our final semester capstone project. Our team was developing an automated data processing system, but two weeks prior to submission, a critical software glitch caused severe data corruption. Tensions ran high and morale plummeted. Realizing that panic would yield nothing, I organized an emergency triage session. We methodically isolated the faulty algorithmic components and established a continuous version control protocol. Working around the clock, we re-architected the database queries and verified every edge case. Overcoming this hurdle was an immensely gratifying milestone that taught me resilience and composure under immense pressure.',
-    translation: 'Mot thu thach dang chu y ma toi nho toi la trong du an tot nghiep hoc ky cuoi. Nhom chung toi phat trien he thong xu ly du lieu tu dong, nhung chi hai tuan truoc ngay nop, mot loi phan mem nghiem trong da lam hong toan bo du lieu. Bang cach binh tinh lap ke hoach xu ly tung thanh phan thuat toan...',
-    bandScore: 'Band 8.0+',
+    translation: 'Một thử thách đáng chú ý mà tôi nhớ tới là trong dự án tốt nghiệp học kỳ cuối. Nhóm chúng tôi phát triển một hệ thống xử lý dữ liệu tự động, nhưng chỉ hai tuần trước ngày nộp, một lỗi phần mềm nghiêm trọng đã làm hỏng nặng dữ liệu. Không khí căng thẳng và tinh thần cả nhóm sa sút. Nhận ra rằng hoảng loạn chẳng ích gì, tôi tổ chức một buổi họp khẩn để phân loại vấn đề. Chúng tôi lần lượt cô lập các thành phần thuật toán bị lỗi và đặt ra quy trình quản lý phiên bản liên tục. Làm việc suốt ngày đêm, chúng tôi thiết kế lại các truy vấn cơ sở dữ liệu và kiểm tra mọi trường hợp đặc biệt. Vượt qua trở ngại này là một cột mốc vô cùng mãn nguyện, dạy tôi sự kiên cường và bình tĩnh dưới áp lực rất lớn.',
     lexicalHighlights: ['notable challenge', 'capstone project', 'morale plummeted', 'emergency triage', 'methodically isolated', 'immensely gratifying'],
   },
 ]

@@ -52,21 +52,21 @@ Contrary to historical assumptions that the sleeping brain is merely dormant, me
         id: 'q1',
         statement: 'The human brain undergoes complete metabolic inactivity during slow-wave sleep.',
         correct: 'FALSE',
-        explanation: 'Doan van neu ro rang: "Contrary to historical assumptions that the sleeping brain is merely dormant, metabolic activity in targeted cerebral regions remains surprisingly dynamic." Vi vay nhan dinh nao hoan toan bat hoat la sai (FALSE).',
+        explanation: 'Đoạn văn nêu rõ: "Contrary to historical assumptions that the sleeping brain is merely dormant, metabolic activity in targeted cerebral regions remains surprisingly dynamic." Vì vậy nhận định não hoàn toàn ngừng hoạt động là sai (FALSE).',
         referenceQuote: 'metabolic activity in targeted cerebral regions remains surprisingly dynamic',
       },
       {
         id: 'q2',
         statement: 'Sleep deprivation significantly impairs the capacity of the hippocampus to acquire new knowledge.',
         correct: 'TRUE',
-        explanation: 'Doan van cho biet nguoi bi thieu ngu trong 24 gio suy giam toi 40% kha nang hoc hoi cua hoi hai ma ("exhibited a 40 percent deterioration in hippocampal learning capacity"), dong nghia voi viec giam sut nghiem trong (TRUE).',
+        explanation: 'Đoạn văn cho biết người bị thiếu ngủ trong 24 giờ suy giảm tới 40% khả năng học hỏi của hồi hải mã ("exhibited a 40 percent deterioration in hippocampal learning capacity"), đồng nghĩa với việc giảm sút nghiêm trọng (TRUE).',
         referenceQuote: 'exhibited a 40 percent deterioration in hippocampal learning capacity',
       },
       {
         id: 'q3',
         statement: 'Prescription sleeping pills have been conclusively proven to be harmful to long-term memory formation.',
         correct: 'NOT GIVEN',
-        explanation: 'Doan van chi neu rang lieu thuoc ngu co sao chep duoc loi ich sinh hoa cua giac ngu tu nhien hay khong van chua duoc giai quyet ("remains largely unresolved"). Bai khong ket luan chung da duoc chung minh dut khoat la co hai (NOT GIVEN).',
+        explanation: 'Đoạn văn chỉ nêu rằng liệu thuốc ngủ có tái tạo được lợi ích sinh hóa của giấc ngủ tự nhiên hay không vẫn chưa được giải quyết ("remains largely unresolved"). Bài không kết luận chúng đã được chứng minh dứt khoát là có hại (NOT GIVEN).',
         referenceQuote: 'whether synthetic pharmacological sleep aids can faithfully replicate... remains largely unresolved',
       },
     ],
@@ -82,21 +82,21 @@ Nevertheless, hydraulic stimulation carries inherent environmental consequences.
         id: 'q4',
         statement: 'Geothermal power generation is unaffected by adverse atmospheric weather conditions.',
         correct: 'TRUE',
-        explanation: 'Doan van viet: "offering a continuous baseload power supply immune to meteorological fluctuations that restrict solar and wind installations". "Immune to meteorological fluctuations" dong nghia voi khong bi anh huong boi thoi tiet (TRUE).',
+        explanation: 'Đoạn văn viết: "offering a continuous baseload power supply immune to meteorological fluctuations that restrict solar and wind installations". "Immune to meteorological fluctuations" đồng nghĩa với không bị ảnh hưởng bởi thời tiết (TRUE).',
         referenceQuote: 'immune to meteorological fluctuations that restrict solar and wind installations',
       },
       {
         id: 'q5',
         statement: 'The Basel geothermal project was terminated solely due to budget shortfalls and construction delays.',
         correct: 'FALSE',
-        explanation: 'Doan van noi ro rang du an Basel bi dong cua vinh vien sau khi gay ra cac con dia chan vuot muc 3.4 do Richter gay hu hong nha cua ("permanently decommissioned after generating sustained tremors..."), khong phai do thieu kinh phi (FALSE).',
+        explanation: 'Đoạn văn nói rõ dự án Basel bị đóng cửa vĩnh viễn sau khi gây ra các cơn địa chấn vượt mức 3.4 độ Richter làm hư hỏng nhà cửa ("permanently decommissioned after generating sustained tremors..."), không phải do thiếu kinh phí (FALSE).',
         referenceQuote: 'permanently decommissioned after generating sustained tremors exceeding magnitude 3.4',
       },
       {
         id: 'q6',
         statement: 'Switzerland currently generates the majority of its electricity from advanced geothermal stations.',
         correct: 'NOT GIVEN',
-        explanation: 'Bai doc chi de cap den mot tram thi diem tai Basel bi dong cua nam 2006, hoan toan khong noi den ty le phan tram dien nang hien tai cua Thuy Si den tu dau (NOT GIVEN).',
+        explanation: 'Bài đọc chỉ đề cập đến một trạm thí điểm tại Basel bị đóng cửa năm 2006, hoàn toàn không nói tỷ lệ phần trăm điện năng hiện tại của Thụy Sĩ đến từ đâu (NOT GIVEN).',
         referenceQuote: 'In 2006, a pioneer EGS facility in Basel, Switzerland...',
       },
     ],
@@ -123,13 +123,13 @@ Mitigation strategies increasingly prioritize biophilic urban design. Large-scal
           'Severe reduction of atmospheric greenhouse gases',
         ],
         correctIndex: 0,
-        explanation: 'Doan 1 giai thich: "high thermal mass construction materials... absorb solar radiation... and subsequently re-radiate thermal energy during the nocturnal cycle".',
+        explanation: 'Đoạn 1 giải thích: "high thermal mass construction materials... absorb solar radiation... and subsequently re-radiate thermal energy during the nocturnal cycle".',
       },
       {
         question: 'According to computational models, a 20% rise in vegetative canopy can lower peak temperatures by:',
         options: ['Up to 1.0 degree Celsius', 'Up to 2.5 degrees Celsius', 'Up to 5.0 degrees Celsius', 'More than 7.0 degrees Celsius'],
         correctIndex: 1,
-        explanation: 'Doan 3 ghi ro: "elevating urban vegetative canopy coverage by 20 percent can reduce ambient summertime peak temperatures by up to 2.5 degrees Celsius".',
+        explanation: 'Đoạn 3 ghi rõ: "elevating urban vegetative canopy coverage by 20 percent can reduce ambient summertime peak temperatures by up to 2.5 degrees Celsius".',
       },
     ],
   },
@@ -140,28 +140,28 @@ export function computeReadingWpm(wordCount: number, elapsedSeconds: number): nu
   return Math.round((wordCount / elapsedSeconds) * 60)
 }
 
-export function evaluateWpmBand(wpm: number): {
+export function evaluateWpm(wpm: number): {
   rating: string
   color: string
   description: string
 } {
   if (wpm < 150) {
     return {
-      rating: 'Below Target (<150 WPM)',
+      rating: 'Dưới 150 từ/phút',
       color: 'text-amber-600 dark:text-amber-400',
-      description: 'Toc do doc cham, can luyen bo thoi quen nham tung tu de kip gio lam bai 3 passages trong 60 phut.',
+      description: 'Tốc độ đọc chậm, cần luyện bỏ thói quen nhẩm từng từ để kịp giờ làm bài 3 passages trong 60 phút.',
     }
   }
   if (wpm < 220) {
     return {
-      rating: 'Standard Band 6.5 - 7.0 (150-220 WPM)',
+      rating: '150–220 từ/phút',
       color: 'text-blue-600 dark:text-blue-400',
-      description: 'Toc do doc dat chuan. Du de hoan thanh 40 cau hoi trong 60 phut voi thoi gian soat lai.',
+      description: 'Tốc độ đọc khá, có thêm thời gian để soát lại đáp án.',
     }
   }
   return {
-    rating: 'Advanced Band 7.5 - 9.0 (220+ WPM)',
+    rating: 'Trên 220 từ/phút',
     color: 'text-emerald-600 dark:text-emerald-400',
-    description: 'Toc do doc rat nhanh va linh hoat! Kha nang skimming va scanning cao, tiet kiem thoi gian suy nghi.',
+    description: 'Tốc độ đọc rất nhanh và linh hoạt! Khả năng skimming và scanning cao, tiết kiệm thời gian suy nghĩ.',
   }
 }
