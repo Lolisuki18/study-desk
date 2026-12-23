@@ -17,14 +17,15 @@ interface SpeechRecognitionLike {
   onend: (() => void) | null
   start(): void
   stop(): void
+  abort(): void
 }
 interface IWindowSpeechRecognition extends Window {
   SpeechRecognition?: new () => SpeechRecognitionLike
   webkitSpeechRecognition?: new () => SpeechRecognitionLike
 }
 
-/** Shadowing with the microphone (Web Speech API): state and actions, moved out of SpeakingLab unchanged. */
-export function useShadowing() {
+/** Shadowing with the microphone (Web Speech API): records the learner and compares with `targetShadowSentence`. */
+export function useShadowing(targetShadowSentence: string) {
   const [micSupported] = useState<boolean>(() => isSpeechRecognitionSupported())
   const [isRecording, setIsRecording] = useState(false)
   const [spokenTranscript, setSpokenTranscript] = useState('')
@@ -35,9 +36,6 @@ export function useShadowing() {
   } | null>(null)
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
-
-  const targetShadowSentence =
-    'Technological innovation plays a pivotal role in boosting domestic productivity and international competitiveness.'
 
   const startMicRecording = () => {
     const win = window as IWindowSpeechRecognition
@@ -94,16 +92,17 @@ export function useShadowing() {
     }
   }
 
-  // stop listening when the screen closes
+  // another sentence, or the screen closes: drop the recording, its result would be scored against the wrong sentence
   useEffect(() => {
     return () => {
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop()
-        } catch {}
-      }
+      try {
+        recognitionRef.current?.abort()
+      } catch {}
+      setIsRecording(false)
+      setSpokenTranscript('')
+      setRecognitionScore(null)
     }
-  }, [])
+  }, [targetShadowSentence])
 
-  return { micSupported, isRecording, spokenTranscript, recognitionScore, targetShadowSentence, startMicRecording, stopMicRecording }
+  return { micSupported, isRecording, spokenTranscript, recognitionScore, startMicRecording, stopMicRecording }
 }

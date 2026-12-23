@@ -1,5 +1,7 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import {
+  ChevronLeft,
+  ChevronRight,
   Mic,
   MicOff,
   Volume2,
@@ -11,27 +13,41 @@ import {
   Layers,
   Info,
 } from 'lucide-react'
-import { Card } from '../ui'
+import { Button, Card } from '../ui'
 import { cx } from '../../utils'
-import { speakEnglish, stopSpeaking } from '../../utils/speech'
+import { speakEnglish, splitSentences, stopSpeaking } from '../../utils/speech'
 import { SpokenButton, SpokenText, useSpokenText } from '../ui/SpokenText'
 import { playSound } from '../../utils/sound'
 import { haptic } from '../../utils/haptic'
 import {
+  DEFAULT_SHADOW_SENTENCE,
   SPEAKING_PART1_TOPICS,
   SPEAKING_PART2_CUE_CARDS,
+  getShadowText,
+  saveShadowText,
   type SpeakingPart1Topic,
   type SpeakingPart2CueCard,
 } from '../../services/english/speakingLab'
+import { toCueCard, toPart1, useTasks, type SpeakingTask } from '../../services/english/englishTasks'
+import { TaskBar } from './TaskBar'
 import { useShadowing } from './useShadowing'
 
-export function SpeakingLab() {
-  const [activeTab, setActiveTab] = useState<'part2' | 'shadowing' | 'part1'>('part2')
+const hasPart2 = (t: SpeakingTask): t is SpeakingTask & { part2: object } => !!t.part2
+
+/** `taskId`: the uploaded task to open first. */
+export function SpeakingLab({ taskId }: { taskId?: string }) {
+  const allTasks = useTasks()
+  const tasks = useMemo(() => allTasks.filter((t) => t.skill === 'speaking'), [allTasks])
+  const topics = useMemo(() => [...SPEAKING_PART1_TOPICS, ...tasks.filter((t) => t.part1.length).map(toPart1)], [tasks])
+  const cueCards = useMemo(() => [...SPEAKING_PART2_CUE_CARDS, ...tasks.filter(hasPart2).map(toCueCard)], [tasks])
+  const [activeTab, setActiveTab] = useState<'part2' | 'shadowing' | 'part1'>(() =>
+    topics.some((t) => t.id === taskId) && !cueCards.some((c) => c.id === taskId) ? 'part1' : 'part2',
+  )
 
   // -----------------------------------------------------------------------------------------------
   // PART 2 CUE CARD STATE
   // -----------------------------------------------------------------------------------------------
-  const [selectedCueCard, setSelectedCueCard] = useState<SpeakingPart2CueCard>(SPEAKING_PART2_CUE_CARDS[0])
+  const [selectedCueCard, setSelectedCueCard] = useState<SpeakingPart2CueCard>(() => cueCards.find((c) => c.id === taskId) ?? cueCards[0])
   const [cuePhase, setCuePhase] = useState<'idle' | 'prep' | 'speaking' | 'review'>('idle')
   const [cueTimeLeft, setCueTimeLeft] = useState(60)
   const [prepNotes, setPrepNotes] = useState('')
@@ -95,16 +111,41 @@ export function SpeakingLab() {
   const totalPhaseSeconds = cuePhase === 'prep' ? 60 : cuePhase === 'speaking' ? 120 : 60
   const timerProgressPct = Math.max(0, Math.min(100, ((totalPhaseSeconds - cueTimeLeft) / totalPhaseSeconds) * 100))
 
-  const { micSupported, isRecording, spokenTranscript, recognitionScore, targetShadowSentence, startMicRecording, stopMicRecording } = useShadowing()
+  // the learner's own sentences, one at a time; without any, the built-in one
+  const [shadowText, setShadowText] = useState(getShadowText)
+  const [shadowIndex, setShadowIndex] = useState(0)
+  const shadowSentences = useMemo(() => shadowText.split(/\n+/).flatMap(splitSentences), [shadowText])
+  const shadowAt = Math.min(shadowIndex, Math.max(0, shadowSentences.length - 1))
+  const targetShadowSentence = shadowSentences[shadowAt] ?? DEFAULT_SHADOW_SENTENCE
+  const { micSupported, isRecording, spokenTranscript, recognitionScore, startMicRecording, stopMicRecording } = useShadowing(targetShadowSentence)
 
   // -----------------------------------------------------------------------------------------------
   // PART 1 STATE
   // -----------------------------------------------------------------------------------------------
-  const [selectedP1Topic, setSelectedP1Topic] = useState<SpeakingPart1Topic>(SPEAKING_PART1_TOPICS[0])
+  const [selectedP1Topic, setSelectedP1Topic] = useState<SpeakingPart1Topic>(() => topics.find((t) => t.id === taskId) ?? topics[0])
   const [p1QuestionIdx, setP1QuestionIdx] = useState(0)
   const [showP1Model, setShowP1Model] = useState(false)
 
   const curP1Q = selectedP1Topic.questions[p1QuestionIdx]
+
+  const openTopic = (t: SpeakingPart1Topic) => {
+    setSelectedP1Topic(t)
+    setP1QuestionIdx(0)
+    setShowP1Model(false)
+  }
+  const openCueCard = (c: SpeakingPart2CueCard) => {
+    setSelectedCueCard(c)
+    resetCueCard()
+  }
+  const handleTaskAdded = (t: SpeakingTask) => {
+    if (t.part1.length) openTopic(toPart1(t))
+    // the same title uploaded again without this part: the old version must not stay on screen
+    else if (selectedP1Topic.id === t.id) openTopic(SPEAKING_PART1_TOPICS[0])
+    if (hasPart2(t)) openCueCard(toCueCard(t))
+    else if (selectedCueCard.id === t.id) openCueCard(SPEAKING_PART2_CUE_CARDS[0])
+    if (activeTab === 'part1' ? !t.part1.length : !t.part2) setActiveTab(t.part2 ? 'part2' : 'part1')
+  }
+  const openTaskId = activeTab === 'part1' ? selectedP1Topic.id : selectedCueCard.id
 
   const cueSpoken = useSpokenText(selectedCueCard.modelAnswer, { accent: 'UK', rate: 0.95 })
   const p1Spoken = useSpokenText(curP1Q.modelAnswer, { accent: 'US', rate: 0.95 })
@@ -170,6 +211,18 @@ export function SpeakingLab() {
         </div>
       </div>
 
+      {activeTab !== 'shadowing' && (
+        <TaskBar
+          skill="speaking"
+          selectedId={openTaskId}
+          onAdd={handleTaskAdded}
+          onDelete={() => {
+            if (selectedP1Topic.id === openTaskId) openTopic(SPEAKING_PART1_TOPICS[0])
+            if (selectedCueCard.id === openTaskId) openCueCard(SPEAKING_PART2_CUE_CARDS[0])
+          }}
+        />
+      )}
+
       {/* ------------------------------------------------------------- */}
       {/* PART 2: CUE CARD SIMULATOR */}
       {/* ------------------------------------------------------------- */}
@@ -177,13 +230,10 @@ export function SpeakingLab() {
         <div className="space-y-6">
           {/* Card Selection */}
           <div className="flex flex-wrap items-center gap-2">
-            {SPEAKING_PART2_CUE_CARDS.map((card) => (
+            {cueCards.map((card) => (
               <button
                 key={card.id}
-                onClick={() => {
-                  setSelectedCueCard(card)
-                  resetCueCard()
-                }}
+                onClick={() => openCueCard(card)}
                 className={cx(
                   'min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-all cursor-pointer',
                   selectedCueCard.id === card.id
@@ -283,7 +333,7 @@ export function SpeakingLab() {
                 {selectedCueCard.cuePrompt}
               </h4>
 
-              <div className="text-xs font-semibold text-muted">You should say:</div>
+              <div hidden={!selectedCueCard.bulletPoints.length} className="text-xs font-semibold text-muted">You should say:</div>
 
               <div className="space-y-2">
                 {selectedCueCard.bulletPoints.map((bp, i) => (
@@ -326,7 +376,7 @@ export function SpeakingLab() {
             )}
 
             {/* Speaking Framework Guide */}
-            <div className="space-y-2.5">
+            <div hidden={!selectedCueCard.frameworkGuide.length} className="space-y-2.5">
               <div className="text-xs font-bold uppercase tracking-wider text-muted">
                 Khung sườn phát triển ý Band 8.0+:
               </div>
@@ -341,11 +391,11 @@ export function SpeakingLab() {
             </div>
 
             {/* Model Answer & Lexical Inspector */}
-            <div className="border-t border-line pt-5 space-y-4">
+            <div hidden={!selectedCueCard.modelAnswer} className="border-t border-line pt-5 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
                   <Award size={15} className="text-amber-500" />
-                  <span>Bài nói mẫu Band 8.0+</span>
+                  <span>{tasks.some((t) => t.id === selectedCueCard.id) ? 'Bài nói mẫu' : 'Bài nói mẫu Band 8.0+'}</span>
                 </span>
                 <SpokenButton
                   spoken={cueSpoken}
@@ -359,7 +409,7 @@ export function SpeakingLab() {
               </p>
 
               {/* Interactive Lexical Highlights Chips */}
-              <div className="space-y-2">
+              <div hidden={!selectedCueCard.lexicalHighlights.length} className="space-y-2">
                 <div className="text-[11px] font-bold text-muted flex items-center gap-1">
                   <Info size={12} />
                   <span>Bấm vào từ vựng ăn điểm để nghe phát âm riêng:</span>
@@ -409,11 +459,26 @@ export function SpeakingLab() {
               </p>
             </div>
 
+            <label className="block text-sm font-semibold text-ink">
+              Câu của bạn
+              <textarea
+                rows={3}
+                value={shadowText}
+                onChange={(e) => {
+                  setShadowText(e.target.value)
+                  setShadowIndex(0)
+                  saveShadowText(e.target.value)
+                }}
+                placeholder="Dán câu hoặc đoạn tiếng Anh bạn muốn luyện. Đoạn dài được tách thành từng câu."
+                className="mt-1.5 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm font-normal text-ink outline-none focus:border-primary"
+              />
+            </label>
+
             {/* Target Sentence Card */}
             <div className="rounded-2xl border border-line bg-surface-low p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase text-primary">
-                  Câu mục tiêu cần đọc:
+                  Câu cần đọc{shadowSentences.length > 1 && ` (${shadowAt + 1}/${shadowSentences.length})`}:
                 </span>
                 <button
                   type="button"
@@ -428,6 +493,16 @@ export function SpeakingLab() {
               <div className="text-base sm:text-lg font-bold text-ink leading-relaxed">
                 "{targetShadowSentence}"
               </div>
+              {shadowSentences.length > 1 && (
+                <div className="flex justify-between gap-2">
+                  <Button disabled={shadowAt === 0} onClick={() => setShadowIndex(shadowAt - 1)}>
+                    <ChevronLeft size={15} /> Câu trước
+                  </Button>
+                  <Button disabled={shadowAt === shadowSentences.length - 1} onClick={() => setShadowIndex(shadowAt + 1)}>
+                    Câu sau <ChevronRight size={15} />
+                  </Button>
+                </div>
+              )}
             </div>
 
             {/* Microphone Action */}
@@ -507,14 +582,10 @@ export function SpeakingLab() {
       {activeTab === 'part1' && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2">
-            {SPEAKING_PART1_TOPICS.map((t) => (
+            {topics.map((t) => (
               <button
                 key={t.id}
-                onClick={() => {
-                  setSelectedP1Topic(t)
-                  setP1QuestionIdx(0)
-                  setShowP1Model(false)
-                }}
+                onClick={() => openTopic(t)}
                 className={cx(
                   'min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-all cursor-pointer',
                   selectedP1Topic.id === t.id
@@ -570,19 +641,19 @@ export function SpeakingLab() {
             </div>
 
             {/* Examiner Tip */}
-            <div className="rounded-xl border border-line bg-[#ffdea5] text-[#5d4200] dark:bg-[#5d4200] dark:text-[#ffdea5] p-3 text-sm">
+            <div hidden={!selectedP1Topic.examinerTip} className="rounded-xl border border-line bg-[#ffdea5] text-[#5d4200] dark:bg-[#5d4200] dark:text-[#ffdea5] p-3 text-sm">
               <b>Lời khuyên thi cử:</b> {selectedP1Topic.examinerTip}
             </div>
 
             {/* Model Answer Toggle */}
-            <div className="space-y-3">
+            <div hidden={!curP1Q.modelAnswer} className="space-y-3">
               <div className="flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() => setShowP1Model((m) => !m)}
                   className="rounded-xl bg-primary hover:opacity-90 px-4 py-2 text-xs font-bold text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none transition-all cursor-pointer"
                 >
-                  {showP1Model ? 'Ẩn câu trả lời mẫu' : 'Xem câu trả lời Band 8.0+'}
+                  {showP1Model ? 'Ẩn câu trả lời mẫu' : tasks.some((t) => t.id === selectedP1Topic.id) ? 'Xem câu trả lời mẫu' : 'Xem câu trả lời Band 8.0+'}
                 </button>
 
                 {showP1Model && (
@@ -597,15 +668,15 @@ export function SpeakingLab() {
               {showP1Model && (
                 <div className="rounded-2xl border border-line bg-surface-low p-5 space-y-3 animate-in fade-in">
                   <div className="text-xs font-semibold text-primary uppercase tracking-wider">
-                    Model Answer (Band 8.0+):
+                    Model Answer:
                   </div>
                   <p className="text-xs sm:text-sm text-ink leading-relaxed font-medium">
                     <SpokenText spoken={p1Spoken} />
                   </p>
-                  <p className="text-xs text-muted italic border-t border-line/60 pt-2">
+                  <p hidden={!curP1Q.translation} className="text-xs text-muted italic border-t border-line/60 pt-2">
                     Dịch nghĩa: {curP1Q.translation}
                   </p>
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <div className={curP1Q.keyVocab.length ? 'flex flex-wrap items-center gap-1.5 pt-1' : 'hidden'}>
                     <span className="text-[11px] font-bold text-muted">Cụm từ ghi điểm:</span>
                     {curP1Q.keyVocab.map((v, i) => (
                       <span

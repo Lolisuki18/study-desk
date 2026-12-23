@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import {
   PenTool,
   Play,
@@ -24,14 +24,19 @@ import {
   analyzeWritingText,
   type WritingPrompt,
 } from '../../services/english/writingLab'
+import { toWritingPrompt, useTasks } from '../../services/english/englishTasks'
+import { TaskBar } from './TaskBar'
 
-export function WritingLab() {
+/** `taskId`: the uploaded prompt to open first. */
+export function WritingLab({ taskId }: { taskId?: string }) {
   const [activeTab, setActiveTab] = useState<'editor' | 'paraphrase'>('editor')
 
   // -----------------------------------------------------------------------------------------------
   // TIMED ESSAY EDITOR STATE
   // -----------------------------------------------------------------------------------------------
-  const [selectedPrompt, setSelectedPrompt] = useState<WritingPrompt>(WRITING_PROMPTS[0])
+  const tasks = useTasks()
+  const prompts = useMemo(() => [...WRITING_PROMPTS, ...tasks.flatMap((t) => (t.skill === 'writing' ? toWritingPrompt(t) : []))], [tasks])
+  const [selectedPrompt, setSelectedPrompt] = useState<WritingPrompt>(() => prompts.find((p) => p.id === taskId) ?? prompts[0])
   const [essayText, setEssayText] = useState(() => getEssayDraft(selectedPrompt.id))
   const [timeLeft, setTimeLeft] = useState(selectedPrompt.recommendedMinutes * 60)
   const [timerRunning, setTimerRunning] = useState(false)
@@ -182,10 +187,18 @@ export function WritingLab() {
       {/* ------------------------------------------------------------- */}
       {activeTab === 'editor' && (
         <div className="space-y-6">
+          {!isZenMode && (
+            <TaskBar
+              skill="writing"
+              selectedId={selectedPrompt.id}
+              onAdd={(t) => handleSelectPrompt(toWritingPrompt(t))}
+              onDelete={() => handleSelectPrompt(WRITING_PROMPTS[0])}
+            />
+          )}
           {/* Prompt Selection Buttons */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              {WRITING_PROMPTS.map((p) => (
+              {prompts.map((p) => (
                 <button
                   key={p.id}
                   onClick={() => handleSelectPrompt(p)}
@@ -408,11 +421,11 @@ export function WritingLab() {
                 </div>
 
                 {/* Model Essay Accordion */}
-                <div className="rounded-2xl border border-line bg-card p-5 space-y-3 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
+                <div hidden={!selectedPrompt.band8Sample} className="rounded-2xl border border-line bg-card p-5 space-y-3 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
                       <Award size={15} className="text-amber-500" />
-                      <span>Bài mẫu Band 8.0+</span>
+                      <span>{tasks.some((t) => t.id === selectedPrompt.id) ? 'Bài mẫu' : 'Bài mẫu Band 8.0+'}</span>
                     </span>
                     <button
                       type="button"
@@ -425,15 +438,15 @@ export function WritingLab() {
 
                   {showModel && (
                     <div className="space-y-3 pt-2 text-xs text-ink leading-relaxed font-serif border-t border-line animate-in fade-in">
-                      {selectedPrompt.band8Sample.split('\n\n').map((para, i) => (
+                      {selectedPrompt.band8Sample.split(/\n+/).map((para, i) => (
                         <p key={i} className="text-justify">
                           {para}
                         </p>
                       ))}
 
-                      <div className="pt-2 border-t border-line/60">
+                      <div hidden={!selectedPrompt.modelHighlights.length} className="pt-2 border-t border-line/60">
                         <div className="text-[11px] font-bold text-muted mb-1.5 font-sans">
-                          Cụm từ đắt giá Band 8.0:
+                          Cụm từ nên học:
                         </div>
                         <div className="flex flex-wrap gap-1">
                           {selectedPrompt.modelHighlights.map((h, i) => (

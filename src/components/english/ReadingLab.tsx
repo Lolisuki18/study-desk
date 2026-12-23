@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import {
   CheckCircle2,
   AlertCircle,
@@ -22,8 +22,11 @@ import {
   type TFNGChoice,
   type SpeedReadingArticle,
 } from '../../services/english/readingLab'
+import { toPassage, useTasks } from '../../services/english/englishTasks'
+import { TaskBar } from './TaskBar'
 
-export function ReadingLab() {
+/** `taskId`: the uploaded passage to open first. */
+export function ReadingLab({ taskId }: { taskId?: string }) {
   const [subMode, setSubMode] = useState<'tfng' | 'speed'>('tfng')
 
   // Reading Typography Customization (IELTS Accessibility Toolbar)
@@ -33,11 +36,19 @@ export function ReadingLab() {
   // -----------------------------------------------------------------------------------------------
   // TFNG LAB STATE
   // -----------------------------------------------------------------------------------------------
-  const [passageIndex, setPassageIndex] = useState(0)
+  const tasks = useTasks()
+  const passages = useMemo(() => [...TFNG_DRILLS, ...tasks.flatMap((t) => (t.skill === 'reading' ? toPassage(t) : []))], [tasks])
+  const [passageId, setPassageId] = useState(taskId)
   const [userAnswers, setUserAnswers] = useState<Record<string, TFNGChoice>>({})
   const [submitted, setSubmitted] = useState(false)
 
-  const curPassage = TFNG_DRILLS[passageIndex]
+  const passageIndex = Math.max(0, passages.findIndex((p) => p.id === passageId))
+  const curPassage = passages[passageIndex]
+  const openPassage = (id?: string) => {
+    setPassageId(id)
+    setUserAnswers({})
+    setSubmitted(false)
+  }
 
   const handleSelectAnswer = (qId: string, choice: TFNGChoice) => {
     if (submitted) return
@@ -61,15 +72,7 @@ export function ReadingLab() {
     }
   }
 
-  const handleNextPassage = () => {
-    setUserAnswers({})
-    setSubmitted(false)
-    if (passageIndex < TFNG_DRILLS.length - 1) {
-      setPassageIndex((p) => p + 1)
-    } else {
-      setPassageIndex(0)
-    }
-  }
+  const handleNextPassage = () => openPassage(passages[(passageIndex + 1) % passages.length].id)
 
   // -----------------------------------------------------------------------------------------------
   // SPEED READING WPM STATE
@@ -200,16 +203,13 @@ export function ReadingLab() {
       {/* ------------------------------------------------------------- */}
       {subMode === 'tfng' && (
         <div className="space-y-4">
+          <TaskBar skill="reading" selectedId={curPassage.id} onAdd={(t) => openPassage(t.id)} onDelete={() => openPassage()} />
           {/* Passage Switcher */}
           <div className="flex flex-wrap items-center gap-2">
-            {TFNG_DRILLS.map((p, idx) => (
+            {passages.map((p, idx) => (
               <button
                 key={p.id}
-                onClick={() => {
-                  setPassageIndex(idx)
-                  setUserAnswers({})
-                  setSubmitted(false)
-                }}
+                onClick={() => openPassage(p.id)}
                 className={cx(
                   'min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-all cursor-pointer',
                   passageIndex === idx
@@ -217,7 +217,7 @@ export function ReadingLab() {
                     : 'border border-line bg-card text-muted hover:border-primary/60'
                 )}
               >
-                Passage {idx + 1}: {p.academicField.split('&')[0]}
+                Passage {idx + 1}: {idx < TFNG_DRILLS.length ? p.academicField.split('&')[0] : p.title}
               </button>
             ))}
           </div>
@@ -228,7 +228,7 @@ export function ReadingLab() {
               <div className="rounded-2xl border border-line bg-card p-6 sm:p-8 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none space-y-4 sticky top-6 max-h-[82vh] overflow-y-auto">
                 <div className="border-b border-line pb-3">
                   <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary">
-                    READING PASSAGE {passageIndex + 1} · {curPassage.academicField}
+                    READING PASSAGE {passageIndex + 1}{curPassage.academicField && ` · ${curPassage.academicField}`}
                   </div>
                   <h3 className="text-xl font-bold text-ink mt-1 leading-snug">
                     {curPassage.title}
@@ -244,7 +244,7 @@ export function ReadingLab() {
                     fontSize === 'lg' && 'text-base'
                   )}
                 >
-                  {curPassage.passage.split('\n\n').map((paragraph, i) => (
+                  {curPassage.passage.split(/\n+/).map((paragraph, i) => (
                     <p key={i} className="text-justify indent-4">
                       {paragraph}
                     </p>
@@ -330,11 +330,13 @@ export function ReadingLab() {
                           )}
                         </div>
                         <p className="text-ink leading-relaxed font-sans">
-                          {q.explanation}
+                          {q.explanation || 'Đề này không có lời giải thích.'}
                         </p>
-                        <div className="text-[11px] text-muted italic border-t border-line/60 pt-1.5 font-serif">
-                          Trích dẫn văn bản: "{q.referenceQuote}"
-                        </div>
+                        {q.referenceQuote && (
+                          <div className="text-[11px] text-muted italic border-t border-line/60 pt-1.5 font-serif">
+                            Trích dẫn văn bản: "{q.referenceQuote}"
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

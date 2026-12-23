@@ -37,7 +37,7 @@ export default function BackupNotice() {
           <GitMerge size={19} />
         </div>
         <span className="min-w-0 flex-1 leading-relaxed">
-          File sao lưu “<b>{b.fileName}</b>” có dữ liệu mới hơn bản trên máy này (lưu lúc {new Date(b.remoteNewerAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}), có thể từ thiết bị khác. Tự động ghi file đang tạm dừng để không mất dữ liệu.
+          File sao lưu “<b>{b.fileName}</b>” có dữ liệu chưa được gộp vào máy này (lưu lúc {new Date(b.remoteNewerAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}), có thể từ thiết bị khác. Tự động ghi file đang tạm dừng để không mất dữ liệu.
         </span>
         <button onClick={() => void merge()} className="cursor-pointer rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-indigo-700 active:scale-95">
           Gộp hai bản

@@ -18,6 +18,8 @@ const { ListeningLab } = await import('./ListeningLab')
 
 beforeEach(() => {
   saveLessons([])
+  localStorage.clear()
+  window.dispatchEvent(new StorageEvent('storage', { key: null })) // also drops the lists kept in memory
   spoken.length = 0
 })
 afterEach(cleanup)
@@ -80,4 +82,25 @@ it('hides the context until the answer is checked, and counts the first try as a
   await waitFor(() => expect(api.activity.filter((a) => a.kind === 'listening')).toHaveLength(1))
   expect(api.activity.at(-1)?.result).toBe('incorrect')
   expect(api.progress.size ?? Object.keys(api.progress).length).toBe(0)
+})
+
+it('collects a wrong answer, and the review round ends once it is right', async () => {
+  mount()
+  await waitFor(() => expect(api.loaded).toBe(true))
+  upload(JSON.stringify({ title: 'Sai', form: [{ label: 'Town', spokenText: 'In York.', answer: 'York' }] }))
+  await waitFor(() => expect(screen.getByText('Town:')).toBeTruthy())
+  const answer = (v: string) => {
+    fireEvent.change(screen.getByPlaceholderText(/Gõ đáp án/), { target: { value: v } })
+    fireEvent.click(screen.getByText('Kiểm tra đáp án'))
+  }
+  answer('Leeds')
+  fireEvent.change(screen.getByLabelText('Bài nghe'), { target: { value: '__on-cau-nghe-sai' } })
+  expect(screen.getByText(/Đang ôn 1 câu từng nghe sai/)).toBeTruthy()
+  answer('London')
+  fireEvent.click(screen.getByText(/Câu tiếp theo/)) // still wrong: it comes again
+  expect(screen.getByText(/Đang ôn 1 câu/)).toBeTruthy()
+  answer('York')
+  fireEvent.click(screen.getByText(/Câu tiếp theo/))
+  expect(screen.queryByText(/Đang ôn/)).toBeNull()
+  expect(screen.queryByText(/câu đến hạn\)/)).toBeNull()
 })

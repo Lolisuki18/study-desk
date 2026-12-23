@@ -8,7 +8,7 @@ import {
   FileText,
   ShieldCheck,
 } from 'lucide-react'
-import { Card } from '../ui'
+import { Card, useToast } from '../ui'
 import { cx } from '../../utils'
 import { prefetchEnglish, speakEnglishParts, splitSentences, stopSpeaking, type SpeechPart } from '../../utils/speech'
 import { playSound } from '../../utils/sound'
@@ -22,6 +22,8 @@ import {
 import { computeSpellingDiff, type DiffPart } from '../../services/english/diff'
 import { getLessons, type ListeningLesson } from '../../services/english/listeningLessons'
 import { useProgress } from '../../features/learning/ProgressContext'
+import { REVIEW_ID, reviewLesson, trackListening } from '../../services/english/listeningReview'
+import { reportStorageError } from '../../services/storage/errors'
 import { LessonBar } from './LessonBar'
 
 const BUILT_IN: Pick<ListeningLesson, 'title' | 'accent' | 'form' | 'dictation'> = {
@@ -31,34 +33,49 @@ const BUILT_IN: Pick<ListeningLesson, 'title' | 'accent' | 'form' | 'dictation'>
   dictation: SENTENCE_DICTATIONS.map((d) => ({ ...d, text: d.targetText })),
 }
 
-/** `lessonId`: the uploaded lesson to open first. */
-export function ListeningLab({ lessonId }: { lessonId?: string }) {
+/** `lessonId`: the uploaded lesson to open first; `review`: start with the questions answered wrong that are due. */
+export function ListeningLab({ lessonId, review }: { lessonId?: string; review?: boolean }) {
+  const { toast } = useToast()
   // `version` restarts the exercise when a lesson is uploaded again under the same id
   const [{ lesson, version }, setChoice] = useState<{ lesson?: ListeningLesson; version: number }>(() => ({
-    lesson: getLessons().find((l) => l.id === lessonId),
+    lesson: review ? reviewLesson() : getLessons().find((l) => l.id === lessonId),
     version: 0,
   }))
+  const open = (l?: ListeningLesson) => setChoice((c) => ({ lesson: l, version: c.version + 1 }))
+  // the end of a review round: what is still wrong comes again, then back to the normal lesson
+  const nextRound = () => {
+    const left = reviewLesson()
+    if (!left) toast.success('Đã ôn hết câu nghe đến hạn hôm nay.')
+    open(left)
+  }
   return (
     <div className="space-y-6">
       <header>
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nghe IELTS</h2>
         <p className="text-sm text-muted">Luyện nghe điền biểu mẫu Section 1 & chép chính tả câu học thuật</p>
       </header>
-      <LessonBar lesson={lesson} onChange={(l) => setChoice((c) => ({ lesson: l, version: c.version + 1 }))} />
-      <ListeningPractice key={version} lesson={lesson ?? BUILT_IN} />
+      <LessonBar lesson={lesson} onChange={open} />
+      {lesson?.id === REVIEW_ID && (
+        <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-ink">
+          Đang ôn {lesson.form.length + lesson.dictation.length} câu từng nghe sai. Làm đúng thì câu đó hẹn lại sau 3, 7, 14 rồi 30 ngày; làm sai thì câu đó quay lại ngay trong lượt sau.
+        </p>
+      )}
+      <ListeningPractice key={version} lesson={lesson ?? BUILT_IN} onEnd={lesson?.id === REVIEW_ID ? nextRound : undefined} />
     </div>
   )
 }
 
-function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictation } }: { lesson: typeof BUILT_IN }) {
+function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictation }, onEnd }: { lesson: typeof BUILT_IN; onEnd?: () => void }) {
   const [mode, setMode] = useState<'section1' | 'sentences'>(form.length ? 'section1' : 'sentences')
 
   const { record } = useProgress()
   /** the question whose first try was already recorded */
   const recorded = useRef<object | null>(null)
-  const recordOnce = (question: object, name: string, correct: boolean) => {
-    if (recorded.current === question) return
-    recorded.current = question
+  const recordOnce = (question: Parameters<typeof trackListening>[0], name: string, correct: boolean) => {
+    const item = question.form ?? question.dictation!
+    if (recorded.current === item) return
+    recorded.current = item
+    if (!trackListening(question, lessonAccent, correct)) reportStorageError(new Error('Không lưu được lịch ôn câu nghe'))
     record([{ collectionId: `nghe:${title}`, itemId: name, correct }], 'listening')
   }
 
@@ -118,7 +135,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
   const handleS1Check = () => {
     if (!curS1 || !s1Input.trim()) return
     const isCorrect = isSection1AnswerCorrect(s1Input, curS1.answer)
-    recordOnce(curS1, `Bài nghe: ${curS1.label} (câu ${s1Index + 1})`, isCorrect)
+    recordOnce({ form: curS1 }, `Bài nghe: ${curS1.label} (câu ${s1Index + 1})`, isCorrect)
     if (isCorrect) {
       setS1Status('correct')
       setS1Score((s) => s + 1)
@@ -135,6 +152,8 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
   const handleS1Next = () => {
     if (s1Index < form.length - 1) {
       setS1Index((i) => i + 1)
+    } else if (onEnd) {
+      onEnd()
     } else {
       setS1Index(0)
     }
@@ -175,7 +194,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
   const handleSdCheck = () => {
     if (!curSd || !sdInput.trim()) return
     const diff = computeSpellingDiff(sdInput.trim(), curSd.text.trim())
-    recordOnce(curSd, `Nghe chép: ${curSd.title ?? 'câu'} (câu ${sdIndex + 1})`, diff.similarity >= 0.9)
+    recordOnce({ dictation: curSd }, `Nghe chép: ${curSd.title ?? 'câu'} (câu ${sdIndex + 1})`, diff.similarity >= 0.9)
     setSdDiff(diff.parts)
     setSdStatus('checked')
     if (diff.similarity >= 0.9) {
@@ -190,6 +209,8 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
   const handleSdNext = () => {
     if (sdIndex < dictation.length - 1) {
       setSdIndex((i) => i + 1)
+    } else if (onEnd) {
+      onEnd()
     } else {
       setSdIndex(0)
     }
