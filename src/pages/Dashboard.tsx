@@ -7,6 +7,7 @@ import { CollectionsBySubject } from '../components/dashboard/CollectionCard'
 import RecentActivity from '../components/dashboard/RecentActivity'
 import ExamPlan from '../components/dashboard/ExamPlan'
 import BackupNotice from '../components/dashboard/BackupNotice'
+import FirstSteps from '../components/dashboard/FirstSteps'
 import FeatureLinks from '../components/dashboard/FeatureLinks'
 import Readiness from '../components/dashboard/Readiness'
 import StudyHeatmap from '../components/dashboard/StudyHeatmap'
@@ -16,13 +17,16 @@ import { cx, pct } from '../utils'
 
 export default function Dashboard() {
   const { summary } = useProgress()
+  const [goalChanges, setGoalChanges] = useState(0)
   const [showAll, setShowAll] = useState(false)
   const overall = pct(summary.mastered, summary.items)
 
   return (
     <div className="space-y-8">
       {/* 1. Hero Welcome & Motivational Card */}
-      <WelcomeHero />
+      <FirstSteps onGoal={() => setGoalChanges((n) => n + 1)} />
+      {/* the key makes it read the goal chosen above */}
+      <WelcomeHero key={goalChanges} />
 
       <BackupNotice />
 

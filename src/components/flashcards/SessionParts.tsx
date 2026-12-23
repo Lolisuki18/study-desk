@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import {
   ArrowLeftRight, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, Clock, Flame, Headphones, HelpCircle, LayoutGrid, List,
-  Maximize2, Minimize2, Palette, PartyPopper, PauseCircle, PenLine, PlayCircle, Repeat, RotateCcw, Shuffle, Star, Type, Volume1,
-  Volume2, VolumeX, X,
+  Maximize2, Minimize2, Palette, PartyPopper, PauseCircle, PenLine, PlayCircle, Repeat, RotateCcw, Shuffle, SlidersHorizontal, Star, Type, Volume1,
+  Volume2, VolumeX, X, type LucideIcon,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Entry, Grade, ProgressRecord } from '../../types'
@@ -14,9 +14,13 @@ import { isLeech } from '../../services/review/srs'
 import type { CardTheme } from './ContinuousFeedView'
 import { FILTERS, GRADES, HOTKEY_LEARNED, getHotkeyUse, type Filter } from './sessionHelpers'
 
+const ZOOM_LABEL: Record<string, string> = { normal: 'vừa', large: 'lớn', xl: 'rất lớn' }
+const OPTION = 'flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors'
+
+/** One short row; every other option sits under "Tuỳ chọn" with its name, so the card stays high on a phone screen. */
 export function SessionToolbar({
   mode, filter, onFilter, shuffled, onShuffle, inverted, onInvert, learn, onToggleLearn, autoPlay, onToggleAutoPlay,
-  isVocab, autoPronounce, onToggleAutoPronounce, spellingMode, onToggleSpellingMode, viewMode, onToggleViewMode,
+  isVocab, autoPronounce, onToggleAutoPronounce, spellingMode, onToggleSpellingMode, onToggleViewMode,
   onThemeSettings, onSpeak, reading, onCardGrid, fontZoom, onCycleFontZoom, onCram, sound, onToggleSound, onHelp, position,
 }: {
   mode: 'study' | 'review'
@@ -35,7 +39,6 @@ export function SessionToolbar({
   onToggleAutoPronounce: () => void
   spellingMode: boolean
   onToggleSpellingMode: () => void
-  viewMode: 'flip' | 'feed'
   onToggleViewMode: () => void
   onThemeSettings: () => void
   onSpeak: () => void
@@ -50,21 +53,37 @@ export function SessionToolbar({
   position: string
 }) {
   const zenMode = useZen()
-const pill = (active: boolean) =>
-  cx(
-    'inline-flex min-h-9 items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer select-none sm:min-h-0',
-    active ? 'bg-primary text-white dark:text-indigo-950' : 'bg-surface-low text-muted hover:bg-surface-hover hover:text-ink',
+  const [open, setOpen] = useState(false)
+
+  /** a switch: the panel stays open, so several can be changed */
+  const toggle = (label: string, Icon: LucideIcon, active: boolean, onClick: () => void, title?: string) => (
+    <button type="button" aria-pressed={active} title={title} onClick={onClick} className={cx(OPTION, active ? 'bg-primary text-white dark:text-indigo-950' : 'bg-surface-low text-ink hover:bg-surface-hover')}>
+      <Icon size={16} className="shrink-0" /> {label}
+    </button>
+  )
+  /** opens something else: the panel gets out of the way */
+  const action = (label: string, Icon: LucideIcon, onClick: () => void, title?: string) => (
+    <button
+      type="button"
+      title={title}
+      onClick={() => {
+        setOpen(false)
+        onClick()
+      }}
+      className={cx(OPTION, 'bg-surface-low text-ink hover:bg-surface-hover')}
+    >
+      <Icon size={16} className="shrink-0" /> {label}
+    </button>
   )
 
   return (
-  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-card px-3 py-2 shadow-xs">
-    <div className="flex flex-wrap items-center gap-1.5">
-      {mode === 'study' && (
-        <>
+    <div className="mb-3 rounded-2xl border border-line bg-card px-3 py-2 shadow-xs">
+      <div className="flex items-center gap-2">
+        {mode === 'study' && (
           <select
             value={filter}
-          onChange={(e) => onFilter(e.target.value as Filter)}
-            className="rounded-xl bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-ink outline-none hover:bg-slate-100 cursor-pointer"
+            onChange={(e) => onFilter(e.target.value as Filter)}
+            className="h-10 min-w-0 max-w-56 flex-1 cursor-pointer rounded-xl bg-surface-low px-2.5 text-sm font-semibold text-ink outline-none hover:bg-surface-hover"
             aria-label="Lọc theo trạng thái"
           >
             {FILTERS.map((f) => (
@@ -73,153 +92,56 @@ const pill = (active: boolean) =>
               </option>
             ))}
           </select>
-          <button
-            className={pill(shuffled)}
-            onClick={onShuffle}
-          >
-            <Shuffle size={13} /> <span className="hidden sm:inline">Trộn thẻ</span>
-          </button>
-          <button className={pill(inverted)} onClick={onInvert} title="Đảo mặt trước / sau (phím F)">
-            <ArrowLeftRight size={13} /> <span className="hidden sm:inline">Đảo mặt</span>
-          </button>
-        </>
-      )}
-      <button
-        className={pill(learn)}
-        onClick={onToggleLearn}
-        title="Lặp lại thẻ sai đến khi nhớ mới hoàn thành phiên"
-      >
-        <Repeat size={13} /> <span className="hidden sm:inline">Học đến khi thuộc</span>
-      </button>
-
-      <button
-        className={pill(autoPlay)}
-        onClick={onToggleAutoPlay}
-        title="Tự động lật và chuyển câu sau 4 giây"
-      >
-        {autoPlay ? <PauseCircle size={13} className="text-amber-400 animate-pulse" /> : <PlayCircle size={13} />}
-        <span className="hidden sm:inline">{autoPlay ? 'Dừng phát' : 'Tự động phát'}</span>
-      </button>
-
-      {isVocab && (
-        <>
-          <button
-            className={pill(autoPronounce)}
-            onClick={onToggleAutoPronounce}
-            title="Tự động phát âm tiếng Anh khi chuyển sang thẻ mới"
-          >
-            <Headphones size={13} />
-            <span className="hidden sm:inline">Tự phát âm</span>
-          </button>
-          <button
-            className={pill(spellingMode)}
-            onClick={onToggleSpellingMode}
-            title="Luyện gõ từ vựng / Chép chính tả (Dictation)"
-          >
-            <PenLine size={13} />
-            <span className="hidden sm:inline">Chính tả</span>
-          </button>
-        </>
-      )}
-
-      <button
-        className={cx(
-          'inline-flex min-h-9 items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer select-none sm:min-h-0',
-          viewMode === 'feed'
-            ? 'bg-indigo-600 text-white shadow-2xs'
-            : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
         )}
-        onClick={onToggleViewMode}
-        title="Chuyển sang chế độ cuộn danh sách liên tục (Continuous Feed View)"
-      >
-        <List size={13} />
-        <span className="hidden sm:inline">Cuộn liên tục</span>
-      </button>
+        <button
+          type="button"
+          onClick={onSpeak}
+          className={cx('inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl', reading ? 'animate-pulse bg-primary text-white dark:text-indigo-950' : 'text-muted hover:bg-surface-hover hover:text-ink')}
+          title={reading ? 'Dừng đọc' : 'Đọc to nội dung thẻ (phím S)'}
+          aria-label={reading ? 'Dừng đọc' : 'Đọc to nội dung thẻ'}
+        >
+          <Volume1 size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          className={cx('inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm font-semibold', open ? 'bg-primary/10 text-primary' : 'text-ink hover:bg-surface-hover')}
+        >
+          <SlidersHorizontal size={16} /> Tuỳ chọn
+        </button>
+        <span className="ml-auto shrink-0 font-mono text-xs font-bold tabular-nums text-muted">{position}</span>
+      </div>
+
+      {open && (
+        <div className="mt-2 space-y-3 border-t border-line pt-3">
+          <div className="space-y-1.5">
+            <h3 className="text-xs font-semibold text-muted">Cách học</h3>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {toggle('Học đến khi thuộc', Repeat, learn, onToggleLearn, 'Lặp lại thẻ sai đến khi nhớ mới hoàn thành phiên')}
+              {mode === 'study' && toggle('Trộn thẻ', Shuffle, shuffled, onShuffle)}
+              {mode === 'study' && toggle('Đảo mặt', ArrowLeftRight, inverted, onInvert, 'Đảo mặt trước / sau (phím F)')}
+              {toggle('Tự động phát', autoPlay ? PauseCircle : PlayCircle, autoPlay, onToggleAutoPlay, 'Tự động lật và chuyển câu sau 4 giây')}
+              {isVocab && toggle('Tự phát âm', Headphones, autoPronounce, onToggleAutoPronounce, 'Tự động phát âm tiếng Anh khi chuyển sang thẻ mới')}
+              {isVocab && toggle('Gõ chính tả', PenLine, spellingMode, onToggleSpellingMode, 'Luyện gõ từ vựng / Chép chính tả (Dictation)')}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-xs font-semibold text-muted">Xem và hiển thị</h3>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {action('Lướt nhanh', BookOpen, onCram, 'Chế độ lướt nhanh siêu tốc (Cram Mode)')}
+              {action('Cuộn liên tục', List, onToggleViewMode, 'Xem các thẻ thành một danh sách dài')}
+              {action('Danh sách thẻ', LayoutGrid, onCardGrid, 'Xem bảng danh sách thẻ trong phiên')}
+              {action(zenMode ? 'Thoát tập trung' : 'Tập trung', zenMode ? Minimize2 : Maximize2, toggleZen, 'Ẩn mọi thứ ngoài thẻ (phím Z)')}
+              {action('Màu và kiểu chữ', Palette, onThemeSettings, 'Giao diện nền thẻ & kiểu chữ')}
+              {toggle(`Cỡ chữ: ${ZOOM_LABEL[fontZoom] ?? fontZoom}`, Type, false, onCycleFontZoom)}
+              {toggle('Âm thanh', sound ? Volume2 : VolumeX, sound, onToggleSound, sound ? 'Tắt âm thanh' : 'Bật âm thanh')}
+              {action('Phím tắt', HelpCircle, onHelp, 'Phím tắt (?)')}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
-
-    <div className="flex items-center gap-1.5">
-      {/* Nút tùy chỉnh Nền thẻ & Kiểu chữ */}
-      <button
-        onClick={onThemeSettings}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink cursor-pointer"
-        title="Giao diện nền thẻ & kiểu chữ (Theme & Typography)" aria-label="Giao diện nền thẻ & kiểu chữ (Theme & Typography)"
-      >
-        <Palette size={16} />
-      </button>
-
-      {/* Nút đọc Text-to-Speech */}
-      <button
-        onClick={onSpeak}
-        className={cx(
-          'inline-flex h-8 w-8 items-center justify-center rounded-xl transition-colors cursor-pointer',
-          reading ? 'bg-indigo-600 text-white animate-pulse' : 'text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink'
-        )}
-        title={reading ? 'Dừng đọc (đang phát giọng nói)' : 'Đọc to nội dung thẻ (Text-to-Speech)'}
-      >
-        <Volume1 size={16} />
-      </button>
-
-      {/* Nút xem danh sách lưới tất cả thẻ */}
-      <button
-        onClick={onCardGrid}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink cursor-pointer"
-        title="Xem bảng danh sách thẻ trong phiên" aria-label="Xem bảng danh sách thẻ trong phiên"
-      >
-        <LayoutGrid size={16} />
-      </button>
-      {/* Nút chỉnh cỡ chữ zoom */}
-      <button
-        onClick={onCycleFontZoom}
-        className="inline-flex h-8 items-center gap-1 rounded-xl px-2 text-xs font-bold text-muted transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink cursor-pointer"
-        title={`Đổi cỡ chữ hiển thị (${fontZoom})`}
-      >
-        <Type size={14} />
-        <span className="uppercase text-[10px]">{fontZoom}</span>
-      </button>
-
-      {/* Nút lướt nhanh Cram Mode */}
-      <button
-        onClick={onCram}
-        className="inline-flex h-8 items-center gap-1 rounded-xl px-2 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-900 transition-colors hover:bg-indigo-100 dark:hover:bg-indigo-900/40 cursor-pointer"
-        title="Chế độ lướt nhanh siêu tốc (Cram Mode)"
-      >
-        <BookOpen size={14} />
-        <span className="hidden sm:inline text-[11px]">Lướt nhanh</span>
-      </button>
-
-      {/* Nút Focus Zen Mode */}
-      <button
-        onClick={toggleZen}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink cursor-pointer"
-        title={zenMode ? 'Thoát tập trung' : 'Chế độ tập trung (Zen Mode)'}
-      >
-        {zenMode ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-      </button>
-
-      {/* Nút bật tắt âm thanh */}
-      <button
-        onClick={onToggleSound}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink cursor-pointer"
-        title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'}
-      >
-        {sound ? <Volume2 size={16} /> : <VolumeX size={16} />}
-      </button>
-
-      {/* Nút trợ giúp phím tắt */}
-      <button
-        onClick={onHelp}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink cursor-pointer"
-        title="Phím tắt (?)" aria-label="Phím tắt (?)"
-      >
-        <HelpCircle size={16} />
-      </button>
-
-      {/* Bộ đếm vị trí thẻ */}
-      <span className="rounded-xl bg-slate-900 dark:bg-slate-100 px-3 py-1.5 font-mono text-xs font-bold text-white dark:text-slate-900 shadow-2xs">
-        {position}
-      </span>
-    </div>
-  </div>
   )
 }
 
@@ -294,11 +216,12 @@ export function SessionHud({ known, again, streak, idx, total }: { known: number
   )
 }
 
-export function CardMeta({ cur, isRepeat, p, starred, onToggleStar, onToggleBookmark }: { cur: Entry; isRepeat: boolean; p: ProgressRecord | undefined; starred: boolean; onToggleStar: () => void; onToggleBookmark: () => void }) {
+/** `oneDeck`: every card is from the same deck, whose name the page already shows; a phone screen has no room to repeat it. */
+export function CardMeta({ cur, oneDeck, isRepeat, p, starred, onToggleStar, onToggleBookmark }: { cur: Entry; oneDeck: boolean; isRepeat: boolean; p: ProgressRecord | undefined; starred: boolean; onToggleStar: () => void; onToggleBookmark: () => void }) {
   const statusLabel = p?.status === 'known' ? 'Đã thuộc' : p?.status === 'unknown' ? 'Chưa nhớ' : 'Mới'
   return (
     <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-1 text-xs text-muted">
-      <span className="min-w-0 basis-full truncate font-bold text-ink sm:flex-1 sm:basis-auto sm:pr-2">{cur.collection.title}</span>
+      <span className={cx('min-w-0 basis-full truncate font-bold text-ink sm:block sm:flex-1 sm:basis-auto sm:pr-2', oneDeck && 'hidden')}>{cur.collection.title}</span>
       <div className="flex shrink-0 flex-wrap items-center gap-1.5">
         {isRepeat && <span className="rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 px-2.5 py-0.5 font-bold text-rose-600 dark:text-rose-400">Ôn lại</span>}
         {isLeech(p) && (

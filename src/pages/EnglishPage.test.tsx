@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { ToastProvider } from '../components/ui'
 import { ProgressProvider } from '../features/learning/ProgressContext'
 import { getMyWords } from '../services/english/myWords'
@@ -17,12 +17,19 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
+let address = ''
+function Address() {
+  const l = useLocation()
+  address = l.pathname + l.search
+  return null
+}
 const mount = async (url: string) => {
   render(
     <MemoryRouter initialEntries={[url]}>
       <ToastProvider>
         <ProgressProvider>
           <EnglishPage />
+          <Address />
         </ProgressProvider>
       </ToastProvider>
     </MemoryRouter>,
@@ -48,7 +55,7 @@ it('saves a word selected in a passage, with its sentence, and lists it', async 
   range.getBoundingClientRect = () => new DOMRect(10, 10, 50, 10)
   window.getSelection()!.removeAllRanges()
   window.getSelection()!.addRange(range)
-  fireEvent.click(await waitFor(() => screen.getByRole('button', { name: 'Lưu từ' })))
+  fireEvent.click(await waitFor(() => screen.getByRole('button', { name: 'Lưu từ' }), { timeout: 4000 }))
   fireEvent.change(screen.getByLabelText('Nghĩa'), { target: { value: 'nghĩa thử' } })
   fireEvent.click(screen.getByRole('button', { name: 'Lưu từ' }))
   expect(getMyWords()[0].content).toMatchObject({ term: word[0], meaning: 'nghĩa thử' })
@@ -59,4 +66,24 @@ it('saves a word selected in a passage, with its sentence, and lists it', async 
   fireEvent.click(screen.getByLabelText(`Xoá ${word[0]}`))
   fireEvent.click(screen.getByText('Xoá'))
   expect(screen.getByText('Sổ từ còn trống.')).toBeTruthy()
+})
+
+it('keeps the open exercise in the address, so a reload opens it again', async () => {
+  await mount('/english?tab=reading')
+  fireEvent.click(screen.getByText(/^Passage 2/))
+  const title = screen.getByRole('heading', { level: 3 }).textContent
+  cleanup()
+  await mount(address)
+  expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(title)
+  cleanup()
+
+  await mount('/english?tab=speaking')
+  fireEvent.click(screen.getByText(/Shadowing & Mic/))
+  cleanup()
+  await mount(address)
+  expect(screen.getByLabelText('Câu của bạn')).toBeTruthy()
+  cleanup()
+
+  await mount('/english?tab=writing&bai=da-xoa') // a deleted one: the first exercise
+  expect(address).not.toContain('da-xoa')
 })

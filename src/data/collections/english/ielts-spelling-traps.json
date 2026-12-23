@@ -407,6 +407,304 @@
         "confidence": "verified",
         "reference": "Cambridge Academic Corpus"
       }
+    },
+    {
+      "id": "spelling-trap-021",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "necessary",
+        "meaning": "cần thiết, thiết yếu",
+        "pronunciation": "/ˈnes.ə.ser.i/",
+        "partOfSpeech": "adjective",
+        "example": "It is necessary to book your place at least two weeks in advance.",
+        "translation": "Bạn cần đặt chỗ trước ít nhất hai tuần.",
+        "collocations": ["necessary changes", "absolutely necessary", "if necessary"],
+        "synonyms": ["essential", "required", "vital"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Có 1 chữ C nhưng 2 chữ S (ne-ces-sa-ry). Tránh viết nhầm thành 'neccessary' (thừa c) hoặc 'necesary' (thiếu s).",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-022",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "committee",
+        "meaning": "ủy ban, ban tổ chức",
+        "pronunciation": "/kəˈmɪt.i/",
+        "partOfSpeech": "noun",
+        "example": "The committee meets on the first Monday of every month.",
+        "translation": "Ủy ban họp vào thứ Hai đầu tiên của mỗi tháng.",
+        "collocations": ["committee member", "organising committee", "committee meeting"],
+        "synonyms": ["board", "panel", "council"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Cả ba chữ M, T, E đều viết đôi (com-mit-tee). Tránh viết nhầm thành 'commitee' (thiếu t) hoặc 'comittee' (thiếu m).",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-023",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "calendar",
+        "meaning": "lịch, lịch trình",
+        "pronunciation": "/ˈkæl.ən.dər/",
+        "partOfSpeech": "noun",
+        "example": "Please mark the date of the open day on your calendar.",
+        "translation": "Hãy đánh dấu ngày hội tham quan vào lịch của bạn.",
+        "collocations": ["calendar month", "academic calendar", "calendar year"],
+        "synonyms": ["schedule", "timetable", "diary"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Kết thúc bằng đuôi '-ar' (ca-len-dar), không phải '-er'. Tránh viết nhầm thành 'calender'.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-024",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "restaurant",
+        "meaning": "nhà hàng",
+        "pronunciation": "/ˈres.tər.ɒnt/",
+        "partOfSpeech": "noun",
+        "example": "The hotel restaurant serves breakfast from seven until ten.",
+        "translation": "Nhà hàng của khách sạn phục vụ bữa sáng từ bảy giờ đến mười giờ.",
+        "collocations": ["restaurant manager", "rooftop restaurant", "restaurant owner"],
+        "synonyms": ["eatery", "diner", "bistro"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Ở giữa là '-au-' (res-tau-rant) nhưng khi đọc gần như không nghe thấy. Tránh viết nhầm thành 'restaraunt' hoặc 'resturant'.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-025",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "government",
+        "meaning": "chính phủ, chính quyền",
+        "pronunciation": "/ˈɡʌv.ən.mənt/",
+        "partOfSpeech": "noun",
+        "example": "The government has promised to invest more money in public transport.",
+        "translation": "Chính phủ đã hứa đầu tư thêm tiền vào giao thông công cộng.",
+        "collocations": ["local government", "government policy", "government funding"],
+        "synonyms": ["administration", "authorities", "state"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Động từ là 'govern' nên phải giữ chữ N trước chữ M (go-vern-ment), dù khi đọc thường không nghe rõ. Tránh viết nhầm thành 'goverment'.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-026",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "Wednesday",
+        "meaning": "thứ Tư",
+        "pronunciation": "/ˈwenz.deɪ/",
+        "partOfSpeech": "noun",
+        "example": "The library closes early every Wednesday afternoon.",
+        "translation": "Thư viện đóng cửa sớm vào mỗi chiều thứ Tư.",
+        "collocations": ["Wednesday morning", "next Wednesday", "every Wednesday"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Chữ D đầu tiên thường không được đọc (Wed-nes-day). Tránh viết nhầm thành 'Wensday' hoặc 'Wednessday'. Tên các ngày trong tuần luôn viết hoa chữ cái đầu.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-027",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "February",
+        "meaning": "tháng Hai",
+        "pronunciation": "/ˈfeb.ru.ər.i/",
+        "partOfSpeech": "noun",
+        "example": "The winter course starts on the third of February.",
+        "translation": "Khóa học mùa đông bắt đầu vào ngày 3 tháng Hai.",
+        "collocations": ["early February", "in February", "late February"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Có chữ R ngay sau chữ B (Feb-ru-a-ry), nhiều người đọc lướt nên không nghe thấy. Tránh viết nhầm thành 'Febuary'. Tên tháng luôn viết hoa chữ cái đầu.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-028",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "definitely",
+        "meaning": "chắc chắn, dứt khoát",
+        "pronunciation": "/ˈdef.ɪ.nət.li/",
+        "partOfSpeech": "adverb",
+        "example": "We will definitely need a larger room for the conference.",
+        "translation": "Chúng tôi chắc chắn sẽ cần một phòng lớn hơn cho hội nghị.",
+        "collocations": ["definitely true", "almost definitely", "definitely worth"],
+        "synonyms": ["certainly", "undoubtedly", "surely"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Gốc từ là 'finite' (de-finite-ly), không có chữ A. Tránh viết nhầm thành 'definately'; cũng đừng lẫn với 'defiantly' (một cách thách thức).",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-029",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "guarantee",
+        "meaning": "sự bảo hành, sự bảo đảm",
+        "pronunciation": "/ˌɡær.ənˈtiː/",
+        "partOfSpeech": "noun",
+        "example": "The washing machine comes with a two-year guarantee.",
+        "translation": "Chiếc máy giặt được bảo hành hai năm.",
+        "collocations": ["money-back guarantee", "under guarantee", "lifetime guarantee"],
+        "synonyms": ["warranty", "assurance", "pledge"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Bắt đầu bằng 'gua-' (chữ U không đọc), chỉ có 1 chữ R và kết thúc bằng '-ee' (gua-ran-tee). Tránh viết nhầm thành 'garantee' hoặc 'guarrantee'.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-030",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "receipt",
+        "meaning": "biên lai, hóa đơn đã thanh toán",
+        "pronunciation": "/rɪˈsiːt/",
+        "partOfSpeech": "noun",
+        "example": "Keep your receipt in case you want to return the item.",
+        "translation": "Hãy giữ biên lai phòng khi bạn muốn trả lại món hàng.",
+        "collocations": ["keep the receipt", "sales receipt", "original receipt"],
+        "synonyms": ["proof of purchase", "sales slip"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Có chữ P câm và chữ E đứng trước chữ I (re-ceipt). Tránh viết nhầm thành 'reciept' hoặc 'receit'.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-031",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "immediately",
+        "meaning": "ngay lập tức",
+        "pronunciation": "/ɪˈmiː.di.ət.li/",
+        "partOfSpeech": "adverb",
+        "example": "Please contact the office immediately if you lose your student card.",
+        "translation": "Hãy liên hệ văn phòng ngay lập tức nếu bạn làm mất thẻ sinh viên.",
+        "collocations": ["almost immediately", "immediately after", "respond immediately"],
+        "synonyms": ["at once", "instantly", "straight away"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Có 2 chữ M và giữ nguyên chữ E trước đuôi '-ly' (im-me-di-ate-ly). Tránh viết nhầm thành 'immediatly' hoặc 'imediately'.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-032",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "temporary",
+        "meaning": "tạm thời",
+        "pronunciation": "/ˈtem.pər.ər.i/",
+        "partOfSpeech": "adjective",
+        "example": "She found a temporary job at a hotel during the summer.",
+        "translation": "Cô ấy tìm được một công việc tạm thời ở khách sạn trong mùa hè.",
+        "collocations": ["temporary job", "temporary staff", "temporary address"],
+        "synonyms": ["short-term", "provisional", "interim"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Phần giữa là '-po-ra-' (tem-po-ra-ry), khi đọc nhanh dễ mất một âm tiết. Tránh viết nhầm thành 'temporay' hoặc 'tempory'.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-033",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "foreign",
+        "meaning": "thuộc nước ngoài, ngoại quốc",
+        "pronunciation": "/ˈfɒr.ən/",
+        "partOfSpeech": "adjective",
+        "example": "Learning a foreign language can improve your memory.",
+        "translation": "Học một ngoại ngữ có thể cải thiện trí nhớ của bạn.",
+        "collocations": ["foreign language", "foreign currency", "foreign student"],
+        "synonyms": ["overseas", "international", "non-native"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Có chữ G câm và chữ E đứng trước chữ I (for-eign), dù không đi sau chữ C. Tránh viết nhầm thành 'foriegn' hoặc 'foren'.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-034",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "cemetery",
+        "meaning": "nghĩa trang",
+        "pronunciation": "/ˈsem.ə.tri/",
+        "partOfSpeech": "noun",
+        "example": "The old cemetery lies behind the church on Mill Road.",
+        "translation": "Nghĩa trang cũ nằm sau nhà thờ trên đường Mill.",
+        "collocations": ["local cemetery", "military cemetery", "cemetery gates"],
+        "synonyms": ["graveyard", "burial ground"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Cả ba nguyên âm trước chữ Y đều là E (ce-me-te-ry), không có chữ A. Tránh viết nhầm thành 'cemetary'.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
+    },
+    {
+      "id": "spelling-trap-035",
+      "type": "vocabulary",
+      "source": { "ref": "Bổ sung ngoài nguồn gốc (12/2026)" },
+      "content": {
+        "term": "parliament",
+        "meaning": "quốc hội, nghị viện",
+        "pronunciation": "/ˈpɑː.lə.mənt/",
+        "partOfSpeech": "noun",
+        "example": "The new law was passed by parliament last year.",
+        "translation": "Luật mới đã được quốc hội thông qua năm ngoái.",
+        "collocations": ["member of parliament", "parliament building", "elect a parliament"],
+        "synonyms": ["legislature", "assembly"]
+      },
+      "enrichment": {
+        "text": "Bẫy chính tả: Có chữ I không nghe thấy ngay trước chữ A (par-li-a-ment). Tránh viết nhầm thành 'parliment' hoặc 'parlament'.",
+        "confidence": "verified",
+        "reference": "Wiktionary (chính tả, phiên âm)"
+      }
     }
   ]
 }

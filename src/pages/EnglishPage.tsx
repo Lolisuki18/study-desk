@@ -107,6 +107,11 @@ export default function EnglishPage() {
   // the room is in the address, so reloading, going back and bookmarks keep it
   const [params, setParams] = useSearchParams()
   const activeTab = SECTIONS.flatMap((s) => s.tabs).find((t) => t.id === params.get('tab'))?.id ?? 'overview'
+  // so is the open exercise; replacing the entry keeps "back" going to the page before
+  const openId = params.get('bai') ?? undefined
+  const keepOpen = (id: string) => {
+    if (id !== (openId ?? '')) setParams(id ? { tab: activeTab, bai: id } : { tab: activeTab }, { replace: true })
+  }
   const [wordDraft, setWordDraft] = useState<WordDraft | null>(null)
   const { customCollections } = useCustomCollections()
   const [targetBand, setTargetBandState] = useState<IeltsBandTarget>(() => getIeltsTargetBand())
@@ -271,12 +276,12 @@ export default function EnglishPage() {
       <WordPicker onPick={setWordDraft}>
       {activeTab === 'listening' && (
         <VoiceGate>
-          <ListeningLab lessonId={lessonId} review={review} />
+          <ListeningLab lessonId={openId ?? lessonId} review={review} onOpen={keepOpen} />
         </VoiceGate>
       )}
-      {activeTab === 'speaking' && <SpeakingLab taskId={taskId} />}
-      {activeTab === 'reading' && <ReadingLab taskId={taskId} review={review} />}
-      {activeTab === 'writing' && <WritingLab taskId={taskId} />}
+      {activeTab === 'speaking' && <SpeakingLab taskId={openId ?? taskId} onOpen={keepOpen} />}
+      {activeTab === 'reading' && <ReadingLab taskId={openId ?? taskId} review={review} onOpen={keepOpen} />}
+      {activeTab === 'writing' && <WritingLab taskId={openId ?? taskId} onOpen={keepOpen} />}
 
       {/* ----------------------------------------------------------------------------------------- */}
       {/* PREMIUM RESOURCE BANKS */}
