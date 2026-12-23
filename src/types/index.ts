@@ -1,3 +1,5 @@
+import type { ListeningLesson } from '../services/english/listeningLessons'
+
 export type ItemType = 'vocabulary' | 'multiple-choice' | 'true-false' | 'theory' | 'programming'
 export type ContentType = ItemType | 'mixed'
 
@@ -186,6 +188,8 @@ export interface BackupFile {
   highlights?: Record<string, { id: string; start: number; end: number; text: string; color: string; createdAt: string }[]>
   /** decks the learner uploaded or pasted */
   customCollections?: Collection[]
+  /** listening lessons the learner uploaded */
+  listeningLessons?: ListeningLesson[]
   /** best Survival score */
   survivalHighScore?: number
   /** the learner's verdicts on answer keys */

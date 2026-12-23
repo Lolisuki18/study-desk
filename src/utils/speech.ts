@@ -1,4 +1,4 @@
-import { kokoroReady, kokoroSpeaking, speakKokoro, stopKokoro, warmUpKokoro } from '../services/tts/kokoro'
+import { chosenVoice, kokoroReady, kokoroSpeaking, prefetchKokoro, secondVoice, speakKokoro, stopKokoro, warmUpKokoro } from '../services/tts/kokoro'
 
 /**
  * Text-to-speech helper: the browser's own voices (Web Speech API), or the Kokoro voice for English once the learner
@@ -85,41 +85,60 @@ export function speakText(
   optionsOrOnEnd?: SpeakOptions | (() => void),
   legacyOnEnd?: () => void
 ) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    if (typeof optionsOrOnEnd === 'function') optionsOrOnEnd()
-    else legacyOnEnd?.()
-    return
-  }
-
   const options: SpeakOptions =
     typeof optionsOrOnEnd === 'function'
       ? { onEnd: optionsOrOnEnd }
       : optionsOrOnEnd ?? (legacyOnEnd ? { onEnd: legacyOnEnd } : {})
 
+  speakParts(splitSentences(cleanText(text)).map((t) => ({ text: t })), options)
+}
+
+export interface SpeechPart {
+  text: string
+  /** read by the other person of a dialogue (Kokoro only: the browser voice reads both) */
+  second?: boolean
+}
+
+/** Plain text: without markdown symbols or repeated spaces. */
+const cleanText = (text: string) =>
+  text
+    .replace(/[*_#`~[\]]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/** Letters spelled out ("F. E. A.") and titles ("Mr. Lee") stay in one piece instead of being read as separate sentences. */
+export function splitSentences(text: string): string[] {
+  const out: string[] = []
+  for (const { segment } of new Intl.Segmenter('en', { granularity: 'sentence' }).segment(text)) {
+    const s = segment.trim()
+    if (!s) continue
+    const last = out.length - 1
+    if (last >= 0 && (/^\w\.$/.test(s) || /(^|\s)(\w|Mr|Mrs|Ms|Dr|Prof)\.$/.test(out[last]))) out[last] += ` ${s}`
+    else out.push(s)
+  }
+  return out
+}
+
+/** Speak several pieces in order. `onPart` tells which one is being read. */
+export function speakParts(parts: SpeechPart[], options: SpeakOptions & { onPart?: (i: number) => void } = {}) {
   try {
     stopSpeaking()
-
-    // Clean plain text: remove markdown symbols or excessive punctuation
-    const clean = text
-      .replace(/[*_#`~[\]]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-
-    if (!clean) {
+    const clean = parts.map((p) => ({ ...p, text: cleanText(p.text) }))
+    if (!clean.some((p) => p.text)) {
       options.onEnd?.()
       return
     }
 
     // Determine language if not explicitly specified
-    let targetLang = options.lang
-    if (!targetLang) {
-      targetLang = isVietnameseText(clean) ? 'vi-VN' : 'en-US'
-    }
+    const targetLang = options.lang ?? (clean.some((p) => isVietnameseText(p.text)) ? 'vi-VN' : 'en-US')
 
     if (targetLang.startsWith('en')) {
       if (kokoroReady()) {
-        void speakKokoro(clean, { accent: options.accent ?? 'US', rate: options.rate ?? 0.95, onEnd: options.onEnd }, (rest) =>
-          speakNative(rest, targetLang, options),
+        const accent = options.accent ?? 'US'
+        void speakKokoro(
+          clean.map((p) => ({ text: p.text, voice: p.second ? secondVoice(accent) : chosenVoice(accent) })),
+          { rate: options.rate ?? 0.95, onPart: options.onPart, onEnd: options.onEnd },
+          (from) => speakNative(clean, targetLang, options, from),
         )
         return
       }
@@ -132,46 +151,57 @@ export function speakText(
   }
 }
 
-function speakNative(text: string, targetLang: string, options: SpeakOptions) {
-  try {
-    const u = new SpeechSynthesisUtterance(text)
-    u.rate = options.rate ?? 0.95
-    u.pitch = options.pitch ?? 1.0
-
-    const voice = findBestVoice(targetLang, options.accent, options.voiceName)
-    if (voice) {
-      u.voice = voice
-      u.lang = voice.lang
-    } else {
-      u.lang = targetLang
-    }
-
-    u.onend = () => {
-      options.onEnd?.()
-    }
-    u.onerror = () => {
-      options.onEnd?.()
-    }
-
-    window.speechSynthesis.speak(u)
-  } catch {
+function speakNative(parts: SpeechPart[], targetLang: string, options: SpeakOptions & { onPart?: (i: number) => void }, from = 0) {
+  let ended = false
+  const end = () => {
+    if (ended) return
+    ended = true
     options.onEnd?.()
+  }
+  try {
+    const voice = findBestVoice(targetLang, options.accent, options.voiceName)
+    for (let i = from; i < parts.length; i++) {
+      const u = new SpeechSynthesisUtterance(parts[i].text)
+      u.rate = options.rate ?? 0.95
+      u.pitch = options.pitch ?? 1.0
+      if (voice) {
+        u.voice = voice
+        u.lang = voice.lang
+      } else {
+        u.lang = targetLang
+      }
+      u.onstart = () => options.onPart?.(i)
+      if (i === parts.length - 1) u.onend = end
+      u.onerror = end
+      window.speechSynthesis.speak(u)
+    }
+  } catch {
+    end()
   }
 }
 
+type EnglishOptions = { accent?: 'US' | 'UK'; rate?: number; onEnd?: () => void }
+
+const DEFAULT_RATE = 0.9
+const englishOptions = (o?: EnglishOptions) => ({
+  lang: o?.accent === 'UK' ? 'en-GB' : 'en-US',
+  accent: o?.accent ?? ('US' as const),
+  rate: o?.rate ?? DEFAULT_RATE,
+  onEnd: o?.onEnd,
+})
+
 /** Specialized helper to speak English words or sentences with selected accent */
-export function speakEnglish(
-  text: string,
-  options?: {
-    accent?: 'US' | 'UK'
-    rate?: number
-    onEnd?: () => void
-  }
-) {
-  speakText(text, {
-    lang: options?.accent === 'UK' ? 'en-GB' : 'en-US',
-    accent: options?.accent ?? 'US',
-    rate: options?.rate ?? 0.9,
-    onEnd: options?.onEnd,
-  })
+export function speakEnglish(text: string, options?: EnglishOptions) {
+  speakText(text, englishOptions(options))
+}
+
+/** Same as `speakEnglish` for text already split into pieces: a dialogue, or sentences to highlight while reading. */
+export function speakEnglishParts(parts: SpeechPart[], options?: EnglishOptions & { onPart?: (i: number) => void }) {
+  speakParts(parts, { ...englishOptions(options), onPart: options?.onPart })
+}
+
+/** Prepare a word that is likely to be played next, so it starts at once. Does nothing without the Kokoro voice. */
+export function prefetchEnglish(text: string, options?: Pick<EnglishOptions, 'accent' | 'rate'>) {
+  const [first] = splitSentences(cleanText(text))
+  if (first) prefetchKokoro({ text: first, voice: chosenVoice(options?.accent ?? 'US') }, options?.rate ?? DEFAULT_RATE)
 }
