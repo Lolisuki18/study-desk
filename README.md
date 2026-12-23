@@ -27,6 +27,7 @@ Công nghệ: React 18, TypeScript, Tailwind CSS v4, Vite, Vitest. Tiến độ 
 **Dữ liệu của bạn**
 - Tải bộ riêng ở `/import`: dán văn bản (không bao giờ đoán đáp án) hoặc nạp JSON, có sẵn thư viện mẫu.
 - Sao lưu và khôi phục ở Cài đặt (tiến độ, ghi chú, highlight, bộ tự tải, kỷ lục Sinh tồn, cờ nghi ngờ); tự động sao lưu ra file đã chọn trên Chrome/Edge.
+- Giọng đọc tiếng Anh AI (Kokoro) tải thêm tuỳ chọn, chạy trên máy bằng WebGPU.
 - Giao diện sáng/tối, cài được như ứng dụng (PWA) và dùng offline.
 - Góp ý ở `/feedback`.
 
