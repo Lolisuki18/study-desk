@@ -161,6 +161,8 @@ export interface Settings {
   examDates: Record<string, string>
   /** distinct items to study per day */
   dailyGoal: number
+  /** id of the deck whose new cards come first in the daily session; '' = the usual order */
+  newFrom: string
   /** mock-exam structure per subject */
   examPresets: Record<string, { count: number; minutes: number }>
   theme: Theme

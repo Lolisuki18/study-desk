@@ -9,6 +9,7 @@ export const defaultSettings: Settings = {
   quizPracticeDefault: true,
   examDates: {},
   dailyGoal: 30,
+  newFrom: '',
   examPresets: {},
   theme: 'light',
   learnUntilKnown: true,

@@ -17,8 +17,8 @@ export const BONUS_NEW = 10
 
 /**
  * Today's study session: due cards first, then other cards needing review, then new cards until the
- * remaining daily goal is covered. New cards come from the subject with the nearest exam date first
- * (subjects without a date last), in the order they appear in the collections.
+ * remaining daily goal is covered. New cards come from the deck the learner chose first, then from the
+ * subject with the nearest exam date (subjects without a date last), in the order they appear in the collections.
  */
 export function buildToday(opts: {
   entries: Entry[]
@@ -27,6 +27,8 @@ export function buildToday(opts: {
   goalLeft: number
   /** exam date per subject, YYYY-MM-DD */
   examDates?: Record<string, string>
+  /** id of the deck whose new cards come first */
+  newFrom?: string
   now?: Date
 }): TodayPlan {
   const now = opts.now ?? new Date()
@@ -50,13 +52,14 @@ export function buildToday(opts: {
   const want = reviewCount === 0 && opts.goalLeft <= 0 ? BONUS_NEW : Math.max(0, opts.goalLeft - reviewCount)
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   // upcoming exam dates sort first (soonest first); past or missing dates last
-  const rank = (subject: string) => {
-    const d = opts.examDates?.[subject]
+  const rank = ({ collection }: Entry) => {
+    if (collection.id === opts.newFrom) return ''
+    const d = opts.examDates?.[collection.subject]
     return d && d >= today ? d : '9999'
   }
   const fresh = unseen
     .map((e, i) => ({ e, i }))
-    .sort((a, b) => rank(a.e.collection.subject).localeCompare(rank(b.e.collection.subject)) || a.i - b.i)
+    .sort((a, b) => rank(a.e).localeCompare(rank(b.e)) || a.i - b.i)
     .slice(0, want)
     .map((x) => x.e)
 

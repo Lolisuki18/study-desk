@@ -552,7 +552,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
               <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-medium text-muted sm:mt-6">
                 <RotateCw size={12} />
                 <span>Chạm thẻ</span>
-                <span className="hidden items-center gap-1.5 sm:inline-flex">
+                <span className="inline-flex items-center gap-1.5 pointer-coarse:hidden">
                   hoặc nhấn <kbd className="rounded-md border border-line bg-surface-hover px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink">Space</kbd>
                 </span>
                 <span>để lật</span>
@@ -591,7 +591,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
 
       <NoteBox collectionId={cur.collection.id} itemId={cur.item.id} className="mt-3.5" />
 
-      <HotkeysBar />
+      <div className="pointer-coarse:hidden"><HotkeysBar /></div>
 
       <CardGridModal
         open={showCardGrid}
