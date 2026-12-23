@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import {
   ArrowRight,
   BookA,
@@ -43,6 +43,10 @@ import { WritingLab } from '../components/english/WritingLab'
 import { EssayBankViewer } from '../components/english/EssayBankViewer'
 import { CambridgeBankViewer } from '../components/english/CambridgeBankViewer'
 import { ForecastBankViewer } from '../components/english/ForecastBankViewer'
+import { MyWords } from '../components/english/MyWords'
+import { WordDialog, type WordDraft } from '../components/english/WordDialog'
+import { WordPicker } from '../components/english/WordPicker'
+import { MY_WORDS_ID, useCustomCollections } from '../services/storage/customCollections'
 import { DictionaryModal } from '../components/english/DictionaryModal'
 import { ESSAY_BANK } from '../services/english/essayBank'
 import { CAMBRIDGE_READING_TESTS } from '../services/english/cambridgeBank'
@@ -54,6 +58,7 @@ import { useVocabSprint } from './english/useVocabSprint'
 
 type HubTab =
   | 'overview'
+  | 'my-words'
   | 'listening'
   | 'speaking'
   | 'reading'
@@ -72,6 +77,7 @@ const SECTIONS: { label: string; icon: typeof Mic; tabs: { id: HubTab; label: st
     icon: Layers,
     tabs: [
       { id: 'overview', label: 'Bộ từ' },
+      { id: 'my-words', label: 'Sổ từ của tôi' },
       { id: 'dictation', label: 'Chính tả' },
       { id: 'speed', label: 'Phản xạ 60s' },
       { id: 'collocations', label: 'Collocations' },
@@ -97,8 +103,12 @@ export default function EnglishPage() {
   const { get, progress, record } = useProgress()
   const recordWord = (e: Entry, correct: boolean) => record([{ collectionId: e.collection.id, itemId: e.item.id, correct }], 'quiz')
   // set by "Học ngay" on an uploaded lesson or task (/import) and by the listening review link (/today)
-  const { tab, lessonId, taskId, review } = (useLocation().state ?? {}) as { tab?: HubTab; lessonId?: string; taskId?: string; review?: boolean }
-  const [activeTab, setActiveTab] = useState<HubTab>(tab ?? 'overview')
+  const { lessonId, taskId, review } = (useLocation().state ?? {}) as { lessonId?: string; taskId?: string; review?: boolean }
+  // the room is in the address, so reloading, going back and bookmarks keep it
+  const [params, setParams] = useSearchParams()
+  const activeTab = SECTIONS.flatMap((s) => s.tabs).find((t) => t.id === params.get('tab'))?.id ?? 'overview'
+  const [wordDraft, setWordDraft] = useState<WordDraft | null>(null)
+  const { customCollections } = useCustomCollections()
   const [targetBand, setTargetBandState] = useState<IeltsBandTarget>(() => getIeltsTargetBand())
   const [isDictOpen, setIsDictOpen] = useState(false)
   const [dictInitialWord, setDictInitialWord] = useState('')
@@ -109,9 +119,12 @@ export default function EnglishPage() {
   }
 
   // Collections & Entries
-  const englishCols = useMemo(() => getEnglishCollections(), [])
-  const englishEntries = useMemo(() => getEnglishEntries(), [])
-  const collocations = useMemo(() => getAllCollocations(), [])
+  /* eslint-disable react-hooks/exhaustive-deps -- the uploaded decks (a word just saved) are the invalidation key */
+  const englishCols = useMemo(() => getEnglishCollections(), [customCollections])
+  const englishEntries = useMemo(() => getEnglishEntries(), [customCollections])
+  const collocations = useMemo(() => getAllCollocations(), [customCollections])
+  /* eslint-enable react-hooks/exhaustive-deps */
+  const myWordCount = customCollections.find((c) => c.id === MY_WORDS_ID)?.items.length ?? 0
 
   // Mastered count for English
   const masteredCount = useMemo(() => {
@@ -158,7 +171,7 @@ export default function EnglishPage() {
   const section = SECTIONS.find((s) => s.tabs.some((t) => t.id === activeTab))!
   const openTab = (id: HubTab) => {
     if (id === 'mistakes') setMistakesList(getSpellingMistakes())
-    setActiveTab(id)
+    if (id !== activeTab) setParams({ tab: id })
   }
 
   const handleRemoveMistake = (term: string) => {
@@ -190,7 +203,7 @@ export default function EnglishPage() {
           </button>
         </div>
 
-        <label className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-ink">
+        <label className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-ink">
           <Target size={15} className="text-primary" /> Mục tiêu
           <select
             value={targetBand}
@@ -244,6 +257,7 @@ export default function EnglishPage() {
               >
                 {t.label}
                 {t.id === 'mistakes' && ` (${mistakesList.length})`}
+                {t.id === 'my-words' && ` (${myWordCount})`}
               </button>
             ))}
           </div>
@@ -253,13 +267,15 @@ export default function EnglishPage() {
       {/* ----------------------------------------------------------------------------------------- */}
       {/* 4 CORE SKILL LABS */}
       {/* ----------------------------------------------------------------------------------------- */}
+      {activeTab === 'my-words' && <MyWords onEdit={setWordDraft} />}
+      <WordPicker onPick={setWordDraft}>
       {activeTab === 'listening' && (
         <VoiceGate>
           <ListeningLab lessonId={lessonId} review={review} />
         </VoiceGate>
       )}
       {activeTab === 'speaking' && <SpeakingLab taskId={taskId} />}
-      {activeTab === 'reading' && <ReadingLab taskId={taskId} />}
+      {activeTab === 'reading' && <ReadingLab taskId={taskId} review={review} />}
       {activeTab === 'writing' && <WritingLab taskId={taskId} />}
 
       {/* ----------------------------------------------------------------------------------------- */}
@@ -268,6 +284,7 @@ export default function EnglishPage() {
       {activeTab === 'essay-bank' && <EssayBankViewer />}
       {activeTab === 'cambridge-bank' && <CambridgeBankViewer />}
       {activeTab === 'forecast-bank' && <ForecastBankViewer />}
+      </WordPicker>
 
       {/* ----------------------------------------------------------------------------------------- */}
       {/* TAB: VOCABULARY DECKS */}
@@ -791,7 +808,12 @@ export default function EnglishPage() {
         isOpen={isDictOpen}
         onClose={() => setIsDictOpen(false)}
         initialQuery={dictInitialWord}
+        onSave={(term) => {
+          setIsDictOpen(false)
+          setWordDraft({ term })
+        }}
       />
+      {wordDraft && <WordDialog draft={wordDraft} onClose={() => setWordDraft(null)} />}
     </div>
   )
 }

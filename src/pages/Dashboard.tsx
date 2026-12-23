@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, CheckCircle2, Library, RefreshCw } from 'lucide-react'
+import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Library, RefreshCw } from 'lucide-react'
 import { collections } from '../data'
 import { useProgress } from '../features/learning/ProgressContext'
 import { CollectionsBySubject } from '../components/dashboard/CollectionCard'
@@ -10,11 +11,12 @@ import FeatureLinks from '../components/dashboard/FeatureLinks'
 import Readiness from '../components/dashboard/Readiness'
 import StudyHeatmap from '../components/dashboard/StudyHeatmap'
 import WelcomeHero from '../components/dashboard/WelcomeHero'
-import { Empty, Stat } from '../components/ui'
-import { pct } from '../utils'
+import { Button, Empty, Stat } from '../components/ui'
+import { cx, pct } from '../utils'
 
 export default function Dashboard() {
   const { summary } = useProgress()
+  const [showAll, setShowAll] = useState(false)
   const overall = pct(summary.mastered, summary.items)
 
   return (
@@ -60,6 +62,13 @@ export default function Dashboard() {
       <ExamPlan />
       <Readiness />
 
+      <Button className="w-full md:hidden" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+        {showAll ? 'Thu gọn' : 'Xem thêm: lịch học, tính năng, bộ học, hoạt động'}
+        <ChevronDown size={15} className={cx('transition-transform', showAll && 'rotate-180')} />
+      </Button>
+
+      {/* on a phone these wait behind the button above */}
+      <div className={cx('space-y-8', !showAll && 'hidden md:block')}>
       <StudyHeatmap />
 
       <FeatureLinks />
@@ -86,6 +95,7 @@ export default function Dashboard() {
         <h2 className="mb-4 text-[22px] font-semibold leading-[30px] text-ink">Hoạt động gần đây</h2>
         <RecentActivity />
       </section>
+      </div>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AudioLines, Download, Play, Trash2 } from 'lucide-react'
+import { AudioLines, Download, Play, Trash2, X } from 'lucide-react'
 import { checkPartial, chooseVoice, chosenVoice, downloadKokoro, kokoroSupported, pauseKokoro, removeKokoro, useKokoro, warmUpKokoro } from '../../services/tts/kokoro'
 import { MODEL_BYTES, VOICES, type VoiceId } from '../../services/tts/protocol'
 import { formatBytes } from '../../services/storage/persistence'
@@ -46,6 +46,29 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
     }
     setDismissed(true)
   }
+  // the suggestion sits above the lessons: one line, or it pushes them off a phone screen
+  if (suggestion)
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-line bg-card px-3 py-1.5 text-sm text-ink">
+        <AudioLines size={16} className="shrink-0 text-primary" />
+        <span className="min-w-0 flex-1">
+          {status === 'downloading' ? (pct < 100 ? `Đang tải giọng đọc AI: ${pct}%` : 'Đang chuẩn bị giọng đọc…') : `Giọng đọc AI tự nhiên hơn (${formatBytes(MODEL_BYTES)})`}
+        </span>
+        {status === 'downloading' ? (
+          <Button variant="ghost" onClick={() => void pauseKokoro()}>Tạm dừng</Button>
+        ) : (
+          <>
+            <Button variant="ghost" onClick={() => void download()}>
+              <Download size={15} /> {partial ? `Tải tiếp (${pct}%)` : error ? 'Thử lại' : 'Tải'}
+            </Button>
+            <button type="button" onClick={dismiss} aria-label="Để sau" title="Để sau" className="flex h-10 w-8 cursor-pointer items-center justify-center text-muted hover:text-ink">
+              <X size={16} />
+            </button>
+          </>
+        )}
+        {error && <p className="w-full text-xs text-err">Chưa tải được: {error}</p>}
+      </div>
+    )
   const preview = async (accent: 'US' | 'UK') => {
     setPreparing(true)
     await warmUpKokoro()
@@ -91,11 +114,6 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
         {partial && (
           <Button variant="ghost" onClick={() => void removeKokoro()}>
             Xoá phần đã tải
-          </Button>
-        )}
-        {status === 'none' && suggestion && (
-          <Button variant="ghost" onClick={dismiss}>
-            Để sau
           </Button>
         )}
         {status === 'downloading' && <Button onClick={() => void pauseKokoro()}>Tạm dừng</Button>}

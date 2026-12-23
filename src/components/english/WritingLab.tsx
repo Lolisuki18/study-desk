@@ -25,10 +25,12 @@ import {
   type WritingPrompt,
 } from '../../services/english/writingLab'
 import { toWritingPrompt, useTasks } from '../../services/english/englishTasks'
+import { useProgress } from '../../features/learning/ProgressContext'
 import { TaskBar } from './TaskBar'
 
 /** `taskId`: the uploaded prompt to open first. */
 export function WritingLab({ taskId }: { taskId?: string }) {
+  const { record } = useProgress()
   const [activeTab, setActiveTab] = useState<'editor' | 'paraphrase'>('editor')
 
   // -----------------------------------------------------------------------------------------------
@@ -99,11 +101,12 @@ export function WritingLab({ taskId }: { taskId?: string }) {
   useEffect(() => {
     if (isWordTargetMet && !hasCelebratedWordGoal && analysis.wordCount > 0) {
       setHasCelebratedWordGoal(true)
+      record([{ collectionId: 'viet', itemId: selectedPrompt.title, correct: true }], 'writing')
       playSound('fanfare')
       fireConfetti()
       haptic('success')
     }
-  }, [isWordTargetMet, hasCelebratedWordGoal, analysis.wordCount])
+  }, [isWordTargetMet, hasCelebratedWordGoal, analysis.wordCount, record, selectedPrompt])
 
   // 1-Click Replace informal word directly in text
   const handleReplaceInformalWord = (phrase: string, alternative: string) => {

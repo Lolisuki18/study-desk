@@ -101,8 +101,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     const explicit = new Set(results.map((r) => progressKey(r.collectionId, r.itemId)))
     const touched = new Set<string>()
     for (const r of results) {
-      // a listening question is not a card: it counts for the daily goal and streak, but has nothing to schedule
-      if (kind === 'listening') {
+      // work in the English rooms is not a card: it counts for the daily goal and streak, but has nothing to schedule here
+      if (kind === 'listening' || kind === 'reading' || kind === 'speaking' || kind === 'writing') {
         acts.push({ ts, collectionId: r.collectionId, itemId: r.itemId, kind, result: r.correct ? 'correct' : 'incorrect' })
         continue
       }
