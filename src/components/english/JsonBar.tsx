@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Copy, FileJson, Sparkles, Trash2, Upload } from 'lucide-react'
 import { KIND_NAME, SAMPLES, aiPrompt, parseJsonText, type FileKind } from '../../services/english/englishFiles'
+import { getIeltsTargetBand } from '../../services/english/ielts'
 import { downloadJsonFile } from '../../services/templates/examples'
 import { Button, Card, ConfirmDialog, Modal, useToast } from '../ui'
 
@@ -94,6 +95,7 @@ export function JsonBar({
 /** The app itself never talks to an AI service: the learner carries the prompt there and the answer back. */
 function AiDialog({ kind, read, onClose }: { kind: FileKind; read: (text: string) => string[]; onClose: () => void }) {
   const { toast } = useToast()
+  const band = getIeltsTargetBand()
   const [topic, setTopic] = useState('')
   const [answer, setAnswer] = useState('')
   const [errors, setErrors] = useState<string[]>([])
@@ -101,7 +103,7 @@ function AiDialog({ kind, read, onClose }: { kind: FileKind; read: (text: string
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(aiPrompt(kind, topic))
+      await navigator.clipboard.writeText(aiPrompt(kind, topic, band))
       toast.success('Đã sao chép. Dán vào ChatGPT, Claude hoặc AI bạn dùng.')
     } catch {
       toast.error('Trình duyệt không cho sao chép tự động.')
@@ -118,9 +120,10 @@ function AiDialog({ kind, read, onClose }: { kind: FileKind; read: (text: string
       <div className="space-y-5 text-sm text-ink">
         <div>
           <label>
-            <b>1.</b> Chủ đề, trình độ (không bắt buộc)
-            <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Ví dụ: du lịch, trình độ Band 6.0" className={field} />
+            <b>1.</b> Chủ đề (không bắt buộc)
+            <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Ví dụ: du lịch, môi trường" className={field} />
           </label>
+          <p className="mt-1 text-xs text-muted">Độ khó theo mục tiêu Band {band} của bạn, đổi được ở đầu trang IELTS & Tiếng Anh.</p>
           <Button variant="primary" className="mt-2" onClick={() => void copy()}>
             <Copy size={15} /> Sao chép prompt
           </Button>

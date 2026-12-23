@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
+  BookmarkPlus,
   Search,
   Volume2,
   X,
@@ -17,9 +18,11 @@ interface DictionaryModalProps {
   isOpen: boolean
   onClose: () => void
   initialQuery?: string
+  /** save a word to the learner's word book */
+  onSave: (term: string) => void
 }
 
-export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: DictionaryModalProps) {
+export function DictionaryModal({ isOpen, onClose, initialQuery = '', onSave }: DictionaryModalProps) {
   const [query, setQuery] = useState(initialQuery)
   const [selectedWord, setSelectedWord] = useState<DictionaryEntry | null>(null)
 
@@ -90,6 +93,16 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
             <div className="text-[10px] font-bold uppercase tracking-wider text-muted px-2 py-1">
               Gợi ý từ ({results.length})
             </div>
+            {query.trim() && !lookupWord(query) && (
+              <button
+                type="button"
+                onClick={() => onSave(query.trim())}
+                className="flex w-full cursor-pointer items-center gap-2 rounded-xl border border-dashed border-line px-3 py-2 text-left text-xs font-semibold text-primary hover:bg-surface-hover"
+              >
+                <BookmarkPlus size={14} className="shrink-0" />
+                <span className="min-w-0 break-words">Tự thêm "{query.trim()}" vào sổ từ</span>
+              </button>
+            )}
             {results.map((entry) => (
               <button
                 key={entry.word}
@@ -135,7 +148,15 @@ export function DictionaryModal({ isOpen, onClose, initialQuery = '' }: Dictiona
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onSave(selectedWord.word)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-line bg-card hover:bg-surface-hover px-2.5 py-1 text-xs font-bold text-primary transition-colors cursor-pointer"
+                    >
+                      <BookmarkPlus size={14} />
+                      <span>Lưu từ</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => speakEnglish(selectedWord.word, { accent: 'UK' })}

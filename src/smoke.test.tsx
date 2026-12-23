@@ -69,6 +69,7 @@ const ROUTES = [
   `/quiz/${FIXTURE_CH1}`,
   '/review',
   '/today',
+  ...['overview', 'my-words', 'reading', 'speaking', 'writing', 'listening', 'essay-bank'].map((t) => `/english?tab=${t}`),
   '/exam',
   '/mistakes',
   '/confusing',
