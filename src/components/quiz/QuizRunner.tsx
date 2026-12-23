@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Clock, Flag, LayoutGrid, Maximize2, Minimize2, Star, AlertTriangle, PenLine } from 'lucide-react'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { isCorrect, itemResults, KIND_LABEL, type Answer, type Question } from '../../services/quiz/generate'
-import { Button, Card, Modal, ProgressBar } from '../ui'
+import { clearExamDraft, saveExamDraft, type ExamDraft } from '../../services/quiz/examDraft'
+import { Button, Card, ConfirmDialog, Modal, ProgressBar } from '../ui'
 import Scratchpad from '../ui/Scratchpad'
 import HighlightableText from '../ui/HighlightableText'
 import { cx } from '../../utils'
@@ -28,31 +29,35 @@ export default function QuizRunner({
   questions,
   mode,
   exam,
+  draft,
   onExit,
   onRetry,
 }: {
   questions: Question[]
   mode: QuizMode
   exam?: QuizStartOptions
+  /** an unfinished exam to continue */
+  draft?: ExamDraft
   onExit: () => void
   onRetry: (qs: Question[]) => void
 }) {
   const { record, addExam } = useProgress()
   const { isStarred, toggle: toggleStar } = useStarred()
-  const startRef = useRef(Date.now())
+  const startRef = useRef(Date.now() - (draft?.usedMs ?? 0))
   const [elapsed, setElapsed] = useState(0)
   const savedRef = useRef(false)
   const finishRef = useRef<() => void>(() => {})
-  const [i, setI] = useState(0)
-  const [answers, setAnswers] = useState<Record<string, Answer>>({})
+  const [i, setI] = useState(draft?.i ?? 0)
+  const [answers, setAnswers] = useState<Record<string, Answer>>(draft?.answers ?? {})
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [override, setOverride] = useState<Record<string, boolean>>({})
   const [committed, setCommitted] = useState<Record<string, boolean>>({})
-  const [flagged, setFlagged] = useState<Record<string, boolean>>({})
+  const [flagged, setFlagged] = useState<Record<string, boolean>>(draft?.flagged ?? {})
   const [showGrid, setShowGrid] = useState(false)
   const [showScratchpad, setShowScratchpad] = useState(false)
   const zenMode = useZen()
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false)
+  const [showConfirmExit, setShowConfirmExit] = useState(false)
   const [finished, setFinished] = useState(false)
   const [timeSpent, setTimeSpent] = useState<Record<string, number>>({})
   const questionStartRef = useRef(Date.now())
@@ -94,6 +99,7 @@ export default function QuizRunner({
 
   const finish = () => {
     if (finished) return
+    if (mode === 'exam') clearExamDraft()
     commit(mode === 'exam' ? questions : questions.filter((x) => checked[x.id]), committed)
     const durationSec = Math.round((Date.now() - startRef.current) / 1000)
     setElapsed(durationSec)
@@ -130,6 +136,27 @@ export default function QuizRunner({
     exitZen()
   }
   finishRef.current = finish
+
+  // Keep the work when the learner leaves in the middle (exit button, menu, closed tab): an exam is saved to be
+  // continued later, a practice question that was already checked is recorded.
+  const started = Object.keys(answers).length > 0
+  const keepWorkRef = useRef<() => void>(() => {})
+  keepWorkRef.current = () => {
+    if (finished) return
+    if (mode === 'practice') commit(questions.filter((x) => checked[x.id]), committed)
+    else if (started) saveExamDraft({ questions, exam, answers, flagged, i, usedMs: Date.now() - startRef.current })
+  }
+  useEffect(() => {
+    if (mode === 'exam') keepWorkRef.current()
+  }, [mode, answers, flagged, i])
+  useEffect(() => {
+    const keep = () => keepWorkRef.current()
+    window.addEventListener('pagehide', keep)
+    return () => {
+      window.removeEventListener('pagehide', keep)
+      keep()
+    }
+  }, [])
 
   // Countdown timer
   const limit = exam?.limitSec
@@ -352,16 +379,16 @@ export default function QuizRunner({
       <div className={cx('mx-auto w-full', sidePalette ? 'max-w-3xl xl:grid xl:max-w-6xl xl:grid-cols-[minmax(0,1fr)_288px] xl:items-start xl:gap-6' : 'max-w-3xl')}>
         <div className="min-w-0">
         {/* Top Status & Controls Bar */}
-        <div className={cx('sticky z-20 mb-3 flex items-center gap-2 rounded-2xl border border-line bg-card p-2.5 shadow-xs sm:mb-4 sm:gap-3 sm:p-3 md:top-0', zenMode ? 'top-0' : 'top-[calc(3.5rem+env(safe-area-inset-top,0px))]')}>
-          <div className="text-xs font-mono font-bold text-ink">
+        <div className={cx('sticky z-20 mb-3 flex flex-wrap items-center gap-1 rounded-2xl sm:flex-nowrap border border-line bg-card p-2.5 shadow-xs sm:mb-4 sm:gap-3 sm:p-3 md:top-0', zenMode ? 'top-0' : 'top-[calc(3.5rem+env(safe-area-inset-top,0px))]')}>
+          <div className="whitespace-nowrap text-xs font-mono font-bold text-ink">
             {i + 1} / {questions.length}
           </div>
-          <ProgressBar value={((i + 1) / questions.length) * 100} className="h-2 min-w-[40px] flex-1" />
+          <ProgressBar value={((i + 1) / questions.length) * 100} className="h-2 min-w-[70%] flex-1 sm:min-w-[40px]" />
 
           {/* Palette button */}
           <Button
             variant={showGrid ? 'primary' : 'outline'}
-            className={cx('h-10 px-3 text-xs sm:h-8 sm:px-2.5', sidePalette && 'xl:hidden')}
+            className={cx('h-10 px-2 text-xs sm:h-8 sm:px-2.5', sidePalette && 'xl:hidden')}
             onClick={() => setShowGrid((s) => !s)}
             title="Xem danh sách câu hỏi"
           >
@@ -405,7 +432,7 @@ export default function QuizRunner({
             {zenMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
           </button>
 
-          <Button variant="ghost" onClick={onExit} className="h-10 px-2.5 text-xs sm:h-8 sm:px-2">
+          <Button variant="ghost" onClick={() => (mode === 'exam' && started ? setShowConfirmExit(true) : onExit())} className="ml-auto h-10 px-2.5 text-xs sm:ml-0 sm:h-8 sm:px-2">
             Thoát
           </Button>
         </div>
@@ -661,6 +688,16 @@ export default function QuizRunner({
             </div>
           </div>
         </Modal>
+
+        <ConfirmDialog
+          open={showConfirmExit}
+          onClose={() => setShowConfirmExit(false)}
+          onConfirm={onExit}
+          title="Thoát bài thi?"
+          description={`Bạn đã làm ${answeredCount}/${questions.length} câu. Bài làm được lưu tạm và đồng hồ sẽ dừng: vào trang Thi thử để làm tiếp.`}
+          confirmText="Thoát"
+          cancelText="Làm tiếp"
+        />
 
         {/* Floating Scratchpad */}
         <Scratchpad open={showScratchpad} onClose={() => setShowScratchpad(false)} />

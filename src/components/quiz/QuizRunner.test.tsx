@@ -11,6 +11,7 @@ import QuizRunner from './QuizRunner'
 import { ProgressProvider, useProgress } from '../../features/learning/ProgressContext'
 import { ToastProvider } from '../ui'
 import type { Question } from '../../services/quiz/generate'
+import { loadExamDraft } from '../../services/quiz/examDraft'
 
 vi.mock('../../utils/sound', () => ({
   isSoundEnabled: () => false,
@@ -250,5 +251,43 @@ describe('quiz runner, timed exam', () => {
     const { c, qs } = makeQuestions()
     await mount(qs, 'exam', { exam: { title: 'Không hẹn giờ', collectionId: c } })
     expect(screen.queryByText(/^\d\d:\d\d$/)).toBeNull()
+  })
+})
+
+describe('leaving in the middle', () => {
+  it('practice: records a checked question even when "next" was never pressed', async () => {
+    const { c, qs } = makeQuestions()
+    const { api } = await mount(qs, 'practice')
+    fireEvent.click(screen.getByText('Phương án B'))
+    const check = screen.queryByRole('button', { name: /Kiểm tra/ })
+    if (check) fireEvent.click(check)
+    const { record } = api()
+    expect(record).toBeTruthy()
+    expect(api().get(c, 'm1')).toBeUndefined()
+    window.dispatchEvent(new Event('pagehide'))
+    await waitFor(() => expect(api().get(c, 'm1')?.correct).toBe(1))
+    // leaving again must not count it twice
+    window.dispatchEvent(new Event('pagehide'))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(api().get(c, 'm1')?.correct).toBe(1)
+  })
+
+  it('exam: asks first, keeps a draft, continues from it and drops it when submitted', async () => {
+    const { qs } = makeQuestions()
+    const exam = { title: 'Đề', collectionId: 'x', limitSec: 600 }
+    const { onExit } = await mount(qs, 'exam', { exam })
+    fireEvent.click(screen.getByText('Phương án B'))
+    fireEvent.click(screen.getByRole('button', { name: 'Thoát' }))
+    expect(onExit).not.toHaveBeenCalled()
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Thoát' }))
+    expect(onExit).toHaveBeenCalledOnce()
+    cleanup()
+
+    const draft = loadExamDraft()!
+    expect(draft.answers[qs[0].id]).toBe('B')
+    expect(draft.exam).toEqual(exam)
+    await mount(draft.questions, 'exam', { exam: draft.exam, draft: { ...draft, usedMs: 700_000 } })
+    // the time already used counts: the limit has passed, so the exam is submitted
+    await waitFor(() => expect(loadExamDraft()).toBeNull(), { timeout: 3000 })
   })
 })

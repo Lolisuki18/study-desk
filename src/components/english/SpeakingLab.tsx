@@ -455,6 +455,9 @@ export function SpeakingLab() {
                   <div className="text-xs text-muted font-medium mt-3">
                     {isRecording ? 'Đang lắng nghe... Hãy đọc to câu trên vào Micro' : 'Bấm vào Micro và đọc to câu mẫu'}
                   </div>
+                  <p className="mx-auto mt-2 max-w-md text-xs text-muted">
+                    Nhận diện giọng nói là chức năng của trình duyệt: Chrome và Edge có thể gửi đoạn ghi âm lên máy chủ của họ để xử lý. Ứng dụng không lưu đoạn ghi âm này.
+                  </p>
                 </div>
               ) : (
                 <div className="rounded-xl border border-line bg-[#ffdea5] text-[#5d4200] dark:bg-[#5d4200] dark:text-[#ffdea5] p-4 text-sm">

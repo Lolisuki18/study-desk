@@ -21,9 +21,11 @@ import {
 } from '../../services/english/listeningLab'
 import { computeSpellingDiff, type DiffPart } from '../../services/english/diff'
 import { getLessons, type ListeningLesson } from '../../services/english/listeningLessons'
+import { useProgress } from '../../features/learning/ProgressContext'
 import { LessonBar } from './LessonBar'
 
-const BUILT_IN: Pick<ListeningLesson, 'accent' | 'form' | 'dictation'> = {
+const BUILT_IN: Pick<ListeningLesson, 'title' | 'accent' | 'form' | 'dictation'> = {
+  title: 'Bài có sẵn',
   accent: 'UK',
   form: SECTION1_DRILLS,
   dictation: SENTENCE_DICTATIONS.map((d) => ({ ...d, text: d.targetText })),
@@ -48,8 +50,17 @@ export function ListeningLab({ lessonId }: { lessonId?: string }) {
   )
 }
 
-function ListeningPractice({ lesson: { accent: lessonAccent, form, dictation } }: { lesson: typeof BUILT_IN }) {
+function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictation } }: { lesson: typeof BUILT_IN }) {
   const [mode, setMode] = useState<'section1' | 'sentences'>(form.length ? 'section1' : 'sentences')
+
+  const { record } = useProgress()
+  /** the question whose first try was already recorded */
+  const recorded = useRef<object | null>(null)
+  const recordOnce = (question: object, name: string, correct: boolean) => {
+    if (recorded.current === question) return
+    recorded.current = question
+    record([{ collectionId: `nghe:${title}`, itemId: name, correct }], 'listening')
+  }
 
   // Audio playing visualizer state
   const [isPlayingAudio, setIsPlayingAudio] = useState(false)
@@ -107,6 +118,7 @@ function ListeningPractice({ lesson: { accent: lessonAccent, form, dictation } }
   const handleS1Check = () => {
     if (!curS1 || !s1Input.trim()) return
     const isCorrect = isSection1AnswerCorrect(s1Input, curS1.answer)
+    recordOnce(curS1, `Bài nghe: ${curS1.label} (câu ${s1Index + 1})`, isCorrect)
     if (isCorrect) {
       setS1Status('correct')
       setS1Score((s) => s + 1)
@@ -163,6 +175,7 @@ function ListeningPractice({ lesson: { accent: lessonAccent, form, dictation } }
   const handleSdCheck = () => {
     if (!curSd || !sdInput.trim()) return
     const diff = computeSpellingDiff(sdInput.trim(), curSd.text.trim())
+    recordOnce(curSd, `Nghe chép: ${curSd.title ?? 'câu'} (câu ${sdIndex + 1})`, diff.similarity >= 0.9)
     setSdDiff(diff.parts)
     setSdStatus('checked')
     if (diff.similarity >= 0.9) {
@@ -347,8 +360,8 @@ function ListeningPractice({ lesson: { accent: lessonAccent, form, dictation } }
                 Application & Booking Form
               </div>
 
-              {/* Context prompt */}
-              {curS1.context && (
+              {/* The context usually contains the answer: only after checking */}
+              {curS1.context && s1Status !== 'unsubmitted' && (
                 <div className="text-sm text-muted italic">
                   "{curS1.context}"
                 </div>

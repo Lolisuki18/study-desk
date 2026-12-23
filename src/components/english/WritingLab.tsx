@@ -17,6 +17,7 @@ import { cx, pct } from '../../utils'
 import { playSound } from '../../utils/sound'
 import { haptic } from '../../utils/haptic'
 import { fireConfetti } from '../../utils/confetti'
+import { getEssayDraft, saveEssayDraft } from '../../services/english/essayDrafts'
 import {
   WRITING_PROMPTS,
   PARAPHRASE_DRILLS,
@@ -31,21 +32,24 @@ export function WritingLab() {
   // TIMED ESSAY EDITOR STATE
   // -----------------------------------------------------------------------------------------------
   const [selectedPrompt, setSelectedPrompt] = useState<WritingPrompt>(WRITING_PROMPTS[0])
-  const [essayText, setEssayText] = useState('')
+  const [essayText, setEssayText] = useState(() => getEssayDraft(selectedPrompt.id))
   const [timeLeft, setTimeLeft] = useState(selectedPrompt.recommendedMinutes * 60)
   const [timerRunning, setTimerRunning] = useState(false)
   const [showModel, setShowModel] = useState(false)
   const [isZenMode, setIsZenMode] = useState(false)
-  const [hasCelebratedWordGoal, setHasCelebratedWordGoal] = useState(false)
+  // a draft that is already long enough was celebrated when it was written
+  const reachesGoal = (text: string, prompt: WritingPrompt) => analyzeWritingText(text).wordCount >= prompt.targetWordCount
+  const [hasCelebratedWordGoal, setHasCelebratedWordGoal] = useState(() => reachesGoal(essayText, selectedPrompt))
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const handleSelectPrompt = (prompt: WritingPrompt) => {
     setSelectedPrompt(prompt)
-    setEssayText('')
+    const draft = getEssayDraft(prompt.id)
+    setEssayText(draft)
     setTimeLeft(prompt.recommendedMinutes * 60)
     setTimerRunning(false)
     setShowModel(false)
-    setHasCelebratedWordGoal(false)
+    setHasCelebratedWordGoal(reachesGoal(draft, prompt))
     if (timerRef.current) clearInterval(timerRef.current)
   }
 
@@ -77,6 +81,9 @@ export function WritingLab() {
       if (timerRef.current) clearInterval(timerRef.current)
     }
   }, [timerRunning])
+
+  // every change is kept at once: switching tabs or closing the page must not lose an essay
+  useEffect(() => saveEssayDraft(selectedPrompt.id, essayText), [selectedPrompt, essayText])
 
   // Real-time analysis of typed essay
   const analysis = analyzeWritingText(essayText)
@@ -274,6 +281,8 @@ export function WritingLab() {
                     placeholder="Bắt đầu viết bài luận học thuật tại đây... Áp dụng liên từ nối câu, mệnh đề quan hệ và các từ vựng học thuật."
                     className="w-full rounded-2xl border border-line bg-card p-4 sm:p-5 text-sm sm:text-base font-sans text-ink outline-none focus:border-primary transition-all shadow-inner leading-relaxed"
                   />
+
+                  <p className="text-xs text-muted">Bài viết được tự lưu nháp trên máy này, riêng cho từng đề.</p>
 
                   {/* Word Count Progress Bar & Milestone Status */}
                   <div className="space-y-2 pt-1">

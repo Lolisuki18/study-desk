@@ -1,6 +1,7 @@
 import type { Collection, Entry, Item } from '../types'
 import { validateCollection } from '../utils/validate'
-import { getCustomCollections } from '../services/storage/customCollections'
+import { STORAGE_KEY, getCustomCollections } from '../services/storage/customCollections'
+import { onOtherTab } from '../services/storage/otherTab'
 
 /**
  * Every *.json file under src/data/collections/** is one collection.
@@ -53,6 +54,7 @@ export let collections: Collection[] = getLoadedCollections()
 export function refreshDataCollections() {
   collections = getLoadedCollections()
 }
+onOtherTab(STORAGE_KEY, refreshDataCollections)
 
 export const getCollection = (id: string) => collections.find((c) => c.id === id)
 
