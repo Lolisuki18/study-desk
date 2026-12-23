@@ -27,9 +27,10 @@ import {
 import { toWritingPrompt, useTasks } from '../../services/english/englishTasks'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { TaskBar } from './TaskBar'
+import { useReportOpen, type OnOpen } from './useReportOpen'
 
 /** `taskId`: the uploaded prompt to open first. */
-export function WritingLab({ taskId }: { taskId?: string }) {
+export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpen }) {
   const { record } = useProgress()
   const [activeTab, setActiveTab] = useState<'editor' | 'paraphrase'>('editor')
 
@@ -39,6 +40,7 @@ export function WritingLab({ taskId }: { taskId?: string }) {
   const tasks = useTasks()
   const prompts = useMemo(() => [...WRITING_PROMPTS, ...tasks.flatMap((t) => (t.skill === 'writing' ? toWritingPrompt(t) : []))], [tasks])
   const [selectedPrompt, setSelectedPrompt] = useState<WritingPrompt>(() => prompts.find((p) => p.id === taskId) ?? prompts[0])
+  useReportOpen(selectedPrompt.id, onOpen)
   const [essayText, setEssayText] = useState(() => getEssayDraft(selectedPrompt.id))
   const [timeLeft, setTimeLeft] = useState(selectedPrompt.recommendedMinutes * 60)
   const [timerRunning, setTimerRunning] = useState(false)

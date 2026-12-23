@@ -31,21 +31,26 @@ import {
 import { toCueCard, toPart1, useTasks, type SpeakingTask } from '../../services/english/englishTasks'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { TaskBar } from './TaskBar'
+import { useReportOpen, type OnOpen } from './useReportOpen'
 import { VoiceRecorder } from './VoiceRecorder'
 import { useShadowing } from './useShadowing'
 
 const hasPart2 = (t: SpeakingTask): t is SpeakingTask & { part2: object } => !!t.part2
 
-/** `taskId`: the uploaded task to open first. */
-export function SpeakingLab({ taskId }: { taskId?: string }) {
+const TABS = ['part2', 'shadowing', 'part1'] as const
+
+/** `taskId`: the task to open first; "part1|id" also names the tab, as a task can have both parts. */
+export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpen?: OnOpen }) {
+  const openedTab = TABS.find((t) => opened?.startsWith(`${t}|`))
+  const taskId = openedTab ? opened!.slice(openedTab.length + 1) : opened
   const { record } = useProgress()
   const practised = (what: string, correct = true) => record([{ collectionId: 'noi', itemId: what, correct }], 'speaking')
   const allTasks = useTasks()
   const tasks = useMemo(() => allTasks.filter((t) => t.skill === 'speaking'), [allTasks])
   const topics = useMemo(() => [...SPEAKING_PART1_TOPICS, ...tasks.filter((t) => t.part1.length).map(toPart1)], [tasks])
   const cueCards = useMemo(() => [...SPEAKING_PART2_CUE_CARDS, ...tasks.filter(hasPart2).map(toCueCard)], [tasks])
-  const [activeTab, setActiveTab] = useState<'part2' | 'shadowing' | 'part1'>(() =>
-    topics.some((t) => t.id === taskId) && !cueCards.some((c) => c.id === taskId) ? 'part1' : 'part2',
+  const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>(() =>
+    openedTab ? openedTab : topics.some((t) => t.id === taskId) && !cueCards.some((c) => c.id === taskId) ? 'part1' : 'part2',
   )
 
   // -----------------------------------------------------------------------------------------------
@@ -156,6 +161,7 @@ export function SpeakingLab({ taskId }: { taskId?: string }) {
     if (activeTab === 'part1' ? !t.part1.length : !t.part2) setActiveTab(t.part2 ? 'part2' : 'part1')
   }
   const openTaskId = activeTab === 'part1' ? selectedP1Topic.id : selectedCueCard.id
+  useReportOpen(`${activeTab}|${openTaskId}`, onOpen)
 
   const cueSpoken = useSpokenText(selectedCueCard.modelAnswer, { accent: 'UK', rate: 0.95 })
   const p1Spoken = useSpokenText(curP1Q.modelAnswer, { accent: 'US', rate: 0.95 })

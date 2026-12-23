@@ -195,6 +195,7 @@ describe('flashcard session', () => {
   it('opens the card grid and jumps to the chosen card', async () => {
     const { entries } = makeDeck('theory')
     await mount(entries)
+    fireEvent.click(screen.getByText('Tuỳ chọn'))
     fireEvent.click(screen.getByTitle('Xem bảng danh sách thẻ trong phiên'))
     const grid = await screen.findByText('Danh sách thẻ trong phiên')
     expect(grid).toBeTruthy()
