@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDueListening } from '../services/english/listeningReview'
-import { ArrowLeft, CalendarClock, Headphones, CheckCircle2, Layers, ListChecks, Sparkles, XCircle, PartyPopper, Lightbulb } from 'lucide-react'
+import { useDueReading } from '../services/english/readingReview'
+import { ArrowLeft, BookOpen, CalendarClock, Headphones, CheckCircle2, Layers, ListChecks, Sparkles, XCircle, PartyPopper, Lightbulb } from 'lucide-react'
 import type { Entry } from '../types'
 import { allEntries } from '../data'
 import { useExamRows } from '../components/dashboard/useExamRows'
@@ -25,7 +26,10 @@ export default function TodayPage() {
   const { progress, activity, get, summary } = useProgress()
   const [run, setRun] = useState<Run | null>(null)
   const settings = loadSettings()
-  const dueListening = useDueListening()
+  const skillReviews = [
+    { tab: 'listening', icon: Headphones, n: useDueListening(), what: 'câu nghe', action: 'Nghe lại' },
+    { tab: 'reading', icon: BookOpen, n: useDueReading(), what: 'câu đọc hiểu', action: 'Đọc lại' },
+  ].filter((r) => r.n > 0)
   const doneToday = useMemo(() => dailyActivity(activity).get(dayKey(new Date()))?.items.size ?? 0, [activity])
   const goalLeft = Math.max(0, settings.dailyGoal - doneToday)
 
@@ -198,19 +202,20 @@ export default function TodayPage() {
         })}
       </section>
 
-      {dueListening > 0 && (
+      {skillReviews.map(({ tab, icon: Icon, n, what, action }) => (
         <Link
-          to="/english"
-          state={{ tab: 'listening', review: true }}
+          key={tab}
+          to={`/english?tab=${tab}`}
+          state={{ review: true }}
           className="flex items-center gap-3 rounded-2xl border border-line bg-card p-4 text-sm text-ink hover:border-primary/60"
         >
-          <Headphones size={20} className="shrink-0 text-primary" />
+          <Icon size={20} className="shrink-0 text-primary" />
           <span className="min-w-0 flex-1">
-            <b>{dueListening} câu nghe từng làm sai</b> đã đến hạn ôn
+            <b>{n} {what} từng làm sai</b> đã đến hạn ôn
           </span>
-          <span className="shrink-0 font-semibold text-primary">Nghe lại</span>
+          <span className="shrink-0 font-semibold text-primary">{action}</span>
         </Link>
-      )}
+      ))}
 
       {soon[1] + soon[2] > 0 && (
         <p className="text-xs text-muted">

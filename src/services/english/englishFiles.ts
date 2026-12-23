@@ -18,6 +18,8 @@ export const SAMPLES: Record<FileKind, object> = {
       { statement: 'Some community gardens are run only by volunteers.', correct: 'TRUE', explanation: 'Bài viết rằng ở nhiều thị trấn, vườn hoàn toàn do tình nguyện viên chăm sóc.', quote: 'they are looked after entirely by volunteers' },
       { statement: 'Members of most gardens can choose never to work there.', correct: 'FALSE', explanation: 'Phần lớn vườn yêu cầu làm ít nhất hai giờ mỗi tuần.', quote: 'work at least two hours a week' },
       { statement: 'Vegetables from the gardens are sold at local markets.', correct: 'NOT GIVEN', explanation: 'Bài không nói rau được dùng hay bán ở đâu.' },
+      { statement: 'What do people often say about joining a garden?', options: ['It saves them money.', 'It helps them meet neighbours.', 'It takes too much time.'], correct: 'B', explanation: 'Họ nói rằng họ gặp được những người hàng xóm chưa từng trò chuyện.', quote: 'they meet neighbours they had never spoken to before' },
+      { statement: 'Most gardens ask members to work for at least ___ a week.', answers: ['two hours', '2 hours'], explanation: 'Câu cuối của bài nêu số giờ tối thiểu.', quote: 'at least two hours a week' },
     ],
   },
   speaking: {
@@ -53,7 +55,9 @@ const RULES: Record<FileKind, string[]> = {
   ],
   reading: [
     '"passage" dài 250 đến 400 từ, các đoạn cách nhau bằng \\n\\n.',
-    '"questions": 6 câu; "correct" chỉ là "TRUE", "FALSE" hoặc "NOT GIVEN", và phải có đủ cả ba loại.',
+    '"questions": 8 câu, trộn ba dạng như ví dụ: 4 câu True / False / Not Given (có đủ cả ba đáp án), 2 câu trắc nghiệm, 2 câu điền từ.',
+    'Câu trắc nghiệm: "options" có 4 lựa chọn, không ghi A, B, C, D ở đầu; "correct" là chữ cái của lựa chọn đúng, rải đều các chữ.',
+    'Câu điền từ: "statement" có đúng một chỗ trống ___; "answers" là từ lấy nguyên văn trong "passage", tối đa 3 từ, thêm cách viết khác nếu có.',
     '"explanation" viết bằng tiếng Việt. "quote" chép nguyên văn một đoạn ngắn trong "passage"; câu NOT GIVEN thì bỏ "quote".',
   ],
   speaking: [
@@ -68,8 +72,8 @@ const RULES: Record<FileKind, string[]> = {
   ],
 }
 
-export function aiPrompt(kind: FileKind, topic = ''): string {
-  return `Bạn là giáo viên IELTS. Hãy soạn một ${KIND_NAME[kind]} tiếng Anh mới${topic.trim() ? ` về: ${topic.trim()}` : ', chủ đề đời sống hoặc học thuật do bạn chọn'}.
+export function aiPrompt(kind: FileKind, topic = '', band = ''): string {
+  return `Bạn là giáo viên IELTS. Hãy soạn một ${KIND_NAME[kind]} tiếng Anh mới${topic.trim() ? ` về: ${topic.trim()}` : ', chủ đề đời sống hoặc học thuật do bạn chọn'}.${band && ` Từ vựng và độ khó phù hợp với người học đang nhắm tới IELTS Band ${band}.`}
 
 Chỉ trả lời bằng một khối JSON hợp lệ, không viết gì thêm. Giữ nguyên tên trường như ví dụ dưới đây, thay toàn bộ nội dung:
 

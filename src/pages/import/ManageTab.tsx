@@ -88,8 +88,8 @@ export default function ManageTab({ s }: { s: ImportState }) {
                 </div>
                 <div className="flex items-center justify-between border-t border-line pt-3">
                   <Link
-                    to="/english"
-                    state={{ tab: 'listening', lessonId: l.id }}
+                    to="/english?tab=listening"
+                    state={{ lessonId: l.id }}
                     className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-primary/50"
                   >
                     <Headphones size={13} /> Học ngay
@@ -116,8 +116,8 @@ export default function ManageTab({ s }: { s: ImportState }) {
                 </div>
                 <div className="flex items-center justify-between border-t border-line pt-3">
                   <Link
-                    to="/english"
-                    state={{ tab: t.skill, taskId: t.id }}
+                    to={`/english?tab=${t.skill}`}
+                    state={{ taskId: t.id }}
                     className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-primary/50"
                   >
                     <BookOpen size={13} /> Học ngay

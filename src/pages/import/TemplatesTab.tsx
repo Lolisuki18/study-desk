@@ -85,6 +85,8 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
               {english === 'reading' && (<>
                 <li><b className="text-ink">passage:</b> đoạn văn, xuống đoạn bằng <code>\n\n</code>. Tùy chọn: <code>field</code> (lĩnh vực).</li>
                 <li><b className="text-ink">questions:</b> bắt buộc <code>statement</code> và <code>correct</code> (<code>TRUE</code>, <code>FALSE</code>, <code>NOT GIVEN</code>). Tùy chọn: <code>explanation</code>, <code>quote</code>.</li>
+                <li><b className="text-ink">Câu trắc nghiệm:</b> thêm <code>options</code> (danh sách lựa chọn), <code>correct</code> là chữ cái <code>A</code>, <code>B</code>, <code>C</code>… theo thứ tự.</li>
+                <li><b className="text-ink">Câu điền từ:</b> đặt <code>___</code> vào chỗ trống trong <code>statement</code>, thay <code>correct</code> bằng <code>answers</code> (danh sách các cách viết được chấp nhận).</li>
               </>)}
               {english === 'speaking' && (<>
                 <li><b className="text-ink">part1:</b> danh sách câu hỏi, bắt buộc <code>question</code>. Tùy chọn: <code>modelAnswer</code>, <code>translation</code>, <code>keyVocab</code>.</li>

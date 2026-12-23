@@ -6,6 +6,7 @@ import { useCustomCollections } from '../../services/storage/customCollections'
 import { TEMPLATES, downloadJsonFile, type JsonTemplate } from '../../services/templates/examples'
 import { addLesson, deleteLesson, lessonSize, looksLikeLesson, parseLesson, useLessons, type ListeningLesson } from '../../services/english/listeningLessons'
 import { addTask, deleteTask, looksLikeTask, parseTask, taskSummary, useTasks, type EnglishTask } from '../../services/english/englishTasks'
+import { getIeltsTargetBand } from '../../services/english/ielts'
 import { KIND_NAME, aiPrompt, parseJsonText, type FileKind } from '../../services/english/englishFiles'
 import { useToast } from '../../components/ui'
 import { parseRawText } from '../../services/templates/rawParser'
@@ -200,7 +201,7 @@ export function useImportState() {
 
   const handleCopyPrompt = async (kind: FileKind) => {
     try {
-      await navigator.clipboard.writeText(aiPrompt(kind))
+      await navigator.clipboard.writeText(aiPrompt(kind, '', getIeltsTargetBand()))
       toast.info('Đã sao chép prompt. Dán vào ChatGPT hoặc Claude, rồi dán kết quả vào mục "Tải lên file JSON".')
     } catch {
       toast.error('Trình duyệt không cho sao chép tự động.')
