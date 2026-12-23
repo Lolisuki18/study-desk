@@ -117,7 +117,7 @@ export function ReadingLab() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Đọc IELTS</h1>
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Đọc IELTS</h2>
         <p className="text-sm text-muted">Chuyên đề True / False / Not Given & Đo tốc độ đọc WPM</p>
       </header>
       {/* Top Segmented Sub Mode Switcher */}

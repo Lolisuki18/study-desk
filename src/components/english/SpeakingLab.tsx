@@ -19,16 +19,10 @@ import { haptic } from '../../utils/haptic'
 import {
   SPEAKING_PART1_TOPICS,
   SPEAKING_PART2_CUE_CARDS,
-  isSpeechRecognitionSupported,
-  computePronunciationAccuracy,
   type SpeakingPart1Topic,
   type SpeakingPart2CueCard,
 } from '../../services/english/speakingLab'
-
-interface IWindowSpeechRecognition extends Window {
-  SpeechRecognition?: any
-  webkitSpeechRecognition?: any
-}
+import { useShadowing } from './useShadowing'
 
 export function SpeakingLab() {
   const [activeTab, setActiveTab] = useState<'part2' | 'shadowing' | 'part1'>('part2')
@@ -100,77 +94,7 @@ export function SpeakingLab() {
   const totalPhaseSeconds = cuePhase === 'prep' ? 60 : cuePhase === 'speaking' ? 120 : 60
   const timerProgressPct = Math.max(0, Math.min(100, ((totalPhaseSeconds - cueTimeLeft) / totalPhaseSeconds) * 100))
 
-  // -----------------------------------------------------------------------------------------------
-  // SHADOWING & MIC STATE
-  // -----------------------------------------------------------------------------------------------
-  const [micSupported] = useState<boolean>(() => isSpeechRecognitionSupported())
-  const [isRecording, setIsRecording] = useState(false)
-  const [spokenTranscript, setSpokenTranscript] = useState('')
-  const [recognitionScore, setRecognitionScore] = useState<{
-    accuracy: number
-    matchedWords: string[]
-    missingWords: string[]
-  } | null>(null)
-
-  const recognitionRef = useRef<any>(null)
-
-  const targetShadowSentence =
-    'Technological innovation plays a pivotal role in boosting domestic productivity and international competitiveness.'
-
-  const startMicRecording = () => {
-    const win = window as IWindowSpeechRecognition
-    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition
-    if (!SpeechRec) return
-
-    try {
-      const recognition = new SpeechRec()
-      recognition.lang = 'en-US'
-      recognition.interimResults = false
-      recognition.maxAlternatives = 1
-
-      recognition.onstart = () => {
-        setIsRecording(true)
-        setSpokenTranscript('')
-        setRecognitionScore(null)
-      }
-
-      recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript
-        setSpokenTranscript(transcript)
-        const score = computePronunciationAccuracy(transcript, targetShadowSentence)
-        setRecognitionScore(score)
-        if (score.accuracy >= 75) {
-          playSound('correct')
-          haptic('success')
-        } else {
-          playSound('wrong')
-          haptic('error')
-        }
-      }
-
-      recognition.onerror = () => {
-        setIsRecording(false)
-      }
-
-      recognition.onend = () => {
-        setIsRecording(false)
-      }
-
-      recognitionRef.current = recognition
-      recognition.start()
-    } catch {
-      setIsRecording(false)
-    }
-  }
-
-  const stopMicRecording = () => {
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop()
-      } catch {}
-      setIsRecording(false)
-    }
-  }
+  const { micSupported, isRecording, spokenTranscript, recognitionScore, targetShadowSentence, startMicRecording, stopMicRecording } = useShadowing()
 
   // -----------------------------------------------------------------------------------------------
   // PART 1 STATE
@@ -184,18 +108,13 @@ export function SpeakingLab() {
   useEffect(() => {
     return () => {
       stopSpeaking()
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop()
-        } catch {}
-      }
     }
   }, [])
 
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nói IELTS</h1>
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nói IELTS</h2>
         <p className="text-sm text-muted">Luyện phản xạ Part 1, mô phỏng Cue Card Part 2 & Shadowing nhận diện micro</p>
       </header>
       {/* Top Segmented Sub Tabs */}

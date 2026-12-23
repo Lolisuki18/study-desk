@@ -30,7 +30,7 @@ export function CambridgeBankViewer() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Đề Cambridge</h1>
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Đề Cambridge</h2>
         <p className="text-sm text-muted">Bộ đề chuẩn Cambridge 10–19 kèm chế độ song ngữ</p>
       </header>
       {/* Test Selector Top Bar */}

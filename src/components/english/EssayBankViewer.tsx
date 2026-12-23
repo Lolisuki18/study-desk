@@ -62,7 +62,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-[22px] font-semibold leading-[30px] text-ink">Kho bài mẫu Writing</h1>
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Kho bài mẫu Writing</h2>
         <p className="text-sm text-muted">Tuyển tập bài luận Band 7.0–8.5 có đánh dấu câu ghi điểm & từ vựng học thuật</p>
       </header>
       {/* Search & Filter Bar */}
