@@ -3,16 +3,18 @@ import { Link } from 'react-router-dom'
 import { Button, Card, Empty } from '../../components/ui'
 import { getContentTypeBadge, getSubjectColor } from '../../components/dashboard/CollectionCard'
 import { lessonSize } from '../../services/english/listeningLessons'
+import { taskSummary } from '../../services/english/englishTasks'
+import { KIND_NAME } from '../../services/english/englishFiles'
 import { cx } from '../../utils'
 import type { ImportState } from './useImportState'
 
 export default function ManageTab({ s }: { s: ImportState }) {
-  const { setDeleteTarget, customCollections, setActiveTab, lessons, setDeleteLessonTarget } = s
+  const { setDeleteTarget, customCollections, setActiveTab, lessons, setDeleteLessonTarget, tasks, setDeleteTaskTarget } = s
   return (
       <div className="space-y-4">
-        {customCollections.length + lessons.length === 0 ? (
+        {customCollections.length + lessons.length + tasks.length === 0 ? (
           <Empty icon={<BookOpen size={36} />}>
-            <div className="font-semibold text-ink text-base mb-1">Chưa có bộ học hay bài nghe tự tải lên nào</div>
+            <div className="font-semibold text-ink text-base mb-1">Chưa có bộ học hay bài tiếng Anh tự tải lên nào</div>
             <p className="text-xs text-muted max-w-sm mx-auto leading-relaxed mb-4">
               Bạn có thể nạp file JSON bài học của riêng mình để học Flashcard, Trắc nghiệm và Thi thử hoàn toàn offline.
             </p>
@@ -87,7 +89,7 @@ export default function ManageTab({ s }: { s: ImportState }) {
                 <div className="flex items-center justify-between border-t border-line pt-3">
                   <Link
                     to="/english"
-                    state={{ lessonId: l.id }}
+                    state={{ tab: 'listening', lessonId: l.id }}
                     className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-primary/50"
                   >
                     <Headphones size={13} /> Học ngay
@@ -97,6 +99,34 @@ export default function ManageTab({ s }: { s: ImportState }) {
                     className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/40"
                     title="Xóa bài nghe này"
                     aria-label={`Xóa bài nghe ${l.title}`}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </Card>
+            ))}
+            {tasks.map((t) => (
+              <Card key={t.id} className="flex flex-col justify-between space-y-4 p-5">
+                <div>
+                  <span className="mb-2 inline-flex rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                    <span className="first-letter:uppercase">{KIND_NAME[t.skill]} tiếng Anh</span>
+                  </span>
+                  <h4 className="text-base font-semibold text-ink">{t.title}</h4>
+                  <p className="mt-1 text-xs text-muted">{taskSummary(t)}</p>
+                </div>
+                <div className="flex items-center justify-between border-t border-line pt-3">
+                  <Link
+                    to="/english"
+                    state={{ tab: t.skill, taskId: t.id }}
+                    className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-primary/50"
+                  >
+                    <BookOpen size={13} /> Học ngay
+                  </Link>
+                  <button
+                    onClick={() => setDeleteTaskTarget(t)}
+                    className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/40"
+                    title={`Xóa ${KIND_NAME[t.skill]} này`}
+                    aria-label={`Xóa ${KIND_NAME[t.skill]} ${t.title}`}
                   >
                     <Trash2 size={15} />
                   </button>

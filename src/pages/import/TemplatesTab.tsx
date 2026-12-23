@@ -1,16 +1,17 @@
-import { Check, Copy, Download, FileJson, Lightbulb } from 'lucide-react'
-import { LISTENING_TEMPLATE, TEMPLATES } from '../../services/templates/examples'
+import { Check, Copy, Download, FileJson, Lightbulb, Sparkles } from 'lucide-react'
+import { ENGLISH_TEMPLATES, TEMPLATES } from '../../services/templates/examples'
 import { Button, Card } from '../../components/ui'
 import { cx } from '../../utils'
 import type { ImportState } from './useImportState'
 
 export default function TemplatesTab({ s }: { s: ImportState }) {
-  const { selectedTemplate, setSelectedTemplate, copied, handleCopyTemplate, handleDownloadTemplate } = s
+  const { selectedTemplate, setSelectedTemplate, copied, handleCopyTemplate, handleCopyPrompt, handleDownloadTemplate } = s
+  const english = selectedTemplate.english
   return (
       <div className="space-y-6">
         {/* Template Category Pills */}
         <div className="flex flex-wrap items-center gap-2">
-          {[...TEMPLATES, LISTENING_TEMPLATE].map((tmpl) => {
+          {[...TEMPLATES, ...ENGLISH_TEMPLATES].map((tmpl) => {
             const isSelected = selectedTemplate.id === tmpl.id
             return (
               <button
@@ -43,7 +44,13 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
               <p className="text-xs text-muted mt-0.5">{selectedTemplate.desc}</p>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+              {english && (
+                <Button onClick={() => handleCopyPrompt(english)} className="py-1.5 px-3 text-xs font-semibold cursor-pointer">
+                  <Sparkles size={14} />
+                  <span>Sao chép prompt cho AI</span>
+                </Button>
+              )}
               <Button
                 onClick={() => handleCopyTemplate(selectedTemplate.data)}
                 className="py-1.5 px-3 text-xs font-semibold cursor-pointer"
@@ -72,7 +79,24 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
           {/* Quick Schema Guide */}
           <div className="rounded-2xl border border-line bg-surface-low p-4 text-xs space-y-2">
             <div className="flex items-center gap-1.5 font-semibold text-ink"><Lightbulb size={14} className="text-amber-500" /> Hướng dẫn điền thông tin:</div>
-            {selectedTemplate === LISTENING_TEMPLATE ? (
+            {english && english !== 'listening' ? (
+            <ul className="space-y-1 text-muted leading-relaxed list-disc pl-5">
+              <li><b className="text-ink">skill:</b> <code>{english}</code>, để ứng dụng biết đưa đề vào phòng nào. <b className="text-ink">title:</b> tên đề; tải lại cùng <code>title</code> sẽ thay đề cũ.</li>
+              {english === 'reading' && (<>
+                <li><b className="text-ink">passage:</b> đoạn văn, xuống đoạn bằng <code>\n\n</code>. Tùy chọn: <code>field</code> (lĩnh vực).</li>
+                <li><b className="text-ink">questions:</b> bắt buộc <code>statement</code> và <code>correct</code> (<code>TRUE</code>, <code>FALSE</code>, <code>NOT GIVEN</code>). Tùy chọn: <code>explanation</code>, <code>quote</code>.</li>
+              </>)}
+              {english === 'speaking' && (<>
+                <li><b className="text-ink">part1:</b> danh sách câu hỏi, bắt buộc <code>question</code>. Tùy chọn: <code>modelAnswer</code>, <code>translation</code>, <code>keyVocab</code>.</li>
+                <li><b className="text-ink">part2:</b> một thẻ, bắt buộc <code>cuePrompt</code>. Tùy chọn: <code>bulletPoints</code>, <code>modelAnswer</code>, <code>keyVocab</code>.</li>
+                <li>Cần ít nhất một trong hai phần. <code>tip</code> (lời khuyên) là tùy chọn.</li>
+              </>)}
+              {english === 'writing' && (<>
+                <li><b className="text-ink">taskType:</b> <code>Task 1</code> (150 từ, 20 phút) hoặc <code>Task 2</code> (250 từ, 40 phút). <b className="text-ink">prompt:</b> đề bài.</li>
+                <li>Tùy chọn: <code>sample</code> (bài mẫu), <code>keyVocab</code>. Ứng dụng không hiện biểu đồ, nên với Task 1 hãy ghi số liệu vào <code>prompt</code>.</li>
+              </>)}
+            </ul>
+            ) : english ? (
             <ul className="space-y-1 text-muted leading-relaxed list-disc pl-5">
               <li><b className="text-ink">title:</b> Tên bài nghe. Tải lại file cùng <code>title</code> sẽ thay bài cũ.</li>
               <li><b className="text-ink">accent:</b> <code>UK</code> (mặc định) hoặc <code>US</code>.</li>

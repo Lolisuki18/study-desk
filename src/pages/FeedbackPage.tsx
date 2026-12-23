@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Bug, Check, Copy, HelpCircle, Lightbulb, Mail, MessageSquareText, SearchCheck } from 'lucide-react'
-import { FEEDBACK_EMAIL } from '../config'
+import { Bug, Check, Copy, HelpCircle, Lightbulb, Mail, MessageSquareText, SearchCheck, Send } from 'lucide-react'
+import { FEEDBACK_EMAIL, FEEDBACK_TELEGRAM, TELEGRAM_URL } from '../config'
 import { mailtoLink } from '../utils/mailto'
 import { Button, Card, PageHeader, useToast } from '../components/ui'
 import { cx } from '../utils'
@@ -58,9 +58,18 @@ export default function FeedbackPage() {
             <MessageSquareText size={20} />
           </span>
           <div className="min-w-0 text-sm">
-            <p className="font-semibold text-ink">Gửi góp ý qua email</p>
+            <p className="font-semibold text-ink">Liên hệ qua Telegram hoặc email</p>
+            <p className="mt-0.5 font-mono text-[13px] text-indigo-700 dark:text-indigo-300">@{FEEDBACK_TELEGRAM}</p>
             <p className="mt-0.5 break-all font-mono text-[13px] text-indigo-700 dark:text-indigo-300">{FEEDBACK_EMAIL}</p>
             <div className="mt-2 flex flex-wrap gap-2">
+              <a
+                href={TELEGRAM_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                <Send size={13} /> Mở Telegram
+              </a>
               <a
                 href={`mailto:${FEEDBACK_EMAIL}`}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink hover:bg-slate-50 dark:hover:bg-slate-800"
@@ -72,7 +81,7 @@ export default function FeedbackPage() {
                 onClick={() => copy(FEEDBACK_EMAIL, 'Đã sao chép địa chỉ email.')}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink hover:bg-slate-50 dark:hover:bg-slate-800"
               >
-                <Copy size={13} /> Sao chép địa chỉ
+                <Copy size={13} /> Sao chép email
               </button>
             </div>
           </div>
@@ -131,13 +140,13 @@ export default function FeedbackPage() {
           >
             <Mail size={16} /> Mở thư để gửi
           </a>
-          <Button disabled={!text.trim()} onClick={() => copy(`Gửi tới: ${FEEDBACK_EMAIL}\nTiêu đề: ${subject}\n\n${body}`, 'Đã sao chép nội dung. Dán vào email rồi gửi.')}>
+          <Button disabled={!text.trim()} onClick={() => copy(`${subject}\n\n${body}`, 'Đã sao chép nội dung. Dán vào Telegram hoặc email rồi gửi.')}>
             {copied ? <Check size={15} className="text-ok" /> : <Copy size={15} />} Sao chép nội dung
           </Button>
         </div>
 
         <p className="text-xs leading-relaxed text-muted">
-          Ứng dụng chạy hoàn toàn trên máy bạn nên không tự gửi gì đi. Nút "Mở thư để gửi" chỉ mở chương trình email của bạn với nội dung đã soạn, bạn xem lại rồi tự bấm gửi. Nếu máy chưa cài chương trình email, hãy dùng "Sao chép nội dung" và gửi tới địa chỉ ở trên bằng Gmail hoặc cách khác.
+          Ứng dụng chạy hoàn toàn trên máy bạn nên không tự gửi gì đi. Nút "Mở thư để gửi" chỉ mở chương trình email của bạn với nội dung đã soạn, bạn xem lại rồi tự bấm gửi. Muốn gửi qua Telegram, hoặc máy chưa cài chương trình email: bấm "Sao chép nội dung" rồi dán vào nơi bạn gửi.
         </p>
       </Card>
     </div>

@@ -96,9 +96,9 @@ const SECTIONS: { label: string; icon: typeof Mic; tabs: { id: HubTab; label: st
 export default function EnglishPage() {
   const { get, progress, record } = useProgress()
   const recordWord = (e: Entry, correct: boolean) => record([{ collectionId: e.collection.id, itemId: e.item.id, correct }], 'quiz')
-  // set by "Học ngay" on an uploaded listening lesson (/import)
-  const lessonId = (useLocation().state as { lessonId?: string } | null)?.lessonId
-  const [activeTab, setActiveTab] = useState<HubTab>(lessonId ? 'listening' : 'overview')
+  // set by "Học ngay" on an uploaded lesson or task (/import) and by the listening review link (/today)
+  const { tab, lessonId, taskId, review } = (useLocation().state ?? {}) as { tab?: HubTab; lessonId?: string; taskId?: string; review?: boolean }
+  const [activeTab, setActiveTab] = useState<HubTab>(tab ?? 'overview')
   const [targetBand, setTargetBandState] = useState<IeltsBandTarget>(() => getIeltsTargetBand())
   const [isDictOpen, setIsDictOpen] = useState(false)
   const [dictInitialWord, setDictInitialWord] = useState('')
@@ -255,12 +255,12 @@ export default function EnglishPage() {
       {/* ----------------------------------------------------------------------------------------- */}
       {activeTab === 'listening' && (
         <VoiceGate>
-          <ListeningLab lessonId={lessonId} />
+          <ListeningLab lessonId={lessonId} review={review} />
         </VoiceGate>
       )}
-      {activeTab === 'speaking' && <SpeakingLab />}
-      {activeTab === 'reading' && <ReadingLab />}
-      {activeTab === 'writing' && <WritingLab />}
+      {activeTab === 'speaking' && <SpeakingLab taskId={taskId} />}
+      {activeTab === 'reading' && <ReadingLab taskId={taskId} />}
+      {activeTab === 'writing' && <WritingLab taskId={taskId} />}
 
       {/* ----------------------------------------------------------------------------------------- */}
       {/* PREMIUM RESOURCE BANKS */}
