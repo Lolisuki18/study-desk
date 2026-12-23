@@ -33,7 +33,7 @@ import { Button, useToast } from '../ui'
 import { ReadingQuestionCard } from './ReadingQuestionCard'
 import { RoomTabs } from './RoomTabs'
 import { TaskBar } from './TaskBar'
-import { useCountdown } from './useCountdown'
+import { useCountdown } from '../../utils/useCountdown'
 import { useRecordReading } from './useRecordReading'
 import { useReportOpen, type OnOpen } from './useReportOpen'
 

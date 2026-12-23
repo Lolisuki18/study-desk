@@ -29,7 +29,8 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: () => void }) {
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url])
   useEffect(() => {
     if (!recording) return
-    const timer = setInterval(() => setSeconds((s) => (s ?? 0) + 1), 1000)
+    const from = Date.now() // not a counter: the limit must hold in a background tab too
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - from) / 1000)), 500)
     return () => clearInterval(timer)
   }, [recording])
   const stop = () => {

@@ -14,7 +14,7 @@ import { speakEnglishParts, stopSpeaking } from '../../utils/speech'
 import { fmtTime } from '../quiz/quizParts'
 import { Button, Card, ConfirmDialog } from '../ui'
 import { ReadingQuestionCard } from './ReadingQuestionCard'
-import { useCountdown } from './useCountdown'
+import { useCountdown } from '../../utils/useCountdown'
 import { useRecordReading } from './useRecordReading'
 
 /** Short timed test: 5 things to hear (once each) and 2 passages. Nothing is marked before the end. An unfinished one is continued. */
