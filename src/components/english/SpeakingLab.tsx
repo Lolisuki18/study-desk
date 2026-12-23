@@ -32,6 +32,7 @@ import {
 import { SPEAKING_PART3_TOPICS } from '../../services/english/speakingMore'
 import { toCueCard, toPart1, useTasks, type SpeakingTask } from '../../services/english/englishTasks'
 import { useProgress } from '../../features/learning/ProgressContext'
+import { AskAiReview } from './AskAiReview'
 import { TaskBar } from './TaskBar'
 import { useReportOpen, type OnOpen } from './useReportOpen'
 import { VoiceRecorder } from './VoiceRecorder'
@@ -421,6 +422,11 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
             )}
 
             <VoiceRecorder key={selectedCueCard.id} onRecorded={() => practised(selectedCueCard.title)} />
+            <AskAiReview
+              key={`ai-${selectedCueCard.id}`}
+              kind="Speaking Part 2"
+              task={[selectedCueCard.cuePrompt, ...selectedCueCard.bulletPoints.map((b) => `- ${b}`)].join('\n')}
+            />
 
             {part3 && (
               <Button onClick={() => openPart3(part3)}>
@@ -702,6 +708,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
             </div>
 
             <VoiceRecorder key={curP1Q.question} onRecorded={() => practised(curP1Q.question)} />
+            <AskAiReview key={`ai-${curP1Q.question}`} kind={activeTab === 'part3' ? 'Speaking Part 3' : 'Speaking Part 1'} task={curP1Q.question} />
 
             {/* Examiner Tip */}
             <div hidden={!curTopic.examinerTip} className="rounded-xl border border-line bg-[#ffdea5] text-[#5d4200] dark:bg-[#5d4200] dark:text-[#ffdea5] p-3 text-sm">

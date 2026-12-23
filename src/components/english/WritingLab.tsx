@@ -26,6 +26,7 @@ import {
 } from '../../services/english/writingLab'
 import { toWritingPrompt, useTasks } from '../../services/english/englishTasks'
 import { useProgress } from '../../features/learning/ProgressContext'
+import { AskAiReview } from './AskAiReview'
 import { TaskBar } from './TaskBar'
 import { useReportOpen, type OnOpen } from './useReportOpen'
 
@@ -334,6 +335,8 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
                       />
                     </div>
                   </div>
+
+                  <AskAiReview key={selectedPrompt.id} kind={`Writing ${selectedPrompt.taskType}`} task={selectedPrompt.prompt} answer={essayText} />
                 </div>
               </div>
             </div>

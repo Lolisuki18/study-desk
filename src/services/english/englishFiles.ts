@@ -85,6 +85,34 @@ ${RULES[kind].map((r) => `- ${r}`).join('\n')}
 - Tự soạn nội dung mới, không chép đề thi có bản quyền. Kiểm tra lại từng đáp án trước khi trả lời.`
 }
 
+export type ReviewKind = 'Writing Task 1' | 'Writing Task 2' | 'Speaking Part 1' | 'Speaking Part 2' | 'Speaking Part 3'
+
+/** What the learner carries to an AI service to get comments on an answer. */
+export function reviewPrompt(kind: ReviewKind, task: string, answer: string, band: string): string {
+  const speaking = kind.startsWith('Speaking')
+  const criteria = speaking
+    ? ['Fluency and Coherence', 'Lexical Resource', 'Grammatical Range and Accuracy'] // no Pronunciation: only text is sent
+    : [kind === 'Writing Task 1' ? 'Task Achievement' : 'Task Response', 'Coherence and Cohesion', 'Lexical Resource', 'Grammatical Range and Accuracy']
+  const notes = [
+    'Với mỗi tiêu chí: nêu một điểm tốt và một điểm cần sửa, trích nguyên văn câu trong bài làm chứng.',
+    'Liệt kê các lỗi ngữ pháp và dùng từ: câu gốc, câu đã sửa, lý do ngắn gọn.',
+    `Nêu 3 việc nên làm trước để tiến gần Band ${band}.`,
+    'Nếu ước lượng band, hãy nói rõ đó chỉ là ước lượng để tham khảo.',
+    ...(speaking ? ['Đây là lời nói được gõ lại thành chữ: đừng nhận xét phát âm (Pronunciation), và đừng bắt lỗi chính tả hay dấu câu.'] : []),
+    ...(kind === 'Writing Task 1' ? ['Nếu đề không kèm số liệu của biểu đồ, hãy nói rõ là bạn không kiểm tra được số liệu trong bài.'] : []),
+  ]
+  return `Bạn là giáo viên IELTS. Hãy nhận xét bài ${kind} dưới đây bằng tiếng Việt. Mục tiêu của tôi là Band ${band}.
+
+ĐỀ BÀI:
+${task}
+
+BÀI LÀM CỦA TÔI:
+${answer}
+
+Nhận xét theo các tiêu chí của IELTS: ${criteria.join(', ')}.
+${notes.map((n) => `- ${n}`).join('\n')}`
+}
+
 /** Read JSON from a file or from an AI answer, which often wraps it in a \`\`\`json block. Throws when it is not JSON. */
 export function parseJsonText(text: string): unknown {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text)
