@@ -15,6 +15,7 @@ import {
   type ModelEssay,
   type EssayTopic,
 } from '../../services/english/essayBank'
+import { TaskChart } from './TaskChart'
 
 interface EssayBankViewerProps {
   onLoadIntoEditor?: (essay: ModelEssay) => void
@@ -215,6 +216,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
               <div className="rounded-2xl border border-line bg-surface-low p-4 text-xs font-medium text-ink leading-relaxed font-serif">
                 <b>Đề bài IELTS:</b> {activeEssay.prompt}
               </div>
+              {activeEssay.chart && <TaskChart chart={activeEssay.chart} />}
 
               {/* Essay Body */}
               <div className="text-sm sm:text-base leading-relaxed text-ink font-serif space-y-4 text-justify">

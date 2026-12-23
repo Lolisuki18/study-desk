@@ -26,6 +26,7 @@ import { getLessons, type ListeningLesson } from '../../services/english/listeni
 import { useProgress } from '../../features/learning/ProgressContext'
 import { REVIEW_ID, reviewLesson, trackListening } from '../../services/english/listeningReview'
 import { reportStorageError } from '../../services/storage/errors'
+import { RoomTabs } from './RoomTabs'
 import { LessonBar } from './LessonBar'
 import { ListeningSections } from './ListeningSections'
 import { useReportOpen, type OnOpen } from './useReportOpen'
@@ -229,50 +230,21 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
     <div className="space-y-6">
       {/* Top Mode Segmented Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
-        <div className="flex items-center gap-1.5 overflow-x-auto p-1 bg-surface-low rounded-xl">
-          <button
-            onClick={() => setMode('section1')}
-            hidden={!form.length}
-            className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
-              mode === 'section1'
-                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'text-muted hover:text-ink'
-            )}
-          >
-            <FileText size={14} />
-            <span>IELTS Section 1 (Form Filling)</span>
-          </button>
-
-          <button
-            onClick={() => {
-              if (mode !== 'long') stopSpeaking()
-              setMode('long')
-            }}
-            hidden={!hasLong}
-            className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
-              mode === 'long' ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none' : 'text-muted hover:text-ink'
-            )}
-          >
-            <ListChecks size={14} />
-            <span>Đoạn dài & câu hỏi</span>
-          </button>
-
-          <button
-            onClick={() => setMode('sentences')}
-            hidden={!dictation.length}
-            className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
-              mode === 'sentences'
-                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'text-muted hover:text-ink'
-            )}
-          >
-            <Headphones size={14} />
-            <span>Academic Sentence Dictation</span>
-          </button>
-        </div>
+        <RoomTabs
+          active={mode}
+          onChange={(m) => {
+            if (mode !== m) {
+              stopSpeaking() // does not report an end, so the indicator is switched off here
+              setIsPlayingAudio(false)
+            }
+            setMode(m)
+          }}
+          tabs={[
+            ...(form.length ? [{ id: 'section1' as const, label: 'Điền từ', icon: FileText }] : []),
+            ...(hasLong ? [{ id: 'long' as const, label: 'Đoạn dài', icon: ListChecks }] : []),
+            ...(dictation.length ? [{ id: 'sentences' as const, label: 'Nghe chép', icon: Headphones }] : []),
+          ]}
+        />
 
         {/* Audio Visualizer Status Pill */}
         <div hidden={mode === 'long'} className="flex items-center gap-2 px-3 py-1">

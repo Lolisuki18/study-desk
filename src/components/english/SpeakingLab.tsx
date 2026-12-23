@@ -33,6 +33,7 @@ import { SPEAKING_PART3_TOPICS } from '../../services/english/speakingMore'
 import { toCueCard, toPart1, useTasks, type SpeakingTask } from '../../services/english/englishTasks'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { AskAiReview } from './AskAiReview'
+import { RoomTabs } from './RoomTabs'
 import { TaskBar } from './TaskBar'
 import { useReportOpen, type OnOpen } from './useReportOpen'
 import { VoiceRecorder } from './VoiceRecorder'
@@ -197,65 +198,16 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nói IELTS</h2>
         <p className="text-sm text-muted">Luyện phản xạ Part 1, Cue Card Part 2, thảo luận Part 3 & Shadowing nhận diện micro</p>
       </header>
-      {/* Top Segmented Sub Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
-        <div className="flex items-center gap-1.5 p-1 bg-surface-low rounded-xl overflow-x-auto">
-          <button
-            onClick={() => openTab('part2')}
-            className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
-              activeTab === 'part2'
-                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'text-muted hover:text-ink'
-            )}
-          >
-            <Clock size={14} />
-            <span>IELTS Part 2 (Cue Card Simulator)</span>
-          </button>
-
-          <button
-            onClick={() => openTab('part3')}
-            className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
-              inPart3 ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none' : 'text-muted hover:text-ink'
-            )}
-          >
-            <MessagesSquare size={14} />
-            <span>IELTS Part 3 (Thảo luận)</span>
-          </button>
-
-          <button
-            onClick={() => openTab('shadowing')}
-            className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
-              activeTab === 'shadowing'
-                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'text-muted hover:text-ink'
-            )}
-          >
-            <Mic size={14} />
-            <span>Shadowing & Mic Recognition</span>
-          </button>
-
-          <button
-            onClick={() => openTab('part1')}
-            className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
-              activeTab === 'part1'
-                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'text-muted hover:text-ink'
-            )}
-          >
-            <Layers size={14} />
-            <span>IELTS Part 1 (Phản xạ câu hỏi)</span>
-          </button>
-        </div>
-
-        <div className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-muted">
-          <Mic size={15} className="text-[#ba1a1a] dark:text-[#ffb4ab]" />
-          <span>IELTS Speaking Room</span>
-        </div>
-      </div>
+      <RoomTabs
+        active={activeTab}
+        onChange={openTab}
+        tabs={[
+          { id: 'part1', label: 'Part 1', icon: Layers },
+          { id: 'part2', label: 'Part 2', icon: Clock },
+          { id: 'part3', label: 'Part 3', icon: MessagesSquare },
+          { id: 'shadowing', label: 'Shadowing', icon: Mic },
+        ]}
+      />
 
       {(activeTab === 'part1' || activeTab === 'part2') && (
         <TaskBar
