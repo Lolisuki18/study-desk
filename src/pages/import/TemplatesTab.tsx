@@ -95,7 +95,7 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
               </>)}
               {english === 'writing' && (<>
                 <li><b className="text-ink">taskType:</b> <code>Task 1</code> (150 từ, 20 phút) hoặc <code>Task 2</code> (250 từ, 40 phút). <b className="text-ink">prompt:</b> đề bài.</li>
-                <li>Tùy chọn: <code>sample</code> (bài mẫu), <code>keyVocab</code>. Ứng dụng không hiện biểu đồ, nên với Task 1 hãy ghi số liệu vào <code>prompt</code>.</li>
+                <li>Tùy chọn: <code>sample</code> (bài mẫu), <code>keyVocab</code>. Đề tải lên không hiện được biểu đồ, nên với Task 1 hãy ghi số liệu vào <code>prompt</code>.</li>
               </>)}
             </ul>
             ) : english ? (

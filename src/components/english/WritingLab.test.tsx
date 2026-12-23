@@ -30,6 +30,14 @@ it('copies the task and the essay for an outside AI, and says the app does not m
   vi.unstubAllGlobals()
 })
 
+it('shows the chart and the figures of a Task 1, and none for a Task 2', () => {
+  render(<ToastProvider><ProgressProvider><WritingLab /></ProgressProvider></ToastProvider>)
+  expect(screen.queryByRole('figure')).toBeNull()
+  fireEvent.change(screen.getByLabelText('Chọn đề viết'), { target: { value: 'wp-task1-waste' } })
+  expect(screen.getByRole('img', { name: /household waste/ }).querySelectorAll('path')).toHaveLength(12)
+  expect(screen.getByRole('row', { name: 'Landfill 80 65 40 25' })).toBeTruthy()
+})
+
 it('keeps an unfinished essay when the tab is closed and opened again', () => {
   const ui = <ToastProvider><ProgressProvider><WritingLab /></ProgressProvider></ToastProvider>
   render(ui)

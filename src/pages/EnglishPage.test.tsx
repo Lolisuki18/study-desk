@@ -78,7 +78,7 @@ it('keeps the open exercise in the address, so a reload opens it again', async (
   cleanup()
 
   await mount('/english?tab=speaking')
-  fireEvent.click(screen.getByText(/Shadowing & Mic/))
+  fireEvent.click(screen.getByRole('button', { name: 'Shadowing' }))
   cleanup()
   await mount(address)
   expect(screen.getByLabelText('Câu của bạn')).toBeTruthy()

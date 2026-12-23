@@ -86,7 +86,7 @@ it('speaking: a file with only Part 1 opens Part 1', async () => {
 
 it('shadowing: goes through the learner\'s own sentences and remembers them', () => {
   mount(<SpeakingLab />)
-  fireEvent.click(screen.getByText(/Shadowing & Mic/))
+  fireEvent.click(screen.getByRole('button', { name: 'Shadowing' }))
   fireEvent.change(screen.getByLabelText('Câu của bạn'), { target: { value: 'I met Mr. Lee. He was kind.\nGoodbye' } })
   expect(screen.getByText('"I met Mr. Lee."')).toBeTruthy()
   fireEvent.click(screen.getByText('Câu sau'))
@@ -94,6 +94,6 @@ it('shadowing: goes through the learner\'s own sentences and remembers them', ()
   expect(screen.getByText('"Goodbye"')).toBeTruthy()
   cleanup()
   mount(<SpeakingLab />)
-  fireEvent.click(screen.getByText(/Shadowing & Mic/))
+  fireEvent.click(screen.getByRole('button', { name: 'Shadowing' }))
   expect(screen.getByText('"I met Mr. Lee."')).toBeTruthy()
 })

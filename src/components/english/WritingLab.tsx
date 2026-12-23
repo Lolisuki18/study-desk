@@ -22,12 +22,15 @@ import {
   WRITING_PROMPTS,
   PARAPHRASE_DRILLS,
   analyzeWritingText,
+  promptText,
   type WritingPrompt,
 } from '../../services/english/writingLab'
 import { toWritingPrompt, useTasks } from '../../services/english/englishTasks'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { AskAiReview } from './AskAiReview'
+import { RoomTabs } from './RoomTabs'
 import { TaskBar } from './TaskBar'
+import { TaskChart } from './TaskChart'
 import { useReportOpen, type OnOpen } from './useReportOpen'
 
 /** `taskId`: the uploaded prompt to open first. */
@@ -152,41 +155,14 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Viết IELTS</h2>
         <p className="text-sm text-muted">Phòng thi Essay có đếm giờ & Luyện viết lại câu học thuật (Paraphrase)</p>
       </header>
-      {/* Top Segmented Sub Mode Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
-        <div className="flex items-center gap-1.5 p-1 bg-surface-low rounded-xl">
-          <button
-            onClick={() => setActiveTab('editor')}
-            className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
-              activeTab === 'editor'
-                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'text-muted hover:text-ink'
-            )}
-          >
-            <PenTool size={14} />
-            <span>Phòng thi Essay có đếm giờ (Timed Essay)</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('paraphrase')}
-            className={cx(
-              'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer',
-              activeTab === 'paraphrase'
-                ? 'bg-card text-primary shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'text-muted hover:text-ink'
-            )}
-          >
-            <Repeat size={14} />
-            <span>Luyện viết lại câu học thuật (Paraphrase)</span>
-          </button>
-        </div>
-
-        <div className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-muted">
-          <PenTool size={15} className="text-[#1b6d24] dark:text-[#7edc83]" />
-          <span>IELTS Writing Studio</span>
-        </div>
-      </div>
+      <RoomTabs
+        active={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'editor', label: 'Viết bài luận', icon: PenTool },
+          { id: 'paraphrase', label: 'Viết lại câu', icon: Repeat },
+        ]}
+      />
 
       {/* ------------------------------------------------------------- */}
       {/* TIMED ESSAY EDITOR */}
@@ -201,24 +177,21 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
               onDelete={() => handleSelectPrompt(WRITING_PROMPTS[0])}
             />
           )}
-          {/* Prompt Selection Buttons */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {prompts.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => handleSelectPrompt(p)}
-                  className={cx(
-                    'min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-all cursor-pointer',
-                    selectedPrompt.id === p.id
-                      ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                      : 'border border-line bg-card text-muted hover:border-primary/60'
-                  )}
-                >
-                  {p.taskType}: {p.title}
-                </button>
+            <select
+              aria-label="Chọn đề viết"
+              value={selectedPrompt.id}
+              onChange={(e) => handleSelectPrompt(prompts.find((p) => p.id === e.target.value)!)}
+              className="min-h-11 min-w-0 flex-1 basis-60 cursor-pointer rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink outline-none focus:border-primary"
+            >
+              {(['Task 1', 'Task 2'] as const).map((type) => (
+                <optgroup key={type} label={type}>
+                  {prompts.filter((p) => p.taskType === type).map((p) => (
+                    <option key={p.id} value={p.id}>{p.title}</option>
+                  ))}
+                </optgroup>
               ))}
-            </div>
+            </select>
 
             {/* Zen Mode Toggle */}
             <button
@@ -290,6 +263,7 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
                 <div className="rounded-2xl border border-line bg-surface-low p-4 text-xs font-medium text-ink leading-relaxed font-serif">
                   <b>Đề bài IELTS:</b> {selectedPrompt.prompt}
                 </div>
+                {selectedPrompt.chart && <TaskChart chart={selectedPrompt.chart} />}
 
                 {/* Main Textarea */}
                 <div className="space-y-3">
@@ -336,7 +310,7 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
                     </div>
                   </div>
 
-                  <AskAiReview key={selectedPrompt.id} kind={`Writing ${selectedPrompt.taskType}`} task={selectedPrompt.prompt} answer={essayText} />
+                  <AskAiReview key={selectedPrompt.id} kind={`Writing ${selectedPrompt.taskType}`} task={promptText(selectedPrompt)} answer={essayText} />
                 </div>
               </div>
             </div>
