@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { trackListening } from '../../services/english/listeningReview'
-import { LISTENING_SECTIONS, type ListeningSection } from '../../services/english/listeningSections'
+import type { ListeningSection } from '../../services/english/listeningSections'
 import { getReadingDraft, saveReadingDraft } from '../../services/english/readingDrafts'
 import { isReadingCorrect, type ReadingQuestion } from '../../services/english/readingLab'
 import { reportStorageError } from '../../services/storage/errors'
@@ -16,12 +16,12 @@ const toReview = (q: ReadingQuestion): Parameters<typeof trackListening>[0] =>
     ? { form: { label: q.statement, spokenText: q.referenceQuote, answer: q.correct } }
     : { dictation: { text: q.referenceQuote, title: `Câu chứa đáp án: ${q.statement}` } }
 
-export function ListeningSections() {
-  const [open, setOpen] = useState(LISTENING_SECTIONS[0])
+export function ListeningSections({ sections }: { sections: ListeningSection[] }) {
+  const [open, setOpen] = useState(sections[0])
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
-        {LISTENING_SECTIONS.map((s, i) => (
+        {sections.map((s, i) => (
           <button
             key={s.id}
             type="button"

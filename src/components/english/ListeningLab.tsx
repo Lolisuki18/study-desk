@@ -22,8 +22,9 @@ import {
   isSection1AnswerCorrect,
 } from '../../services/english/listeningLab'
 import { computeSpellingDiff, type DiffPart } from '../../services/english/diff'
-import { getLessons, type ListeningLesson } from '../../services/english/listeningLessons'
+import { getLessons, toSections, type ListeningLesson } from '../../services/english/listeningLessons'
 import { useProgress } from '../../features/learning/ProgressContext'
+import { LISTENING_SECTIONS, type ListeningSection } from '../../services/english/listeningSections'
 import { REVIEW_ID, reviewLesson, trackListening } from '../../services/english/listeningReview'
 import { reportStorageError } from '../../services/storage/errors'
 import { RoomTabs } from './RoomTabs'
@@ -31,10 +32,11 @@ import { LessonBar } from './LessonBar'
 import { ListeningSections } from './ListeningSections'
 import { useReportOpen, type OnOpen } from './useReportOpen'
 
-const BUILT_IN: Pick<ListeningLesson, 'title' | 'accent' | 'form' | 'dictation'> = {
+const BUILT_IN: Pick<ListeningLesson, 'title' | 'accent' | 'form' | 'dictation'> & { sections: ListeningSection[] } = {
   title: 'Bài có sẵn',
   accent: 'UK',
   form: SECTION1_DRILLS,
+  sections: LISTENING_SECTIONS,
   dictation: SENTENCE_DICTATIONS.map((d) => ({ ...d, text: d.targetText })),
 }
 
@@ -66,15 +68,13 @@ export function ListeningLab({ lessonId, review, onOpen }: { lessonId?: string; 
           Đang ôn {lesson.form.length + lesson.dictation.length} câu từng nghe sai. Làm đúng thì câu đó hẹn lại sau 3, 7, 14 rồi 30 ngày; làm sai thì câu đó quay lại ngay trong lượt sau.
         </p>
       )}
-      <ListeningPractice key={version} lesson={lesson ?? BUILT_IN} onEnd={lesson?.id === REVIEW_ID ? nextRound : undefined} />
+      <ListeningPractice key={version} lesson={lesson ? { ...lesson, sections: toSections(lesson) } : BUILT_IN} onEnd={lesson?.id === REVIEW_ID ? nextRound : undefined} />
     </div>
   )
 }
 
-function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictation }, onEnd }: { lesson: typeof BUILT_IN; onEnd?: () => void }) {
-  const [mode, setMode] = useState<'section1' | 'long' | 'sentences'>(form.length ? 'section1' : 'sentences')
-  // the long recordings belong to the bundled exercises, not to an uploaded lesson
-  const hasLong = form === BUILT_IN.form
+function ListeningPractice({ lesson: { title, accent: lessonAccent, form, sections, dictation }, onEnd }: { lesson: typeof BUILT_IN; onEnd?: () => void }) {
+  const [mode, setMode] = useState<'section1' | 'long' | 'sentences'>(form.length ? 'section1' : sections.length ? 'long' : 'sentences')
 
   const { record } = useProgress()
   /** the question whose first try was already recorded */
@@ -241,7 +241,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
           }}
           tabs={[
             ...(form.length ? [{ id: 'section1' as const, label: 'Điền từ', icon: FileText }] : []),
-            ...(hasLong ? [{ id: 'long' as const, label: 'Đoạn dài', icon: ListChecks }] : []),
+            ...(sections.length ? [{ id: 'long' as const, label: 'Đoạn dài', icon: ListChecks }] : []),
             ...(dictation.length ? [{ id: 'sentences' as const, label: 'Nghe chép', icon: Headphones }] : []),
           ]}
         />
@@ -470,7 +470,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, dictat
         </div>
       )}
 
-      {mode === 'long' && <ListeningSections />}
+      {mode === 'long' && <ListeningSections sections={sections} />}
 
       {/* ------------------------------------------------------------- */}
       {/* MODE 2: ACADEMIC SENTENCE DICTATION */}

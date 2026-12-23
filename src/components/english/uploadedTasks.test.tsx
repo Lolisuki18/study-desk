@@ -10,6 +10,7 @@ import { SAMPLES } from '../../services/english/englishFiles'
 import { ReadingLab } from './ReadingLab'
 import { SpeakingLab } from './SpeakingLab'
 import { WritingLab } from './WritingLab'
+import { ListeningLab } from './ListeningLab'
 
 vi.mock('../../utils/confetti', () => ({ fireConfetti: () => {} }))
 beforeEach(() => {
@@ -82,6 +83,26 @@ it('speaking: a file with only Part 1 opens Part 1', async () => {
   await waitFor(() => expect(screen.getByText('"Do you like rain?"')).toBeTruthy())
   remove()
   expect(screen.queryByText('"Do you like rain?"')).toBeNull()
+})
+
+it('speaking: Part 3 of a file follows its cue card, and goes away with it', async () => {
+  mount(<SpeakingLab />)
+  upload('File đề nói', { skill: 'speaking', title: 'Trains', part3: [{ question: 'Why do people like trains?' }] })
+  await waitFor(() => expect(screen.getByText('"Why do people like trains?"')).toBeTruthy())
+  remove()
+  expect(screen.queryByText('"Why do people like trains?"')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Trains' })).toBeNull()
+})
+
+it('listening: opens a file with only a long recording, marks it, and brings a wrong gap back', async () => {
+  mount(<ListeningLab />)
+  upload('File bài nghe', { title: 'My talk', long: [{ title: 'A short talk', lines: [{ text: 'We met in May. It rained.' }], questions: [{ statement: 'We met in ___.', answers: ['May'], quote: 'We met in May.' }] }] })
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'A short talk' })).toBeTruthy())
+  expect(screen.queryByRole('button', { name: 'Điền từ' })).toBeNull()
+  fireEvent.change(screen.getByLabelText('Từ cần điền, câu 1'), { target: { value: 'June' } })
+  fireEvent.click(screen.getByText('Nộp bài'))
+  expect(screen.getByText('0/1')).toBeTruthy()
+  expect(screen.getByText(/Ôn câu nghe sai \(1 câu/)).toBeTruthy()
 })
 
 it('shadowing: goes through the learner\'s own sentences and remembers them', () => {
