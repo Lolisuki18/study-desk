@@ -147,3 +147,5 @@ NOTE: it overwrites those two JSON files).
 - Reading, speaking and writing are logged with their own activity kinds (goal and streak only). Wrong reading answers: `readingReview.ts` (`psh.reading_review`, keyed by passage + question text; `psh.reading_scores` = last score); `wrongReview.ts` is the schedule shared with listening. Speaking / writing are left out of accuracy figures.
 - The open room of the English page is in the address (`/english?tab=reading`); link to it that way, with `lessonId` / `taskId` / `review` in the route state.
 - `VoiceRecorder` keeps a recording in memory only. The target band (`getIeltsTargetBand`) goes into the AI prompts.
+- The open exercise is in the address too (`bai=`, via `english/useReportOpen.ts`; speaking stores `tab|id`). Flashcard options live under "Tuỳ chọn" in `SessionToolbar`; add a new one there with a visible name, not as another icon.
+- `FirstSteps` (Dashboard) shows until the first answer. `SkillCards` + `services/skillStats.ts`: English skills, last 7 days against the 7 before. `SkillMistakes` lists wrong listening / reading questions on `/mistakes`.

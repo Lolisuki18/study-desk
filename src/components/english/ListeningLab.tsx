@@ -25,6 +25,7 @@ import { useProgress } from '../../features/learning/ProgressContext'
 import { REVIEW_ID, reviewLesson, trackListening } from '../../services/english/listeningReview'
 import { reportStorageError } from '../../services/storage/errors'
 import { LessonBar } from './LessonBar'
+import { useReportOpen, type OnOpen } from './useReportOpen'
 
 const BUILT_IN: Pick<ListeningLesson, 'title' | 'accent' | 'form' | 'dictation'> = {
   title: 'Bài có sẵn',
@@ -34,13 +35,14 @@ const BUILT_IN: Pick<ListeningLesson, 'title' | 'accent' | 'form' | 'dictation'>
 }
 
 /** `lessonId`: the uploaded lesson to open first; `review`: start with the questions answered wrong that are due. */
-export function ListeningLab({ lessonId, review }: { lessonId?: string; review?: boolean }) {
+export function ListeningLab({ lessonId, review, onOpen }: { lessonId?: string; review?: boolean; onOpen?: OnOpen }) {
   const { toast } = useToast()
   // `version` restarts the exercise when a lesson is uploaded again under the same id
   const [{ lesson, version }, setChoice] = useState<{ lesson?: ListeningLesson; version: number }>(() => ({
     lesson: review ? reviewLesson() : getLessons().find((l) => l.id === lessonId),
     version: 0,
   }))
+  useReportOpen(lesson?.id === REVIEW_ID ? undefined : (lesson?.id ?? ''), onOpen)
   const open = (l?: ListeningLesson) => setChoice((c) => ({ lesson: l, version: c.version + 1 }))
   // the end of a review round: what is still wrong comes again, then back to the normal lesson
   const nextRound = () => {

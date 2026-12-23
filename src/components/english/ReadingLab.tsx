@@ -21,6 +21,7 @@ import {
   evaluateWpmBand,
   isReadingCorrect,
   optionLetter,
+  readingAnswer,
   type ReadingDrillPassage,
   type TFNGChoice,
   type SpeedReadingArticle,
@@ -31,9 +32,10 @@ import { useProgress } from '../../features/learning/ProgressContext'
 import { reportStorageError } from '../../services/storage/errors'
 import { Button, useToast } from '../ui'
 import { TaskBar } from './TaskBar'
+import { useReportOpen, type OnOpen } from './useReportOpen'
 
 /** `taskId`: the uploaded passage to open first; `review`: start with the questions answered wrong that are due. */
-export function ReadingLab({ taskId, review }: { taskId?: string; review?: boolean }) {
+export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review?: boolean; onOpen?: OnOpen }) {
   const { record } = useProgress()
   const { toast } = useToast()
   const [subMode, setSubMode] = useState<'tfng' | 'speed'>('tfng')
@@ -61,6 +63,7 @@ export function ReadingLab({ taskId, review }: { taskId?: string; review?: boole
 
   const passageIndex = Math.max(0, passages.findIndex((p) => p.id === passageId))
   const curPassage = passages[passageIndex]
+  useReportOpen(round ? undefined : curPassage.id, onOpen)
   const openPassage = (id?: string) => {
     setPassageId(id)
     setUserAnswers({})
@@ -324,7 +327,6 @@ export function ReadingLab({ taskId, review }: { taskId?: string; review?: boole
               {curPassage.questions.map((q, idx) => {
                 const userChoice = userAnswers[q.id]
                 const isCorrect = isReadingCorrect(q, userChoice)
-                const rightAnswer = q.answers ? q.answers.join(' / ') : q.options ? `${q.correct}. ${q.options[q.correct.charCodeAt(0) - 65]}` : q.correct
 
                 return (
                   <div
@@ -390,7 +392,7 @@ export function ReadingLab({ taskId, review }: { taskId?: string; review?: boole
                             </span>
                           ) : (
                             <span className="text-[#ba1a1a] dark:text-[#ffb4ab] flex items-center gap-1">
-                              <AlertCircle size={15} /> Đáp án đúng: {rightAnswer}
+                              <AlertCircle size={15} /> Đáp án đúng: {readingAnswer(q)}
                             </span>
                           )}
                         </div>

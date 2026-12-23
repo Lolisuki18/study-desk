@@ -102,6 +102,7 @@ describe('risky interactions', () => {
 
   it('opens the Cram list inside a flashcard session and goes back', async () => {
     await mount(`/flashcards/${FIXTURE_CH1}`)
+    click(screen.getByText('Tuỳ chọn'))
     click(screen.getByTitle(/Cram Mode/))
     noCrash()
     expect(document.body.textContent).toContain('Chế độ lướt nhanh')
