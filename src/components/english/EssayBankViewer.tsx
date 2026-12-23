@@ -23,7 +23,6 @@ interface EssayBankViewerProps {
 export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
   const [selectedTopic, setSelectedTopic] = useState<string>('All')
   const [selectedTaskType, setSelectedTaskType] = useState<string>('All')
-  const [selectedBand, setSelectedBand] = useState<string>('All')
   const [searchQuery, setSearchQuery] = useState('')
   const [activeEssayId, setActiveEssayId] = useState<string>(ESSAY_BANK[0]?.id || '')
   const [showTranslation, setShowTranslation] = useState(false)
@@ -33,10 +32,9 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
     return filterEssays({
       taskType: selectedTaskType,
       topic: selectedTopic,
-      bandScore: selectedBand,
       query: searchQuery,
     })
-  }, [selectedTaskType, selectedTopic, selectedBand, searchQuery])
+  }, [selectedTaskType, selectedTopic, searchQuery])
 
   const activeEssay = useMemo(() => {
     return ESSAY_BANK.find((e) => e.id === activeEssayId) || filteredEssays[0] || ESSAY_BANK[0]
@@ -63,7 +61,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
     <div className="space-y-6">
       <header>
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Kho bài mẫu Writing</h2>
-        <p className="text-sm text-muted">Tuyển tập bài luận Band 7.0–8.5 có đánh dấu câu ghi điểm & từ vựng học thuật</p>
+        <p className="text-sm text-muted">Bài viết mẫu kèm bản dịch, nhận xét và từ vựng học thuật</p>
       </header>
       {/* Search & Filter Bar */}
       <div className="rounded-2xl border border-line bg-card p-5 space-y-4 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
@@ -82,7 +80,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
           {/* Quick Stats Pill */}
           <div className="flex items-center gap-2 text-xs font-bold text-muted">
             <Award size={15} className="text-[#8a6100] dark:text-[#ffdea5]" />
-            <span>Tìm thấy {filteredEssays.length} bài mẫu Band 7.0 - 8.5+</span>
+            <span>Tìm thấy {filteredEssays.length} bài mẫu</span>
           </div>
         </div>
 
@@ -119,22 +117,6 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
               {type}
             </button>
           ))}
-
-          <div className="text-[11px] font-bold text-muted ml-2 mr-1">Band:</div>
-          {(['All', '7.0', '7.5', '8.0+'] as const).map((b) => (
-            <button
-              key={b}
-              onClick={() => setSelectedBand(b)}
-              className={cx(
-                'min-h-[36px] rounded-lg px-3 text-sm font-semibold transition-all cursor-pointer',
-                selectedBand === b
-                  ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                  : 'border border-line bg-card text-muted hover:text-ink'
-              )}
-            >
-              {b === 'All' ? 'Tất cả' : `Band ${b}`}
-            </button>
-          ))}
         </div>
       </div>
 
@@ -165,9 +147,6 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                   <span className="rounded-full bg-surface-hover px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">
                     {essay.taskType} · {essay.topic}
                   </span>
-                  <span className="rounded-full bg-[#d6f5d6] dark:bg-[#00390a] px-2 py-0.5 text-[10px] font-bold text-[#1b6d24] dark:text-[#7edc83]">
-                    Band {essay.bandScore}
-                  </span>
                 </div>
 
                 <h4 className="text-xs sm:text-sm font-bold text-ink line-clamp-2 leading-snug">
@@ -188,14 +167,11 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
           <div className="lg:col-span-8 space-y-5">
             <div className="rounded-2xl border border-line bg-card p-6 sm:p-8 space-y-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
               {/* Header */}
-              <div className="border-b border-line pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="border-b border-line pb-4 space-y-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300 uppercase">
                       {activeEssay.taskType} · {activeEssay.topic}
-                    </span>
-                    <span className="rounded-full bg-[#d6f5d6] dark:bg-[#00390a] px-2.5 py-0.5 text-[10px] font-bold text-[#1b6d24] dark:text-[#7edc83]">
-                      Band {activeEssay.bandScore}
                     </span>
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-ink">
@@ -204,7 +180,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {onLoadIntoEditor && (
                     <button
                       type="button"
@@ -255,17 +231,17 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                   <div className="font-bold text-primary uppercase tracking-wider">
                     Bản dịch Tiếng Việt tham khảo:
                   </div>
-                  <p className="font-serif italic text-justify leading-relaxed">
+                  <p className="font-serif italic text-justify leading-relaxed whitespace-pre-line">
                     {activeEssay.vietnameseTranslation}
                   </p>
                 </div>
               )}
 
-              {/* 4-Criteria Examiner Assessment (ZIM / Ngọc Bách Style) */}
+              {/* Our own notes under the 4 marking criteria */}
               <div className="border-t border-line pt-5 space-y-4">
                 <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
                   <Award size={15} className="text-[#8a6100] dark:text-[#ffdea5]" />
-                  <span>Phân tích chi tiết 4 Tiêu chí Chấm điểm của Giám khảo:</span>
+                  <span>Nhận xét theo 4 tiêu chí chấm (app tự viết):</span>
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -309,7 +285,7 @@ export function EssayBankViewer({ onLoadIntoEditor }: EssayBankViewerProps) {
                 {/* Key Collocations extracted */}
                 <div className="space-y-2 pt-2">
                   <div className="text-[11px] font-bold text-muted uppercase">
-                    Cụm Collocations ăn điểm trích xuất từ bài:
+                    Cụm từ đáng học trong bài:
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {activeEssay.keyCollocations.map((colloc, i) => (

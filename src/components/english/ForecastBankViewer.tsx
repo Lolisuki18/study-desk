@@ -1,8 +1,5 @@
 import { useState } from 'react'
-import {
-  Flame,
-  Lightbulb,
-} from 'lucide-react'
+import { Lightbulb } from 'lucide-react'
 import { cx } from '../../utils'
 import { SpokenButton, SpokenText, useSpokenText } from '../ui/SpokenText'
 import {
@@ -12,7 +9,7 @@ import {
 export function ForecastBankViewer() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All')
   const [activeTopicId, setActiveTopicId] = useState<string>(FORECAST_TOPICS[0]?.id || '')
-  const [activeBandView, setActiveBandView] = useState<'band7' | 'band8'>('band8')
+  const [advanced, setAdvanced] = useState(true)
 
   const filteredTopics = FORECAST_TOPICS.filter((t) => {
     if (selectedCategory !== 'All' && t.category !== selectedCategory) return false
@@ -21,34 +18,18 @@ export function ForecastBankViewer() {
 
   const activeTopic =
     FORECAST_TOPICS.find((t) => t.id === activeTopicId) || filteredTopics[0] || FORECAST_TOPICS[0]
-  const spoken = useSpokenText(activeBandView === 'band8' ? activeTopic.band8Model : activeTopic.band7Model, { accent: 'UK' })
+  const spoken = useSpokenText(advanced ? activeTopic.advancedModel : activeTopic.simpleModel, { accent: 'UK' })
 
   return (
     <div className="space-y-6">
       <header>
-        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Chủ đề dự đoán</h2>
-        <p className="text-sm text-muted">{FORECAST_TOPICS.length} chủ đề Nói và Viết kèm bài mẫu song ngữ</p>
+        <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Chủ đề Nói & Viết</h2>
+        <p className="text-sm text-muted">{FORECAST_TOPICS.length} chủ đề luyện tập theo dạng IELTS, kèm bài mẫu và bản dịch</p>
       </header>
       {/* Top Header & Category Filter */}
       <div className="rounded-2xl border border-line bg-card p-5 space-y-4 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 px-3 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300 uppercase tracking-wider">
-              <Flame size={13} className="text-rose-600 dark:text-rose-400" />
-              <span>BỘ ĐỀ FORECAST THỰC CHIẾN THEO QUÝ (Q1 - Q2 2026)</span>
-            </div>
-            <h3 className="text-base sm:text-lg font-bold text-ink">
-              Dự đoán đề thi Speaking & Writing bám sát đề thi thật
-            </h3>
-          </div>
-
-          <div className="text-xs font-bold text-muted">
-            Tổng cộng: {filteredTopics.length} chủ đề trọng tâm
-          </div>
-        </div>
-
         {/* Categories */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-line/60">
+        <div className="flex flex-wrap items-center gap-2">
           {(['All', 'Speaking Part 1', 'Speaking Part 2', 'Writing Task 2'] as const).map((cat) => (
             <button
               key={cat}
@@ -71,7 +52,7 @@ export function ForecastBankViewer() {
         {/* Left: Forecast Topic List */}
         <div className="lg:col-span-4 space-y-3">
           <div className="text-xs font-bold uppercase tracking-wider text-muted">
-            Chủ đề trong bộ đề Forecast:
+            {filteredTopics.length} chủ đề
           </div>
 
           <div className="space-y-2.5 max-h-[75vh] overflow-y-auto pr-1">
@@ -89,17 +70,6 @@ export function ForecastBankViewer() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-full bg-surface-hover px-2 py-0.5 text-[10px] font-bold uppercase text-ink">
                     {topic.category}
-                  </span>
-
-                  <span
-                    className={cx(
-                      'rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider',
-                      topic.tag === 'HOT' && 'bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300',
-                      topic.tag === 'New' && 'bg-sky-100 dark:bg-sky-950/80 text-sky-700 dark:text-sky-300',
-                      topic.tag === 'High Frequency' && 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300'
-                    )}
-                  >
-                    {topic.tag} · {topic.frequencyScore}%
                   </span>
                 </div>
 
@@ -120,14 +90,11 @@ export function ForecastBankViewer() {
           <div className="lg:col-span-8 space-y-5">
             <div className="rounded-2xl border border-line bg-card p-6 sm:p-8 space-y-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
               {/* Header */}
-              <div className="border-b border-line pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="border-b border-line pb-4 space-y-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="rounded-full bg-rose-50 dark:bg-rose-950/60 px-2.5 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300 uppercase">
-                      {activeTopic.category} · {activeTopic.quarter}
-                    </span>
-                    <span className="rounded-full bg-amber-100 dark:bg-amber-950/80 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
-                      Tần suất ra thi: {activeTopic.frequencyScore}%
+                      {activeTopic.category}
                     </span>
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-ink">
@@ -146,7 +113,7 @@ export function ForecastBankViewer() {
               {/* Prompt box */}
               <div className="rounded-2xl border border-line bg-rose-50/40 dark:bg-rose-950/20 p-4 text-xs font-medium text-ink leading-relaxed font-serif space-y-2">
                 <div>
-                  <b>Đề bài thực chiến:</b> {activeTopic.prompt}
+                  <b>Đề bài:</b> {activeTopic.prompt}
                 </div>
                 {activeTopic.bulletPoints && (
                   <ul className="space-y-1 text-muted text-[11px] font-sans pl-2">
@@ -157,33 +124,33 @@ export function ForecastBankViewer() {
                 )}
               </div>
 
-              {/* Band Score Model Switcher */}
+              {/* Model switcher */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-line pb-2">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setActiveBandView('band8')}
+                      onClick={() => setAdvanced(true)}
                       className={cx(
                         'rounded-xl px-3.5 py-1 text-xs font-bold transition-all cursor-pointer',
-                        activeBandView === 'band8'
+                        advanced
                           ? 'bg-rose-600 text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                           : 'border border-line bg-card text-muted'
                       )}
                     >
-                      Mẫu Band 8.0+ (Ăn điểm Lexical Resource)
+                      Bài mẫu nâng cao
                     </button>
                     <button
                       type="button"
-                      onClick={() => setActiveBandView('band7')}
+                      onClick={() => setAdvanced(false)}
                       className={cx(
                         'rounded-xl px-3.5 py-1 text-xs font-bold transition-all cursor-pointer',
-                        activeBandView === 'band7'
+                        !advanced
                           ? 'bg-rose-600 text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
                           : 'border border-line bg-card text-muted'
                       )}
                     >
-                      Mẫu Band 7.0 (Gọn gàng, dễ học)
+                      Bài mẫu gọn, dễ học
                     </button>
                   </div>
                 </div>
@@ -221,7 +188,7 @@ export function ForecastBankViewer() {
               <div className="rounded-2xl border border-line bg-amber-50 dark:bg-amber-950/40 p-4 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
                 <Lightbulb size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                 <div className="space-y-0.5">
-                  <div className="font-bold">Lời khuyên chiến thuật phòng thi:</div>
+                  <div className="font-bold">Lời khuyên khi làm bài:</div>
                   <p className="leading-relaxed">{activeTopic.examinerTips}</p>
                 </div>
               </div>

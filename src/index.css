@@ -34,6 +34,8 @@
 
   --font-sans: "Inter Variable", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "Spline Sans Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* not Georgia (Tailwind's default): its Vietnamese accents are drawn beside the letters */
+  --font-serif: Cambria, 'Times New Roman', serif;
 }
 
 html,

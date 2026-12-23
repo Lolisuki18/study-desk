@@ -6,19 +6,25 @@ import {
 } from 'lucide-react'
 import { cx } from '../../utils'
 import { speakEnglish } from '../../utils/speech'
-import {
-  CAMBRIDGE_READING_TESTS,
-} from '../../services/english/cambridgeBank'
+import { BILINGUAL_PASSAGES, CAMBRIDGE_READING_TESTS } from '../../services/english/cambridgeBank'
+import { isReadingCorrect } from '../../services/english/readingLab'
+import { ReadingQuestionCard } from './ReadingQuestionCard'
+import { useRecordReading } from './useRecordReading'
 
 export function CambridgeBankViewer() {
   const [selectedTestId, setSelectedTestId] = useState<string>(
     CAMBRIDGE_READING_TESTS[0]?.id || ''
   )
+  const recordReading = useRecordReading()
+  /** a question opens its answer and explanation once it was tried */
+  const [answers, setAnswers] = useState<Record<string, string>>({})
   const [showAllTranslations, setShowAllTranslations] = useState(false)
   const [revealedParagraphs, setRevealedParagraphs] = useState<Record<string, boolean>>({})
 
   const activeTest =
     CAMBRIDGE_READING_TESTS.find((t) => t.id === selectedTestId) || CAMBRIDGE_READING_TESTS[0]
+
+  const passage = BILINGUAL_PASSAGES.find((p) => p.id === activeTest.id)!
 
   const toggleParagraphTranslation = (label: string) => {
     setRevealedParagraphs((prev) => ({
@@ -72,7 +78,7 @@ export function CambridgeBankViewer() {
                   : 'border border-line bg-card text-muted hover:border-indigo-400'
               )}
             >
-              {t.source.split('-')[0].trim()} - {t.domain.split('&')[0]}
+              {t.domain.split('&')[0]}
             </button>
           ))}
         </div>
@@ -85,7 +91,7 @@ export function CambridgeBankViewer() {
           <div className="rounded-2xl border border-line bg-card p-6 sm:p-8 space-y-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
             <div className="border-b border-line pb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-muted">
-                {activeTest.source}
+                Bài luyện theo dạng IELTS
               </span>
               <h2 className="text-xl font-bold text-ink mt-1 leading-snug">
                 {activeTest.title}
@@ -133,7 +139,7 @@ export function CambridgeBankViewer() {
           <div className="rounded-2xl border border-line bg-card p-6 space-y-4 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-muted">
-                Giải thích đáp án chi tiết theo từng câu:
+                Chọn đáp án để xem giải thích
               </span>
               <span className="text-xs font-mono font-bold text-primary">
                 {activeTest.questions.length} câu hỏi
@@ -141,52 +147,30 @@ export function CambridgeBankViewer() {
             </div>
 
             <div className="space-y-4">
-              {activeTest.questions.map((q, idx) => (
-                <div
-                  key={q.id}
-                  className="rounded-2xl border border-line bg-slate-50/70 dark:bg-slate-800/30 p-4 space-y-3 text-xs"
-                >
-                  <div className="flex items-start gap-2">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-primary text-white dark:text-indigo-950 font-mono text-[10px] font-bold">
-                      {idx + 1}
-                    </span>
-                    <p className="text-xs sm:text-sm font-bold text-ink leading-snug">
-                      {q.statement}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] uppercase font-bold text-muted">Đáp án đúng:</span>
-                    <span className="rounded-lg bg-[#d6f5d6] dark:bg-[#00390a] px-2 py-0.5 font-mono text-xs font-bold text-[#1b6d24] dark:text-[#7edc83]">
-                      {q.correct}
-                    </span>
-                  </div>
-
-                  {/* Locating sentence */}
-                  <div className="rounded-lg border border-line bg-primary/10/40 dark:bg-indigo-950/20 p-2.5 text-[11px] font-serif italic text-indigo-950 dark:text-indigo-200">
-                    <b>Câu chứa đáp án trong bài:</b> "{q.locatingSentence}"
-                  </div>
-
-                  {/* Explanation */}
-                  <p className="text-ink leading-relaxed font-sans">
-                    {q.explanationVi}
-                  </p>
-
-                  {/* Key Vocab */}
-                  {q.keyVocabulary.length > 0 && (
-                    <div className="flex flex-wrap gap-1 pt-1 border-t border-line/60">
-                      {q.keyVocabulary.map((v, i) => (
-                        <span
-                          key={i}
-                          className="rounded-md bg-slate-200/70 dark:bg-slate-700 px-2 py-0.5 text-[10px] text-ink"
-                        >
+              {activeTest.questions.map((q, idx) => {
+                const question = passage.questions[idx]
+                return (
+                  <ReadingQuestionCard
+                    key={q.id}
+                    q={question}
+                    idx={idx}
+                    value={answers[q.id]}
+                    revealed={q.id in answers}
+                    onChange={(v) => {
+                      setAnswers((prev) => ({ ...prev, [q.id]: v }))
+                      recordReading(passage, [{ question, correct: isReadingCorrect(question, v) }])
+                    }}
+                  >
+                    <div className="flex flex-wrap gap-1.5">
+                      {q.keyVocabulary.map((v) => (
+                        <span key={v.word} className="rounded-md bg-surface-low px-2 py-1 text-xs text-ink">
                           <b>{v.word}</b>: {v.meaningVi}
                         </span>
                       ))}
                     </div>
-                  )}
-                </div>
-              ))}
+                  </ReadingQuestionCard>
+                )
+              })}
             </div>
           </div>
 
@@ -195,7 +179,7 @@ export function CambridgeBankViewer() {
             <div className="flex items-center justify-between border-b border-line pb-2.5">
               <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
                 <Sparkles size={14} className="text-[#8a6100] dark:text-[#ffdea5]" />
-                <span>Từ vựng ăn điểm trong bài đọc:</span>
+                <span>Từ vựng trong bài đọc:</span>
               </span>
             </div>
 
@@ -203,7 +187,7 @@ export function CambridgeBankViewer() {
               {activeTest.vocabularyTable.map((vocab, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between gap-3 flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface-low text-xs"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-low p-3 text-xs"
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
