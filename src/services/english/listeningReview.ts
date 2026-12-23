@@ -1,6 +1,7 @@
 import type { ProgressRecord } from '../../types'
-import { MAX_LEVEL, applyResult, emptyProgress, isDue } from '../review/srs'
+import { isDue } from '../review/srs'
 import { localStore } from '../storage/localStore'
+import { reschedule } from './wrongReview'
 import { parseLesson, type ListeningLesson } from './listeningLessons'
 
 /**
@@ -41,10 +42,9 @@ export function trackListening(question: Question, accent: 'UK' | 'US', correct:
   if (!q) return true
   const key = keyOf(q)
   const { [key]: old, ...rest } = store.get()
-  if (correct && (!old || !isDue(old.progress, now))) return true
-  // right again after the longest wait: learned, so it leaves the list
-  if (correct && old!.progress.level >= MAX_LEVEL) return store.set(rest)
-  const progress = applyResult(old?.progress ?? emptyProgress('nghe', key), correct, { now })
+  const progress = reschedule(old?.progress, key, correct, now)
+  if (progress === undefined) return true
+  if (progress === null) return store.set(rest)
   return store.set({ ...rest, [key]: { ...q, accent: old?.accent ?? accent, progress, at: now.toISOString() } })
 }
 

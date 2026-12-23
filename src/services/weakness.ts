@@ -59,7 +59,8 @@ export function accuracyByDayPart(activity: ActivityRecord[], min = MIN_ANSWERS)
     let correct = 0
     for (const a of activity) {
       const h = new Date(a.ts).getHours()
-      if (!inPart(h, p)) continue
+      // speaking and writing are practice without a right or wrong answer
+      if (!inPart(h, p) || a.kind === 'speaking' || a.kind === 'writing') continue
       total++
       if (a.result === 'correct') correct++
     }

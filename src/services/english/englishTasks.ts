@@ -1,5 +1,5 @@
 import { localStore } from '../storage/localStore'
-import type { ReadingDrillPassage, TFNGChoice } from './readingLab'
+import { GAP, optionLetter, type ReadingDrillPassage, type TFNGChoice } from './readingLab'
 import type { SpeakingPart1Topic, SpeakingPart2CueCard } from './speakingLab'
 import type { WritingPrompt } from './writingLab'
 
@@ -12,7 +12,8 @@ export interface ReadingTask {
   title: string
   field?: string
   passage: string
-  questions: { statement: string; correct: TFNGChoice; explanation?: string; quote?: string }[]
+  /** `options` makes it multiple choice, `answers` a gap to fill; neither: True / False / Not Given */
+  questions: { statement: string; correct?: string; options?: string[]; answers?: string[]; explanation?: string; quote?: string }[]
 }
 export interface SpeakingTask {
   skill: 'speaking'
@@ -87,9 +88,24 @@ export function parseTask(raw: unknown): { task?: EnglishTask; errors: string[] 
       field: optional(raw, 'field'),
       passage: text(raw, 'passage'),
       questions: rows('questions', 'câu', (q, where) => {
-        const correct = String(q.correct ?? '').trim().toUpperCase() as TFNGChoice
-        if (!CHOICES.includes(correct)) errors.push(`${where}"correct" chỉ nhận "TRUE", "FALSE" hoặc "NOT GIVEN".`)
-        return { statement: text(q, 'statement', where), correct, explanation: optional(q, 'explanation', where), quote: optional(q, 'quote', where) }
+        const rest = () => ({ statement: text(q, 'statement', where), explanation: optional(q, 'explanation', where), quote: optional(q, 'quote', where) })
+        if (q.options !== undefined && q.answers !== undefined) errors.push(`${where}chỉ dùng một trong hai: "options" (trắc nghiệm) hoặc "answers" (điền từ).`)
+        if (q.answers !== undefined) {
+          const answers = words(q, 'answers', where)
+          if (!answers.length) errors.push(`${where}"answers" cần ít nhất một đáp án.`)
+          if (typeof q.statement === 'string' && !q.statement.includes(GAP)) errors.push(`${where}câu điền từ phải có chỗ trống "${GAP}" trong "statement".`)
+          return { ...rest(), answers }
+        }
+        const correct = String(q.correct ?? '').trim().toUpperCase()
+        if (q.options !== undefined) {
+          const options = words(q, 'options', where)
+          const letters = options.map((_, i) => optionLetter(i))
+          if (options.length < 2 || options.length > 8) errors.push(`${where}"options" cần từ 2 đến 8 lựa chọn.`)
+          else if (!letters.includes(correct)) errors.push(`${where}"correct" phải là chữ cái của một lựa chọn: ${letters.join(', ')}.`)
+          return { ...rest(), options, correct }
+        }
+        if (!CHOICES.includes(correct as TFNGChoice)) errors.push(`${where}"correct" chỉ nhận "TRUE", "FALSE" hoặc "NOT GIVEN".`)
+        return { ...rest(), correct }
       }),
     }
     if (!errors.length && !task.questions.length) errors.push('Bài đọc cần ít nhất một câu trong "questions".')
@@ -147,7 +163,7 @@ export const deleteTask = (id: string) => saveTasks(getTasks().filter((t) => t.i
 
 /** What is in the task, in a few words. */
 export function taskSummary(t: EnglishTask): string {
-  if (t.skill === 'reading') return `${t.questions.length} câu True / False / Not Given`
+  if (t.skill === 'reading') return `${t.questions.length} câu hỏi`
   if (t.skill === 'writing') return t.taskType
   return [t.part1.length ? `Part 1: ${t.part1.length} câu` : '', t.part2 ? 'Part 2: 1 thẻ gợi ý' : ''].filter(Boolean).join(' · ')
 }
@@ -158,7 +174,7 @@ export const toPassage = (t: ReadingTask): ReadingDrillPassage => ({
   title: t.title,
   academicField: t.field ?? '',
   passage: t.passage,
-  questions: t.questions.map((q, i) => ({ id: `${t.id}#${i}`, statement: q.statement, correct: q.correct, explanation: q.explanation ?? '', referenceQuote: q.quote ?? '' })),
+  questions: t.questions.map((q, i) => ({ id: `${t.id}#${i}`, statement: q.statement, correct: q.correct ?? '', options: q.options, answers: q.answers, explanation: q.explanation ?? '', referenceQuote: q.quote ?? '' })),
 })
 export const toPart1 = (t: SpeakingTask): SpeakingPart1Topic => ({
   id: t.id,

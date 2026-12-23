@@ -30,6 +30,7 @@ export function getIeltsTargetBand(): IeltsBandTarget {
 export function setIeltsTargetBand(band: IeltsBandTarget): void {
   try {
     localStorage.setItem(IELTS_TARGET_KEY, band)
+    extrasChanged()
   } catch {}
 }
 
