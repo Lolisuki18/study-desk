@@ -1,27 +1,19 @@
 import { useEffect, useState } from 'react'
 import { AudioLines, Download, Play, Trash2, X } from 'lucide-react'
-import { checkPartial, chooseVoice, chosenVoice, downloadKokoro, kokoroSupported, pauseKokoro, removeKokoro, useKokoro, warmUpKokoro } from '../../services/tts/kokoro'
+import { checkPartial, chooseVoice, chosenVoice, declineKokoro, downloadKokoro, kokoroDeclined, kokoroSupported, pauseKokoro, removeKokoro, useKokoro, warmUpKokoro } from '../../services/tts/kokoro'
 import { MODEL_BYTES, NOT_OPENED, VOICES, type VoiceId } from '../../services/tts/protocol'
 import { formatBytes } from '../../services/storage/persistence'
 import { speakEnglish } from '../../utils/speech'
 import { Button, Card, ConfirmDialog, ProgressBar, useToast } from '.'
 
-const DISMISSED = 'psh.kokoro.dismissed'
 const SAMPLE = 'Hello! This is how I will read your English lessons.'
-const wasDismissed = () => {
-  try {
-    return localStorage.getItem(DISMISSED) === '1'
-  } catch {
-    return false
-  }
-}
 
 /** Offers the Kokoro voice. As a `suggestion` it disappears once installed, dismissed or impossible; in Settings it always shows. */
 export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) {
   const { status, pct, error } = useKokoro()
   const { toast } = useToast()
   const [supported, setSupported] = useState<boolean>()
-  const [dismissed, setDismissed] = useState(wasDismissed)
+  const [dismissed, setDismissed] = useState(kokoroDeclined)
   const [preparing, setPreparing] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [voices, setVoices] = useState(() => ({ US: chosenVoice('US'), UK: chosenVoice('UK') }))
@@ -40,11 +32,7 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
     if (await downloadKokoro()) toast.success('Đã tải xong giọng đọc AI. Từ giờ tiếng Anh sẽ được đọc bằng giọng này.')
   }
   const dismiss = () => {
-    try {
-      localStorage.setItem(DISMISSED, '1')
-    } catch {
-      /* ignore */
-    }
+    declineKokoro()
     setDismissed(true)
   }
   // the suggestion sits above the lessons: one line, or it pushes them off a phone screen

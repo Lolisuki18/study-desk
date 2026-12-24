@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { getAudioContext } from '../../utils/sound'
+import { whisperInstalled } from '../stt/whisper'
 import { MODEL_CACHE, modelCache, savedBytes } from './modelCache'
 import { MODEL_BYTES, MODEL_URL, VOICES, type Accent, type VoiceId, type WorkerReply, type WorkerRequest } from './protocol'
 
@@ -16,7 +17,8 @@ export interface KokoroState {
 
 const FLAG = 'psh.kokoro'
 /** The model, the voices (stored by kokoro-js), and the worker script + WebAssembly (stored by the service worker). */
-const CACHES = [MODEL_CACHE, 'kokoro-voices', 'kokoro-app']
+const CACHES = [MODEL_CACHE, 'kokoro-voices']
+const ENGINE_CACHE = 'kokoro-app'
 
 const readFlag = () => {
   try {
@@ -53,6 +55,23 @@ export async function kokoroSupported(): Promise<boolean> {
     return typeof Worker !== 'undefined' && 'caches' in window && !!(await gpu?.requestAdapter())
   } catch {
     return false
+  }
+}
+
+/** The learner said no to the download: do not ask again. Settings keeps offering it. */
+const DECLINED = 'psh.kokoro.dismissed'
+export const kokoroDeclined = () => {
+  try {
+    return localStorage.getItem(DECLINED) === '1'
+  } catch {
+    return false
+  }
+}
+export const declineKokoro = () => {
+  try {
+    localStorage.setItem(DECLINED, '1')
+  } catch {
+    /* asked again next time */
   }
 }
 
@@ -205,7 +224,8 @@ export async function removeKokoro(): Promise<void> {
   loading = undefined
   writeFlag(false)
   set({ status: 'none', pct: 0 })
-  await Promise.all(CACHES.map((name) => caches.delete(name)))
+  // the speech-to-text model runs on the same engine and needs it offline
+  await Promise.all((whisperInstalled() ? CACHES : [...CACHES, ENGINE_CACHE]).map((name) => caches.delete(name)))
 }
 
 // --- speaking -------------------------------------------------------------------------------------

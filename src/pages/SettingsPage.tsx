@@ -13,6 +13,8 @@ import { ACCENTS, applyAccent, applyTheme } from '../services/theme'
 import type { Accent, BackupFile, Theme } from '../types'
 import { Button, Card, ConfirmDialog, PageHeader, useToast } from '../components/ui'
 import { VoiceDownload } from '../components/ui/VoiceDownload'
+import { removeWhisper, useWhisper } from '../services/stt/whisper'
+import { DOWNLOAD_TEXT } from '../services/stt/protocol'
 import { isSoundEnabled, setSoundEnabled, getSoundVolume, setSoundVolume, playSound } from '../utils/sound'
 import { isMechSoundEnabled, setMechSoundEnabled, playMechSound } from '../utils/mechSound'
 import { isHapticEnabled, setHapticEnabled, haptic } from '../utils/haptic'
@@ -27,6 +29,7 @@ export default function SettingsPage() {
   }, [])
   const { toast } = useToast()
   const backup = useAutoBackup()
+  const whisper = useWhisper()
   const [settings, setSettings] = useState(loadSettings)
   const [sound, setSound] = useState(isSoundEnabled)
   const [volume, setVolume] = useState(() => Math.round(getSoundVolume() * 100))
@@ -383,6 +386,20 @@ export default function SettingsPage() {
         <h2 className="mb-3 text-lg font-semibold text-ink">Giọng đọc tiếng Anh</h2>
         <VoiceDownload />
       </div>
+
+      {whisper.status === 'installed' && (
+        <div>
+          <h2 className="mb-3 text-lg font-semibold text-ink">AI chép lời (phòng Nói)</h2>
+          <Card className="flex flex-wrap items-center gap-4 p-5">
+            <p className="min-w-0 flex-1 basis-64 text-xs leading-relaxed text-muted">
+              AI Whisper đang có trên máy này và chỉ chạy khi bạn bấm "Chép lời bằng AI". Xoá đi thì lần sau muốn dùng phải tải lại {DOWNLOAD_TEXT}.
+            </p>
+            <Button variant="ghost" onClick={() => void removeWhisper().then(() => toast.success('Đã xoá AI chép lời khỏi máy này.'))}>
+              <Trash2 size={15} /> Xoá
+            </Button>
+          </Card>
+        </div>
+      )}
 
       <div>
         <h2 className="mb-3 text-lg font-semibold text-ink">Quản lý & Sao lưu tiến độ</h2>
