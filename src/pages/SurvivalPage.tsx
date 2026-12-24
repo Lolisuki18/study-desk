@@ -7,7 +7,7 @@ import { useProgress } from '../features/learning/ProgressContext'
 import { buildSurvivalPool, getSavedHighScore, isSurvivalCorrect, MAX_LIVES, pointsFor, QUESTION_TIME_LIMIT, saveHighScore } from '../services/survival'
 import { isMulti, toggleKey } from '../utils/answers'
 import { Button, PageHeader } from '../components/ui'
-import { cx, shuffle } from '../utils'
+import { cx, shuffle, subjectsOf } from '../utils'
 import { previewOf } from '../utils/preview'
 import { playSound } from '../utils/sound'
 import { playLevelUp, playPerfectScore, playMechSound } from '../utils/mechSound'
@@ -31,11 +31,7 @@ export default function SurvivalPage() {
   const fullPool = useMemo(() => buildSurvivalPool(allEntries()), [])
   const pool = useMemo(() => (selectedSubject === 'all' ? fullPool : fullPool.filter((e) => e.collection.subject === selectedSubject)), [fullPool, selectedSubject])
 
-  const subjects = useMemo(() => {
-    const set = new Set<string>()
-    collections.forEach((c) => set.add(c.subject))
-    return Array.from(set)
-  }, [])
+  const subjects = useMemo(() => subjectsOf(collections), [])
   const subjectCounts = useMemo(() => {
     const m = new Map<string, number>()
     for (const e of fullPool) m.set(e.collection.subject, (m.get(e.collection.subject) ?? 0) + 1)

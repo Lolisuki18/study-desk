@@ -13,7 +13,7 @@ import QuizRunner from '../components/quiz/QuizRunner'
 import ItemSummary from '../components/ui/ItemSummary'
 import { Button, Card, Empty, PageHeader } from '../components/ui'
 import { SkillMistakes, useSkillMistakes } from '../components/english/SkillMistakes'
-import { cx } from '../utils'
+import { cx, subjectsOf } from '../utils'
 
 const LIMIT = 100
 const MINS = [1, 2, 3]
@@ -95,7 +95,7 @@ export default function MistakesPage() {
     })
   }
 
-  const subjects = useMemo(() => [...new Set(collections.map((c) => c.subject))].sort(), [])
+  const subjects = useMemo(() => subjectsOf(collections), [])
 
   // Base list of all items with mistakes in selected subject
   const subjectMistakes = useMemo(() => {

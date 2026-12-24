@@ -4,7 +4,7 @@ import { useDueListening } from '../services/english/listeningReview'
 import { useDueReading } from '../services/english/readingReview'
 import { ArrowLeft, BookOpen, CalendarClock, Headphones, CheckCircle2, Layers, ListChecks, Sparkles, XCircle, PartyPopper, Lightbulb } from 'lucide-react'
 import type { Entry } from '../types'
-import { allEntries } from '../data'
+import { allEntries, uploadedFirst } from '../data'
 import NewFromSelect from '../components/dashboard/NewFromSelect'
 import { useExamRows } from '../components/dashboard/useExamRows'
 import { useProgress } from '../features/learning/ProgressContext'
@@ -36,7 +36,7 @@ export default function TodayPage() {
   const goalLeft = Math.max(0, settings.dailyGoal - doneToday)
 
   const plan = useMemo(
-    () => buildToday({ entries: allEntries(), progress: get, goalLeft, examDates: settings.examDates, newFrom: settings.newFrom }),
+    () => buildToday({ entries: allEntries(uploadedFirst()), progress: get, goalLeft, examDates: settings.examDates, newFrom: settings.newFrom }),
     // `progress` is the invalidation key; `get` reads it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress, goalLeft, settings.newFrom],

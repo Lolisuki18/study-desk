@@ -9,7 +9,7 @@ import { conflictFor } from '../data/conflicts'
 import ItemSummary from '../components/ui/ItemSummary'
 import { Card, Empty, PageHeader } from '../components/ui'
 import { matcher, searchText } from '../utils/search'
-import { cx } from '../utils'
+import { cx, subjectsOf } from '../utils'
 
 const LIMIT = 80
 
@@ -30,7 +30,7 @@ export default function SearchPage() {
   const { isStarred } = useStarred()
   const flagsVersion = useAnswerFlagsVersion()
 
-  const subjects = useMemo(() => [...new Set(collections.map((c) => c.subject))].sort(), [])
+  const subjects = useMemo(() => subjectsOf(collections), [])
 
   const setQuery = (val: string) => {
     if (val.trim()) setSp({ q: val }, { replace: true })

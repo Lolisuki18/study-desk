@@ -13,7 +13,7 @@ import { IeltsMiniTest } from '../components/english/IeltsMiniTest'
 import { clearMiniDraft, loadMiniDraft, MINI_TEST_ID } from '../services/english/miniTest'
 import ExamHistory from '../components/quiz/ExamHistory'
 import { Button, Card, Empty, PageHeader } from '../components/ui'
-import { cx, shuffle } from '../utils'
+import { cx, shuffle, subjectsOf } from '../utils'
 
 const DEFAULT = { count: 40, minutes: 50 }
 
@@ -27,7 +27,7 @@ const PRESETS_LIST = [
 export default function ExamPage() {
   const { exams, get } = useProgress()
   const { isStarred } = useStarred()
-  const subjects = useMemo(() => [...new Set(collections.filter((c) => !c.standalone).map((c) => c.subject))].sort(), [])
+  const subjects = useMemo(() => subjectsOf(collections.filter((c) => !c.standalone)), [])
   const [subject, setSubject] = useState(subjects[0] ?? '')
   const [examMode, setExamMode] = useState<'standard' | 'custom'>('standard')
   const [presets, setPresets] = useState(() => loadSettings().examPresets)
