@@ -96,12 +96,23 @@ export function useImportState() {
     }
   }
 
-  const handleSaveCollection = () => {
+  /** the uploaded deck this file would replace: same id */
+  const replaces = parsedData ? customCollections.find((c) => c.id === parsedData.id) : undefined
+
+  /** `asNew` keeps the deck that has the same id and gives this one an id (and, if needed, a title) of its own. */
+  const handleSaveCollection = (asNew = false) => {
     if (!parsedData) return
-    const res = add(parsedData)
+    let deck = parsedData
+    if (asNew) {
+      let n = 2
+      while (isBundledId(`${parsedData.id}-${n}`) || customCollections.some((c) => c.id === `${parsedData.id}-${n}`)) n++
+      const sameTitle = customCollections.some((c) => c.title === parsedData.title)
+      deck = { ...parsedData, id: `${parsedData.id}-${n}`, title: sameTitle ? `${parsedData.title} (${n})` : parsedData.title }
+    }
+    const res = add(deck)
     if (res.ok) {
       refreshDataCollections()
-      toast.info(`Đã thêm thành công bộ học "${parsedData.title}"!`)
+      toast.info(replaces && !asNew ? `Đã cập nhật bộ học "${deck.title}".` : `Đã thêm thành công bộ học "${deck.title}"!`)
       setJsonInput('')
       setFileName('')
       setParsedData(null)
@@ -208,6 +219,18 @@ export function useImportState() {
     }
   }
 
+  const handleCopyErrors = async () => {
+    try {
+      await navigator.clipboard.writeText(`File JSON bạn vừa soạn bị ứng dụng báo lỗi:
+${validationErrors.map((e) => `- ${e}`).join('\n')}
+
+Hãy sửa đúng các lỗi này, giữ nguyên nội dung và "id" của những phần khác, rồi gửi lại toàn bộ file trong một khối JSON hợp lệ, không viết gì thêm.`)
+      toast.info('Đã sao chép. Dán vào cuộc trò chuyện với AI đã soạn file này.')
+    } catch {
+      toast.error('Trình duyệt không cho sao chép tự động.')
+    }
+  }
+
   const handleDownloadTemplate = (tmpl: JsonTemplate) => {
     downloadJsonFile(`mau-${tmpl.id}.json`, tmpl.data)
     toast.info(`Đã tải xuống file mau-${tmpl.id}.json`)
@@ -256,6 +279,8 @@ export function useImportState() {
     handleFileChange,
     validateRawJson,
     handleSaveCollection,
+    replaces,
+    handleCopyErrors,
     handleParseRaw,
     handleSaveRawCollection,
     handleDelete,

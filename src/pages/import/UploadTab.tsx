@@ -1,11 +1,11 @@
-import { AlertCircle, CheckCircle2, FileJson, Headphones, Plus, UploadCloud } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Copy, FileJson, Headphones, Plus, UploadCloud } from 'lucide-react'
 import { Button, Card } from '../../components/ui'
 import { taskSummary } from '../../services/english/englishTasks'
 import { KIND_NAME } from '../../services/english/englishFiles'
 import type { ImportState } from './useImportState'
 
 export default function UploadTab({ s }: { s: ImportState }) {
-  const { jsonInput, setJsonInput, fileName, parsedData, parsedLesson, handleSaveLesson, parsedTask, handleSaveTask, validationErrors, handleFileChange, validateRawJson, handleSaveCollection } = s
+  const { jsonInput, setJsonInput, fileName, parsedData, parsedLesson, handleSaveLesson, parsedTask, handleSaveTask, validationErrors, handleFileChange, validateRawJson, handleSaveCollection, replaces, handleCopyErrors } = s
   return (
       <div className="space-y-6">
         <Card className="p-6 sm:p-8">
@@ -74,11 +74,14 @@ export default function UploadTab({ s }: { s: ImportState }) {
               <AlertCircle size={18} />
               <span>Phát hiện {validationErrors.length} lỗi trong file JSON:</span>
             </div>
-            <ul className="list-disc pl-6 space-y-1 text-xs text-rose-800 dark:text-rose-300 font-mono">
+            <ul className="list-disc pl-6 space-y-1 text-xs text-rose-800 dark:text-rose-300">
               {validationErrors.map((err, i) => (
                 <li key={i}>{err}</li>
               ))}
             </ul>
+            <Button onClick={handleCopyErrors} className="px-3 text-xs">
+              <Copy size={14} /> Sao chép lỗi để nhờ AI sửa
+            </Button>
             <p className="text-[11px] text-muted pt-1">
               Gợi ý: Mở tab <b>"Thư viện JSON mẫu"</b> để tham khảo cấu trúc chuẩn của từng trường dữ liệu.
             </p>
@@ -150,15 +153,33 @@ export default function UploadTab({ s }: { s: ImportState }) {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <Button
-                variant="primary"
-                onClick={handleSaveCollection}
-                className="px-6 py-2.5 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
-              >
-                <Plus size={16} /> Lưu vào bộ học & Bắt đầu học
-              </Button>
-            </div>
+            {replaces ? (
+              <div role="alert" className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-ink dark:border-amber-800 dark:bg-amber-950/30">
+                <p className="font-semibold">
+                  Bạn đã có một bộ mang mã này: "{replaces.title}" ({replaces.items.length} câu).
+                </p>
+                <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed">
+                  <li><b>Lưu thành bộ mới:</b> giữ nguyên bộ cũ. Chọn mục này nếu đây là chương hoặc bài khác.</li>
+                  <li><b>Cập nhật bộ cũ:</b> thay toàn bộ nội dung cũ bằng file này, kể cả những câu bạn đã sửa. Tiến độ đi theo mã của từng câu.</li>
+                </ul>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="primary" onClick={() => handleSaveCollection(true)}>
+                    <Plus size={16} /> Lưu thành bộ mới
+                  </Button>
+                  <Button onClick={() => handleSaveCollection()}>Cập nhật bộ cũ</Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <Button
+                  variant="primary"
+                  onClick={() => handleSaveCollection()}
+                  className="px-6 py-2.5 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+                >
+                  <Plus size={16} /> Lưu vào bộ học & Bắt đầu học
+                </Button>
+              </div>
+            )}
           </Card>
         )}
       </div>

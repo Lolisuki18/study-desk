@@ -6,6 +6,8 @@ import { ToastProvider } from '../components/ui'
 import { getLessons, saveLessons } from '../services/english/listeningLessons'
 import { getTasks, saveTasks } from '../services/english/englishTasks'
 import { SAMPLES } from '../services/english/englishFiles'
+import { getCustomCollections, saveCustomCollections } from '../services/storage/customCollections'
+import { fixtureDecks } from '../test/fixtures'
 import ImportPage from './ImportPage'
 
 beforeEach(() => void saveLessons([]))
@@ -35,6 +37,35 @@ it('adds, lists and deletes a listening lesson', () => {
   fireEvent.click(screen.getByLabelText('Xóa bài nghe Của tôi'))
   fireEvent.click(screen.getByText('Xóa vĩnh viễn'))
   expect(getLessons()).toEqual([])
+})
+
+it('asks before a file replaces an uploaded deck, and can keep both', () => {
+  const [first, second] = fixtureDecks()
+  const other = { ...second, id: first.id }
+  saveCustomCollections([first])
+  render(
+    <MemoryRouter>
+      <ToastProvider>
+        <ImportPage />
+      </ToastProvider>
+    </MemoryRouter>,
+  )
+  const upload = () => {
+    fireEvent.click(screen.getByText('Tải lên file JSON'))
+    paste(other)
+    expect(screen.queryByText(/Lưu vào bộ học/)).toBeNull()
+  }
+  upload()
+  expect(getCustomCollections()).toEqual([first])
+  fireEvent.click(screen.getByRole('button', { name: 'Lưu thành bộ mới' }))
+  expect(getCustomCollections().map((c) => [c.id, c.title])).toEqual([[`${first.id}-2`, second.title], [first.id, first.title]])
+  upload()
+  fireEvent.click(screen.getByRole('button', { name: 'Lưu thành bộ mới' }))
+  expect(getCustomCollections()[0]).toMatchObject({ id: `${first.id}-3`, title: `${second.title} (3)` })
+  upload()
+  fireEvent.click(screen.getByRole('button', { name: 'Cập nhật bộ cũ' }))
+  expect(getCustomCollections().find((c) => c.id === first.id)).toEqual(other)
+  saveCustomCollections([])
 })
 
 it('recognises a reading task, saves, lists and deletes it', () => {

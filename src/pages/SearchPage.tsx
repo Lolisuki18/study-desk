@@ -17,9 +17,12 @@ const QUICK_TAGS = ['research', 'health', 'education', 'pollution', 'môi trư�
 
 type FilterType = 'all' | 'starred' | 'explanation' | 'mistakes' | 'mastered' | 'doubtful'
 
-// Built once: the bundled content never changes while the app is open.
-let index: { entry: ReturnType<typeof allEntries>[number]; text: string }[] | null = null
-const getIndex = () => (index ??= allEntries().map((entry) => ({ entry, text: searchText(entry.item) })))
+// Built again only when the decks change (an upload, an edited question).
+let index: { source: typeof collections; rows: { entry: ReturnType<typeof allEntries>[number]; text: string }[] } | null = null
+const getIndex = () => {
+  if (index?.source !== collections) index = { source: collections, rows: allEntries().map((entry) => ({ entry, text: searchText(entry.item) })) }
+  return index.rows
+}
 
 export default function SearchPage() {
   const [sp, setSp] = useSearchParams()
