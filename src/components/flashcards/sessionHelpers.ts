@@ -1,5 +1,6 @@
 import { Check, X } from 'lucide-react'
 import type { Entry, Grade, Item, Status } from '../../types'
+import { isVietnameseText } from '../../utils/speech'
 
 export type Filter = 'all' | Status | 'review'
 export const FILTERS: { v: Filter; label: string }[] = [
@@ -61,7 +62,17 @@ export function loadResume(resumeKey: string | undefined, entries: Entry[]): Res
   }
 }
 
-export function getTextToSpeak(item: Item, back: boolean): string {
+/** One side of a card, to be read aloud: each piece in its own language, or the example would be read by the Vietnamese voice. */
+export function getSpeech(item: Item, back: boolean): { text: string; lang?: 'en' | 'vi' }[] {
+  if (item.type !== 'vocabulary') return [{ text: getTextToSpeak(item, back) }]
+  const { term, meaning, example } = item.content
+  if (!back) return [{ text: term, lang: 'en' }]
+  // short meanings such as "cao" carry no accent marks; a long one without any is an English definition
+  const vi = isVietnameseText(meaning) || meaning.trim().split(/\s+/).length <= 3
+  return [{ text: meaning, lang: vi ? 'vi' : 'en' }, ...(example ? [{ text: example, lang: 'en' as const }] : [])]
+}
+
+function getTextToSpeak(item: Item, back: boolean): string {
   if (back) {
     if (item.type === 'multiple-choice') {
       const ans = [...item.content.answer].map((k) => item.content.options.find((o) => o.key === k)?.text).filter(Boolean).join(', ')
@@ -73,14 +84,10 @@ export function getTextToSpeak(item: Item, back: boolean): string {
     if (item.type === 'theory' || item.type === 'programming') {
       return `${item.content.definition}. ${item.content.explanation ?? ''}`
     }
-    if (item.type === 'vocabulary') {
-      return `${item.content.meaning}. ${item.content.example ?? ''}`
-    }
   } else {
     if (item.type === 'multiple-choice') return item.content.question
     if (item.type === 'true-false') return item.content.statement
     if (item.type === 'theory' || item.type === 'programming') return item.content.concept
-    if (item.type === 'vocabulary') return item.content.term
   }
   return ''
 }

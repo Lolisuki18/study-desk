@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import {
-  ArrowLeftRight, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, Clock, Flame, Headphones, HelpCircle, LayoutGrid, List,
+  ArrowLeftRight, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, Clock, Flame, Ear, Headphones, HelpCircle, LayoutGrid, List,
   Maximize2, Minimize2, Palette, PartyPopper, PauseCircle, PenLine, PlayCircle, Repeat, RotateCcw, Shuffle, SlidersHorizontal, Star, Type, Undo2, Volume1,
   Volume2, VolumeX, X, type LucideIcon,
 } from 'lucide-react'
@@ -21,7 +21,7 @@ const OPTION = 'flex min-h-11 cursor-pointer select-none items-center gap-2 roun
 
 /** One short row; every other option sits under "Tuỳ chọn" with its name, so the card stays high on a phone screen. */
 export function SessionToolbar({
-  mode, filter, onFilter, shuffled, onShuffle, inverted, onInvert, learn, onToggleLearn, autoPlay, onToggleAutoPlay,
+  mode, filter, onFilter, shuffled, onShuffle, inverted, onInvert, learn, onToggleLearn, autoPlay, onToggleAutoPlay, handsFree, onToggleHandsFree,
   isVocab, autoPronounce, onToggleAutoPronounce, spellingMode, onToggleSpellingMode, onToggleViewMode,
   onThemeSettings, onSpeak, reading, onCardGrid, fontZoom, onCycleFontZoom, onCram, sound, onToggleSound, onHelp, position,
 }: {
@@ -36,6 +36,8 @@ export function SessionToolbar({
   onToggleLearn: () => void
   autoPlay: boolean
   onToggleAutoPlay: () => void
+  handsFree: boolean
+  onToggleHandsFree: () => void
   isVocab: boolean
   autoPronounce: boolean
   onToggleAutoPronounce: () => void
@@ -124,6 +126,7 @@ export function SessionToolbar({
               {mode === 'study' && toggle('Trộn thẻ', Shuffle, shuffled, onShuffle)}
               {mode === 'study' && toggle('Đảo mặt', ArrowLeftRight, inverted, onInvert, 'Đảo mặt trước / sau (phím F)')}
               {toggle('Tự động phát', autoPlay ? PauseCircle : PlayCircle, autoPlay, onToggleAutoPlay, 'Tự động lật và chuyển câu sau 4 giây')}
+              {isVocab && toggle('Nghe rảnh tay', Ear, handsFree, onToggleHandsFree, 'Đọc từ, chờ bạn nhớ, đọc nghĩa và ví dụ rồi sang thẻ sau')}
               {isVocab && toggle('Tự phát âm', Headphones, autoPronounce, onToggleAutoPronounce, 'Tự động phát âm tiếng Anh khi chuyển sang thẻ mới')}
               {isVocab && toggle('Gõ chính tả', PenLine, spellingMode, onToggleSpellingMode, 'Luyện gõ từ vựng / Chép chính tả (Dictation)')}
             </div>

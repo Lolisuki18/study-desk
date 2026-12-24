@@ -41,7 +41,7 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-line bg-card px-3 py-1.5 text-sm text-ink">
         <AudioLines size={16} className="shrink-0 text-primary" />
         <span className="min-w-0 flex-1">
-          {status === 'downloading' ? (pct < 100 ? `Đang tải giọng đọc AI: ${pct}%` : 'Đang chuẩn bị giọng đọc…') : complete ? 'Giọng đọc AI đã tải xong, chưa mở' : `Giọng đọc AI tự nhiên hơn (${formatBytes(MODEL_BYTES)})`}
+          {status === 'downloading' ? (pct < 100 ? `Đang tải giọng đọc AI: ${pct}%` : 'Đang chuẩn bị giọng đọc…') : complete ? 'Giọng đọc AI đã tải xong, chưa mở' : `Giọng đọc AI chạy ngay trên máy (${formatBytes(MODEL_BYTES)})`}
         </span>
         {status === 'downloading' ? (
           <Button variant="ghost" onClick={() => void pauseKokoro()}>Tạm dừng</Button>
@@ -77,13 +77,13 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
         <AudioLines size={20} />
       </div>
       <div className="min-w-0 flex-1 basis-64 space-y-1">
-        <h2 className="text-sm font-semibold text-ink">{status === 'installed' ? 'Giọng đọc AI Kokoro đang bật' : 'Muốn giọng đọc tiếng Anh tự nhiên hơn?'}</h2>
+        <h2 className="text-sm font-semibold text-ink">{status === 'installed' ? 'Giọng đọc AI Kokoro đang bật' : 'Muốn giọng đọc tự nhiên, không cần mạng?'}</h2>
         <p className="text-xs leading-relaxed text-muted">
           {status === 'installed'
             ? 'Tiếng Anh được đọc bằng giọng Kokoro dưới đây; đổi giọng là nghe thử ngay. Tiếng Việt vẫn dùng giọng của trình duyệt.'
             : supported === false
               ? 'Trình duyệt hoặc máy này không có WebGPU nên chưa dùng được giọng Kokoro. Hãy thử Chrome hoặc Edge bản mới trên máy tính.'
-              : `Tải giọng AI Kokoro (khoảng ${formatBytes(MODEL_BYTES)}, chỉ một lần, nên dùng Wi-Fi). Giọng chạy ngay trên máy bạn, văn bản không gửi đi đâu. Còn giọng của trình duyệt có thể cần mạng và gửi câu cần đọc tới hãng làm trình duyệt.`}
+              : `Tải giọng AI Kokoro (khoảng ${formatBytes(MODEL_BYTES)}, chỉ một lần, nên dùng Wi-Fi). Giọng chạy ngay trên máy bạn, văn bản không gửi đi đâu.`}
         </p>
         {status === 'downloading' && (
           <div role="progressbar" aria-label="Tiến độ tải giọng đọc" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="space-y-1 pt-1">
