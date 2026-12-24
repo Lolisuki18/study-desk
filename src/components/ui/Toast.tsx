@@ -44,14 +44,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      {/* above the bottom menu, which is shown below md */}
-      <div aria-live="polite" className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] md:bottom-5 right-0 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0">
+      {/* at the top: the bottom of the screen holds the rating and answer buttons. Below md it starts under the header */}
+      <div aria-live="polite" className="fixed top-[calc(4.25rem+env(safe-area-inset-top,0px))] md:top-5 right-0 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0">
         {toasts.map((t) => {
           return (
             <div
               key={t.id}
               className={cx(
-                'pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 shadow-lg backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-bottom-3',
+                'pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 shadow-lg backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-top-3',
                 t.type === 'success' && 'bg-white dark:bg-slate-900 border-emerald-200 dark:border-emerald-800 text-slate-800 dark:text-slate-100',
                 t.type === 'error' && 'bg-white dark:bg-slate-900 border-rose-200 dark:border-rose-800 text-slate-800 dark:text-slate-100',
                 t.type === 'info' && 'bg-white dark:bg-slate-900 border-indigo-200 dark:border-indigo-800 text-slate-800 dark:text-slate-100',

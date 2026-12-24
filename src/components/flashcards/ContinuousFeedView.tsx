@@ -19,7 +19,7 @@ import { useProgress } from '../../features/learning/ProgressContext'
 import { useStarred } from '../../services/storage/starred'
 import { itemTitle } from '../../data'
 import { cx } from '../../utils'
-import { matcher } from '../../utils/search'
+import { matcher, searchText } from '../../utils/search'
 import { playSound } from '../../utils/sound'
 import { playMechSound } from '../../utils/mechSound'
 import { haptic } from '../../utils/haptic'
@@ -69,7 +69,7 @@ export default function ContinuousFeedView({ entries, title, onSwitchToFlip, car
       if (filter === 'unknown' && p?.status !== 'unknown') return false
       if (filter === 'starred' && !starred) return false
 
-      return !match || match(itemTitle(e.item) + ' ' + (e.item.type === 'multiple-choice' ? e.item.content.explanation ?? '' : ''))
+      return !match || match(searchText(e.item))
     })
   }, [entries, search, filter, get, isStarred])
 
