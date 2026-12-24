@@ -215,7 +215,7 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
                     <button
                       type="button"
                       onClick={toggleTimer}
-                      className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary hover:opacity-90 text-white transition-colors cursor-pointer"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary hover:opacity-90 text-white dark:text-indigo-950 transition-colors cursor-pointer"
                       title={timerRunning ? 'Tạm dừng' : 'Bắt đầu tính giờ'}
                     >
                       {timerRunning ? <Pause size={15} /> : <Play size={15} fill="white" />}
@@ -474,7 +474,7 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
                 <button
                   type="button"
                   onClick={paraChecked ? handleParaNext : handleParaCheck}
-                  className="rounded-2xl bg-primary hover:opacity-90 active:scale-95 px-6 py-3 text-sm font-bold text-white shadow-md transition-all cursor-pointer"
+                  className="rounded-2xl bg-primary hover:opacity-90 active:scale-95 px-6 py-3 text-sm font-bold text-white dark:text-indigo-950 shadow-md transition-all cursor-pointer"
                 >
                   {paraChecked ? 'Câu tiếp theo »' : 'Xem đáp án mẫu'}
                 </button>

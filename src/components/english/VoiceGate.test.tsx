@@ -56,6 +56,15 @@ it('offers to continue after a failed download', async () => {
   expect(voice.downloads).toBe(2)
 })
 
+it('does not call it a failed download when everything is there but the voice did not start', async () => {
+  await mount()
+  act(() => set({ status: 'none', pct: 100, error: "Can't create a session" }))
+  expect(screen.getByText('Chưa mở được giọng đọc AI')).toBeTruthy()
+  expect(screen.queryByText(/create a session|Tải tiếp/)).toBeNull()
+  await act(async () => void fireEvent.click(screen.getByText('Mở lại')))
+  expect(voice.downloads).toBe(2)
+})
+
 it.each([
   ['the device cannot run the voice', { supported: false }],
   ['the installed voice does not start', { state: { status: 'installed', pct: 0 } }],

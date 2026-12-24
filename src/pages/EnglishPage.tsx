@@ -495,7 +495,7 @@ export default function EnglishPage() {
                 <button
                   type="button"
                   onClick={dictStatus === 'unsubmitted' ? checkDictation : nextDictation}
-                  className="rounded-2xl bg-primary hover:opacity-90 active:scale-95 px-6 py-3.5 text-sm font-bold text-white shadow-md transition-all cursor-pointer whitespace-nowrap"
+                  className="rounded-2xl bg-primary hover:opacity-90 active:scale-95 px-6 py-3.5 text-sm font-bold text-white dark:text-indigo-950 shadow-md transition-all cursor-pointer whitespace-nowrap"
                 >
                   {dictStatus === 'unsubmitted' ? 'Kiểm tra' : 'Từ tiếp'}
                 </button>

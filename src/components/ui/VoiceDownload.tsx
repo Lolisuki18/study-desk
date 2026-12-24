@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AudioLines, Download, Play, Trash2, X } from 'lucide-react'
 import { checkPartial, chooseVoice, chosenVoice, downloadKokoro, kokoroSupported, pauseKokoro, removeKokoro, useKokoro, warmUpKokoro } from '../../services/tts/kokoro'
-import { MODEL_BYTES, VOICES, type VoiceId } from '../../services/tts/protocol'
+import { MODEL_BYTES, NOT_OPENED, VOICES, type VoiceId } from '../../services/tts/protocol'
 import { formatBytes } from '../../services/storage/persistence'
 import { speakEnglish } from '../../utils/speech'
 import { Button, Card, ConfirmDialog, ProgressBar, useToast } from '.'
@@ -26,6 +26,7 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [voices, setVoices] = useState(() => ({ US: chosenVoice('US'), UK: chosenVoice('UK') }))
   const partial = status === 'none' && pct > 0
+  const complete = partial && pct === 100
 
   useEffect(() => {
     void kokoroSupported().then(setSupported)
@@ -52,21 +53,21 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-line bg-card px-3 py-1.5 text-sm text-ink">
         <AudioLines size={16} className="shrink-0 text-primary" />
         <span className="min-w-0 flex-1">
-          {status === 'downloading' ? (pct < 100 ? `Đang tải giọng đọc AI: ${pct}%` : 'Đang chuẩn bị giọng đọc…') : `Giọng đọc AI tự nhiên hơn (${formatBytes(MODEL_BYTES)})`}
+          {status === 'downloading' ? (pct < 100 ? `Đang tải giọng đọc AI: ${pct}%` : 'Đang chuẩn bị giọng đọc…') : complete ? 'Giọng đọc AI đã tải xong, chưa mở' : `Giọng đọc AI tự nhiên hơn (${formatBytes(MODEL_BYTES)})`}
         </span>
         {status === 'downloading' ? (
           <Button variant="ghost" onClick={() => void pauseKokoro()}>Tạm dừng</Button>
         ) : (
           <>
             <Button variant="ghost" onClick={() => void download()}>
-              <Download size={15} /> {partial ? `Tải tiếp (${pct}%)` : error ? 'Thử lại' : 'Tải'}
+              <Download size={15} /> {complete ? 'Mở lại' : partial ? `Tải tiếp (${pct}%)` : error ? 'Thử lại' : 'Tải'}
             </Button>
             <button type="button" onClick={dismiss} aria-label="Để sau" title="Để sau" className="flex h-10 w-8 cursor-pointer items-center justify-center text-muted hover:text-ink">
               <X size={16} />
             </button>
           </>
         )}
-        {error && <p className="w-full text-xs text-err">Chưa tải được: {error}</p>}
+        {error && <p className="w-full text-xs text-err">{complete ? NOT_OPENED : `Chưa tải được: ${error}`}</p>}
       </div>
     )
   const preview = async (accent: 'US' | 'UK') => {
@@ -102,13 +103,13 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
             <p className="text-xs text-muted">{pct < 100 ? `Đang tải ${pct}%. Bạn cứ học tiếp, đừng đóng trang.` : 'Đang chuẩn bị giọng đọc…'}</p>
           </div>
         )}
-        {partial && <p className="text-xs text-muted">Đã có sẵn {pct}% từ lần tải trước.</p>}
-        {error && <p className="text-xs text-err">Chưa tải được: {error}</p>}
+        {partial && !complete && <p className="text-xs text-muted">Đã có sẵn {pct}% từ lần tải trước.</p>}
+        {(error || complete) && <p className="text-xs text-err">{complete ? NOT_OPENED : `Chưa tải được: ${error}`}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
         {status === 'none' && supported && (
           <Button variant="primary" onClick={() => void download()}>
-            <Download size={15} /> {partial ? 'Tải tiếp' : error ? 'Thử lại' : 'Tải giọng đọc'}
+            <Download size={15} /> {complete ? 'Mở lại' : partial ? 'Tải tiếp' : error ? 'Thử lại' : 'Tải giọng đọc'}
           </Button>
         )}
         {partial && (

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AudioLines, Download } from 'lucide-react'
 import { downloadKokoro, kokoroReady, kokoroStatus, kokoroSupported, pauseKokoro, useKokoro, warmUpKokoro } from '../../services/tts/kokoro'
-import { MODEL_BYTES } from '../../services/tts/protocol'
+import { MODEL_BYTES, NOT_OPENED } from '../../services/tts/protocol'
 import { formatBytes } from '../../services/storage/persistence'
 import { Button, Card, ProgressBar } from '../ui'
 
@@ -33,20 +33,23 @@ export function VoiceGate({ children }: { children: ReactNode }) {
 
   const downloading = status === 'downloading'
   const stopped = status === 'none' && (pct > 0 || !!error)
+  const complete = stopped && pct === 100
   return (
     <Card className="mx-auto flex max-w-xl flex-col items-center gap-4 p-8 text-center">
       <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
         <AudioLines size={28} className={stopped ? '' : 'animate-pulse'} />
       </div>
       <div className="space-y-1.5">
-        <h2 className="text-lg font-semibold text-ink">{stopped ? 'Chưa tải xong giọng đọc AI' : downloading ? 'Đang tải tài nguyên cho phòng Nghe' : 'Đang mở giọng đọc AI…'}</h2>
+        <h2 className="text-lg font-semibold text-ink">{complete ? 'Chưa mở được giọng đọc AI' : stopped ? 'Chưa tải xong giọng đọc AI' : downloading ? 'Đang tải tài nguyên cho phòng Nghe' : 'Đang mở giọng đọc AI…'}</h2>
         <p className="text-sm leading-relaxed text-muted">
           {status === 'installed'
             ? 'Giọng đọc đã có trên máy, chỉ mất vài giây.'
-            : `Lần đầu cần tải giọng AI Kokoro khoảng ${formatBytes(MODEL_BYTES)}. Những lần sau vào học ngay, không phải tải lại.`}
+            : complete
+              ? NOT_OPENED
+              : `Lần đầu cần tải giọng AI Kokoro khoảng ${formatBytes(MODEL_BYTES)}. Những lần sau vào học ngay, không phải tải lại.`}
         </p>
       </div>
-      {(downloading || stopped) && (
+      {(downloading || stopped) && !complete && (
         <div className="w-full space-y-1.5">
           <div role="progressbar" aria-label="Tiến độ tải giọng đọc" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <ProgressBar value={pct} />
@@ -54,7 +57,7 @@ export function VoiceGate({ children }: { children: ReactNode }) {
           <p className="text-xs text-muted">{stopped ? `Đã giữ lại ${pct}%.` : pct < 100 ? `Đã tải ${pct}%` : 'Đang chuẩn bị giọng đọc…'}</p>
         </div>
       )}
-      {error && (
+      {error && !complete && (
         <p role="status" className="text-xs text-err">
           Chưa tải được: {error}
         </p>
@@ -62,7 +65,7 @@ export function VoiceGate({ children }: { children: ReactNode }) {
       <div className="flex flex-wrap justify-center gap-2">
         {stopped && (
           <Button variant="primary" onClick={() => void downloadKokoro()}>
-            <Download size={15} /> {pct > 0 ? 'Tải tiếp' : 'Thử lại'}
+            <Download size={15} /> {complete ? 'Mở lại' : pct > 0 ? 'Tải tiếp' : 'Thử lại'}
           </Button>
         )}
         {downloading && pct < 100 && <Button onClick={() => void pauseKokoro()}>Tạm dừng</Button>}
