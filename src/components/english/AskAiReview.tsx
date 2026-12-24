@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Copy } from 'lucide-react'
 import { reviewPrompt, type ReviewKind } from '../../services/english/englishFiles'
 import { getIeltsTargetBand } from '../../services/english/ielts'
@@ -6,13 +6,21 @@ import { Button, Modal, useToast } from '../ui'
 
 /**
  * Copies the task and the learner's answer for an AI service the learner uses on their own. The app has no AI and sends nothing,
- * and the wording must keep saying so. Without `answer` (speaking) the learner types what they said.
+ * and the wording must keep saying so. Without `answer` (speaking) the learner types what they said;
+ * `heard` is what the speech-to-text model made of the recording, and never replaces typed words.
  * Give it a `key` that changes with the question.
  */
-export function AskAiReview({ kind, task, answer }: { kind: ReviewKind; task: string; answer?: string }) {
+export function AskAiReview({ kind, task, answer, heard }: { kind: ReviewKind; task: string; answer?: string; heard?: string }) {
   const { toast } = useToast()
   const [open, setOpen] = useState(false)
   const [said, setSaid] = useState('')
+  const filled = useRef('')
+  useEffect(() => {
+    if (!heard) return
+    const before = filled.current
+    filled.current = heard
+    setSaid((s) => (!s.trim() || s === before ? heard : s))
+  }, [heard])
   const band = getIeltsTargetBand()
   const text = (answer ?? said).trim()
   const prompt = reviewPrompt(kind, task, text, band)
@@ -40,7 +48,7 @@ export function AskAiReview({ kind, task, answer }: { kind: ReviewKind; task: st
           </div>
           {answer === undefined && (
             <label className="block">
-              Gõ hoặc dán lại những gì bạn đã nói (bằng tiếng Anh)
+              {heard && said === heard ? 'Bản AI chép từ ghi âm của bạn, hãy đọc lại và sửa chỗ nghe sai' : 'Gõ hoặc dán lại những gì bạn đã nói (bằng tiếng Anh)'}
               <textarea
                 value={said}
                 onChange={(e) => setSaid(e.target.value)}

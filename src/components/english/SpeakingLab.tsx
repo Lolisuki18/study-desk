@@ -60,6 +60,10 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
     openedTab ?? (cueCards.some((c) => c.id === taskId) ? 'part2' : topics.some((t) => t.id === taskId) ? 'part1' : part3Topics.some((t) => t.id === taskId) ? 'part3' : 'part2'),
   )
 
+  /** what the speech-to-text model heard, and for which question */
+  const [heard, setHeard] = useState<{ q: string; text: string }>()
+  const heardFor = (q: string) => (heard?.q === q ? heard.text : undefined)
+
   // -----------------------------------------------------------------------------------------------
   // PART 2 CUE CARD STATE
   // -----------------------------------------------------------------------------------------------
@@ -328,10 +332,11 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
               </div>
             )}
 
-            <VoiceRecorder key={selectedCueCard.id} onRecorded={() => practised(selectedCueCard.title)} />
+            <VoiceRecorder key={selectedCueCard.id} onRecorded={() => practised(selectedCueCard.title)} onText={(text) => setHeard({ q: selectedCueCard.id, text })} />
             <AskAiReview
               key={`ai-${selectedCueCard.id}`}
               kind="Speaking Part 2"
+              heard={heardFor(selectedCueCard.id)}
               task={[selectedCueCard.cuePrompt, ...selectedCueCard.bulletPoints.map((b) => `- ${b}`)].join('\n')}
             />
 
@@ -503,7 +508,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
                     {isRecording ? 'Đang lắng nghe... Hãy đọc to câu trên vào Micro' : 'Bấm vào Micro và đọc to câu mẫu'}
                   </div>
                   <p className="mx-auto mt-2 max-w-md text-xs text-muted">
-                    Nhận diện giọng nói là chức năng của trình duyệt: Chrome và Edge có thể gửi đoạn ghi âm lên máy chủ của họ để xử lý. Muốn nghe lại giọng mình, dùng nút "Ghi âm để nghe lại" bên dưới.
+                    Nhận diện giọng nói là chức năng của trình duyệt: Chrome và Edge có thể gửi đoạn ghi âm lên máy chủ của họ để xử lý. Muốn nghe lại giọng mình, dùng nút "Ghi âm để nghe lại" bên dưới; ở đó cũng có AI chép lời chạy ngay trên máy bạn.
                   </p>
                 </div>
               ) : (
@@ -604,8 +609,8 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
               </div>
             </div>
 
-            <VoiceRecorder key={curP1Q.question} onRecorded={() => practised(curP1Q.question)} />
-            <AskAiReview key={`ai-${curP1Q.question}`} kind={activeTab === 'part3' ? 'Speaking Part 3' : 'Speaking Part 1'} task={curP1Q.question} />
+            <VoiceRecorder key={curP1Q.question} onRecorded={() => practised(curP1Q.question)} onText={(text) => setHeard({ q: curP1Q.question, text })} />
+            <AskAiReview key={`ai-${curP1Q.question}`} kind={activeTab === 'part3' ? 'Speaking Part 3' : 'Speaking Part 1'} task={curP1Q.question} heard={heardFor(curP1Q.question)} />
 
             {/* Examiner Tip */}
             <div hidden={!curTopic.examinerTip} className="rounded-xl border border-line bg-[#ffdea5] text-[#5d4200] dark:bg-[#5d4200] dark:text-[#ffdea5] p-3 text-sm">

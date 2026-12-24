@@ -2,19 +2,22 @@ import { useEffect, useRef, useState } from 'react'
 import { Mic, Square } from 'lucide-react'
 import { stopSpeaking } from '../../utils/speech'
 import { Button } from '../ui'
+import { Transcript } from './Transcript'
 
 const MAX_SECONDS = 180
 
 /**
  * Record yourself and listen back. The recording stays in memory and is gone when you record again or leave.
- * Give it a `key` that changes with the question. `onRecorded` is called for a recording long enough to be a real try.
+ * Give it a `key` that changes with the question. `onRecorded` is called for a recording long enough to be a real try,
+ * `onText` with what the optional speech-to-text model heard.
  */
-export function VoiceRecorder({ onRecorded }: { onRecorded: () => void }) {
+export function VoiceRecorder({ onRecorded, onText }: { onRecorded: () => void; onText?: (text: string) => void }) {
   const recorder = useRef<MediaRecorder | null>(null)
   const gone = useRef(false)
   const asking = useRef(false)
   const [seconds, setSeconds] = useState<number>()
   const [url, setUrl] = useState('')
+  const [taken, setTaken] = useState<{ blob: Blob; seconds: number }>()
   const [error, setError] = useState('')
   const recording = seconds !== undefined
   const supported = typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
@@ -65,8 +68,11 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: () => void }) {
       release()
       if (gone.current) return
       setSeconds(undefined)
-      setUrl(URL.createObjectURL(new Blob(chunks, { type: rec.mimeType })))
-      if (Date.now() - startedAt >= 2000) onRecorded()
+      const blob = new Blob(chunks, { type: rec.mimeType })
+      const ms = Date.now() - startedAt
+      setUrl(URL.createObjectURL(blob))
+      setTaken({ blob, seconds: ms / 1000 })
+      if (ms >= 2000) onRecorded()
     }
     recorder.current = rec
     rec.start()
@@ -90,6 +96,7 @@ export function VoiceRecorder({ onRecorded }: { onRecorded: () => void }) {
         {url && <audio controls src={url} aria-label="Bản ghi âm của bạn" className="h-10 min-w-0 max-w-full flex-1 basis-56" />}
       </div>
       {error ? <p role="alert" className="text-xs text-err">{error}</p> : <p className="text-xs text-muted">Bản ghi chỉ nằm trên máy bạn và mất khi bạn chuyển câu hoặc rời trang.</p>}
+      {url && taken && <Transcript key={url} recording={taken.blob} seconds={taken.seconds} onText={onText} />}
     </div>
   )
 }
