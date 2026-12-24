@@ -73,6 +73,8 @@ export function useFlashcardHotkeys({
     const onKey = (e: KeyboardEvent) => {
       // while the Cram list is on screen the hidden card must not react (it would silently record answers)
       if (done || showCram || (e.target as HTMLElement | null)?.closest?.('input,textarea,select')) return
+      // same for the card behind an open dialog; only "?" still closes the shortcuts dialog
+      if (e.key !== '?' && document.querySelector('[role="dialog"]')) return
 
       if (e.key === 'ArrowRight') {
         e.preventDefault()

@@ -10,6 +10,9 @@ import { MemoryRouter } from 'react-router-dom'
 import FlashcardSession from './FlashcardSession'
 import { ProgressProvider, useProgress } from '../../features/learning/ProgressContext'
 import { ToastProvider } from '../ui'
+import { ItemEditHost } from '../ui/ItemEditDialog'
+import { refreshDataCollections } from '../../data'
+import { saveCustomCollections } from '../../services/storage/customCollections'
 import { saveSettings, loadSettings } from '../../services/storage/settings'
 import type { Collection, Entry, Item } from '../../types'
 
@@ -99,6 +102,7 @@ async function mount(entries: Entry[], mode: 'study' | 'review' = 'study') {
       <ToastProvider>
         <ProgressProvider>
           <Probe />
+          <ItemEditHost />
           <FlashcardSession entries={entries} mode={mode} />
         </ProgressProvider>
       </ToastProvider>
@@ -112,6 +116,22 @@ const key = (k: string, init: KeyboardEventInit = {}) => fireEvent.keyDown(windo
 const position = () => screen.getByText(/^\d+ \/ \d+$/).textContent
 
 describe('flashcard session', () => {
+  it('a card corrected during the session is shown corrected, at the same place', async () => {
+    const { id, entries } = makeDeck('theory')
+    saveCustomCollections([entries[0].collection])
+    refreshDataCollections()
+    const { api } = await mount(entries)
+    key('ArrowRight')
+    key(' ')
+    fireEvent.click(screen.getAllByText('Sửa câu này')[0])
+    key('3') // must not grade the card behind the dialog
+    fireEvent.change(screen.getByLabelText('Định nghĩa'), { target: { value: 'Định nghĩa đã sửa' } })
+    fireEvent.click(screen.getByText('Lưu thay đổi'))
+    expect((await screen.findAllByText('Định nghĩa đã sửa')).length).toBeGreaterThan(0)
+    expect(position()).toBe('2 / 3')
+    expect(api().get(id, 't2')).toBeUndefined()
+  })
+
   it('shows the first card and its position', async () => {
     const { entries } = makeDeck('theory')
     await mount(entries)

@@ -128,6 +128,7 @@ export function CardFront({
                 !item.enrichment && <p className="mt-1.5 text-muted">Tài liệu gốc chưa có giải thích.</p>
               )}
               <Enrichment item={item} />
+              {itemKey && <AnswerNote itemKey={itemKey} className="mt-3" />}
             </div>
           )}
         </div>
@@ -242,6 +243,7 @@ export function CardBack({ item, itemKey }: { item: Item; itemKey?: string }) {
             </div>
           )}
           <Enrichment item={item} />
+          {itemKey && <AnswerNote itemKey={itemKey} />}
         </div>
       )
 
@@ -269,6 +271,7 @@ export function CardBack({ item, itemKey }: { item: Item; itemKey?: string }) {
             </div>
           )}
           <Enrichment item={item} />
+          {itemKey && <AnswerNote itemKey={itemKey} />}
         </div>
       )
 
@@ -300,6 +303,7 @@ export function CardBack({ item, itemKey }: { item: Item; itemKey?: string }) {
             </div>
           )}
           <Enrichment item={item} />
+          {itemKey && <AnswerNote itemKey={itemKey} />}
         </div>
       )
 

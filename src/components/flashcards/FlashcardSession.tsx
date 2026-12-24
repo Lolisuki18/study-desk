@@ -8,6 +8,8 @@ import { useProgress } from '../../features/learning/ProgressContext'
 import { Empty, useToast } from '../ui'
 import { CardBack, CardFront } from './CardContent'
 import { shuffle, cx } from '../../utils'
+import { latestEntry } from '../../data'
+import { useCustomCollections } from '../../services/storage/customCollections'
 import { isMulti, sameKeys, toggleKey } from '../../utils/answers'
 import { loadSettings, saveSettings } from '../../services/storage/settings'
 import { fireConfetti } from '../../utils/confetti'
@@ -157,7 +159,10 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
   }, [deck])
 
   const slot = order[idx]
-  const cur = slot?.e
+  const { customCollections } = useCustomCollections()
+  // `customCollections` is the invalidation key: the card on screen may just have been edited
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const cur = useMemo(() => slot && latestEntry(slot.e), [slot, customCollections])
 
   // Xử lý đọc Text-to-Speech
   const handleSpeak = useCallback(
@@ -408,7 +413,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
   if (viewMode === 'feed') {
     return (
       <ContinuousFeedView
-        entries={deck}
+        entries={deck.map(latestEntry)}
         title={cur ? cur.collection.title : undefined}
         onSwitchToFlip={() => setViewMode('flip')}
         cardTheme={cardTheme}
