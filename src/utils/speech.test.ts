@@ -39,11 +39,19 @@ it('reads English with an English voice, not another language of the same countr
   }
   vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} })
   vi.stubGlobal('speechSynthesis', {
-    getVoices: () => [v('David - English (United States)', 'en-US'), v('Paloma Online (Natural) - Spanish (United States)', 'es-US'), v('Nia Online (Natural) - Welsh (United Kingdom)', 'cy-GB'), v('Sonia Online (Natural) - English (United Kingdom)', 'en-GB'), v('Ava Online (Natural) - English (United States)', 'en-US')],
+    getVoices: () => [v('David - English (United States)', 'en-US'), v('Paloma Online (Natural) - Spanish (United States)', 'es-US'), v('Nia Online (Natural) - Welsh (United Kingdom)', 'cy-GB'), v('Sonia Online (Natural) - English (United Kingdom)', 'en-GB'), v('Ryan Online (Natural) - English (United Kingdom)', 'en-GB'), v('Ava Online (Natural) - English (United States)', 'en-US')],
     cancel() {},
     speak: (u: (typeof said)[0]) => said.push(u),
   })
   expect(speakBoth()).toEqual(['Sonia', 'Ava'])
+  // a dialogue: the other person has the other gender, or the same voice when there is no such pair
+  const dialogue = (accent: 'UK' | 'US') => {
+    said.length = 0
+    speakEnglishParts([{ text: 'Who?', second: true }, { text: 'Me.' }], { accent })
+    return said.map((u) => u.voice!.name.split(' ')[0])
+  }
+  expect(dialogue('UK')).toEqual(['Ryan', 'Sonia'])
+  expect(dialogue('US')).toEqual(['David', 'Ava'])
   // an online voice that fails is replaced once; one that was stopped is not
   const onEnd = vi.fn()
   said.length = 0
@@ -61,5 +69,6 @@ it('reads English with an English voice, not another language of the same countr
   // those voices need the network: offline, the one on the computer reads
   const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
   expect(speakBoth()).toEqual(['David', 'David'])
+  expect(dialogue('UK')).toEqual(['David', 'David'])
   online.mockRestore()
 })

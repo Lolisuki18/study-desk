@@ -85,6 +85,17 @@ function findBestVoice(lang: string, accent?: 'US' | 'UK', voiceName?: string, o
   return undefined
 }
 
+// browsers do not tell the gender of a voice; these are the usual English ones of Windows, Edge, Chrome and Apple
+const FEMALE = /\b(Female|Sonia|Libby|Ava|Emma|Jenny|Aria|Michelle|Zira|Hazel|Susan|Samantha|Kate|Serena)\b/
+const MALE = /\b(Male|Ryan|Thomas|Andrew|Brian|Guy|Christopher|Eric|Roger|Steffan|David|Mark|George|Daniel|Alex)\b/
+
+/** The other person of a dialogue: same accent, other gender. The same voice when this browser has no such pair. */
+function otherVoice(first: SpeechSynthesisVoice, offline = !navigator.onLine): SpeechSynthesisVoice {
+  const wanted = FEMALE.test(first.name) ? MALE : MALE.test(first.name) ? FEMALE : null
+  const same = window.speechSynthesis.getVoices().filter((v) => v.lang === first.lang && wanted?.test(v.name) && (v.localService || !offline))
+  return same.find((v) => v.name.includes('Natural')) ?? same[0] ?? first
+}
+
 export function speakText(
   text: string,
   optionsOrOnEnd?: SpeakOptions | (() => void),
@@ -100,7 +111,7 @@ export function speakText(
 
 export interface SpeechPart {
   text: string
-  /** read by the other person of a dialogue (Kokoro only: the browser voice reads both) */
+  /** read by the other person of a dialogue */
   second?: boolean
 }
 
@@ -164,8 +175,10 @@ function speakNative(parts: SpeechPart[], targetLang: string, options: SpeakOpti
     options.onEnd?.()
   }
   try {
-    const voice = findBestVoice(targetLang, options.accent, options.voiceName, offline)
+    const main = findBestVoice(targetLang, options.accent, options.voiceName, offline)
+    const second = main && parts.some((p) => p.second) ? otherVoice(main, offline) : main
     for (let i = from; i < parts.length; i++) {
+      const voice = parts[i].second ? second : main
       const u = new SpeechSynthesisUtterance(parts[i].text)
       u.rate = options.rate ?? 0.95
       u.pitch = options.pitch ?? 1.0
