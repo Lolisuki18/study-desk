@@ -23,6 +23,7 @@ const JSON_KEYS = [
   'psh.reading_review',
   'psh.reading_scores',
   'psh.reading_drafts',
+  'psh.badges',
 ]
 
 /** Tell the automatic backup that one of these entries changed. */
@@ -85,6 +86,8 @@ function mergeValue(key: string, l: string, r: string): string {
   }
   if (isObj(a) && isObj(b)) {
     const out = mergeObjects(a, b)
+    // a badge is never lost: the higher tier of the two devices
+    if (key === 'psh.badges') for (const [k, v] of Object.entries(b)) out[k] = Math.max(Number(v) || 0, Number(a[k]) || 0)
     // per-subject settings: a subject set up only on the other device must survive
     if (key === 'psh.settings') for (const f of ['examDates', 'examPresets']) if (isObj(a[f]) && isObj(b[f])) out[f] = { ...b[f], ...a[f] }
     return JSON.stringify(out)

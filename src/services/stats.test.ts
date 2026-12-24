@@ -22,13 +22,29 @@ describe('study statistics', () => {
     expect(d.get('2026-01-09')!.answers).toBe(1)
   })
   it('counts current and longest streaks', () => {
-    expect(streaks([], today)).toEqual({ current: 0, longest: 0 })
-    expect(streaks(['2026-01-10', '2026-01-09', '2026-01-08'], today)).toEqual({ current: 3, longest: 3 })
+    expect(streaks([], today)).toMatchObject({ current: 0, longest: 0 })
+    expect(streaks(['2026-01-10', '2026-01-09', '2026-01-08'], today)).toMatchObject({ current: 3, longest: 3 })
     // not studied yet today: the streak up to yesterday is still alive
     expect(streaks(['2026-01-09', '2026-01-08'], today).current).toBe(2)
     // a missed day breaks it
     expect(streaks(['2026-01-08', '2026-01-07'], today).current).toBe(0)
-    expect(streaks(['2025-12-30', '2025-12-31', '2026-01-01', '2026-01-02', '2026-01-10'], today)).toEqual({ current: 1, longest: 4 })
+    expect(streaks(['2025-12-30', '2025-12-31', '2026-01-01', '2026-01-02', '2026-01-10'], today)).toMatchObject({ current: 1, longest: 4 })
+  })
+  it('covers a missed day with a rest day earned by studying', () => {
+    const jan = (...ds: number[]) => ds.map((d) => `2026-01-${String(d).padStart(2, '0')}`)
+    // seven days earn one, day 8 uses it, day 9 goes on
+    const s = streaks(jan(1, 2, 3, 4, 5, 6, 7, 9, 10), today)
+    expect(s).toMatchObject({ current: 9, longest: 9, rests: 0 })
+    expect([...s.restDays]).toEqual(jan(8))
+    // two days off with one in reserve: broken
+    expect(streaks(jan(1, 2, 3, 4, 5, 6, 7, 10), today)).toMatchObject({ current: 1, longest: 7, rests: 0 })
+    // six days have earned nothing yet
+    expect(streaks(jan(3, 4, 5, 6, 7, 8), today)).toMatchObject({ current: 0, longest: 6 })
+    // yesterday missed and covered; today is still open
+    expect(streaks(jan(2, 3, 4, 5, 6, 7, 8), today)).toMatchObject({ current: 7, rests: 0 })
+    expect(streaks(jan(3, 4, 5, 6, 7, 8, 9), today)).toMatchObject({ current: 7, rests: 1 })
+    // never more than two in reserve
+    expect(streaks(Array.from({ length: 28 }, (_, i) => `2026-02-${String(i + 1).padStart(2, '0')}`), new Date(2026, 1, 28, 9)).rests).toBe(2)
   })
   it('forecasts due cards, with overdue ones counted today', () => {
     const p = (days: number, level = 2): ProgressRecord => ({ ...emptyProgress('c', String(days)), level, nextReview: new Date(2026, 0, 10 + days, 8).toISOString() })

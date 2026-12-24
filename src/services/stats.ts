@@ -31,29 +31,50 @@ export function dailyActivity(activity: ActivityRecord[]): Map<string, DayStat> 
   return map
 }
 
+/** Studied days in a row that earn one rest day, and how many can be kept. */
+export const REST_EVERY = 7
+export const MAX_RESTS = 2
+
+export interface Streak {
+  /** days studied in the running streak; a rest day keeps it alive but is not counted */
+  current: number
+  longest: number
+  /** rest days in reserve */
+  rests: number
+  /** days off that a rest day covered */
+  restDays: Set<string>
+}
+
 /**
- * Study streaks in days. `current` counts back from today; a day not studied yet today does not break
- * the streak (it still counts from yesterday).
+ * Study streaks from the days with activity. A missed day uses up a rest day (one is earned per 7 studied days) and only
+ * breaks the streak when none is left. Worked out from the days alone, so there is nothing to store or repair.
  */
-export function streaks(days: Iterable<string>, today = new Date()): { current: number; longest: number } {
-  const set = new Set(days)
-  let current = 0
-  let d = startOfDay(today)
-  if (!set.has(dayKey(d))) d = addDays(d, -1)
-  while (set.has(dayKey(d))) {
-    current++
-    d = addDays(d, -1)
-  }
-  let longest = 0
+export function streaks(days: Iterable<string>, today = new Date()): Streak {
+  const now = dayKey(today)
+  const restDays = new Set<string>()
   let run = 0
+  let longest = 0
+  let rests = 0
   let prev: Date | null = null
-  for (const k of [...set].sort()) {
-    const cur = parseKey(k)
-    run = prev && Math.round((cur.getTime() - prev.getTime()) / DAY) === 1 ? run + 1 : 1
-    longest = Math.max(longest, run)
-    prev = cur
+  /** the days between `prev` and `next` were missed: can they be covered? */
+  const bridge = (from: Date, next: Date) => {
+    const missed = Math.round((next.getTime() - from.getTime()) / DAY) - 1
+    if (missed > rests) return false
+    for (let i = 1; i <= missed; i++) restDays.add(dayKey(addDays(from, i)))
+    rests -= Math.max(0, missed)
+    return true
   }
-  return { current, longest }
+  for (const k of [...new Set(days)].filter((d) => d <= now).sort()) {
+    const day = parseKey(k)
+    if (prev && !bridge(prev, day)) run = rests = 0
+    run++
+    if (run % REST_EVERY === 0) rests = Math.min(MAX_RESTS, rests + 1)
+    longest = Math.max(longest, run)
+    prev = day
+  }
+  // today is not missed until it is over
+  if (!prev || !bridge(prev, startOfDay(today))) run = rests = 0
+  return { current: run, longest, rests, restDays }
 }
 
 /** How many cards fall due on each of the next `days` days. Index 0 = today, including everything overdue. */
