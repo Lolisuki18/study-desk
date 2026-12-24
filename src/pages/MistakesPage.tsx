@@ -5,6 +5,7 @@ import { ArrowLeft, Layers, ListChecks, NotebookPen, Printer, Target, Zap, Tag, 
 import type { Entry } from '../types'
 import { allEntries, collections, itemTitle, progressKey } from '../data'
 import { extrasChanged } from '../services/storage/extras'
+import { useCustomCollections } from '../services/storage/customCollections'
 import { useProgress } from '../features/learning/ProgressContext'
 import { availableKinds, buildQuiz, type Question } from '../services/quiz/generate'
 import { chapterLabel } from '../services/quiz/exam'
@@ -96,6 +97,7 @@ export default function MistakesPage() {
   }
 
   const subjects = useMemo(() => subjectsOf(collections), [])
+  const { customCollections } = useCustomCollections()
 
   // Base list of all items with mistakes in selected subject
   const subjectMistakes = useMemo(() => {
@@ -111,7 +113,9 @@ export default function MistakesPage() {
         }
       })
       .filter((x) => x.p && x.p.incorrect >= 1 && (!subject || x.e.collection.subject === subject))
-  }, [progress, subject, tags])
+    // `customCollections` is the invalidation key: a question can be edited from this list
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progress, subject, tags, customCollections])
 
   // Chapter statistics for Radar
   const chapterStats = useMemo(() => {

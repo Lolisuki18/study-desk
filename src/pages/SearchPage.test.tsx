@@ -5,6 +5,10 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { ProgressProvider } from '../features/learning/ProgressContext'
 import { ToastProvider } from '../components/ui'
+import { ItemEditHost } from '../components/ui/ItemEditDialog'
+import { refreshDataCollections } from '../data'
+import { saveCustomCollections } from '../services/storage/customCollections'
+import { fixtureDecks } from '../test/fixtures'
 import SearchPage from './SearchPage'
 import CollectionDetail from './CollectionDetail'
 
@@ -14,6 +18,7 @@ const mount = (path: string) =>
     <MemoryRouter initialEntries={[path]}>
       <ProgressProvider>
         <ToastProvider>
+          <ItemEditHost />
           <Routes>
             <Route path="/search" element={<SearchPage />} />
             <Route path="/collections/:id" element={<CollectionDetail />} />
@@ -32,6 +37,26 @@ it('only suggests words that the bundled decks contain', async () => {
     expect(screen.queryByText(/Không tìm thấy/), tag.textContent!).toBeNull()
     expect(screen.getByText(/Tìm thấy/)).toBeTruthy()
   }
+})
+
+it('a question of an uploaded deck is corrected from its search result; a bundled one is not', async () => {
+  const deck = fixtureDecks()[0]
+  saveCustomCollections([deck])
+  refreshDataCollections()
+  mount(`/search?q=${encodeURIComponent('số 001')}`)
+  fireEvent.click((await screen.findAllByLabelText('Mở rộng'))[0])
+  fireEvent.click(screen.getByText('Sửa câu này'))
+  fireEvent.change(screen.getByLabelText('Câu hỏi'), { target: { value: 'Câu số 001 đã sửa' } })
+  fireEvent.click(screen.getByText('Lưu thay đổi'))
+  expect(screen.getByText('Câu số 001 đã sửa')).toBeTruthy()
+  cleanup()
+  saveCustomCollections([])
+  refreshDataCollections()
+
+  mount('/search?q=congestion')
+  fireEvent.click((await screen.findAllByLabelText('Mở rộng'))[0])
+  expect(screen.getByText('Nghi đáp án sai')).toBeTruthy()
+  expect(screen.queryByText('Sửa câu này')).toBeNull()
 })
 
 it('shows the meaning of each word of a deck, and finds a word by it', async () => {

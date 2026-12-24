@@ -131,7 +131,7 @@ export default function SearchPage() {
           className={cx(
             'rounded-xl px-2.5 py-1 font-semibold transition-all cursor-pointer flex items-center gap-1 border',
             filterType === 'starred'
-              ? 'bg-amber-500 border-amber-600 text-white font-bold'
+              ? 'bg-amber-500 border-amber-600 text-amber-950 font-bold'
               : 'border-line bg-card text-muted hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400',
           )}
         >
