@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Clock, Flag, LayoutGrid, Maximize2, Minimize2, Star, AlertTriangle, PenLine } from 'lucide-react'
 import { useProgress } from '../../features/learning/ProgressContext'
-import { isCorrect, itemResults, KIND_LABEL, type Answer, type Question } from '../../services/quiz/generate'
+import { isCorrect, itemResults, KIND_LABEL, withItem, type Answer, type Question } from '../../services/quiz/generate'
 import { clearExamDraft, saveExamDraft, type ExamDraft } from '../../services/quiz/examDraft'
 import { Button, Card, ConfirmDialog, Modal, ProgressBar } from '../ui'
 import Scratchpad from '../ui/Scratchpad'
@@ -19,6 +19,8 @@ import { playMechSound, playLevelUp, playPerfectScore } from '../../utils/mechSo
 import { haptic } from '../../utils/haptic'
 import { exitZen, isZenMode, toggleZen, useZen } from '../../utils/zen'
 import { useStarred } from '../../services/storage/starred'
+import { canEditDeck, useCustomCollections } from '../../services/storage/customCollections'
+import { getCollection } from '../../data'
 
 /** fewest questions for which a 100% result gets the perfect-score fanfare */
 const PERFECT_MIN_QUESTIONS = 5
@@ -26,7 +28,7 @@ const PERFECT_MIN_QUESTIONS = 5
 export type QuizMode = 'practice' | 'exam'
 
 export default function QuizRunner({
-  questions,
+  questions: given,
   mode,
   exam,
   draft,
@@ -42,6 +44,19 @@ export default function QuizRunner({
   onRetry: (qs: Question[]) => void
 }) {
   const { record, addExam } = useProgress()
+  const { customCollections } = useCustomCollections()
+  // practice only: that is where a question can be edited, and an exam must be marked as it was set
+  const questions = useMemo(
+    () =>
+      mode !== 'practice'
+        ? given
+        : given.map((x) => {
+            const item = canEditDeck(x.collectionId) && getCollection(x.collectionId)?.items.find((it) => it.id === x.itemId)
+            return item ? withItem(x, item) : x
+          }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [given, mode, customCollections],
+  )
   const { isStarred, toggle: toggleStar } = useStarred()
   const startRef = useRef(Date.now() - (draft?.usedMs ?? 0))
   const [elapsed, setElapsed] = useState(0)
@@ -221,6 +236,8 @@ export default function QuizRunner({
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
       const inInput = target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA'
+      // the question behind an open dialog must not react
+      if (document.querySelector('[role="dialog"]')) return
 
       if (e.key === 'Enter' && !inInput) {
         e.preventDefault()
@@ -536,7 +553,7 @@ export default function QuizRunner({
                   Tôi trả lời đúng (cách diễn đạt khác)
                 </button>
               )}
-              {q.kind === 'mc' && <AnswerNote itemKey={`${q.collectionId}::${q.itemId}`} className="mt-3.5" />}
+              {q.kind !== 'match' && <AnswerNote itemKey={`${q.collectionId}::${q.itemId}`} className="mt-3.5" />}
               {q.kind !== 'match' && <NoteBox collectionId={q.collectionId} itemId={q.itemId} className="mt-3.5" />}
             </div>
           )}

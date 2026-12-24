@@ -32,6 +32,7 @@ import ShortcutsModal from './ShortcutsModal'
 import ScrollToTop from './ScrollToTop'
 import ErrorBoundary from '../ErrorBoundary'
 import StorageErrorWatcher from './StorageErrorWatcher'
+import { ItemEditHost } from '../ui/ItemEditDialog'
 import { Modal, ToastProvider } from '../ui'
 import telegramQr from '../../assets/telegram-qr.svg'
 import { FEEDBACK_TELEGRAM, TELEGRAM_URL } from '../../config'
@@ -142,6 +143,7 @@ export default function Layout() {
   return (
     <ToastProvider>
       <StorageErrorWatcher />
+      <ItemEditHost />
       <div className="flex min-h-full flex-col md:flex-row bg-bg text-ink transition-colors duration-150">
         {/* Global Command Palette */}
         <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />

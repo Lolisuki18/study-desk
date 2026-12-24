@@ -1,12 +1,14 @@
-import { AlertTriangle, CheckCircle2, X } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Pencil, X } from 'lucide-react'
 import { conflictFor } from '../../data/conflicts'
 import { getCollection } from '../../data'
 import { setAnswerFlag, useAnswerFlag } from '../../services/storage/answerFlags'
+import { canEditDeck } from '../../services/storage/customCollections'
+import { openItemEditor } from './ItemEditDialog'
 import { cx } from '../../utils'
 
 /**
  * Under an answer: warns when another deck gives a different key for the same question, and lets the learner mark
- * the key as doubtful, or as checked against the textbook. The deck content is never changed.
+ * the key as doubtful, or as checked against the textbook. Only a question of an uploaded deck can be corrected.
  */
 export default function AnswerNote({ itemKey, className }: { itemKey: string; className?: string }) {
   const sep = itemKey.indexOf('::')
@@ -57,6 +59,11 @@ export default function AnswerNote({ itemKey, className }: { itemKey: string; cl
               </button>
             )}
           </>
+        )}
+        {canEditDeck(collectionId) && (
+          <button type="button" onClick={() => openItemEditor(itemKey)} className={cx(btn, 'border-line text-muted hover:border-primary/50 hover:text-ink')}>
+            <Pencil size={13} /> Sửa câu này
+          </button>
         )}
       </div>
     </div>

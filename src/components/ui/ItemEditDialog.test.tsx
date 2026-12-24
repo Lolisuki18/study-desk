@@ -18,7 +18,7 @@ afterEach(cleanup)
 const onClose = vi.fn()
 const open = (c: Collection, n = 0) => {
   onClose.mockClear()
-  render(<ToastProvider><ItemEditDialog collectionId={c.id} item={c.items[n]} onClose={onClose} /></ToastProvider>)
+  render(<ToastProvider><ItemEditDialog collection={c} item={c.items[n]} onClose={onClose} /></ToastProvider>)
 }
 const type = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
@@ -47,6 +47,31 @@ it.each(TEMPLATES.map((t) => t.id))('saving a %s item without a change leaves it
   open(c)
   save()
   expect(getCustomCollections().find((x) => x.id === c.id)).toEqual(c)
+})
+
+it('adds a question at the end, without the options left blank', () => {
+  const c = deck('multiple-choice')
+  render(<ToastProvider><ItemEditDialog collection={c} onClose={onClose} /></ToastProvider>)
+  const add = () => fireEvent.click(screen.getByRole('button', { name: 'Thêm vào bộ' }))
+  type('Câu hỏi', 'Câu mới?')
+  type('Phương án A', 'một')
+  type('Phương án B', 'hai')
+  add()
+  expect(screen.getByRole('alert').textContent).toContain('chưa có đáp án đúng')
+  fireEvent.click(screen.getByLabelText('B là đáp án đúng'))
+  add()
+  const items = getCollection(c.id)!.items
+  expect(items.slice(0, -1)).toEqual(c.items)
+  expect(items.at(-1)).toMatchObject({ type: 'multiple-choice', content: { question: 'Câu mới?', options: [{ key: 'A', text: 'một' }, { key: 'B', text: 'hai' }], answer: 'B' } })
+})
+
+it('never picks the answer of a new true / false question', () => {
+  const c = deck('true-false')
+  render(<ToastProvider><ItemEditDialog collection={c} onClose={onClose} /></ToastProvider>)
+  type('Mệnh đề', 'Mệnh đề mới')
+  fireEvent.click(screen.getByRole('button', { name: 'Thêm vào bộ' }))
+  expect(screen.getByRole('alert').textContent).toContain('Đúng hoặc Sai')
+  expect(getCollection(c.id)).toEqual(c)
 })
 
 it('does not bring back a deck that was deleted meanwhile', () => {

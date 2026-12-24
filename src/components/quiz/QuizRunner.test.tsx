@@ -10,9 +10,10 @@ import { MemoryRouter } from 'react-router-dom'
 import QuizRunner from './QuizRunner'
 import { ProgressProvider, useProgress } from '../../features/learning/ProgressContext'
 import { ToastProvider } from '../ui'
-import type { Question } from '../../services/quiz/generate'
+import { ItemEditHost } from '../ui/ItemEditDialog'
+import { buildQuiz, type Question } from '../../services/quiz/generate'
 import { loadExamDraft } from '../../services/quiz/examDraft'
-import { refreshDataCollections } from '../../data'
+import { entriesFor, refreshDataCollections } from '../../data'
 import { saveCustomCollections } from '../../services/storage/customCollections'
 import { speakEnglish } from '../../utils/speech'
 
@@ -70,6 +71,7 @@ async function mount(qs: Question[], mode: 'practice' | 'exam', extra: Partial<P
       <ToastProvider>
         <ProgressProvider>
           <Probe />
+          <ItemEditHost />
           <QuizRunner questions={qs} mode={mode} onExit={onExit} onRetry={onRetry} {...extra} />
         </ProgressProvider>
       </ToastProvider>
@@ -95,6 +97,26 @@ describe('quiz runner, practice mode', () => {
     expect(await screen.findByText('/ˈhɑːbə/')).toBeTruthy()
     expect(screen.getByText('Boats left the harbour.')).toBeTruthy()
     expect(screen.queryByText(/chưa có giải thích/)).toBeNull()
+  })
+
+  it('a wrong key corrected in the middle of a quiz counts at once, also with shuffled options', async () => {
+    const c = 'quiz-edit'
+    saveCustomCollections([{ id: c, title: 'T', subject: 'S', description: 'd', contentType: 'multiple-choice', items: [{ id: 'q', type: 'multiple-choice', content: { question: 'Hỏi?', options: [{ key: 'A', text: 'sai' }, { key: 'B', text: 'đúng' }, { key: 'C', text: 'khác' }], answer: 'A' } }] }])
+    refreshDataCollections()
+    const qs = buildQuiz(entriesFor(c), { count: 1, kinds: ['mc'], randomize: false, shuffleOptions: true })
+    const { api } = await mount(qs, 'practice')
+    key((qs[0] as Question & { kind: 'mc' }).options.find((o) => o.text === 'đúng')!.key)
+    expect(await screen.findByText('Chưa đúng')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa câu này' }))
+    key('Enter') // the quiz behind the dialog must not move on
+    expect(api().activity.filter((a) => a.collectionId === c)).toEqual([])
+    fireEvent.click(screen.getByLabelText('A là đáp án đúng'))
+    fireEvent.click(screen.getByLabelText('B là đáp án đúng'))
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    expect(await screen.findByText('Chính xác!')).toBeTruthy()
+    key('Enter')
+    await waitFor(() => expect(api().get(c, 'q')?.lastResult).toBe('correct'))
   })
 
   it('shows the first question and its position', async () => {
