@@ -112,11 +112,12 @@ export async function addActivity(records: ActivityRecord[]): Promise<ActivityRe
 }
 
 /** Write corrected progress and delete activity records in one transaction, so a correction is never half done. */
-export async function correctHistory(progress: ProgressRecord[], removeActivity: number[]) {
+export async function correctHistory(progress: ProgressRecord[], removeActivity: number[], removeProgress: string[] = []) {
   const db = await open()
   const tx = db.transaction([PROGRESS, ACTIVITY], 'readwrite')
   progress.forEach((r) => tx.objectStore(PROGRESS).put(r))
   removeActivity.forEach((id) => tx.objectStore(ACTIVITY).delete(id))
+  removeProgress.forEach((key) => tx.objectStore(PROGRESS).delete(key))
   await done(tx)
 }
 

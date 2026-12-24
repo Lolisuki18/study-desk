@@ -73,6 +73,7 @@ export default function TodayPage() {
             key={run.n}
             questions={run.qs}
             mode="practice"
+            exitLabel="Về kế hoạch hôm nay"
             onExit={() => setRun(null)}
             onRetry={(qs) => setRun({ kind: 'quiz', qs: qs.map((q) => ({ ...q, id: `${q.id}r` })), n: run.n + 1 })}
           />
