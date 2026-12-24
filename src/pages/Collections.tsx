@@ -4,17 +4,14 @@ import { Search, Upload, X } from 'lucide-react'
 import { collections } from '../data'
 import CollectionCard, { CollectionsBySubject } from '../components/dashboard/CollectionCard'
 import { Button, Card, PageHeader } from '../components/ui'
-import { cx } from '../utils'
+import { cx, subjectsOf } from '../utils'
 import { matcher } from '../utils/search'
 
 export default function Collections() {
   const [q, setQ] = useState('')
   const [selectedSubject, setSelectedSubject] = useState<string>('all')
 
-  const subjects = useMemo(() => {
-    const list = [...new Set(collections.map((c) => c.subject))].sort()
-    return list
-  }, [])
+  const subjects = useMemo(() => subjectsOf(collections), [])
 
   // Đếm số lượng theo subject
   const subjectCounts = useMemo(() => {

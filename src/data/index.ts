@@ -56,6 +56,9 @@ export function refreshDataCollections() {
 }
 onOtherTab(STORAGE_KEY, refreshDataCollections)
 
+/** The learner's own decks before the bundled ones: what they uploaded is what they came to study. */
+export const uploadedFirst = () => [...collections.filter((c) => !isBundledId(c.id)), ...collections.filter((c) => isBundledId(c.id))]
+
 export const getCollection = (id: string) => collections.find((c) => c.id === id)
 
 export const allEntries = (list: Collection[] = collections): Entry[] =>

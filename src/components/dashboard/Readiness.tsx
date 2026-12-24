@@ -6,7 +6,7 @@ import { useProgress } from '../../features/learning/ProgressContext'
 import { estimateReadiness } from '../../services/readiness'
 import { subjectExamId } from '../../services/quiz/exam'
 import { loadHistory, recordScores, saveHistory, trendSince } from '../../services/readinessHistory'
-import { cx, dayKey, pct } from '../../utils'
+import { cx, dayKey, pct, subjectsOf } from '../../utils'
 import { Card, ProgressBar } from '../ui'
 
 const COLLAPSED_ROWS = 4
@@ -19,7 +19,7 @@ export default function Readiness() {
   const [history] = useState(loadHistory)
   const rows = useMemo(
     () =>
-      [...new Set(collections.filter((c) => !c.standalone).map((c) => c.subject))].sort().map((subject) => ({
+      subjectsOf(collections.filter((c) => !c.standalone)).map((subject) => ({
         subject,
         r: estimateReadiness(allEntries(examCollections(subject)), get),
         left: standaloneCollections(subject),

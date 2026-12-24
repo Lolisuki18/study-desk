@@ -4,7 +4,7 @@ import { collections, progressKey } from '../../data'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { buildExamPlan } from '../../services/examPlan'
 import { loadSettings, saveSettings } from '../../services/storage/settings'
-import { dayKey } from '../../utils'
+import { dayKey, subjectsOf } from '../../utils'
 import { Card, ProgressBar } from '../ui'
 
 const QUICK = [
@@ -26,7 +26,7 @@ export default function ExamPlan() {
   const { progress, activity } = useProgress()
   const [dates, setDates] = useState(() => loadSettings().examDates)
   const [editing, setEditing] = useState(false)
-  const subjects = useMemo(() => [...new Set(collections.map((c) => c.subject))].sort(), [])
+  const subjects = useMemo(() => subjectsOf(collections), [])
 
   const setDate = (subject: string, value: string) => {
     const next = { ...dates }

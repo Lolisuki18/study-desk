@@ -251,9 +251,9 @@ export default function Layout() {
             >
               <div className="flex items-center gap-2">
                 <Search size={14} className="text-slate-500 dark:text-slate-400" />
-                <span>Tìm kiếm nhanh…</span>
+                <span className="whitespace-nowrap">Tìm kiếm…</span>
               </div>
-              <kbd className="rounded-md border border-line bg-surface-low px-1.5 py-0.5 font-mono text-xs text-muted">
+              <kbd className="whitespace-nowrap rounded-md border border-line bg-surface-low px-1.5 py-0.5 font-mono text-xs text-muted">
                 Ctrl K
               </kbd>
             </button>
