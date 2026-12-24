@@ -1,11 +1,13 @@
-import { AlertCircle, CheckCircle2, Copy, FileJson, Headphones, Plus, UploadCloud } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Copy, Download, FileSpreadsheet, Headphones, Plus, UploadCloud } from 'lucide-react'
 import { Button, Card } from '../../components/ui'
 import { taskSummary } from '../../services/english/englishTasks'
 import { KIND_NAME } from '../../services/english/englishFiles'
+import { SHEET_SAMPLES, isSheetFile } from '../../services/templates/sheet'
+import { DeckNames, ParsedPreview } from './ParsedPreview'
 import type { ImportState } from './useImportState'
 
 export default function UploadTab({ s }: { s: ImportState }) {
-  const { jsonInput, setJsonInput, fileName, parsedData, parsedLesson, handleSaveLesson, parsedTask, handleSaveTask, validationErrors, handleFileChange, validateRawJson, handleSaveCollection, replaces, handleCopyErrors } = s
+  const { jsonInput, setJsonInput, fileName, setFileName, rawParsedResult, handleDownloadSheet, parsedData, parsedLesson, handleSaveLesson, parsedTask, handleSaveTask, validationErrors, handleFileChange, validateRawJson, handleSaveCollection, replaces, handleCopyErrors } = s
   return (
       <div className="space-y-6">
         <Card className="p-6 sm:p-8">
@@ -21,9 +23,11 @@ export default function UploadTab({ s }: { s: ImportState }) {
           >
             <input
               type="file"
-              accept=".json,application/json"
+              accept=".json,.xlsx,.csv,.tsv,.xls,application/json"
+              aria-label="Chọn file Excel, CSV hoặc JSON"
               onChange={(e) => {
                 const file = e.target.files?.[0]
+                e.target.value = '' // the same file, corrected, can be chosen again
                 if (file) handleFileChange(file)
               }}
               className="absolute inset-0 opacity-0 cursor-pointer"
@@ -32,14 +36,37 @@ export default function UploadTab({ s }: { s: ImportState }) {
               <UploadCloud size={28} />
             </div>
             <h3 className="text-base font-semibold text-ink">
-              {fileName ? fileName : 'Chọn hoặc kéo thả file .json vào đây'}
+              {fileName ? fileName : 'Chọn hoặc kéo thả file Excel, CSV hoặc JSON'}
             </h3>
             <p className="mt-1 text-xs text-muted max-w-sm leading-relaxed">
-              Nhận bộ học và bài nghe, đọc, nói, viết tiếng Anh. Hệ thống tự nhận ra loại file, kiểm tra cấu trúc và cho bạn xem trước khi lưu.
+              Từ vựng và câu hỏi trắc nghiệm nhận cả Excel (.xlsx), CSV và JSON. Bài nghe, đọc, nói, viết tiếng Anh dùng JSON. Bạn được xem trước khi lưu.
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-card border border-line px-3 py-1.5 text-xs font-semibold text-primary">
-              <FileJson size={14} /> Duyệt file từ máy tính
+              <FileSpreadsheet size={14} /> Duyệt file từ máy tính
             </span>
+          </div>
+
+          <div className="mt-6 space-y-3 border-t border-line pt-5">
+            <h3 className="text-sm font-semibold text-ink">File mẫu để điền</h3>
+            <p className="text-xs leading-relaxed text-muted">
+              Giữ nguyên dòng đầu ghi tên cột, xoá các dòng ví dụ rồi điền nội dung của bạn, mỗi dòng một từ hoặc một câu. Cột nào không cần thì bỏ trống. Chỉ trang tính đầu tiên được đọc.
+            </p>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {SHEET_SAMPLES.map((m) => (
+                <li key={m.id} className="space-y-2 rounded-xl border border-line bg-surface-low p-3">
+                  <div className="text-sm font-semibold text-ink">{m.name}</div>
+                  <div className="text-xs text-muted">Cột: {m.rows[0].join(', ')}</div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button aria-label={`Tải mẫu Excel: ${m.name}`} onClick={() => handleDownloadSheet(m, 'xlsx')}>
+                      <Download size={15} /> Excel
+                    </Button>
+                    <Button aria-label={`Tải mẫu CSV: ${m.name}`} onClick={() => handleDownloadSheet(m, 'csv')}>
+                      <Download size={15} /> CSV
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Direct Paste Area (collapsible / secondary) */}
@@ -56,6 +83,7 @@ export default function UploadTab({ s }: { s: ImportState }) {
                   rows={8}
                   value={jsonInput}
                   onChange={(e) => {
+                    setFileName('')
                     setJsonInput(e.target.value)
                     validateRawJson(e.target.value)
                   }}
@@ -72,20 +100,29 @@ export default function UploadTab({ s }: { s: ImportState }) {
           <div className="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 p-5 space-y-2">
             <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400 font-semibold text-sm">
               <AlertCircle size={18} />
-              <span>Phát hiện {validationErrors.length} lỗi trong file JSON:</span>
+              <span>Phát hiện {validationErrors.length} lỗi trong file:</span>
             </div>
             <ul className="list-disc pl-6 space-y-1 text-xs text-rose-800 dark:text-rose-300">
               {validationErrors.map((err, i) => (
                 <li key={i}>{err}</li>
               ))}
             </ul>
+            {!isSheetFile(fileName) && (<>
             <Button onClick={handleCopyErrors} className="px-3 text-xs">
               <Copy size={14} /> Sao chép lỗi để nhờ AI sửa
             </Button>
             <p className="text-[11px] text-muted pt-1">
               Gợi ý: Mở tab <b>"Thư viện JSON mẫu"</b> để tham khảo cấu trúc chuẩn của từng trường dữ liệu.
             </p>
+            </>)}
           </div>
+        )}
+
+        {rawParsedResult && isSheetFile(fileName) && (
+          <>
+            <Card className="p-5 sm:p-6"><DeckNames s={s} /></Card>
+            <ParsedPreview s={s} />
+          </>
         )}
 
         {parsedTask && (

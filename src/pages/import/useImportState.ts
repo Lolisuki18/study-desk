@@ -10,7 +10,9 @@ import { getIeltsTargetBand } from '../../services/english/ielts'
 import { KIND_NAME, aiPrompt, parseJsonText } from '../../services/english/englishFiles'
 import { useToast } from '../../components/ui'
 import { useProgress } from '../../features/learning/ProgressContext'
-import { parseRawText } from '../../services/templates/rawParser'
+import { parseRawText, toDeck } from '../../services/templates/rawParser'
+import { SHEET_SAMPLES, downloadFile, isSheetFile, readSheetFile, toCsv } from '../../services/templates/sheet'
+import { writeXlsx, XLSX_TYPE } from '../../utils/xlsx'
 
 export type ImportTab = 'raw' | 'upload' | 'templates' | 'manage'
 
@@ -47,6 +49,8 @@ export function useImportState() {
 
   const handleFileChange = (file: File) => {
     setFileName(file.name)
+    setRawParsedResult(null)
+    if (isSheetFile(file.name)) return void handleSheetFile(file)
     const reader = new FileReader()
     reader.onload = (e) => {
       const text = e.target?.result as string
@@ -54,6 +58,29 @@ export function useImportState() {
       validateRawJson(text)
     }
     reader.readAsText(file)
+  }
+
+  const handleSheetFile = async (file: File) => {
+    setJsonInput('')
+    validateRawJson('')
+    try {
+      const { items, warnings, skipped } = await readSheetFile(file.name, new Uint8Array(await file.arrayBuffer()))
+      if (!items.length) return setValidationErrors(warnings.length ? warnings : ['File không có dòng nào để đọc.'])
+      const title = file.name.replace(/\.\w+$/, '')
+      setRawTitle(title)
+      setRawParsedResult(toDeck(items, { title, subject: rawSubject.trim() || 'Bộ tự nhập', description: `Tạo từ file ${file.name}`, note: `Nhập từ file ${file.name}` }))
+      setRawWarnings(warnings)
+      setRawSkipped(skipped)
+    } catch (e) {
+      setValidationErrors([(e as Error).message])
+    }
+  }
+
+  const handleDownloadSheet = (sample: (typeof SHEET_SAMPLES)[number], type: 'xlsx' | 'csv') => {
+    const name = `mau-${sample.id}.${type}`
+    if (type === 'xlsx') downloadFile(name, writeXlsx(sample.rows) as BlobPart, XLSX_TYPE)
+    else downloadFile(name, toCsv(sample.rows), 'text/csv;charset=utf-8')
+    toast.info(`Đã tải xuống file ${name}`)
   }
 
   const validateRawJson = (text: string) => {
@@ -183,10 +210,12 @@ export function useImportState() {
 
   const handleSaveRawCollection = () => {
     if (!rawParsedResult) return
-    const res = add(rawParsedResult)
+    const deck = { ...rawParsedResult, title: rawTitle.trim() || rawParsedResult.title, subject: rawSubject.trim() || rawParsedResult.subject }
+    const res = add(deck)
     if (res.ok) {
       refreshDataCollections()
-      toast.info(`Đã tạo bộ học "${rawParsedResult.title}" với ${rawParsedResult.items.length} câu!`)
+      toast.info(`Đã tạo bộ học "${deck.title}" với ${deck.items.length} câu!`)
+      setFileName('')
       setRawContent('')
       setRawTitle('')
       setRawParsedResult(null)
@@ -216,7 +245,7 @@ export function useImportState() {
   const handleCopyPrompt = async (tmpl: JsonTemplate) => {
     try {
       await navigator.clipboard.writeText(tmpl.english ? aiPrompt(tmpl.english, '', getIeltsTargetBand()) : deckPrompt(tmpl))
-      toast.info(`Đã sao chép prompt. Dán vào ChatGPT hoặc Claude${tmpl.english ? '' : ' cùng tài liệu của bạn'}, rồi dán kết quả vào mục "Tải lên file JSON".`)
+      toast.info(`Đã sao chép prompt. Dán vào ChatGPT hoặc Claude${tmpl.english ? '' : ' cùng tài liệu của bạn'}, rồi dán kết quả vào mục "Tải lên file".`)
     } catch {
       toast.error('Trình duyệt không cho sao chép tự động.')
     }
@@ -280,6 +309,7 @@ Hãy sửa đúng các lỗi này, giữ nguyên nội dung và "id" của nhữ
     setDeleteTarget,
     customCollections,
     handleFileChange,
+    handleDownloadSheet,
     validateRawJson,
     handleSaveCollection,
     replaces,

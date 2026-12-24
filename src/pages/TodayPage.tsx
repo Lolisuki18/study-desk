@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useDueListening } from '../services/english/listeningReview'
 import { useDueReading } from '../services/english/readingReview'
-import { ArrowLeft, BookOpen, CalendarClock, Headphones, CheckCircle2, Layers, ListChecks, Sparkles, XCircle, PartyPopper, Lightbulb } from 'lucide-react'
+import { ArrowLeft, BookOpen, CalendarClock, Headphones, CheckCircle2, Layers, ListChecks, Sparkles, XCircle, PartyPopper, Lightbulb, Timer } from 'lucide-react'
 import type { Entry } from '../types'
 import { allEntries, liveProgress, uploadedFirst } from '../data'
 import NewFromSelect from '../components/dashboard/NewFromSelect'
@@ -19,12 +19,15 @@ import { cx, dayKey } from '../utils'
 
 /** Rough time per card or question, used only for the estimate on this page. */
 const SECONDS_PER_ITEM = 25
+/** The quick session: the most urgent cards that fit in 5 minutes. */
+const QUICK = (5 * 60) / SECONDS_PER_ITEM
 
 type Run = { kind: 'cards'; entries: Entry[] } | { kind: 'quiz'; qs: Question[]; n: number }
 
 /** One-button daily session: due cards, then cards answered wrong, then new cards up to the daily goal. */
 export default function TodayPage() {
-  const { progress, activity, get, summary } = useProgress()
+  const { loaded, progress, activity, get, summary } = useProgress()
+  const quick = !!(useLocation().state as { quick?: boolean } | null)?.quick
   const [run, setRun] = useState<Run | null>(null)
   const [, reload] = useState(0) // settings are read from localStorage at every render
   const settings = loadSettings()
@@ -46,6 +49,12 @@ export default function TodayPage() {
   const soon = useMemo(() => dueForecast(liveProgress(progress), 3), [progress])
   const total = plan.due.length + plan.wrong.length + plan.fresh.length
   const todayEntries = useMemo(() => [...plan.due, ...plan.wrong, ...plan.fresh], [plan])
+
+  const startQuick = () => setRun({ kind: 'cards', entries: todayEntries.slice(0, QUICK) })
+  useEffect(() => {
+    if (loaded && quick && todayEntries.length) startQuick()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the saved progress is there
+  }, [loaded])
 
   const startTodayQuiz = () => {
     const qs = buildQuiz(todayEntries, {
@@ -267,6 +276,13 @@ export default function TodayPage() {
           <ListChecks size={18} />
           <span>{resuming ? 'Tiếp tục bằng Trắc nghiệm' : 'Làm Trắc nghiệm'} ({total})</span>
         </Button>
+
+        {total > QUICK && (
+          <Button className="px-6 py-3 text-sm sm:text-base font-semibold cursor-pointer" onClick={startQuick}>
+            <Timer size={18} />
+            <span>Chỉ 5 phút ({QUICK})</span>
+          </Button>
+        )}
 
         {!total && (
           <div className="flex items-center gap-2 text-sm font-semibold text-ok">
