@@ -7,7 +7,8 @@ import { useProgress } from '../features/learning/ProgressContext'
 import { findConfusablePairs, interleavePairs } from '../services/confusables'
 import FlashcardSession from '../components/flashcards/FlashcardSession'
 import { Button, Card, Empty, PageHeader } from '../components/ui'
-import { cx } from '../utils'
+
+const PAGE = 10
 
 const stem = (e: Entry) => (e.item.type === 'multiple-choice' ? e.item.content.question : e.item.type === 'true-false' ? e.item.content.statement : '')
 const answer = (e: Entry) => {
@@ -21,6 +22,7 @@ const answer = (e: Entry) => {
 export default function ConfusingPage() {
   const { get } = useProgress()
   const [onlyOpen, setOnlyOpen] = useState(true)
+  const [limit, setLimit] = useState(PAGE)
   const [run, setRun] = useState<Entry[] | null>(null)
   const pairs = useMemo(() => findConfusablePairs(allEntries()), [])
 
@@ -63,12 +65,12 @@ export default function ConfusingPage() {
         <Empty>{pairs.length ? 'Không còn cặp nào cần ôn. Bỏ chọn bộ lọc để xem tất cả.' : 'Chưa tìm thấy cặp câu hỏi nào giống nhau.'}</Empty>
       ) : (
         <ul className="space-y-3">
-          {shown.map((p) => (
+          {shown.slice(0, limit).map((p) => (
             <li key={`${p.a.collection.id}::${p.a.item.id}|${p.b.collection.id}::${p.b.item.id}`}>
               <Card className="p-4">
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[p.a, p.b].map((e) => (
-                    <div key={`${e.collection.id}::${e.item.id}`} className={cx('rounded-xl border p-3 text-xs', open(e) ? 'border-line' : 'border-line')}>
+                    <div key={`${e.collection.id}::${e.item.id}`} className="rounded-xl border border-line p-3 text-xs">
                       <div className="font-semibold text-ink">{stem(e)}</div>
                       <div className="mt-2 text-emerald-700 dark:text-emerald-400">
                         <b>Đáp án:</b> {answer(e)}
@@ -82,6 +84,13 @@ export default function ConfusingPage() {
             </li>
           ))}
         </ul>
+      )}
+      {shown.length > limit && (
+        <div className="text-center">
+          <Button onClick={() => setLimit(limit + PAGE)}>
+            Hiện thêm {Math.min(PAGE, shown.length - limit)} cặp (còn {shown.length - limit})
+          </Button>
+        </div>
       )}
       <Link to="/mistakes" className="inline-block text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400">
         Xem Sổ câu sai
