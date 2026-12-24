@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Clock, ListChecks, Play, Share2 } from 'lucide-react'
+import { CheckCircle2, Clock, ListChecks, Play, Share2, Timer } from 'lucide-react'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { dailyActivity, streaks } from '../../services/stats'
 import { loadSettings } from '../../services/storage/settings'
@@ -85,6 +85,14 @@ export default function WelcomeHero() {
             >
               <Play size={18} fill="currentColor" />
               <span>Học hôm nay ngay{due > 0 ? ` (${due})` : ''}</span>
+            </Link>
+            <Link
+              to="/today"
+              state={{ quick: true }}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-line bg-surface-low px-5 text-[15px] font-semibold text-ink transition-colors duration-[120ms] hover:bg-surface-hover"
+            >
+              <Timer size={18} className="text-primary" />
+              <span>Học nhanh 5 phút</span>
             </Link>
             <Link
               to="/exam"

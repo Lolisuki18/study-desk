@@ -30,6 +30,7 @@ import {
   type SpeakingPart2CueCard,
 } from '../../services/english/speakingLab'
 import { SPEAKING_PART3_TOPICS } from '../../services/english/speakingMore'
+import { part3Of } from '../../services/english/speakingTest'
 import { toCueCard, toPart1, toPart3, useTasks, type SpeakingTask } from '../../services/english/englishTasks'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { AskAiReview } from './AskAiReview'
@@ -163,8 +164,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
   const openTaskId = activeTab === 'part1' || inPart3 ? curTopic.id : selectedCueCard.id
   useReportOpen(`${activeTab}|${openTaskId}`, onOpen)
 
-  // "sp2-trip" goes on with "sp3-trip"; the parts of an uploaded task share its id
-  const part3 = part3Topics.find((t) => t.id === selectedCueCard.id.replace(/^sp2-/, 'sp3-'))
+  const part3 = part3Of(selectedCueCard, part3Topics)
   const cueSpoken = useSpokenText(selectedCueCard.modelAnswer, { accent: 'UK', rate: 0.95 })
   const p1Spoken = useSpokenText(curP1Q.modelAnswer, { accent: 'US', rate: 0.95 })
 
