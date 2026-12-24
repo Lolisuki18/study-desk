@@ -17,7 +17,7 @@ import {
 import { Button, Card } from '../ui'
 import { cx } from '../../utils'
 import { speakEnglish, splitSentences, stopSpeaking } from '../../utils/speech'
-import { SpokenButton, SpokenText, useSpokenText } from '../ui/SpokenText'
+import { SpokenButton, SpokenSpeed, SpokenText, useSpokenText } from '../ui/SpokenText'
 import { playSound } from '../../utils/sound'
 import { haptic } from '../../utils/haptic'
 import {
@@ -368,11 +368,14 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
                   <Award size={15} className="text-amber-500" />
                   <span>Bài nói mẫu</span>
                 </span>
-                <SpokenButton
-                  spoken={cueSpoken}
-                  label="Nghe audio mẫu (UK)"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-surface-hover hover:bg-primary/10 min-h-[44px] px-3 text-sm font-semibold text-primary transition-colors cursor-pointer"
-                />
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <SpokenSpeed spoken={cueSpoken} />
+                  <SpokenButton
+                    spoken={cueSpoken}
+                    label="Nghe audio mẫu (UK)"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-surface-hover hover:bg-primary/10 min-h-[44px] px-3 text-sm font-semibold text-primary transition-colors cursor-pointer"
+                  />
+                </div>
               </div>
 
               <p className="text-xs sm:text-sm text-ink leading-relaxed italic bg-surface-low p-4 rounded-2xl border border-line font-serif">
@@ -629,11 +632,14 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
                 </button>
 
                 {showP1Model && (
-                  <SpokenButton
-                    spoken={p1Spoken}
-                    label="Nghe audio US"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
-                  />
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <SpokenSpeed spoken={p1Spoken} />
+                    <SpokenButton
+                      spoken={p1Spoken}
+                      label="Nghe audio US"
+                      className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
+                    />
+                  </div>
                 )}
               </div>
 

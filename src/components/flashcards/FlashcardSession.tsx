@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Lightbulb, RotateCw } from 'lucide-react'
+import { Ear, Lightbulb, RotateCw } from 'lucide-react'
 import type { Entry, Grade } from '../../types'
 import NoteBox from '../ui/NoteBox'
 import CramView from '../ui/CramView'
 import ContinuousFeedView from './ContinuousFeedView'
 import { useProgress } from '../../features/learning/ProgressContext'
-import { Empty, useToast } from '../ui'
+import { Button, Empty, useToast } from '../ui'
 import { CardBack, CardFront } from './CardContent'
 import { shuffle, cx } from '../../utils'
 import { latestEntry } from '../../data'
@@ -17,13 +17,14 @@ import { isSoundEnabled, playSound, setSoundEnabled } from '../../utils/sound'
 import { playMechSound } from '../../utils/mechSound'
 import { haptic } from '../../utils/haptic'
 import { exitZen } from '../../utils/zen'
-import { isSpeaking, prefetchEnglish, speakEnglish, speakText, stopSpeaking } from '../../utils/speech'
+import { isSpeaking, prefetchEnglish, speakEnglish, speakSequence, stopSpeaking } from '../../utils/speech'
+import { useWakeLock } from '../../utils/useWakeLock'
 import { useStarred } from '../../services/storage/starred'
 import {
   REQUEUE_GAP,
   entryKey,
   getHintText,
-  getTextToSpeak,
+  getSpeech,
   loadResume,
   resumeStorageKey,
   type Filter,
@@ -84,6 +85,8 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
   const [showCardGrid, setShowCardGrid] = useState(false)
   const [showCram, setShowCram] = useState(false)
   const [autoPlay, setAutoPlay] = useState(false)
+  /** hands-free listening: the voice reads both sides and moves on; nothing is recorded, the learner did not answer */
+  const [handsFree, setHandsFree] = useState(false)
   const [reading, setReading] = useState(false)
   const autoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -182,13 +185,44 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
         stopSpeaking()
         setReading(false)
       } else if (cur) {
-        const text = getTextToSpeak(cur.item, inverted ? !flipped : flipped)
         setReading(true)
-        speakText(text, () => setReading(false))
+        speakSequence(getSpeech(cur.item, inverted ? !flipped : flipped), () => setReading(false))
       }
     },
     [reading, cur, inverted, flipped],
   )
+
+  const listening = handsFree && !done && viewMode === 'flip' && !showCram
+  useWakeLock(listening)
+  // After the effect that stops the voice on every new side, or it would cut this one off.
+  useEffect(() => {
+    if (!listening || !cur) return
+    let next: ReturnType<typeof setTimeout>
+    const goOn = () => {
+      clearTimeout(next)
+      if (!flipped) next = setTimeout(() => setFlipped(true), 3000) // time to recall the other side
+      else
+        next = setTimeout(() => {
+          setFlipped(false)
+          if (idx < order.length - 1) return setIdx(idx + 1)
+          setHandsFree(false)
+          setIdx(0) // the next visit starts from the top, not from the last card
+          toast.info('Đã nghe hết các thẻ trong phiên này.')
+        }, 1500)
+    }
+    const start = setTimeout(() => {
+      next = setTimeout(goOn, 30_000) // a voice that never reports its end must not stop the round
+      speakSequence(getSpeech(cur.item, inverted ? !flipped : flipped), () => !over && goOn())
+    }, 350)
+    let over = false
+    return () => {
+      over = true
+      clearTimeout(start)
+      clearTimeout(next)
+      stopSpeaking()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a graded card may be put back into `order`: that must not read this one again
+  }, [listening, cur, idx, flipped, inverted])
   const isRepeat = !!slot?.repeat
   const p = cur ? get(cur.collection.id, cur.item.id) : undefined
   const { isStarred, toggle: toggleStar } = useStarred()
@@ -204,7 +238,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
   useEffect(() => {
     setSpellingInput('')
     setSpellingStatus('idle')
-    if (autoPronounce && cur?.item.type === 'vocabulary' && !flipped) {
+    if (autoPronounce && !handsFree && cur?.item.type === 'vocabulary' && !flipped) {
       const term = cur.item.content.term
       const timer = setTimeout(() => {
         speakEnglish(term, { accent: 'US' })
@@ -439,7 +473,15 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
         setLearn(!learn)
       }}
       autoPlay={autoPlay}
-      onToggleAutoPlay={() => setAutoPlay((a) => !a)}
+      onToggleAutoPlay={() => {
+        setHandsFree(false)
+        setAutoPlay((a) => !a)
+      }}
+      handsFree={handsFree}
+      onToggleHandsFree={() => {
+        setAutoPlay(false)
+        setHandsFree((h) => !h)
+      }}
       isVocab={cur?.item.type === 'vocabulary'}
       autoPronounce={autoPronounce}
       onToggleAutoPronounce={toggleAutoPronounce}
@@ -541,6 +583,14 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
   return (
     <div className={cx('mx-auto w-full max-w-3xl', fontClass)}>
       {toolbar}
+
+      {handsFree && (
+        <div className="mb-3 flex items-center gap-3 rounded-2xl border border-line bg-surface-low px-4 py-2 text-sm text-ink">
+          <Ear size={16} className="shrink-0 text-primary" />
+          <span className="min-w-0 flex-1">Đang nghe rảnh tay, không tính vào tiến độ</span>
+          <Button onClick={() => setHandsFree(false)} className="shrink-0">Dừng nghe</Button>
+        </div>
+      )}
 
       <SessionHud known={sessionKnownCount} again={sessionAgainCount} streak={sessionStreak} idx={idx} total={order.length} onUndo={undos.length ? undo : undefined} />
 

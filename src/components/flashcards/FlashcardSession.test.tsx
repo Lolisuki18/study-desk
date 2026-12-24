@@ -34,7 +34,12 @@ vi.mock('../../utils/mechSound', () => ({
 }))
 vi.mock('../../utils/haptic', () => ({ haptic: () => {}, isHapticEnabled: () => false, setHapticEnabled: () => {} }))
 vi.mock('../../utils/confetti', () => ({ fireConfetti: () => {} }))
+const { said } = vi.hoisted(() => ({ said: [] as string[] }))
 vi.mock('../../utils/speech', () => ({
+  speakSequence: (texts: { text: string; lang?: string }[], onEnd: () => void) => {
+    said.push(texts.map((t) => `${t.lang}:${t.text}`).join(' + '))
+    onEnd()
+  },
   isSpeaking: () => false,
   stopSpeaking: () => {},
   speakText: () => {},
@@ -264,6 +269,37 @@ describe('flashcard session', () => {
     await waitFor(() => expect(log()).toEqual(['q1 correct']))
     key('b')
     expect(api().get(id, 'q2')).toMatchObject({ correct: 1, incorrect: 0 })
+  })
+
+  it('hands-free: reads both sides of every word, moves on by itself and records nothing', async () => {
+    const id = `test-deck-${++seq}`
+    const items: Item[] = [
+      { id: 'a', type: 'vocabulary', content: { term: 'tall', meaning: 'cao', example: 'He is tall.' } },
+      { id: 'b', type: 'vocabulary', content: { term: 'brief', meaning: 'lasting only a short time' } },
+    ]
+    const collection: Collection = { id, title: 'Từ', subject: 'Thử nghiệm', contentType: 'vocabulary', description: '', items }
+    const { api } = await mount(items.map((item) => ({ collection, item })))
+    said.length = 0
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(screen.getByRole('button', { name: /Tuỳ chọn/ }))
+      fireEvent.click(screen.getByRole('button', { name: /Nghe rảnh tay/ }))
+      const pass = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+      for (let i = 0; i < 2; i++) {
+        pass(400) // front
+        pass(3000)
+        pass(400) // back
+        pass(1500)
+      }
+      expect(said).toEqual(['en:tall', 'vi:cao + en:He is tall.', 'en:brief', 'en:lasting only a short time'])
+      expect(screen.queryByText(/Đang nghe rảnh tay/)).toBeNull()
+      expect(screen.getByText('1 / 2')).toBeTruthy()
+      pass(10_000)
+      expect(said).toHaveLength(4)
+    } finally {
+      vi.useRealTimers()
+    }
+    expect(api().activity.filter((a) => a.collectionId === id)).toEqual([])
   })
 
   it('in the scrolling list a second rating corrects the first', async () => {

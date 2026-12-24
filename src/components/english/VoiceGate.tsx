@@ -47,7 +47,7 @@ export function VoiceGate({ children }: { children: ReactNode }) {
         <h2 className="text-lg font-semibold text-ink">{question ? 'Tải giọng đọc AI cho phòng Nghe?' : complete ? 'Chưa mở được giọng đọc AI' : stopped ? 'Chưa tải xong giọng đọc AI' : downloading ? 'Đang tải tài nguyên cho phòng Nghe' : 'Đang mở giọng đọc AI…'}</h2>
         <p className="text-sm leading-relaxed text-muted">
           {question
-            ? `Giọng AI Kokoro đọc tự nhiên hơn giọng của trình duyệt. Cần tải một lần khoảng ${formatBytes(MODEL_BYTES)}, nên dùng Wi-Fi; sau đó giọng chạy ngay trên máy bạn. Không tải thì bạn vẫn học bình thường bằng giọng trình duyệt, đổi ý lúc nào thì tải ở Cài đặt.`
+            ? `Giọng AI Kokoro đọc tự nhiên và không cần mạng khi học. Cần tải một lần khoảng ${formatBytes(MODEL_BYTES)}, nên dùng Wi-Fi; sau đó giọng chạy ngay trên máy bạn. Không tải thì bạn vẫn học bình thường bằng giọng trình duyệt, đổi ý lúc nào thì tải ở Cài đặt.`
             : status === 'installed'
             ? 'Giọng đọc đã có trên máy, chỉ mất vài giây.'
             : complete

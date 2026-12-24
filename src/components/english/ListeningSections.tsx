@@ -7,7 +7,7 @@ import { isReadingCorrect, type ReadingQuestion } from '../../services/english/r
 import { reportStorageError } from '../../services/storage/errors'
 import { cx } from '../../utils'
 import { Button, Card } from '../ui'
-import { SpokenButton, SpokenText, useSpokenText } from '../ui/SpokenText'
+import { SpokenButton, SpokenSpeed, SpokenText, useSpokenText } from '../ui/SpokenText'
 import { ReadingQuestionCard } from './ReadingQuestionCard'
 
 /** A question goes into the review list as something to hear again: a gap to fill, or the sentence with the answer to write down. */
@@ -85,6 +85,7 @@ function Section({ section }: { section: ListeningSection }) {
             label={heard ? 'Nghe lại từ đầu' : 'Nghe bài'}
             className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:opacity-90 dark:text-indigo-950"
           />
+          <SpokenSpeed spoken={spoken} />
           <span className="text-sm text-muted">Đã nghe: {heard} lần</span>
         </div>
         {done ? (
