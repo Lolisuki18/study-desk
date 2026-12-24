@@ -8,6 +8,7 @@ import {
   
   Layers,
   ListChecks,
+  Pencil,
   RefreshCw,
   RotateCcw,
   Search,
@@ -19,6 +20,9 @@ import { collectionStats, useProgress } from '../features/learning/ProgressConte
 import { isMastered, reviewReasons } from '../services/review/srs'
 import { Card, Empty, Stat } from '../components/ui'
 import CramView from '../components/ui/CramView'
+import { ItemEditDialog } from '../components/ui/ItemEditDialog'
+import { MY_WORDS_ID, useCustomCollections } from '../services/storage/customCollections'
+import type { Item } from '../types'
 import { cx, pct } from '../utils'
 import { matcher } from '../utils/search'
 import { getContentTypeBadge, getSubjectColor } from '../components/dashboard/CollectionCard'
@@ -32,6 +36,9 @@ export default function CollectionDetail() {
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<StatusFilter>('all')
   const [showCram, setShowCram] = useState(false)
+  const [editing, setEditing] = useState<Item | null>(null)
+  // bundled decks keep their source wording; the word book has its own editor (/english?tab=my-words)
+  const editable = useCustomCollections().isCustom(id) && id !== MY_WORDS_ID
 
   // Every hook stays above the early returns below: returning early between hooks changes their number from one
   // render to the next, and React then throws and blanks the whole app (that is what the Cram button used to do).
@@ -234,12 +241,12 @@ export default function CollectionDetail() {
                 key={it.id}
                 className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-surface-low transition-colors"
               >
-                <span className="w-8 shrink-0 font-mono text-xs font-semibold text-muted">
+                <span className="w-6 shrink-0 font-mono sm:w-8 text-xs font-semibold text-muted">
                   {originalIdx + 1}
                 </span>
 
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-ink">{itemTitle(it)}</span>
+                  <span className="line-clamp-2 font-medium text-ink sm:line-clamp-1">{itemTitle(it)}</span>
                   {it.type === 'vocabulary' && <span className="mt-0.5 block text-[13px] text-muted">{it.content.meaning}</span>}
                 </span>
 
@@ -257,12 +264,24 @@ export default function CollectionDetail() {
 
                 <span
                   className={cx(
-                    'w-20 shrink-0 text-right text-xs font-semibold',
+                    'shrink-0 text-right text-xs font-semibold sm:w-20',
                     p?.status === 'known' ? 'text-emerald-600' : p?.status === 'unknown' ? 'text-rose-600' : 'text-muted',
                   )}
                 >
                   {p?.status === 'known' ? 'Đã biết' : p?.status === 'unknown' ? 'Chưa biết' : 'Mới'}
                 </span>
+
+                {editable && (
+                  <button
+                    type="button"
+                    onClick={() => setEditing(it)}
+                    aria-label={`Sửa câu ${originalIdx + 1}`}
+                    title="Sửa câu này"
+                    className="-mr-2 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted hover:bg-surface-hover hover:text-ink"
+                  >
+                    <Pencil size={15} />
+                  </button>
+                )}
               </div>
             )
           })
@@ -272,6 +291,8 @@ export default function CollectionDetail() {
           </div>
         )}
       </Card>
+
+      {editing && <ItemEditDialog collectionId={c.id} item={editing} onClose={() => setEditing(null)} />}
     </div>
   )
 }

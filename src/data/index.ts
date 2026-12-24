@@ -25,7 +25,7 @@ export function loadCollections(mods: Record<string, unknown> = modules) {
     const res = validateCollection(raw)
     const id = (raw as { id?: string } | null)?.id
     const errors = [...res.errors]
-    if (id && ids.has(id)) errors.push(`duplicate collection id "${id}"`)
+    if (id && ids.has(id)) errors.push(`Mã bộ "${id}" bị trùng với một bộ khác.`)
     reports.push({ file: file.replace('./collections/', ''), id, ok: errors.length === 0, errors, warnings: res.warnings })
     if (errors.length === 0) {
       ids.add(id!)
