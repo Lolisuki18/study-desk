@@ -1,5 +1,5 @@
-import { Suspense, useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Suspense, useEffect, useLayoutEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import {
   BarChart3,
   FileCheck2,
@@ -110,6 +110,14 @@ export default function Layout() {
   }
 
   const location = useLocation()
+  const navigationType = useNavigationType()
+
+  // a new page opens at its top; going back or forward ("POP") is left to the browser, which returns to the old place
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' })
+    // only when the page changes: an exercise or filter kept in the address must not move the page
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname])
 
   useEffect(() => {
     setMobileDrawerOpen(false)
@@ -173,15 +181,7 @@ export default function Layout() {
               <Search size={17} />
             </button>
             <Pomodoro compact />
-            {summary.needReview > 0 && (
-              <NavLink
-                to="/today"
-                className="flex h-10 items-center gap-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 px-3 text-xs font-bold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900"
-              >
-                <RefreshCw size={12} className="animate-spin-slow" />
-                <span>{summary.needReview}</span>
-              </NavLink>
-            )}
+            {/* no due count here: the bottom bar shows it, and a fifth item makes the page wider than a phone */}
             <ThemeToggle className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-slate-600 dark:text-muted hover:text-slate-900 dark:hover:text-ink" />
           </div>
         </header>
