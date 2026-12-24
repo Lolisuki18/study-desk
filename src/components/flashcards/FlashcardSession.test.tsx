@@ -116,6 +116,19 @@ const key = (k: string, init: KeyboardEventInit = {}) => fireEvent.keyDown(windo
 const position = () => screen.getByText(/^\d+ \/ \d+$/).textContent
 
 describe('flashcard session', () => {
+  it('does not grade the card behind the shortcut help, and Escape closes the help', async () => {
+    const { id, entries } = makeDeck('theory')
+    const { api } = await mount(entries)
+    key('?')
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    key('1')
+    expect(position()).toBe('1 / 3')
+    key('Escape')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    key('3')
+    await waitFor(() => expect(api().activity.filter((a) => a.collectionId === id).map((a) => a.result)).toEqual(['correct']))
+  })
+
   it('a card corrected during the session is shown corrected, at the same place', async () => {
     const { id, entries } = makeDeck('theory')
     saveCustomCollections([entries[0].collection])

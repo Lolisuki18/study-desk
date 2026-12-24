@@ -427,7 +427,7 @@ export function SpellingTray({ term, value, status, onChange, onCheck }: { term:
 
 export function ActionDock({ idx, total, go, grade }: { idx: number; total: number; go: (d: number) => void; grade: (g: Grade) => void }) {
   return (
-    <div className="sticky bottom-[calc(var(--bottom-nav-h)+0.5rem)] z-20 mt-3.5 flex items-center gap-2 rounded-2xl border border-line bg-card p-2 shadow-lg md:static md:bottom-auto md:shadow-xs">
+    <div className="sticky bottom-[calc(var(--bottom-nav-h)+0.5rem)] z-20 mt-3.5 flex items-center gap-2 rounded-2xl border border-line bg-card p-2 shadow-lg md:bottom-3">
       <button
         onClick={() => go(-1)}
         disabled={idx === 0}

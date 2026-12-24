@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, BookOpen, CalendarCheck2, FileCheck2, Languages, Layers, LayoutDashboard, Library, ListChecks, NotebookPen, RefreshCw, Search, Settings, Sparkles, X, ArrowUp, ArrowDown } from 'lucide-react'
 import { allEntries, collections, itemTitle } from '../../data'
-import { matcher, searchText } from '../../utils/search'
+import { closeness, matcher, searchText } from '../../utils/search'
 import { cx } from '../../utils'
 
 interface CommandPaletteProps {
@@ -53,6 +53,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
     }
 
     const match = matcher(trimmed)
+    const near = closeness(trimmed)
 
     // 1. Khớp trang cố định
     const matchedNav = STATIC_NAV.filter((item) => match(item.label)).map((item) => ({
@@ -77,9 +78,12 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
     // 3. Khớp câu hỏi / mục kiến thức
     const matchedItems = allEntries()
-      .filter((e) => match(searchText(e.item)))
+      .map((e) => ({ e, text: searchText(e.item) }))
+      .filter(({ text }) => match(text))
+      .map(({ e, text }) => ({ e, rank: near(text) }))
+      .sort((a, b) => a.rank - b.rank)
       .slice(0, 8)
-      .map((e) => ({
+      .map(({ e }) => ({
         id: `item-${e.collection.id}-${e.item.id}`,
         title: itemTitle(e.item),
         sub: `Câu hỏi trong "${e.collection.title}"`,
@@ -129,6 +133,9 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tìm nhanh"
         className="w-full max-w-xl overflow-hidden rounded-3xl border border-line bg-card shadow-2xl transition-all duration-150"
         onClick={(e) => e.stopPropagation()}
       >

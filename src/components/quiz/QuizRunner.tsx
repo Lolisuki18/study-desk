@@ -66,7 +66,8 @@ export default function QuizRunner({
   const [answers, setAnswers] = useState<Record<string, Answer>>(draft?.answers ?? {})
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [override, setOverride] = useState<Record<string, boolean>>({})
-  const [committed, setCommitted] = useState<Record<string, boolean>>({})
+  // a ref, not state: the last question is committed by `next` and again by `finish` in the same tick
+  const committed = useRef(new Set<string>())
   const [flagged, setFlagged] = useState<Record<string, boolean>>(draft?.flagged ?? {})
   const [showGrid, setShowGrid] = useState(false)
   const [showScratchpad, setShowScratchpad] = useState(false)
@@ -105,17 +106,17 @@ export default function QuizRunner({
     setFlagged((f) => ({ ...f, [qid]: !f[qid] }))
   }
 
-  const commit = (list: Question[], done: Record<string, boolean>) => {
-    const fresh = list.filter((x) => !done[x.id])
+  const commit = (list: Question[]) => {
+    const fresh = list.filter((x) => !committed.current.has(x.id))
     if (!fresh.length) return
+    fresh.forEach((x) => committed.current.add(x.id))
     record(fresh.flatMap((x) => itemResults(x, answers[x.id], override[x.id])), 'quiz')
-    setCommitted((c) => ({ ...c, ...Object.fromEntries(fresh.map((x) => [x.id, true])) }))
   }
 
   const finish = () => {
     if (finished) return
     if (mode === 'exam') clearExamDraft()
-    commit(mode === 'exam' ? questions : questions.filter((x) => checked[x.id]), committed)
+    commit(mode === 'exam' ? questions : questions.filter((x) => checked[x.id]))
     const durationSec = Math.round((Date.now() - startRef.current) / 1000)
     setElapsed(durationSec)
     const correct = questions.filter((x) => result(x)).length
@@ -158,7 +159,7 @@ export default function QuizRunner({
   const keepWorkRef = useRef<() => void>(() => {})
   keepWorkRef.current = () => {
     if (finished) return
-    if (mode === 'practice') commit(questions.filter((x) => checked[x.id]), committed)
+    if (mode === 'practice') commit(questions.filter((x) => checked[x.id]))
     else if (started) saveExamDraft({ questions, exam, answers, flagged, i, usedMs: Date.now() - startRef.current })
   }
   useEffect(() => {
@@ -190,7 +191,7 @@ export default function QuizRunner({
   // a frozen copy would record the answer the learner just gave as blank, i.e. wrong.
   const nextRef = useRef<() => void>(() => {})
   nextRef.current = () => {
-    if (mode === 'practice') commit([q], committed)
+    if (mode === 'practice') commit([q])
     if (i < questions.length - 1) setI(i + 1)
     else finish()
   }

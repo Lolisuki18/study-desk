@@ -1,4 +1,3 @@
-import { Sparkles, X } from 'lucide-react'
 import type { ProgressRecord } from '../../types'
 import { Button, Modal } from '../ui'
 import { itemTitle } from '../../data'
@@ -82,40 +81,19 @@ const KBD_CLS: Record<string, string> = {
 
 export function ShortcutsHelp({ onClose }: { onClose: () => void }) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-md rounded-3xl border border-line bg-card p-6 shadow-2xl animate-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
-          <div className="flex items-center gap-2">
-            <Sparkles size={18} className="text-indigo-600 dark:text-indigo-400" />
-            <h3 className="text-base font-bold text-ink">Phím tắt nhanh</h3>
+    <Modal open onClose={onClose} title="Phím tắt nhanh" className="max-w-md">
+      <div className="space-y-2 text-sm">
+        {SHORTCUTS.map((s) => (
+          <div key={s.label} className="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-slate-800/60 p-2.5">
+            <span className="font-medium text-ink">{s.label}</span>
+            <kbd className={cx('rounded-md border px-2 py-1 font-mono text-xs font-bold shadow-2xs', KBD_CLS[s.cls])}>{s.keys}</kbd>
           </div>
-          <button
-            onClick={onClose}
-            aria-label="Đóng"
-            className="rounded-lg p-1 text-muted hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-ink transition-colors"
-          >
-            <X size={16} />
-          </button>
-        </div>
-        <div className="space-y-2 text-sm">
-          {SHORTCUTS.map((s) => (
-            <div key={s.label} className="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-slate-800/60 p-2.5">
-              <span className="font-medium text-ink">{s.label}</span>
-              <kbd className={cx('rounded-md border px-2 py-1 font-mono text-xs font-bold shadow-2xs', KBD_CLS[s.cls])}>{s.keys}</kbd>
-            </div>
-          ))}
-        </div>
-        <Button variant="primary" className="mt-5 w-full py-2.5" onClick={onClose}>
-          Đã hiểu
-        </Button>
+        ))}
       </div>
-    </div>
+      <Button variant="primary" className="mt-5 w-full py-2.5" onClick={onClose}>
+        Đã hiểu
+      </Button>
+    </Modal>
   )
 }
 

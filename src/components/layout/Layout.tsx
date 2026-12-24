@@ -468,6 +468,9 @@ export default function Layout() {
             onClick={() => setMobileDrawerOpen(false)}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Tất cả các mục"
               className="max-h-[85dvh] overflow-y-auto rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] border-t border-line bg-card p-5 shadow-2xl animate-in slide-in-from-bottom duration-200"
               onClick={(e) => e.stopPropagation()}
             >
