@@ -19,6 +19,7 @@ import { useProgress } from '../../features/learning/ProgressContext'
 import { useStarred } from '../../services/storage/starred'
 import { itemTitle } from '../../data'
 import { cx } from '../../utils'
+import { matcher } from '../../utils/search'
 import { playSound } from '../../utils/sound'
 import { playMechSound } from '../../utils/mechSound'
 import { haptic } from '../../utils/haptic'
@@ -57,6 +58,7 @@ export default function ContinuousFeedView({ entries, title, onSwitchToFlip, car
   const [recentRated, setRecentRated] = useState<Record<string, Grade>>({})
 
   const filteredEntries = useMemo(() => {
+    const match = search.trim() ? matcher(search) : null
     return entries.filter((e) => {
       const p = get(e.collection.id, e.item.id)
       const starred = isStarred(e.collection.id, e.item.id)
@@ -65,11 +67,7 @@ export default function ContinuousFeedView({ entries, title, onSwitchToFlip, car
       if (filter === 'unknown' && p?.status !== 'unknown') return false
       if (filter === 'starred' && !starred) return false
 
-      if (search.trim()) {
-        const text = (itemTitle(e.item) + ' ' + (e.item.type === 'multiple-choice' ? e.item.content.explanation ?? '' : '')).toLowerCase()
-        return text.includes(search.toLowerCase().trim())
-      }
-      return true
+      return !match || match(itemTitle(e.item) + ' ' + (e.item.type === 'multiple-choice' ? e.item.content.explanation ?? '' : ''))
     })
   }, [entries, search, filter, get, isStarred])
 

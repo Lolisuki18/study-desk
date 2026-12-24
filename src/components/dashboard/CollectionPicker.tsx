@@ -20,6 +20,7 @@ import { collections } from '../../data'
 import { collectionStats, useProgress } from '../../features/learning/ProgressContext'
 import { Card, Empty, ProgressBar } from '../ui'
 import { pct, cx } from '../../utils'
+import { matcher } from '../../utils/search'
 import { getContentTypeBadge } from './CollectionCard'
 import type { Collection } from '../../types'
 
@@ -87,13 +88,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
       if (statusFilter === 'need-review' && st.need === 0) return false
 
       // Search keyword filter
-      if (search.trim()) {
-        const query = search.toLowerCase().trim()
-        const matchTitle = c.title.toLowerCase().includes(query)
-        const matchSubject = c.subject.toLowerCase().includes(query)
-        const matchDesc = (c.description || '').toLowerCase().includes(query)
-        if (!matchTitle && !matchSubject && !matchDesc) return false
-      }
+      if (search.trim() && !matcher(search)(`${c.title}\n${c.subject}\n${c.description || ''}`)) return false
 
       return true
     })

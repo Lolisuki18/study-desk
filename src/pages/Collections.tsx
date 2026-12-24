@@ -5,6 +5,7 @@ import { collections } from '../data'
 import CollectionCard, { CollectionsBySubject } from '../components/dashboard/CollectionCard'
 import { Button, Card, PageHeader } from '../components/ui'
 import { cx } from '../utils'
+import { matcher } from '../utils/search'
 
 export default function Collections() {
   const [q, setQ] = useState('')
@@ -26,7 +27,7 @@ export default function Collections() {
 
   const filteredList = useMemo(() => {
     return collections.filter((c) => {
-      const matchQuery = `${c.title} ${c.subject} ${c.description}`.toLowerCase().includes(q.toLowerCase())
+      const matchQuery = !q.trim() || matcher(q)(`${c.title} ${c.subject} ${c.description}`)
       const matchSubject = selectedSubject === 'all' || c.subject === selectedSubject
       return matchQuery && matchSubject
     })

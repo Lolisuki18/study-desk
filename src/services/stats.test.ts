@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ActivityRecord, ProgressRecord } from '../types'
 import { emptyProgress } from './review/srs'
 import { accuracyByCollection, dailyActivity, dueForecast, streaks } from './stats'
+import { normalizeAnswer } from '../utils'
 import { fold, matcher } from '../utils/search'
 
 const today = new Date(2026, 0, 10, 15)
@@ -52,5 +53,10 @@ describe('search', () => {
     expect(matcher('Đảng')(text)).toBe(true)
     expect(matcher('đang')(text)).toBe(false) // typed diacritics must match
     expect(matcher('   ')(text)).toBe(false)
+    // both places of the tone mark give the same word; "quý" and "hoàn" have only one
+    expect(matcher('sức khỏe văn hoá')('Sức khoẻ, văn hóa')).toBe(true)
+    expect(normalizeAnswer('Thúy, HÓA khoẻ')).toBe(normalizeAnswer('thuý hoá khỏe'))
+    expect(normalizeAnswer('quý hoàn')).toBe('quý hoàn')
+    expect(normalizeAnswer('hóa')).not.toBe(normalizeAnswer('hòa'))
   })
 })

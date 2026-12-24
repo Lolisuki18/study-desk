@@ -89,7 +89,7 @@ export default function QuizSetup({
         <div className="mt-1 text-xs text-muted">{max} mục khả dụng</div>
       </div>
       <div>
-        <div className="mb-2 text-sm font-medium">Số câu: {n}</div>
+        <div className="mb-2 text-sm font-medium">Số mục: {n}</div>
         <input
           type="range"
           min={1}
@@ -97,8 +97,10 @@ export default function QuizSetup({
           value={n}
           disabled={max === 0}
           onChange={(e) => setCount(Number(e.target.value))}
+          aria-label="Số mục"
           className="w-full accent-ink"
         />
+        {active.includes('match') && n >= 4 && <div className="mt-1 text-xs text-muted">Câu nối cặp gộp 4 mục thành một, nên số câu sẽ ít hơn.</div>}
       </div>
       <div>
         <div className="mb-2 text-sm font-medium">Dạng câu hỏi</div>
