@@ -49,7 +49,7 @@ Nội dung có thể là câu trắc nghiệm, câu đúng/sai, lý thuyết, t�
 ### Ôn tập
 
 - Lặp lại ngắn quãng kiểu Leitner, 5 hộp (1, 3, 7, 14, 30 ngày). Đúng thì lên hộp, sai thì về hộp 1. Có thể đổi sang FSRS (thử nghiệm) ở Cài đặt.
-- **Học hôm nay** (`/today`): thẻ đến hạn, rồi câu từng sai, rồi thẻ mới theo mục tiêu mỗi ngày.
+- **Học hôm nay** (`/today`): thẻ đến hạn, rồi câu từng sai, rồi thẻ mới theo mục tiêu mỗi ngày (bộ bạn tải lên được học trước).
 - **Sổ tay câu sai** (`/mistakes`), có bản in; mục **thẻ "leech"** gom các thẻ cứ sai mãi.
 - **Câu dễ nhầm** (`/confusing`): các cặp câu có lời văn gần giống nhau.
 - Câu trùng giữa các bộ dùng chung tiến độ.
@@ -81,6 +81,7 @@ Ngoài các cách học chung ở trên, tiếng Anh có thêm các phòng luy�
 ### Dữ liệu của bạn
 
 - Tải bộ riêng và bài luyện tiếng Anh ở `/import`: dán văn bản (không bao giờ đoán đáp án) hoặc nạp JSON, có sẵn thư viện mẫu.
+- Có giáo trình hoặc đề cương? "Thư viện JSON mẫu" ở `/import` có prompt để bạn tự nhờ ChatGPT, Claude... chuyển tài liệu thành bộ học. Ứng dụng không gọi AI và không gửi tài liệu đi đâu; hãy đối chiếu lại đáp án trước khi học.
 - Sao lưu và khôi phục ở Cài đặt (tiến độ, ghi chú, highlight, bộ tự tải, kỷ lục Sinh tồn, cờ nghi ngờ); tự động sao lưu ra file đã chọn trên Chrome/Edge.
 - Giọng đọc tiếng Anh AI (Kokoro, khoảng 310 MB) chạy trên máy bằng WebGPU; tự tải khi vào phòng Nghe, hoặc tải ở Cài đặt.
 - Giao diện sáng/tối, cài được như ứng dụng (PWA) và dùng offline.

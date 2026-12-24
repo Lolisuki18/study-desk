@@ -19,7 +19,7 @@ import {
 import { collections } from '../../data'
 import { collectionStats, useProgress } from '../../features/learning/ProgressContext'
 import { Card, Empty, ProgressBar } from '../ui'
-import { pct, cx } from '../../utils'
+import { pct, cx, subjectsOf } from '../../utils'
 import { matcher } from '../../utils/search'
 import { getContentTypeBadge } from './CollectionCard'
 import type { Collection } from '../../types'
@@ -60,9 +60,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
     setCollapsedSubjects((prev) => ({ ...prev, [subject]: !prev[subject] }))
   }
 
-  const subjects = useMemo(() => {
-    return [...new Set(collections.map((c) => c.subject))].sort()
-  }, [])
+  const subjects = useMemo(() => subjectsOf(collections), [])
 
   // Calculate overall stats for each collection
   const statsMap = useMemo(() => {
@@ -113,7 +111,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
         if (sortOption === 'progress-desc') return stB.percent - stA.percent
         if (sortOption === 'progress-asc') return stA.percent - stB.percent
         if (sortOption === 'items-desc') return b.items.length - a.items.length
-        if (sortOption === 'name-asc') return a.title.localeCompare(b.title)
+        if (sortOption === 'name-asc') return a.title.localeCompare(b.title, 'vi', { numeric: true })
         return 0 // default order
       })
       map.set(subj, sorted)

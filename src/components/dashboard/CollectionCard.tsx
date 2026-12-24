@@ -10,7 +10,7 @@ import {
 import type { Collection, ContentType } from '../../types'
 import { collectionStats, useProgress } from '../../features/learning/ProgressContext'
 import { Card, ProgressBar } from '../ui'
-import { cx, pct } from '../../utils'
+import { cx, pct, subjectsOf } from '../../utils'
 
 export function getContentTypeBadge(type: ContentType) {
   switch (type) {
@@ -133,7 +133,7 @@ export default function CollectionCard({ c }: { c: Collection }) {
 }
 
 export function CollectionsBySubject({ list }: { list: Collection[] }) {
-  const subjects = [...new Set(list.map((c) => c.subject))].sort()
+  const subjects = subjectsOf(list)
   return (
     <div className="space-y-8">
       {subjects.map((s) => {

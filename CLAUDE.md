@@ -169,4 +169,6 @@ NOTE: they overwrite the files in `collections-archive/`).
 - Practice rooms put the exercise first: `english/ExercisePicker.tsx` (a select on a phone, buttons from `sm`), upload bar and voice offer at the foot, compact page header (`inRoom` in `EnglishPage`). Put nothing new above the exercise.
 - Field checks shared by uploaded tasks and lessons: `services/english/fileCheck.ts`.
 - Topic decks `topic-*.json` (20 words each): every word, meaning and IPA was looked up on Wiktionary; a word without an IPA there was left out.
+- Several subjects: list them with `subjectsOf` (`utils`, Vietnamese order). New cards of `/today` come from uploaded decks before the bundled ones (`uploadedFirst` in `src/data`), unless the learner chose a deck or set an exam date.
+- `deckPrompt` (`services/templates/examples.ts`): the prompt that turns the learner's own material into a deck, one per template; a format change must update its `ITEM_RULES`. The app sends nothing.
 - Vocabulary in quizzes: `WordNote` (`quiz/quizParts.tsx`) shows sound, meaning and example after an answer. The kind `listen` is a multiple-choice question with `say`; only `QuizSetup` offers it (`canListen`), never the mock exam or `/today`. `lookupWord` also finds a word by its inflected form.
