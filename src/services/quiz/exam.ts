@@ -49,3 +49,15 @@ export function sampleExam(entries: Entry[], count: number): Entry[] {
   const alloc = allocate(groups.map((g) => g.entries.length), count)
   return shuffle(groups.flatMap((g, i) => shuffle(g.entries).slice(0, alloc[i])))
 }
+
+export interface ExamSize {
+  count: number
+  minutes: number
+}
+
+/** A ready-made size cut down to the questions there are, with its time in proportion. A size the learner typed keeps its time. */
+export function fitExam(size: ExamSize, available: number, readyMade: ExamSize[]): ExamSize {
+  if (available >= size.count) return size
+  const isReady = readyMade.some((r) => r.count === size.count && r.minutes === size.minutes)
+  return { count: available, minutes: isReady && available ? Math.ceil((size.minutes * available) / size.count) : size.minutes }
+}

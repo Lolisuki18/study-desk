@@ -42,7 +42,8 @@ Nội dung có thể là câu trắc nghiệm, câu đúng/sai, lý thuyết, t�
 - **Flashcard** tự chấm 4 mức (Quên / Khó / Được / Dễ), thẻ sai được hỏi lại sau vài thẻ cho đến khi nhớ.
 - **Nghe rảnh tay**: đọc từ, chờ bạn nhớ, đọc nghĩa và ví dụ rồi tự sang thẻ sau (không tính vào tiến độ).
 - **Trắc nghiệm** (kể cả câu chọn nhiều đáp án), điền chỗ trống, ghép cặp, đúng/sai, trả lời ngắn, nghe chọn nghĩa, tự sinh từ nội dung bộ.
-- **Thi thử theo môn** (`/exam`): trộn các chương theo tỷ lệ, kèm ước lượng mức sẵn sàng thi.
+- **Thi thử theo môn** (`/exam`): trộn các chương theo tỷ lệ, kèm ước lượng mức sẵn sàng thi. Môn có ít câu thì thời gian giảm theo.
+- **In ra giấy hoặc PDF**: in một bộ học, hoặc một đề ngẫu nhiên từ trang Thi thử; đáp án nằm ở trang riêng. Từ vựng in thành bảng, có thể để trống cột nghĩa để tự kiểm tra.
 - **Luyện chương yếu** (`/drill`) từ thẻ "Mức sẵn sàng thi" ở Tổng quan.
 - **Sinh tồn** (`/survival`): trả lời liên tiếp với 3 mạng.
 - Đánh dấu (highlight) trong câu hỏi, ghi chú cá nhân, chế độ tập trung (phím `Z`), Pomodoro.

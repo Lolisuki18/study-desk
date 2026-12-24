@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, Clock, FileCheck2, Settings2, Sparkles, Zap } from 'lucide-react'
+import { Check, Clock, FileCheck2, Printer, Settings2, Sparkles, Zap } from 'lucide-react'
 import { allEntries, collections, examCollections, standaloneCollections } from '../data'
 import { useProgress } from '../features/learning/ProgressContext'
 import { availableKinds, buildQuiz, type Question } from '../services/quiz/generate'
-import { allocate, chapterGroups, chapterLabel, sampleExam, subjectExamId } from '../services/quiz/exam'
+import { allocate, chapterGroups, chapterLabel, fitExam, sampleExam, subjectExamId } from '../services/quiz/exam'
 import { clearExamDraft, loadExamDraft, type ExamDraft } from '../services/quiz/examDraft'
 import { loadSettings, saveSettings } from '../services/storage/settings'
-import { loadCustom, saveCustom, type PoolType } from '../services/quiz/examCustom'
+import { DEFAULT_CUSTOM, loadCustom, saveCustom, type PoolType } from '../services/quiz/examCustom'
+import type { Entry } from '../types'
 import { useStarred } from '../services/storage/starred'
 import QuizRunner from '../components/quiz/QuizRunner'
 import { IeltsSpeakingTest } from '../components/english/IeltsSpeakingTest'
@@ -14,6 +15,7 @@ import { IeltsMiniTest } from '../components/english/IeltsMiniTest'
 import { clearMiniDraft, loadMiniDraft, MINI_TEST_ID } from '../services/english/miniTest'
 import ExamHistory from '../components/quiz/ExamHistory'
 import { Button, Card, Empty, PageHeader } from '../components/ui'
+import { usePrintSheet } from '../components/ui/DeckPrint'
 import { ExercisePicker } from '../components/english/ExercisePicker'
 import { cx, shuffle, subjectsOf } from '../utils'
 
@@ -39,6 +41,7 @@ export default function ExamPage() {
   const [miniTest, setMiniTest] = useState(false)
   const [speakingTest, setSpeakingTest] = useState(false)
   const [miniDraft, setMiniDraft] = useState(loadMiniDraft)
+  const { print, sheet } = usePrintSheet()
   const isEnglish = /tiếng anh|english|ielts/i.test(subject)
 
   // Custom mode states
@@ -64,7 +67,7 @@ export default function ExamPage() {
   const activeChapters = validChapters.length > 0 ? validChapters : allChapterLabels
 
   const preset = presets[subject] ?? DEFAULT
-  const n = Math.min(preset.count, rawEntries.length)
+  const { count: n, minutes } = fitExam(preset, rawEntries.length, PRESETS_LIST)
   const alloc = allocate(groups.map((g) => g.entries.length), n)
 
   // Filtered pool for Custom Mode
@@ -89,6 +92,8 @@ export default function ExamPage() {
     return pool
   }, [rawEntries, activeChapters, poolType, get, isStarred])
 
+  const custom = fitExam({ count: customCount, minutes: customMinutes }, customPool.length, [DEFAULT_CUSTOM])
+
   // Subject past exams history
   const examId = subjectExamId(subject)
   const subjectExams = useMemo(() => exams.filter((e) => e.collectionId === examId), [exams, examId])
@@ -105,7 +110,7 @@ export default function ExamPage() {
   }
 
   const applyPreset = (count: number, minutes: number) => {
-    update({ count: Math.min(count, rawEntries.length), minutes })
+    update({ count, minutes })
   }
 
   const toggleChapter = (ch: string) => {
@@ -169,14 +174,13 @@ export default function ExamPage() {
         exam: {
           title: `${isEnglish ? 'Thi từ vựng' : 'Thi thử chuẩn'} · ${subject}`,
           collectionId: subjectExamId(subject),
-          limitSec: preset.minutes > 0 ? Math.round(preset.minutes * 60) : undefined,
+          limitSec: minutes > 0 ? Math.round(minutes * 60) : undefined,
         },
       })
   }
 
   const startCustom = () => {
-    const countToTake = Math.min(customCount, customPool.length)
-    const chosen = shuffle(customPool).slice(0, countToTake)
+    const chosen = shuffle(customPool).slice(0, custom.count)
     const qs = buildQuiz(chosen, {
       count: chosen.length,
       kinds: availableKinds(chosen).filter((k) => k !== 'match'),
@@ -191,16 +195,20 @@ export default function ExamPage() {
         exam: {
           title: `Thi tùy biến (${activeChapters.join(', ')}) · ${subject}`,
           collectionId: subjectExamId(subject),
-          limitSec: customMinutes > 0 ? Math.round(customMinutes * 60) : undefined,
+          limitSec: custom.minutes > 0 ? Math.round(custom.minutes * 60) : undefined,
         },
       })
   }
+
+  const printExam = (chosen: Entry[]) => print({ title: `Đề thi thử · ${subject}`, items: chosen.map((e) => e.item), blank: true })
 
   const num =
     'w-24 rounded-xl border border-line bg-card px-3 py-1.5 text-right font-semibold text-ink tabular-nums outline-none focus:border-primary'
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <>
+    {sheet}
+    <div className="mx-auto max-w-3xl space-y-6 print:hidden">
       <PageHeader
         title="Thi thử"
         subtitle={isEnglish ? 'Kiểm tra từ vựng có tính giờ, làm bài ngắn Nghe + Đọc hoặc thi Nói trọn bài. Đây không phải đề thi IELTS đầy đủ.' : 'Làm đề có tính giờ, chấm điểm và xem lại câu sai.'}
@@ -378,8 +386,8 @@ export default function ExamPage() {
                 type="number"
                 min={1}
                 max={rawEntries.length}
-                value={preset.count}
-                onChange={(e) => update({ count: Math.max(1, Math.min(rawEntries.length, Number(e.target.value) || 1)) })}
+                value={n}
+                onChange={(e) => update({ minutes, count: Math.max(1, Math.min(rawEntries.length, Number(e.target.value) || 1)) })}
                 className={num}
               />
               <span className="text-xs text-muted font-normal">/ {rawEntries.length} câu trong ngân hàng</span>
@@ -392,14 +400,15 @@ export default function ExamPage() {
                 type="number"
                 min={0}
                 max={300}
-                value={preset.minutes}
-                onChange={(e) => update({ minutes: Math.max(0, Math.min(300, Number(e.target.value) || 0)) })}
+                value={minutes}
+                onChange={(e) => update({ count: n, minutes: Math.max(0, Math.min(300, Number(e.target.value) || 0)) })}
                 className={num}
               />
               <span>phút</span>
               <span className="text-xs text-muted font-normal">(0 = không giới hạn)</span>
             </label>
           </div>
+          {minutes !== preset.minutes && <p className="text-xs text-muted">Môn này có {n} câu nên thời gian được giảm theo cho vừa. Bạn sửa được.</p>}
 
           {/* Chapter Breakdown */}
           <div>
@@ -434,6 +443,10 @@ export default function ExamPage() {
             >
               <FileCheck2 size={18} /> Bắt đầu bài thi {n} câu
             </Button>
+            <Button disabled={n === 0} onClick={() => printExam(sampleExam(rawEntries, n))} className="mt-3 w-full px-6 py-3.5 text-sm sm:ml-3 sm:mt-0 sm:w-auto">
+              <Printer size={18} /> In đề ra giấy
+            </Button>
+            <p className="mt-2 text-xs text-muted">Mỗi lần in là một đề rút ngẫu nhiên khác nhau, đáp án nằm ở trang riêng cuối cùng.</p>
           </div>
 
           {/* Exam History for this Subject */}
@@ -545,8 +558,11 @@ export default function ExamPage() {
                 type="number"
                 min={1}
                 max={Math.max(1, customPool.length)}
-                value={customCount}
-                onChange={(e) => setCustomCount(Math.max(1, Math.min(customPool.length || 1, Number(e.target.value) || 1)))}
+                value={custom.count}
+                onChange={(e) => {
+                  setCustomCount(Math.max(1, Math.min(customPool.length || 1, Number(e.target.value) || 1)))
+                  setCustomMinutes(custom.minutes)
+                }}
                 className={num}
               />
               <span className="text-xs text-muted font-normal">
@@ -561,8 +577,11 @@ export default function ExamPage() {
                 type="number"
                 min={0}
                 max={300}
-                value={customMinutes}
-                onChange={(e) => setCustomMinutes(Math.max(0, Math.min(300, Number(e.target.value) || 0)))}
+                value={custom.minutes}
+                onChange={(e) => {
+                  setCustomMinutes(Math.max(0, Math.min(300, Number(e.target.value) || 0)))
+                  setCustomCount(Math.max(1, custom.count))
+                }}
                 className={num}
               />
               <span>phút</span>
@@ -578,7 +597,10 @@ export default function ExamPage() {
               onClick={startCustom}
               className="w-full sm:w-auto px-8 py-3.5 text-sm font-semibold cursor-pointer"
             >
-              <Zap size={18} /> Bắt đầu bài thi tùy biến ({Math.min(customCount, customPool.length)} câu)
+              <Zap size={18} /> Bắt đầu bài thi tùy biến ({custom.count} câu)
+            </Button>
+            <Button disabled={customPool.length === 0} onClick={() => printExam(shuffle(customPool).slice(0, custom.count))} className="mt-3 w-full px-6 py-3.5 text-sm sm:ml-3 sm:mt-0 sm:w-auto">
+              <Printer size={18} /> In đề ra giấy
             </Button>
             {customPool.length === 0 && (
               <p className="mt-2 text-xs text-rose-500">
@@ -589,5 +611,6 @@ export default function ExamPage() {
         </Card>
       )}
     </div>
+    </>
   )
 }

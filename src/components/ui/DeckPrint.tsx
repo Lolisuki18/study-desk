@@ -7,21 +7,36 @@ import { Button, Modal } from '.'
 
 const isQuestion = (i: Item) => i.type === 'multiple-choice' || i.type === 'true-false'
 
-/** Prints `items` as a paper test: questions first, a table for the words, the answers on a page of their own. */
-export function DeckPrint({ open, title, items, onClose }: { open: boolean; title: string; items: Item[]; onClose: () => void }) {
-  const [blank, setBlank] = useState(true)
+/**
+ * Prints items as a paper test: questions first, a table for the words, the answers on a page of their own.
+ * Put `sheet` beside the page, and the rest of the page inside `print:hidden`. `before` runs in the same step (close a dialog).
+ */
+export function usePrintSheet() {
   // stays after printing: some phones build the preview after window.print() has returned
-  const [sheet, setSheet] = useState<{ title: string; items: Item[]; blank: boolean } | null>(null)
-  const words = items.filter((i) => !isQuestion(i)).length
-
-  const print = () => {
-    // the dialog must be gone and the sheet in the page before the browser takes its picture
+  const [content, setContent] = useState<SheetContent | null>(null)
+  const print = (next: SheetContent, before?: () => void) => {
+    // the sheet must be in the page before the browser takes its picture
     flushSync(() => {
-      setSheet({ title, items, blank })
-      onClose()
+      setContent(next)
+      before?.()
     })
     window.print()
   }
+  return { print, sheet: content && <Sheet {...content} /> }
+}
+
+interface SheetContent {
+  title: string
+  items: Item[]
+  /** leave the meanings out of the table; they go to the answer page */
+  blank: boolean
+}
+
+/** The dialog of the deck page. */
+export function DeckPrint({ open, title, items, onClose }: { open: boolean; title: string; items: Item[]; onClose: () => void }) {
+  const [blank, setBlank] = useState(true)
+  const { print, sheet } = usePrintSheet()
+  const words = items.filter((i) => !isQuestion(i)).length
 
   return (
     <>
@@ -36,17 +51,18 @@ export function DeckPrint({ open, title, items, onClose }: { open: boolean; titl
               Để trống cột nghĩa để tự kiểm tra (nghĩa in ở trang đáp án)
             </label>
           )}
-          <Button variant="primary" onClick={print} disabled={!items.length}>
+          <Button variant="primary" onClick={() => print({ title, items, blank }, onClose)} disabled={!items.length}>
             <Printer size={15} /> In hoặc lưu PDF
           </Button>
         </div>
       </Modal>
-      {sheet && <Sheet {...sheet} />}
+      {sheet}
     </>
   )
 }
 
-function Sheet({ title, items, blank }: { title: string; items: Item[]; blank: boolean }) {
+// keyed by position: an exam mixes decks, and item ids repeat between them
+function Sheet({ title, items, blank }: SheetContent) {
   const questions = items.filter(isQuestion)
   const words = items.filter((i) => !isQuestion(i))
   return (
@@ -56,7 +72,7 @@ function Sheet({ title, items, blank }: { title: string; items: Item[]; blank: b
       {questions.length > 0 && (
         <ol className="space-y-3">
           {questions.map((it, n) => (
-            <li key={it.id} className="break-inside-avoid">
+            <li key={n} className="break-inside-avoid">
               <p className="whitespace-pre-line font-bold">
                 Câu {n + 1}. {previewOf(it).q}
               </p>
@@ -88,7 +104,7 @@ function Sheet({ title, items, blank }: { title: string; items: Item[]; blank: b
           </thead>
           <tbody>
             {words.map((it, n) => (
-              <tr key={it.id} className="break-inside-avoid">
+              <tr key={n} className="break-inside-avoid">
                 <td className="w-10 border border-black px-2 py-1.5">{n + 1}</td>
                 <td className="w-2/5 border border-black px-2 py-1.5">
                   <b>{previewOf(it).q}</b> {it.type === 'vocabulary' && it.content.pronunciation}
@@ -104,7 +120,7 @@ function Sheet({ title, items, blank }: { title: string; items: Item[]; blank: b
           <h2 className="mb-3 text-lg font-bold">Đáp án: {title}</h2>
           <ol className="grid grid-cols-6 gap-x-3 gap-y-1">
             {questions.map((it, n) => (
-              <li key={it.id}>
+              <li key={n}>
                 {n + 1}. <b>{it.type === 'multiple-choice' ? it.content.answer : previewOf(it).a}</b>
               </li>
             ))}
@@ -112,7 +128,7 @@ function Sheet({ title, items, blank }: { title: string; items: Item[]; blank: b
           {blank && (
             <ol className="mt-4 columns-2 gap-6">
               {words.map((it, n) => (
-                <li key={it.id} className="mb-1 break-inside-avoid">
+                <li key={n} className="mb-1 break-inside-avoid">
                   {n + 1}. {previewOf(it).q}: <b>{previewOf(it).a}</b>
                 </li>
               ))}
