@@ -2,13 +2,15 @@ import type { Entry, Item } from '../../types'
 import { normalizeAnswer, shuffle } from '../../utils'
 import { sameKeys } from '../../utils/answers'
 
-export type QuizKind = 'mc' | 'tf' | 'fill' | 'match' | 'short'
+/** what the learner can pick; 'listen' makes a multiple-choice question with `say` */
+export type QuizKind = 'mc' | 'tf' | 'fill' | 'match' | 'short' | 'listen'
 export const KIND_LABEL: Record<QuizKind, string> = {
   mc: 'Trắc nghiệm',
   tf: 'Đúng / Sai',
   fill: 'Điền chỗ trống',
   match: 'Nối cặp',
   short: 'Trả lời ngắn',
+  listen: 'Nghe chọn nghĩa',
 }
 
 interface Base {
@@ -19,7 +21,7 @@ interface Base {
   enrichment?: string
 }
 export type Question =
-  | (Base & { kind: 'mc'; prompt: string; options: { key: string; text: string }[]; answer: string; answerText: string })
+  | (Base & { kind: 'mc'; prompt: string; options: { key: string; text: string }[]; answer: string; answerText: string; /** English read aloud instead of shown */ say?: string })
   | (Base & { kind: 'tf'; prompt: string; answer: boolean })
   | (Base & { kind: 'fill'; prompt: string; answer: string })
   | (Base & { kind: 'short'; prompt: string; answer: string })
@@ -79,6 +81,9 @@ export function availableKinds(entries: Entry[]): QuizKind[] {
   return (['mc', 'tf', 'fill', 'match', 'short'] as QuizKind[]).filter((k) => kinds.has(k))
 }
 
+/** Listening is offered only where the learner picks the kinds: not everyone can turn the sound on in a mock exam or today's plan. */
+export const canListen = (entries: Entry[]) => entries.filter((e) => e.item.type === 'vocabulary').length >= 4
+
 /** Options such as "Cả B và C đều đúng" depend on their position, so never reorder those questions. */
 export function canShuffle(options: { text: string }[]): boolean {
   return !options.some((o) => /đều\s+(đúng|sai)|tất cả (các )?(ý|phương án|đáp án)|(cả|và|hoặc)\s+[A-D](?![\p{L}])/iu.test(o.text))
@@ -135,6 +140,7 @@ export function buildQuiz(entries: Entry[], opts: BuildOptions): Question[] {
       if (kinds.includes('mc')) opts_.push('mc')
       if (kinds.includes('short')) opts_.push('short')
       if (kinds.includes('tf')) opts_.push('tf')
+      if (kinds.includes('listen') && it.type === 'vocabulary') opts_.push('listen')
     }
     if (!opts_.length) continue
     const kind = opts_[Math.floor(Math.random() * opts_.length)]
@@ -159,11 +165,12 @@ export function buildQuiz(entries: Entry[], opts: BuildOptions): Question[] {
       // another word with the same meaning, or the same word in another deck, would be a second right answer
       const [def, term] = [normalizeAnswer(pr.def), normalizeAnswer(pr.term)]
       const wrong = [...new Map(shuffle(defs).filter((d) => d.def !== def && d.term !== term).map((d) => [d.def, d.text])).values()].slice(0, 3)
-      if (kind === 'mc') {
+      if (kind === 'mc' || kind === 'listen') {
         const opts2 = shuffle([{ text: pr.def, correct: true }, ...wrong.map((text) => ({ text, correct: false }))])
         const options = opts2.map((o, i) => ({ key: String.fromCharCode(65 + i), text: o.text }))
         const ans = options[opts2.findIndex((o) => o.correct)]
-        questions.push({ ...b, kind: 'mc', prompt: `${pr.term} — nghĩa / định nghĩa đúng là gì?`, options, answer: ans.key, answerText: ans.text })
+        const ask = kind === 'listen' ? { prompt: 'Nghe và chọn nghĩa đúng', say: pr.term } : { prompt: `${pr.term} — nghĩa / định nghĩa đúng là gì?` }
+        questions.push({ ...b, kind: 'mc', ...ask, options, answer: ans.key, answerText: ans.text })
       } else if (kind === 'tf') {
         const shown = Math.random() < 0.5 || !wrong.length ? pr.def : wrong[0]
         questions.push({ ...b, kind: 'tf', prompt: `${pr.term}: ${shown}`, answer: shown === pr.def })

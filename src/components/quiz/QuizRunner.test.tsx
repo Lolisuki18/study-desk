@@ -12,6 +12,9 @@ import { ProgressProvider, useProgress } from '../../features/learning/ProgressC
 import { ToastProvider } from '../ui'
 import type { Question } from '../../services/quiz/generate'
 import { loadExamDraft } from '../../services/quiz/examDraft'
+import { refreshDataCollections } from '../../data'
+import { saveCustomCollections } from '../../services/storage/customCollections'
+import { speakEnglish } from '../../utils/speech'
 
 vi.mock('../../utils/sound', () => ({
   isSoundEnabled: () => false,
@@ -27,6 +30,7 @@ vi.mock('../../utils/mechSound', () => ({
   playLevelUp: () => {},
   playPerfectScore: () => {},
 }))
+vi.mock('../../utils/speech', async (original) => ({ ...(await original<object>()), speakEnglish: vi.fn(), stopSpeaking: () => {} }))
 vi.mock('../../utils/haptic', () => ({ haptic: () => {}, isHapticEnabled: () => false, setHapticEnabled: () => {} }))
 vi.mock('../../utils/confetti', () => ({ fireConfetti: () => {} }))
 
@@ -79,6 +83,20 @@ const key = (k: string) => fireEvent.keyDown(window, { key: k })
 const progressLabel = () => screen.getByText(/^\d+ \/ \d+$/).textContent
 
 describe('quiz runner, practice mode', () => {
+  it('reads a listening question aloud, hides the word until it is answered, then shows its sound and example', async () => {
+    const c = 'quiz-listen'
+    saveCustomCollections([{ id: c, title: 'T', subject: 'S', description: '', contentType: 'vocabulary', items: [{ id: 'w', type: 'vocabulary', content: { term: 'harbour', meaning: 'bến cảng', pronunciation: '/ˈhɑːbə/', example: 'Boats left the harbour.' } }] }])
+    refreshDataCollections()
+    const options = [{ key: 'A', text: 'bến cảng' }, { key: 'B', text: 'ngọn núi' }]
+    await mount([{ id: 'q', collectionId: c, itemId: 'w', kind: 'mc', prompt: 'Nghe và chọn nghĩa đúng', say: 'harbour', options, answer: 'A', answerText: 'bến cảng' }], 'practice')
+    expect(vi.mocked(speakEnglish).mock.calls).toEqual([['harbour']])
+    expect(screen.queryByText('harbour')).toBeNull()
+    key('b')
+    expect(await screen.findByText('/ˈhɑːbə/')).toBeTruthy()
+    expect(screen.getByText('Boats left the harbour.')).toBeTruthy()
+    expect(screen.queryByText(/chưa có giải thích/)).toBeNull()
+  })
+
   it('shows the first question and its position', async () => {
     const { qs } = makeQuestions()
     await mount(qs, 'practice')

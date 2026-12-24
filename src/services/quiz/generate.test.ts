@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Collection, Entry, Item } from '../../types'
-import { availableKinds, buildQuiz, canShuffle, isCorrect, itemResults, type Question } from './generate'
+import { availableKinds, buildQuiz, canListen, canShuffle, isCorrect, itemResults, type Question } from './generate'
 import { allocate, chapterGroups, chapterLabel, sampleExam } from './exam'
 
 const col = (id: string, title: string, items: Item[]): Collection => ({ id, title, subject: 'S', contentType: 'mixed', description: '', items })
@@ -99,6 +99,20 @@ describe('buildQuiz', () => {
     const t = col('t', 'T', [word('important', 'quan trọng'), word('significant', 'Quan trọng.'), word('rare', 'hiếm'), word('scarce', 'hiếm'), word('vast', 'rộng lớn')])
     for (const q of mcOf(buildQuiz(entries(t), { count: 5, kinds: ['mc'], randomize: false })))
       expect(q.options.map((o) => o.text.toLowerCase().replace('.', '')).sort()).toEqual(['hiếm', 'quan trọng', 'rộng lớn'])
+  })
+
+  it('makes listening questions from words only, without showing the word', () => {
+    const words = ['one', 'two', 'three', 'four'].map((term): Item => ({ id: term, type: 'vocabulary', content: { term, meaning: `nghĩa ${term}` } }))
+    const t = col('t', 'T', [...words, theory(1)])
+    expect(canListen(entries(t))).toBe(true)
+    expect(canListen(entries(col('t', 'T', [1, 2, 3, 4].map(theory))))).toBe(false)
+    const qs = mcOf(buildQuiz(entries(t), { count: 5, kinds: ['listen'], randomize: false }))
+    expect(qs.map((q) => q.say)).toEqual(['one', 'two', 'three', 'four'])
+    for (const q of qs) {
+      expect(q.prompt).not.toContain(q.say)
+      expect(q.answerText).toBe(`nghĩa ${q.say}`)
+      expect(isCorrect(q, q.answer)).toBe(true)
+    }
   })
 
   it('groups four term/definition items into one matching question', () => {

@@ -299,12 +299,23 @@ function allEntries(): DictionaryEntry[] {
 
 const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
 
+/** The words an inflected form may come from: "emissions", "studies", "implemented", "planning", "perceived". */
+function baseForms(w: string): string[] {
+  const rules: [RegExp, string][] = [
+    [/ies$/, 'y'], [/ied$/, 'y'], [/s$/, ''], [/es$/, ''], [/d$/, ''], [/ed$/, ''], [/ing$/, 'e'], [/ing$/, ''], [/([a-z])\1(?:ed|ing)$/, '$1'],
+  ]
+  // a base of 3 letters or fewer would mostly be another word ("news" is not "new")
+  return rules.filter(([end]) => end.test(w)).map(([end, to]) => w.replace(end, to)).filter((b) => b.length > 3)
+}
+
+/** The word itself, however it is written, else the word it is a form of. */
 export function lookupWord(query: string): DictionaryEntry | null {
   const clean = query.trim().toLowerCase()
   if (!clean) return null
   const all = allEntries()
   const bare = letters(clean)
-  return all.find((e) => e.word.toLowerCase() === clean) ?? all.find((e) => bare && letters(e.word) === bare) ?? null
+  const exact = (w: string) => all.find((e) => e.word.toLowerCase() === w)
+  return exact(clean) ?? all.find((e) => bare && letters(e.word) === bare) ?? baseForms(clean).map(exact).find(Boolean) ?? null
 }
 
 /** The word itself first, then words starting with the query, then the other matches. */
@@ -312,10 +323,12 @@ export function searchDictionary(query: string, limit: number = 8): DictionaryEn
   const clean = query.trim().toLowerCase()
   const all = allEntries()
   if (!clean) return all.slice(0, limit)
-  const rank = (e: DictionaryEntry) => (e.word.toLowerCase() === clean ? 0 : e.word.toLowerCase().startsWith(clean) ? 1 : 2)
+  const found = lookupWord(clean)?.word
+  const rank = (e: DictionaryEntry) => (e.word === found ? 0 : e.word.toLowerCase().startsWith(clean) ? 1 : 2)
 
   return all.filter(
     (entry) =>
+      entry.word === found ||
       entry.word.toLowerCase().includes(clean) ||
       fold(entry.meaningVi).includes(fold(clean)) ||
       entry.collocations.some((c) => c.toLowerCase().includes(clean)) ||

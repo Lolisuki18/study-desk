@@ -19,6 +19,15 @@ describe('Offline IELTS Dictionary', () => {
     expect(entry).toBeNull()
   })
 
+  it('finds a word by one of its forms, and does not mistake another word for one', () => {
+    const base = { emissions: 'emission', disparities: 'disparity', implemented: 'implement', perceived: 'perceive', exceeding: 'exceed', eliminating: 'eliminate' }
+    for (const [form, word] of Object.entries(base)) {
+      expect(lookupWord(form)?.word.toLowerCase(), form).toBe(word)
+      expect(searchDictionary(form)[0].word.toLowerCase(), form).toBe(word)
+    }
+    expect(lookupWord('news')).toBeNull()
+  })
+
   it('finds the words of the decks, the word itself before the others', () => {
     expect(lookupWord('Assess')).toMatchObject({ ipa: '/əˈses/', meaningVi: 'đánh giá, ước định' })
     // "evaluate" has it as a synonym

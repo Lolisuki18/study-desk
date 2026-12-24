@@ -10,7 +10,7 @@ import { cx } from '../../utils'
 import { isMulti, toggleKey } from '../../utils/answers'
 import type { QuizStartOptions } from './QuizSetup'
 import QuizResults from './QuizResults'
-import { QuizInput, correctText, fmtTime, promptTitle } from './quizParts'
+import { ListenPrompt, QuizInput, WordNote, correctText, fmtTime, promptTitle, wordOf } from './quizParts'
 import NoteBox from '../ui/NoteBox'
 import AnswerNote from '../ui/AnswerNote'
 import { fireConfetti } from '../../utils/confetti'
@@ -188,6 +188,7 @@ export default function QuizRunner({
       ? Object.values((answers[q.id] as Record<string, string>) ?? {}).filter(Boolean).length === q.pairs.length
       : answered
   const ok = locked ? result(q) : false
+  const word = locked ? wordOf(q) : undefined
   const autoCheck = mode === 'practice' && ((q?.kind === 'mc' && !isMulti(q.answer)) || q?.kind === 'tf')
   const answeredCount = questions.filter((x) => answers[x.id] !== undefined && answers[x.id] !== '').length
   const flaggedCount = Object.values(flagged).filter(Boolean).length
@@ -448,7 +449,7 @@ export default function QuizRunner({
         <Card className="p-4 sm:p-8">
           <div className="mb-4 flex items-center justify-between">
             <span className="rounded-full bg-surface-hover px-3 py-1 text-xs font-semibold uppercase tracking-wider text-muted">
-              {KIND_LABEL[q.kind]}
+              {KIND_LABEL[q.kind === 'mc' && q.say ? 'listen' : q.kind]}
             </span>
             <div className="flex items-center gap-1.5">
               <button
@@ -494,6 +495,8 @@ export default function QuizRunner({
             as="p"
           />
 
+          {q.kind === 'mc' && q.say && <ListenPrompt key={`say-${q.id}`} text={q.say} locked={locked} />}
+
           <QuizInput
             key={q.id}
             q={q}
@@ -512,7 +515,8 @@ export default function QuizRunner({
                 {ok ? 'Chính xác!' : 'Chưa đúng'}
               </div>
               {!ok && <div className="mt-2 whitespace-pre-line text-ink font-semibold">Đáp án đúng: {correctText(q)}</div>}
-              {(q.explanation || !q.enrichment) && (
+              {word && <WordNote word={word} />}
+              {(q.explanation || (!q.enrichment && !word && q.kind !== 'match')) && (
                 <div className={cx('mt-2 text-xs sm:text-sm leading-relaxed', !q.explanation && 'italic text-muted')}>
                   {q.explanation ? (
                     <HighlightableText

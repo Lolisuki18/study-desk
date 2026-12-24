@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Entry } from '../../types'
-import { availableKinds, buildQuiz, KIND_LABEL, type Question, type QuizKind } from '../../services/quiz/generate'
+import { availableKinds, buildQuiz, canListen, KIND_LABEL, type Question, type QuizKind } from '../../services/quiz/generate'
 import { reviewReasons } from '../../services/review/srs'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { loadSettings } from '../../services/storage/settings'
@@ -47,7 +47,7 @@ export default function QuizSetup({
       }),
     [entries, scope, get],
   )
-  const kinds = useMemo(() => availableKinds(scoped), [scoped])
+  const kinds = useMemo<QuizKind[]>(() => [...availableKinds(scoped), ...(canListen(scoped) ? ['listen' as const] : [])], [scoped])
   const [picked, setPicked] = useState<QuizKind[] | null>(null)
   const active = (picked ?? kinds).filter((k) => kinds.includes(k))
   const max = scoped.length
