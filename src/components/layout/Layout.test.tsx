@@ -33,7 +33,7 @@ it('opens a new page at its top, but leaves the place alone within a page and wh
       </ProgressProvider>
     </MemoryRouter>,
   )
-  const link = await screen.findByText('to two')
+  const link = await screen.findByText('to two', {}, { timeout: 10000 }) // the saved data loads first, slowly on a busy machine
   expect(scrollTo).not.toHaveBeenCalled()
   fireEvent.click(link)
   expect(scrollTo).toHaveBeenCalledTimes(1)

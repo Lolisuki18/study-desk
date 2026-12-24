@@ -1,5 +1,9 @@
+import { useEffect, useState } from 'react'
+import type { VocabularyContent } from '../../types'
 import type { Answer, Question } from '../../services/quiz/generate'
-import { Check, X } from 'lucide-react'
+import { Check, Volume2, X } from 'lucide-react'
+import { getCollection } from '../../data'
+import { speakEnglish, stopSpeaking } from '../../utils/speech'
 import { cx } from '../../utils'
 import { isMulti, toggleKey } from '../../utils/answers'
 import { playMechSound } from '../../utils/mechSound'
@@ -30,6 +34,65 @@ export function answerText(q: Question, a: Answer): string {
   if (q.kind === 'match')
     return q.pairs.map((p, i) => `${p.left} → ${(a as Record<number, string>)[i] ?? '—'}`).join('\n')
   return String(a)
+}
+
+/** The vocabulary entry a question was made from (a matching question has four, so none). */
+export function wordOf(q: Question): VocabularyContent | undefined {
+  if (q.kind === 'match') return undefined
+  const item = getCollection(q.collectionId)?.items.find((x) => x.id === q.itemId)
+  return item?.type === 'vocabulary' ? item.content : undefined
+}
+
+/** After answering: how the word sounds, what it means and how it is used. */
+export function WordNote({ word }: { word: VocabularyContent }) {
+  return (
+    <div className="mt-3 text-sm leading-relaxed text-ink">
+      <div className="flex flex-wrap items-center gap-x-2">
+        <b className="text-base">{word.term}</b>
+        {word.pronunciation && <span className="font-mono text-[13px] text-muted">{word.pronunciation}</span>}
+        <button
+          type="button"
+          onClick={() => speakEnglish(word.term)}
+          aria-label={`Nghe ${word.term}`}
+          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-primary hover:bg-surface-hover"
+        >
+          <Volume2 size={18} />
+        </button>
+      </div>
+      <div>{word.meaning}</div>
+      {word.example && <p className="mt-2 italic">{word.example}</p>}
+      {word.translation && <p className="text-muted">{word.translation}</p>}
+    </div>
+  )
+}
+
+/** The sound of a listening question: read once when the question opens, again on request. */
+export function ListenPrompt({ text, locked }: { text: string; locked: boolean }) {
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    if (!locked) speakEnglish(text)
+    return stopSpeaking
+    // only when the question opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return (
+    <div className="mb-6 flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        onClick={() => speakEnglish(text)}
+        className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white dark:text-indigo-950"
+      >
+        <Volume2 size={18} /> Nghe lại
+      </button>
+      {shown || locked ? (
+        <b className="text-lg text-ink">{text}</b>
+      ) : (
+        <button type="button" onClick={() => setShown(true)} className="min-h-[44px] cursor-pointer px-2 text-sm font-semibold text-muted underline hover:text-ink">
+          Hiện chữ
+        </button>
+      )}
+    </div>
+  )
 }
 
 export function QuizInput({

@@ -13,9 +13,14 @@ export interface WordDraft {
 /** Add or edit a word of the learner's word book. The meaning is theirs to write; the dictionary (built-in entries and the English decks) fills it in when it knows the word. */
 export function WordDialog({ draft, onClose }: { draft: WordDraft; onClose: () => void }) {
   const { toast } = useToast()
-  const [saved] = useState(() => getMyWords().find((w) => w.id === (draft.editId ?? wordId(draft.term)))?.content)
-  const [known] = useState(() => (saved ? null : lookupWord(draft.term)))
-  const [term, setTerm] = useState(saved?.term ?? draft.term)
+  const [entry] = useState(() => (draft.editId ? null : lookupWord(draft.term)))
+  const [saved] = useState(() => {
+    const words = getMyWords()
+    const byId = (id: string) => words.find((w) => w.id === id)?.content
+    return byId(draft.editId ?? wordId(draft.term)) ?? (entry ? byId(wordId(entry.word)) : undefined)
+  })
+  const known = saved ? null : entry
+  const [term, setTerm] = useState(saved?.term ?? known?.word ?? draft.term)
   const [meaning, setMeaning] = useState(saved?.meaning ?? known?.meaningVi ?? '')
   const [example, setExample] = useState(saved?.example || draft.example || known?.examples[0] || '')
   const [error, setError] = useState('')
@@ -43,6 +48,7 @@ export function WordDialog({ draft, onClose }: { draft: WordDraft; onClose: () =
         <label className="block">
           Từ hoặc cụm từ
           <input value={term} onChange={(e) => setTerm(e.target.value)} autoFocus={!draft.term} className={field} />
+          {draft.term && !draft.editId && wordId(term) !== wordId(draft.term) && <span className="mt-1 block text-xs font-normal text-muted">Đây là từ gốc của "{draft.term}". Bạn có thể sửa lại nếu muốn lưu nguyên dạng.</span>}
         </label>
         <label className="block">
           Nghĩa

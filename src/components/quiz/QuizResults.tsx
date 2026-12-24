@@ -6,7 +6,7 @@ import NoteBox from '../ui/NoteBox'
 import { cx, pct } from '../../utils'
 import { getCollection } from '../../data'
 import { chapterLabel } from '../../services/quiz/exam'
-import { answerText, correctText, fmtTime } from './quizParts'
+import { WordNote, answerText, correctText, fmtTime, wordOf } from './quizParts'
 
 interface Props {
   questions: Question[]
@@ -230,6 +230,7 @@ export default function QuizResults({ questions, answers, result, score, elapsed
         {listFiltered.map((x) => {
           const originalIndex = questions.findIndex((orig) => orig.id === x.id)
           const ok = result(x)
+          const word = wordOf(x)
           return (
             <Card key={x.id} className="p-5">
               <div className="flex gap-3.5">
@@ -253,6 +254,7 @@ export default function QuizResults({ questions, answers, result, score, elapsed
                       Đáp án đúng: {correctText(x)}
                     </div>
                   )}
+                  {word && <WordNote word={word} />}
                   {x.explanation && (
                     <div className="mt-2 text-xs leading-relaxed text-ink bg-surface-low p-2.5 rounded-xl border border-line">
                       <b className="text-ink">Giải thích:</b> {x.explanation}
