@@ -1,3 +1,4 @@
+import { reportStorageError } from './errors'
 import { useSyncExternalStore } from 'react'
 import { onOtherTab } from './otherTab'
 
@@ -44,8 +45,9 @@ function save(map: AnswerFlags): void {
   version++
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(map))
-  } catch {
-    /* storage full or blocked: the flags then last until the page closes */
+  } catch (e) {
+    // storage full or blocked: the flags then last until the page closes
+    reportStorageError(e)
   }
   listeners.forEach((l) => l())
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT))

@@ -9,6 +9,7 @@
  * separate texts, so a range in one must never colour the other.
  */
 
+import { reportStorageError } from './errors'
 import { onOtherTab } from './otherTab'
 
 export type HighlightColor = 'yellow' | 'green' | 'orange' | 'pink'
@@ -106,8 +107,9 @@ function save(map: HighlightsMap): void {
   cache = map
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(map))
-  } catch {
-    /* storage full or blocked: highlights then last until the page closes */
+  } catch (e) {
+    // storage full or blocked: highlights then last until the page closes
+    reportStorageError(e)
   }
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('highlights-changed'))
 }

@@ -46,6 +46,19 @@ export function requestPersistenceOnce(): void {
   void requestPersistence()
 }
 
+// shortcut: 5 MB of text is what Chrome, Edge and Firefox allow a site in localStorage; browsers do not report it
+const LOCAL_LIMIT = 5 * 1024 * 1024
+
+/** How full localStorage is (uploaded decks and small settings), in percent. The browser's own estimate leaves this small limit out. */
+export function localStoragePercent(): number {
+  try {
+    const used = Object.keys(localStorage).reduce((n, k) => n + k.length + (localStorage.getItem(k)?.length ?? 0), 0)
+    return Math.min(100, Math.ceil((used / LOCAL_LIMIT) * 100))
+  } catch {
+    return 0 // storage blocked
+  }
+}
+
 export function formatBytes(n?: number): string {
   if (n === undefined) return '—'
   if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`
