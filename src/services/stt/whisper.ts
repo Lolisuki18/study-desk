@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { splitAtPauses } from './pieces'
 import { MODEL_BYTES, MODEL_CACHE, MODEL_FILES, SAMPLE_RATE, type WorkerReply, type WorkerRequest } from './protocol'
 
 /**
@@ -122,15 +123,11 @@ export async function removeWhisper(): Promise<void> {
   await caches.delete(MODEL_CACHE)
 }
 
-/** Below this the recording holds no voice; Whisper would make up a sentence for it. */
-const SILENCE = 0.01
-export const isSilent = (samples: Float32Array) => samples.every((s) => Math.abs(s) < SILENCE)
-
 /** What was said in the recording; empty when nobody spoke. */
 export async function transcribe(recording: Blob): Promise<string> {
   // an offline context decodes straight to its own rate
   const audio = await new OfflineAudioContext(1, 1, SAMPLE_RATE).decodeAudioData(await recording.arrayBuffer())
-  const samples = audio.getChannelData(0).slice()
-  if (isSilent(samples)) return ''
-  return ask({ type: 'transcribe', samples }, [samples.buffer])
+  const heard: string[] = []
+  for (const samples of splitAtPauses(audio.getChannelData(0))) heard.push(await ask({ type: 'transcribe', samples }, [samples.buffer]))
+  return heard.join(' ').trim()
 }

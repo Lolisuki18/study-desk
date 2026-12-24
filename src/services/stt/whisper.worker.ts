@@ -3,7 +3,7 @@ import { env, pipeline, type AutomaticSpeechRecognitionPipeline, type ProgressIn
 // served by the app itself instead of the library's default CDN, so it also works offline
 import mjs from '../../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url'
 import wasm from '../../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url'
-import { MODEL_CACHE, MODEL_ID, MODEL_REVISION, SAMPLE_RATE, type WorkerReply, type WorkerRequest } from './protocol'
+import { MODEL_CACHE, MODEL_ID, MODEL_REVISION, type WorkerReply, type WorkerRequest } from './protocol'
 
 env.useBrowserCache = false
 env.useCustomCache = true
@@ -34,9 +34,9 @@ self.onmessage = async ({ data }: MessageEvent<WorkerRequest>) => {
     model ??= load()
     const run = await model
     if (data.type === 'load') return reply({ type: 'ready' })
-    // the model hears 30 s at a time: longer recordings are cut into overlapping pieces
-    const out = await run(data.samples, data.samples.length > 30 * SAMPLE_RATE ? { chunk_length_s: 30, stride_length_s: 5 } : {})
-    reply({ type: 'text', text: (Array.isArray(out) ? out[0] : out).text.trim() })
+    const out = await run(data.samples)
+    // it sometimes puts a whole piece in quotation marks, which nobody said
+    reply({ type: 'text', text: (Array.isArray(out) ? out[0] : out).text.replace(/["“”]/g, '').trim() })
   } catch (e) {
     reply({ type: 'error', message: (e as Error).message })
   }
