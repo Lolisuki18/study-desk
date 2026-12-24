@@ -9,7 +9,7 @@ import { conflictFor } from '../data/conflicts'
 import { ExercisePicker } from '../components/english/ExercisePicker'
 import ItemSummary from '../components/ui/ItemSummary'
 import { Card, Empty, PageHeader } from '../components/ui'
-import { matcher, searchText } from '../utils/search'
+import { closeness, matcher, searchText } from '../utils/search'
 import { cx, subjectsOf } from '../utils'
 
 const LIMIT = 80
@@ -47,7 +47,7 @@ export default function SearchPage() {
     if (!hasSearch) return []
     const match = q.trim().length >= 2 ? matcher(q) : null
 
-    return getIndex()
+    const found = getIndex()
       .filter(({ entry, text }) => {
         if (selectedSubject !== 'all' && entry.collection.subject !== selectedSubject) {
           return false
@@ -79,6 +79,11 @@ export default function SearchPage() {
 
         return true
       })
+    if (!match) return found.map((x) => x.entry)
+    const near = closeness(q)
+    return found
+      .map(({ entry, text }) => ({ entry, rank: near(text) }))
+      .sort((a, b) => a.rank - b.rank)
       .map((x) => x.entry)
     // `flagsVersion` forces a recompute when answer flags change.
     // eslint-disable-next-line react-hooks/exhaustive-deps

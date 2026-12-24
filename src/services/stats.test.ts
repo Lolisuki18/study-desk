@@ -3,7 +3,7 @@ import type { ActivityRecord, ProgressRecord } from '../types'
 import { emptyProgress } from './review/srs'
 import { accuracyByCollection, dailyActivity, dueForecast, streaks } from './stats'
 import { normalizeAnswer } from '../utils'
-import { fold, matcher } from '../utils/search'
+import { closeness, fold, matcher } from '../utils/search'
 
 const today = new Date(2026, 0, 10, 15)
 const act = (day: number, itemId: string, result: 'correct' | 'incorrect' = 'correct', collectionId = 'c'): ActivityRecord => ({
@@ -53,6 +53,13 @@ describe('search', () => {
     expect(matcher('Đảng')(text)).toBe(true)
     expect(matcher('đang')(text)).toBe(false) // typed diacritics must match
     expect(matcher('   ')(text)).toBe(false)
+    // the word itself, then the phrase, then words that only contain the letters
+    const byNear = (q: string) => {
+      const near = closeness(q)
+      return ['conscientious\ncó trách nhiệm', 'contribute\ngóp phần\ngây ô nhiễm không khí', 'contaminate\nlàm ô nhiễm (nước)', 'smog\nô nhiễm'].sort((a, b) => near(a) - near(b)).map((t) => t.split('\n')[0])
+    }
+    expect(byNear('o nhiem')).toEqual(['smog', 'contaminate', 'contribute', 'conscientious'])
+    expect(byNear('Contribute')[0]).toBe('contribute')
     // both places of the tone mark give the same word; "quý" and "hoàn" have only one
     expect(matcher('sức khỏe văn hoá')('Sức khoẻ, văn hóa')).toBe(true)
     expect(normalizeAnswer('Thúy, HÓA khoẻ')).toBe(normalizeAnswer('thuý hoá khỏe'))

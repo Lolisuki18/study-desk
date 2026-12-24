@@ -85,6 +85,17 @@ const key = (k: string) => fireEvent.keyDown(window, { key: k })
 const progressLabel = () => screen.getByText(/^\d+ \/ \d+$/).textContent
 
 describe('quiz runner, practice mode', () => {
+  it('records every question once, the last one too', async () => {
+    const { c, qs } = makeQuestions()
+    const { api } = await mount(qs, 'practice')
+    for (const k of ['b', '1', 'c']) {
+      key(k)
+      key('Enter')
+    }
+    await waitFor(() => expect(screen.getByText('Kết quả bài làm')).toBeTruthy())
+    await waitFor(() => expect(api().activity.filter((a) => a.collectionId === c).map((a) => a.itemId).sort()).toEqual(['m1', 'm2', 't1']))
+  })
+
   it('reads a listening question aloud, hides the word until it is answered, then shows its sound and example', async () => {
     const c = 'quiz-listen'
     saveCustomCollections([{ id: c, title: 'T', subject: 'S', description: '', contentType: 'vocabulary', items: [{ id: 'w', type: 'vocabulary', content: { term: 'harbour', meaning: 'bến cảng', pronunciation: '/ˈhɑːbə/', example: 'Boats left the harbour.' } }] }])

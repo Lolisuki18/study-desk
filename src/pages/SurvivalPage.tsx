@@ -354,8 +354,8 @@ export default function SurvivalPage() {
             <div className="relative">
               <div
                 className={cx(
-                  'mx-auto flex h-20 w-20 items-center justify-center rounded-[28px] text-white shadow-lg ring-8',
-                  newRecord ? 'bg-card shadow-amber-500/30 ring-amber-400/15' : 'bg-primary text-white dark:text-indigo-950 shadow-indigo-500/30 ring-indigo-500/10',
+                  'mx-auto flex h-20 w-20 items-center justify-center rounded-[28px] shadow-lg ring-8',
+                  newRecord ? 'bg-amber-400 text-slate-900 shadow-amber-500/30 ring-amber-400/15' : 'bg-primary text-white dark:text-indigo-950 shadow-indigo-500/30 ring-indigo-500/10',
                 )}
               >
                 {newRecord ? <Trophy size={38} /> : <Award size={38} />}
