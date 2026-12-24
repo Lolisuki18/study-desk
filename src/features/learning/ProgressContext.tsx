@@ -30,9 +30,7 @@ interface Ctx {
   /** save a personal note; an empty text deletes it */
   setNote: (collectionId: string, itemId: string, text: string) => void
   addExam: (e: Omit<ExamRecord, 'id'>) => void
-  /** wipe progress, activity and exam history of one collection (notes are kept) */
-  resetCollection: (collectionId: string) => Promise<void>
-  /** drop the progress of a deleted deck, or of one deleted question (activity, exam history and notes are kept) */
+  /** drop the progress of a deck (deleted, or studied again from the start), or of one deleted question (activity, exam history and notes are kept) */
   forgetProgress: (collectionId: string, itemId?: string) => void
   get: (collectionId: string, itemId: string) => ProgressRecord | undefined
   /**
@@ -323,14 +321,6 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       .catch(reportStorageError)
   }, [])
 
-  const resetCollection = useCallback(
-    async (collectionId: string) => {
-      await db.deleteCollectionData(collectionId)
-      await reload()
-    },
-    [reload],
-  )
-
   const forgetProgress = useCallback((collectionId: string, itemId?: string) => {
     const next = new Map([...ref.current].filter(([, p]) => p.collectionId !== collectionId || (itemId !== undefined && p.itemId !== itemId)))
     ref.current = next
@@ -356,8 +346,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, [progress])
 
   const value = useMemo(
-    () => ({ loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, forgetProgress, get, record, toggleReview, syncTwinProgress, repairDoubles, exportBackup, importBackup, resetAll, summary }),
-    [loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, forgetProgress, get, record, toggleReview, syncTwinProgress, repairDoubles, exportBackup, importBackup, resetAll, summary],
+    () => ({ loaded, progress, activity, exams, notes, setNote, addExam, forgetProgress, get, record, toggleReview, syncTwinProgress, repairDoubles, exportBackup, importBackup, resetAll, summary }),
+    [loaded, progress, activity, exams, notes, setNote, addExam, forgetProgress, get, record, toggleReview, syncTwinProgress, repairDoubles, exportBackup, importBackup, resetAll, summary],
   )
   return (
     <ProgressCtx.Provider value={value}>

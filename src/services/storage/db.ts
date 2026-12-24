@@ -158,22 +158,6 @@ export async function replaceAll(progress: ProgressRecord[], activity: ActivityR
   await done(tx)
 }
 
-/** Delete one collection's progress, activity and exams in a single transaction (nothing is read back and rewritten). */
-export async function deleteCollectionData(collectionId: string) {
-  const db = await open()
-  const tx = db.transaction([PROGRESS, ACTIVITY, EXAMS], 'readwrite')
-  for (const name of [PROGRESS, ACTIVITY, EXAMS]) {
-    const cursorReq = tx.objectStore(name).openCursor()
-    cursorReq.onsuccess = () => {
-      const cursor = cursorReq.result
-      if (!cursor) return
-      if ((cursor.value as { collectionId?: string }).collectionId === collectionId) cursor.delete()
-      cursor.continue()
-    }
-  }
-  await done(tx)
-}
-
 /** Delete the progress of one collection, or of one item of it. The activity log stays: the streak and daily goal are built on it. */
 export async function deleteProgress(collectionId: string, itemId?: string) {
   const db = await open()

@@ -35,13 +35,14 @@ type StatusFilter = 'all' | 'need' | 'mastered' | 'unknown' | 'new'
 export default function CollectionDetail() {
   const { id = '' } = useParams()
   const c = getCollection(id)
-  const { progress, get, resetCollection, forgetProgress } = useProgress()
+  const { progress, get, forgetProgress } = useProgress()
   const { toast } = useToast()
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<StatusFilter>('all')
   const [showCram, setShowCram] = useState(false)
   const [editing, setEditing] = useState<Item | 'new' | null>(null)
   const [deleting, setDeleting] = useState<Item | null>(null)
+  const [resetting, setResetting] = useState(false)
   const { add } = useCustomCollections()
   const editable = canEditDeck(id)
 
@@ -157,14 +158,7 @@ export default function CollectionDetail() {
             <span>Lướt nhanh (Cram)</span>
           </button>
           <button
-            onClick={async () => {
-              if (
-                window.confirm(
-                  `Học lại từ đầu "${c.title}"?\n\nTiến độ, hoạt động và lịch sử thi thử của riêng bộ này sẽ bị xoá (các bộ khác giữ nguyên). Không thể hoàn tác.`,
-                )
-              )
-                await resetCollection(c.id)
-            }}
+            onClick={() => setResetting(true)}
             className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-xs font-semibold text-slate-500 dark:text-muted hover:border-rose-300 dark:hover:border-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300 active:scale-[0.98] transition-all cursor-pointer"
             title="Xoá tiến độ của riêng bộ này để học lại"
           >
@@ -332,6 +326,18 @@ export default function CollectionDetail() {
         tone="danger"
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && deleteItem(deleting)}
+      />
+      <ConfirmDialog
+        open={resetting}
+        title="Học lại bộ này từ đầu?"
+        description={`"${c.title}"\n\nMọi câu trong bộ trở về "Mới": hộp ôn, lịch ôn, số lần đúng/sai và dấu cần ôn bị xoá. Không thể hoàn tác.\n\nChuỗi ngày học, nhật ký học, lịch sử thi thử, ghi chú và các bộ khác giữ nguyên.`}
+        confirmText="Học lại từ đầu"
+        tone="danger"
+        onClose={() => setResetting(false)}
+        onConfirm={() => {
+          forgetProgress(c.id)
+          toast.success('Đã đưa cả bộ về trạng thái mới.')
+        }}
       />
     </div>
   )

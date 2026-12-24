@@ -266,6 +266,20 @@ describe('flashcard session', () => {
     expect(api().get(id, 'q2')).toMatchObject({ correct: 1, incorrect: 0 })
   })
 
+  it('in the scrolling list a second rating corrects the first', async () => {
+    const { id, entries } = makeDeck('theory', 1)
+    const { api } = await mount(entries)
+    fireEvent.click(screen.getByRole('button', { name: /Tuỳ chọn/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Cuộn liên tục/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Hiện tất cả đáp án/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Dễ' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Dễ' }))
+    expect(api().get(id, 't1')).toMatchObject({ correct: 1, level: 2 })
+    fireEvent.click(screen.getByRole('button', { name: 'Quên' }))
+    expect(api().get(id, 't1')).toMatchObject({ correct: 0, incorrect: 1, level: 1 })
+    await waitFor(() => expect(api().activity.filter((a) => a.collectionId === id).map((a) => a.result)).toEqual(['incorrect']))
+  })
+
   it('arrow keys move between cards without recording anything', async () => {
     const { id, entries } = makeDeck('theory')
     const { api } = await mount(entries)

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   Bookmark,
@@ -56,6 +56,8 @@ export default function ContinuousFeedView({ entries, title, onSwitchToFlip, car
   const [revealed, setRevealed] = useState<Record<string, boolean>>({})
   const [showAll, setShowAll] = useState(false)
   const [recentRated, setRecentRated] = useState<Record<string, Grade>>({})
+  /** takes back the rating given here; a second rating of the same card corrects the first, it is not another answer */
+  const takeBacks = useRef(new Map<string, () => boolean>())
 
   const filteredEntries = useMemo(() => {
     const match = search.trim() ? matcher(search) : null
@@ -91,13 +93,13 @@ export default function ContinuousFeedView({ entries, title, onSwitchToFlip, car
     haptic(g === 'again' ? 'error' : 'success')
     playMechSound('keydown')
 
-    record(
+    takeBacks.current.get(key)?.()
+    takeBacks.current.set(key, record(
       [{ collectionId: e.collection.id, itemId: e.item.id, correct: g !== 'again', grade: g }],
       'flashcard'
-    )
+    ))
 
     setRecentRated((prev) => ({ ...prev, [key]: g }))
-    toast.success(`Đã đánh giá: ${g === 'again' ? 'Quên' : g === 'hard' ? 'Khó' : g === 'good' ? 'Được' : 'Dễ'}`)
   }
 
   const fontClass = cardFont === 'serif' ? 'font-serif' : cardFont === 'mono' ? 'font-mono' : 'font-sans'
