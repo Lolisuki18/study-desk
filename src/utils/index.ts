@@ -7,8 +7,6 @@ export function shuffle<T>(arr: readonly T[]): T[] {
   return a
 }
 
-export const pick = <T,>(arr: readonly T[], n: number) => shuffle(arr).slice(0, n)
-
 export const pct = (a: number, b: number) => (b === 0 ? 0 : Math.round((a / b) * 100))
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -26,11 +24,16 @@ export const dayKey = (d: Date | string) => {
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
 }
 
+/** One spelling for the two places a tone mark can sit: "hóa" / "hoá", "khỏe" / "khoẻ", "thúy" / "thuý". Expects lowercase. */
+export const sameTone = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/(o(?=.[ae])|u(?=.y))([\u0300\u0301\u0303\u0309\u0323])([aey])(?![\p{L}\p{M}])/gu, '$1$3$2')
+    .normalize('NFC')
+
 /** lowercase, trim, collapse spaces, drop trailing punctuation. Keeps diacritics. */
 export const normalizeAnswer = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFC')
+  sameTone(s.toLowerCase())
     .replace(/[.,;:!?"'()]/g, '')
     .replace(/\s+/g, ' ')
     .trim()

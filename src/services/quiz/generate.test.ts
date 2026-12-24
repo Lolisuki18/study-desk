@@ -94,6 +94,13 @@ describe('buildQuiz', () => {
     }
   })
 
+  it('never offers the right meaning twice when two words share it', () => {
+    const word = (term: string, meaning: string): Item => ({ id: term, type: 'vocabulary', content: { term, meaning } })
+    const t = col('t', 'T', [word('important', 'quan trọng'), word('significant', 'Quan trọng.'), word('rare', 'hiếm'), word('scarce', 'hiếm'), word('vast', 'rộng lớn')])
+    for (const q of mcOf(buildQuiz(entries(t), { count: 5, kinds: ['mc'], randomize: false })))
+      expect(q.options.map((o) => o.text.toLowerCase().replace('.', '')).sort()).toEqual(['hiếm', 'quan trọng', 'rộng lớn'])
+  })
+
   it('groups four term/definition items into one matching question', () => {
     const t = col('t', 'T', [1, 2, 3, 4].map(theory))
     const [q] = buildQuiz(entries(t), { count: 4, kinds: ['match'], randomize: false })

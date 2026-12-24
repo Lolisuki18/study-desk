@@ -23,6 +23,7 @@ import { useProgress } from '../features/learning/ProgressContext'
 import { Card } from '../components/ui'
 import { VoiceDownload } from '../components/ui/VoiceDownload'
 import { cx, pct } from '../utils'
+import { matcher } from '../utils/search'
 import { speakEnglish } from '../utils/speech'
 import {
   getEnglishCollections,
@@ -157,13 +158,8 @@ export default function EnglishPage() {
   const [collocSearch, setCollocSearch] = useState('')
   const filteredCollocations = useMemo(() => {
     if (!collocSearch.trim()) return collocations
-    const q = collocSearch.toLowerCase()
-    return collocations.filter(
-      (c) =>
-        c.collocation.toLowerCase().includes(q) ||
-        c.meaning.toLowerCase().includes(q) ||
-        c.term.toLowerCase().includes(q)
-    )
+    const match = matcher(collocSearch)
+    return collocations.filter((c) => match(`${c.collocation}\n${c.meaning}\n${c.term}`))
   }, [collocations, collocSearch])
 
   // ---------------------------------------------------------------------------------------------

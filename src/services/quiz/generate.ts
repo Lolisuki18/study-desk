@@ -1,5 +1,5 @@
 import type { Entry, Item } from '../../types'
-import { normalizeAnswer, pick, shuffle } from '../../utils'
+import { normalizeAnswer, shuffle } from '../../utils'
 import { sameKeys } from '../../utils/answers'
 
 export type QuizKind = 'mc' | 'tf' | 'fill' | 'match' | 'short'
@@ -97,6 +97,7 @@ export interface BuildOptions {
 export function buildQuiz(entries: Entry[], opts: BuildOptions): Question[] {
   const chosen = (opts.randomize ? shuffle(entries) : entries).slice(0, opts.count)
   const pool = (opts.distractorPool ?? entries).filter((e) => pair(e.item))
+  const defs = pool.map((e) => pair(e.item)!).map((p) => ({ text: p.def, def: normalizeAnswer(p.def), term: normalizeAnswer(p.term) }))
   const questions: Question[] = []
   const kinds = opts.kinds
   const rest: Entry[] = []
@@ -155,16 +156,16 @@ export function buildQuiz(entries: Entry[], opts: BuildOptions): Question[] {
     } else if (kind === 'fill' && it.type === 'vocabulary') {
       questions.push({ ...b, kind: 'fill', prompt: blankOut(it.content.example!, it.content.term)!, answer: it.content.term })
     } else if (pr) {
-      const others = pool.filter((o) => o.item.id !== it.id || o.collection.id !== e.collection.id)
+      // another word with the same meaning, or the same word in another deck, would be a second right answer
+      const [def, term] = [normalizeAnswer(pr.def), normalizeAnswer(pr.term)]
+      const wrong = [...new Map(shuffle(defs).filter((d) => d.def !== def && d.term !== term).map((d) => [d.def, d.text])).values()].slice(0, 3)
       if (kind === 'mc') {
-        const wrong = pick(others, 3)
-        const opts2 = shuffle([{ text: pr.def, correct: true }, ...wrong.map((w) => ({ text: pair(w.item)!.def, correct: false }))])
+        const opts2 = shuffle([{ text: pr.def, correct: true }, ...wrong.map((text) => ({ text, correct: false }))])
         const options = opts2.map((o, i) => ({ key: String.fromCharCode(65 + i), text: o.text }))
         const ans = options[opts2.findIndex((o) => o.correct)]
         questions.push({ ...b, kind: 'mc', prompt: `${pr.term} — nghĩa / định nghĩa đúng là gì?`, options, answer: ans.key, answerText: ans.text })
       } else if (kind === 'tf') {
-        const truth = Math.random() < 0.5
-        const shown = truth ? pr.def : pair(pick(others, 1)[0].item)!.def
+        const shown = Math.random() < 0.5 || !wrong.length ? pr.def : wrong[0]
         questions.push({ ...b, kind: 'tf', prompt: `${pr.term}: ${shown}`, answer: shown === pr.def })
       } else {
         questions.push({ ...b, kind: 'short', prompt: pr.def, answer: pr.term })

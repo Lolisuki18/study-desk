@@ -1,4 +1,5 @@
 import type { Item } from '../types'
+import { sameTone } from '.'
 
 /** lowercase and strip Vietnamese diacritics, so "dang" matches "Đảng". */
 export const fold = (s: string) =>
@@ -39,11 +40,11 @@ export function searchText(item: Item): string {
  * accent-insensitively; a query with diacritics must match them exactly.
  */
 export function matcher(query: string): (text: string) => boolean {
-  const q = query.trim().toLowerCase().normalize('NFC')
+  const q = sameTone(query.trim().toLowerCase())
   const words = q.split(/\s+/).filter(Boolean)
   if (!words.length) return () => false
   const exact = fold(q) !== q
-  const prep = exact ? (s: string) => s.toLowerCase().normalize('NFC') : fold
+  const prep = exact ? (s: string) => sameTone(s.toLowerCase()) : fold
   return (text) => {
     const t = prep(text)
     return words.every((w) => t.includes(w))
