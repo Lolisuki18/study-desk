@@ -9,6 +9,7 @@ import { loadSettings, saveSettings } from '../services/storage/settings'
 import { loadCustom, saveCustom, type PoolType } from '../services/quiz/examCustom'
 import { useStarred } from '../services/storage/starred'
 import QuizRunner from '../components/quiz/QuizRunner'
+import { IeltsSpeakingTest } from '../components/english/IeltsSpeakingTest'
 import { IeltsMiniTest } from '../components/english/IeltsMiniTest'
 import { clearMiniDraft, loadMiniDraft, MINI_TEST_ID } from '../services/english/miniTest'
 import ExamHistory from '../components/quiz/ExamHistory'
@@ -36,6 +37,7 @@ export default function ExamPage() {
   // read again each time the setup screen comes back (`run` becomes null)
   const [draft, setDraft] = useState(loadExamDraft)
   const [miniTest, setMiniTest] = useState(false)
+  const [speakingTest, setSpeakingTest] = useState(false)
   const [miniDraft, setMiniDraft] = useState(loadMiniDraft)
   const isEnglish = /tiếng anh|english|ielts/i.test(subject)
 
@@ -120,6 +122,8 @@ export default function ExamPage() {
 
   if (!subjects.length) return <Empty>Chưa có bộ học nào để tạo đề.</Empty>
 
+  if (speakingTest) return <IeltsSpeakingTest onExit={() => setSpeakingTest(false)} />
+
   if (miniTest) return (
       <IeltsMiniTest
         onExit={() => {
@@ -199,7 +203,7 @@ export default function ExamPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader
         title="Thi thử"
-        subtitle={isEnglish ? 'Kiểm tra từ vựng có tính giờ, hoặc làm bài ngắn Nghe + Đọc. Đây không phải đề thi IELTS đầy đủ.' : 'Làm đề có tính giờ, chấm điểm và xem lại câu sai.'}
+        subtitle={isEnglish ? 'Kiểm tra từ vựng có tính giờ, làm bài ngắn Nghe + Đọc hoặc thi Nói trọn bài. Đây không phải đề thi IELTS đầy đủ.' : 'Làm đề có tính giờ, chấm điểm và xem lại câu sai.'}
       />
 
       {draft && (
@@ -289,6 +293,16 @@ export default function ExamPage() {
             )}
           </div>
           <ExamHistory collectionId={MINI_TEST_ID} limit={8} compact />
+        </Card>
+      )}
+
+      {isEnglish && (
+        <Card className="flex flex-wrap items-center gap-4 p-5 sm:p-7">
+          <div className="min-w-0 flex-1 basis-64">
+            <h2 className="text-base font-semibold text-ink">Thi Nói trọn bài</h2>
+            <p className="mt-1 text-sm text-muted">Part 1, 2, 3 nối nhau, khoảng 12 phút. Giọng đọc hỏi, bạn trả lời có tính giờ và ghi âm để nghe lại. Không chấm điểm.</p>
+          </div>
+          <Button variant="primary" onClick={() => setSpeakingTest(true)}>Vào thi Nói</Button>
         </Card>
       )}
 

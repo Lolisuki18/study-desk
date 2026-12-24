@@ -29,7 +29,7 @@ it('adds, lists and deletes a listening lesson', () => {
       </ToastProvider>
     </MemoryRouter>,
   )
-  fireEvent.click(screen.getByText('Tải lên file JSON'))
+  fireEvent.click(screen.getByText('Tải lên file'))
   paste({ title: 'Của tôi', dictation: [{ text: '' }] })
   expect(screen.getByText(/dictation, câu 1: thiếu "text"/)).toBeTruthy()
   expect(screen.queryByText('Lưu bài nghe')).toBeNull()
@@ -59,7 +59,7 @@ it('asks before a file replaces an uploaded deck, and can keep both', () => {
     </MemoryRouter>,
   )
   const upload = () => {
-    fireEvent.click(screen.getByText('Tải lên file JSON'))
+    fireEvent.click(screen.getByText('Tải lên file'))
     paste(other)
     expect(screen.queryByText(/Lưu vào bộ học/)).toBeNull()
   }
@@ -125,7 +125,7 @@ it('recognises a reading task, saves, lists and deletes it', () => {
       </ToastProvider>
     </MemoryRouter>,
   )
-  fireEvent.click(screen.getByText('Tải lên file JSON'))
+  fireEvent.click(screen.getByText('Tải lên file'))
   paste(SAMPLES.reading)
   fireEvent.click(screen.getByText('Lưu bài đọc'))
   expect(screen.getByText(/Bộ tự tải lên \(1\)/)).toBeTruthy()

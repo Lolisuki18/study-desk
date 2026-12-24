@@ -20,11 +20,13 @@ import {
 import { getCollection, itemTitle, refreshDataCollections } from '../data'
 import { collectionStats, useProgress } from '../features/learning/ProgressContext'
 import { isMastered, reviewReasons } from '../services/review/srs'
-import { Button, Card, ConfirmDialog, Empty, Stat, useToast } from '../components/ui'
+import { Button, Card, ConfirmDialog, Empty, Modal, Stat, useToast } from '../components/ui'
 import CramView from '../components/ui/CramView'
 import { ItemEditDialog } from '../components/ui/ItemEditDialog'
 import { canEditDeck, useCustomCollections } from '../services/storage/customCollections'
 import { downloadJsonFile } from '../services/templates/examples'
+import { downloadFile, itemsToRows, toCsv } from '../services/templates/sheet'
+import { writeXlsx, XLSX_TYPE } from '../utils/xlsx'
 import type { Item } from '../types'
 import { cx, pct } from '../utils'
 import { matcher } from '../utils/search'
@@ -42,6 +44,7 @@ export default function CollectionDetail() {
   const [showCram, setShowCram] = useState(false)
   const [editing, setEditing] = useState<Item | 'new' | null>(null)
   const [deleting, setDeleting] = useState<Item | null>(null)
+  const [exporting, setExporting] = useState(false)
   const [resetting, setResetting] = useState(false)
   const { add } = useCustomCollections()
   const editable = canEditDeck(id)
@@ -165,11 +168,9 @@ export default function CollectionDetail() {
             <RotateCcw size={15} />
             <span>Học lại từ đầu</span>
           </button>
-          {editable && (
-            <Button onClick={() => downloadJsonFile(`${c.id}.json`, c)} title="Tải file JSON của bộ này, kể cả những câu bạn đã sửa">
-              <Download size={15} /> Tải file về
-            </Button>
-          )}
+          <Button onClick={() => setExporting(true)}>
+            <Download size={15} /> Tải file về
+          </Button>
         </div>
       </div>
 
@@ -327,6 +328,23 @@ export default function CollectionDetail() {
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && deleteItem(deleting)}
       />
+      <Modal open={exporting} onClose={() => setExporting(false)} title="Tải bộ học về máy">
+        <div className="space-y-3 text-sm text-ink">
+          <p className="text-muted">Bộ này có {c.items.length} mục. File không kèm tiến độ học của bạn.</p>
+          <Button onClick={() => downloadFile(`${c.id}.xlsx`, writeXlsx(itemsToRows(c.items)) as BlobPart, XLSX_TYPE)} className="w-full justify-start text-left">
+            <Download size={15} /> Excel (.xlsx): xem, sửa, thêm câu rồi tải lên lại
+          </Button>
+          <Button onClick={() => downloadFile(`${c.id}.csv`, toCsv(itemsToRows(c.items)), 'text/csv;charset=utf-8')} className="w-full justify-start text-left">
+            <Download size={15} /> CSV: dùng cho Anki, Quizlet, Google Trang tính
+          </Button>
+          {editable && (
+            <Button onClick={() => downloadJsonFile(`${c.id}.json`, c)} className="w-full justify-start text-left">
+              <Download size={15} /> JSON: đủ mọi thông tin, cập nhật được bộ cũ
+            </Button>
+          )}
+          <p className="text-xs text-muted">Tải file Excel hoặc CSV lên lại sẽ tạo thành bộ mới. Anki coi dòng đầu (tên cột) là một thẻ, bạn xoá thẻ đó sau khi nhập.</p>
+        </div>
+      </Modal>
       <ConfirmDialog
         open={resetting}
         title="Học lại bộ này từ đầu?"

@@ -60,7 +60,7 @@ export default function Collections() {
             </div>
             <Link to="/import">
               <Button variant="primary" className="py-2 px-3.5 text-xs font-bold shrink-0 cursor-pointer">
-                <Upload size={14} /> Tải lên JSON
+                <Upload size={14} /> Tải lên bộ học
               </Button>
             </Link>
           </div>

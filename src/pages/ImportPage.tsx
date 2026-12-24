@@ -9,7 +9,7 @@ import ManageTab from './import/ManageTab'
 
 const TABS: { id: ImportTab; label: (s: ImportState) => string; icon: typeof Sparkles }[] = [
   { id: 'raw', label: () => 'Nhập văn bản thô / AI', icon: Sparkles },
-  { id: 'upload', label: () => 'Tải lên file JSON', icon: Upload },
+  { id: 'upload', label: () => 'Tải lên file', icon: Upload },
   { id: 'templates', label: () => 'Thư viện JSON mẫu', icon: FileCode },
   { id: 'manage', label: (s) => `Bộ tự tải lên (${s.customCollections.length + s.lessons.length + s.tasks.length})`, icon: Layers },
 ]
@@ -21,8 +21,8 @@ export default function ImportPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Tải lên bộ học & Mẫu JSON"
-        subtitle="Tự do nạp ngân hàng câu hỏi, bài tập tiếng Anh của bạn hoặc tải các khung JSON chuẩn"
+        title="Tải lên bộ học & File mẫu"
+        subtitle="Tự do nạp ngân hàng câu hỏi, bài tập tiếng Anh của bạn bằng file Excel, CSV, JSON hoặc văn bản dán vào"
       />
 
       {/* Main Tabs */}

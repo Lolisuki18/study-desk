@@ -11,6 +11,7 @@ import { TIERS } from '../services/badges'
 import { useBadges } from '../features/learning/useBadges'
 import RecentActivity from '../components/dashboard/RecentActivity'
 import SkillCards from '../components/dashboard/SkillCards'
+import WeekRecapCard from '../components/dashboard/WeekRecapCard'
 import WeaknessCards from '../components/dashboard/WeaknessCards'
 import ExamHistory from '../components/quiz/ExamHistory'
 import { Card, PageHeader, ProgressBar, Stat } from '../components/ui'
@@ -100,6 +101,7 @@ export default function StatsPage() {
         <Stat label="Ngày đạt mục tiêu" value={goalDays} hint={`mục tiêu ${goal} câu/ngày`} />
       </div>
 
+      <WeekRecapCard />
       <SkillCards />
 
       <h2 className="mb-3 mt-10 text-[22px] font-semibold leading-[30px] text-ink">Hoạt động 7 ngày</h2>
