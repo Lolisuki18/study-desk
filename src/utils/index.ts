@@ -11,6 +11,9 @@ export const pct = (a: number, b: number) => (b === 0 ? 0 : Math.round((a / b) *
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
+/** The subjects of some decks, each once, in Vietnamese order ("Đạo đức" before "Lịch sử": a plain sort puts Đ and Â last). */
+export const subjectsOf = (list: readonly { subject: string }[]) => [...new Set(list.map((c) => c.subject))].sort((a, b) => a.localeCompare(b, 'vi'))
+
 export function timeAgo(iso: string): string {
   const s = (Date.now() - new Date(iso).getTime()) / 1000
   if (s < 60) return 'vừa xong'

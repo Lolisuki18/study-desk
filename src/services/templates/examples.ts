@@ -308,6 +308,39 @@ export const TEMPLATES: JsonTemplate[] = [
   },
 ]
 
+const ITEM_RULES: Record<string, string> = {
+  'multiple-choice': 'Câu "multiple-choice": 4 phương án A, B, C, D; "answer" là chữ cái của đáp án đúng (nhiều đáp án thì viết liền, ví dụ "AB"), rải đều các chữ. Phương án sai phải sai rõ ràng theo tài liệu.',
+  'true-false': 'Câu "true-false": "answer" là true hoặc false, không đặt trong ngoặc kép; trộn cả câu đúng và câu sai.',
+  theory: 'Mục "theory": "definition" bám sát câu chữ của tài liệu; "points" là các ý chính. Tạo ít nhất 4 mục nếu tài liệu có đủ.',
+  vocabulary: 'Mục "vocabulary": "example" phải chứa nguyên văn "term". Không chắc phiên âm thì bỏ "pronunciation".',
+  programming: 'Mục "programming": "code" lấy từ tài liệu, xuống dòng bằng \\n; "language" là tên ngôn ngữ viết thường.',
+}
+
+/** For ChatGPT / Claude: turns the learner's own material into a deck this app can load. The learner pastes it there; the app sends nothing. */
+export function deckPrompt(t: JsonTemplate): string {
+  const items = (t.data as { items: { type: string }[] }).items
+  const rules = [...new Set(items.map((i) => i.type))].map((type) => ITEM_RULES[type])
+  // no enrichment: it is for facts from outside the material
+  const sample = JSON.stringify(t.data, (k, v) => (k === 'enrichment' ? undefined : v), 2)
+  return `Hãy chuyển tài liệu tôi dán ở cuối thành một bộ học.
+
+Chỉ trả lời bằng một khối JSON hợp lệ, không viết gì thêm. Giữ nguyên tên trường như ví dụ dưới đây, thay toàn bộ nội dung:
+
+${sample}
+
+Yêu cầu:
+- Chỉ dùng thông tin có trong tài liệu, không thêm kiến thức bên ngoài. Tài liệu không nói rõ thì bỏ qua, không đoán.
+- Nếu tài liệu đã có sẵn câu hỏi và đáp án thì chép nguyên văn. Câu không có đáp án thì bỏ ra ngoài.
+- "explanation" chỉ viết khi tài liệu có căn cứ, nếu không thì bỏ trường này.
+${rules.map((r) => `- ${r}`).join('\n')}
+- "id" của bộ và của từng mục chỉ gồm chữ thường không dấu, số và dấu gạch ngang; không mục nào trùng nhau.
+- "subject" là tên môn, "title" là tên bài hoặc chương, "source.document" là tên tài liệu; "contentType" giữ là "${t.id}".
+- Tối đa 30 mục mỗi lần. Kiểm tra lại từng đáp án với tài liệu trước khi trả lời.
+
+TÀI LIỆU CỦA TÔI:
+[Dán tài liệu vào đây]`
+}
+
 /** Kept apart from TEMPLATES: a listening lesson is not a study deck and has its own format. */
 export const LISTENING_TEMPLATE: JsonTemplate = {
   id: 'bai-nghe',
