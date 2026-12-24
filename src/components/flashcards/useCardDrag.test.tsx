@@ -62,6 +62,18 @@ describe('card swipe gestures', () => {
     expect(flip).not.toHaveBeenCalled()
   })
 
+  it('scrolling the page with a finger on the card neither flips nor grades it', () => {
+    const grade = vi.fn()
+    const flip = vi.fn()
+    const { result } = renderHook(() => useCardDrag(grade, flip))
+    act(() => result.current.handlePointerDown(ev(0, 0)))
+    act(() => result.current.handlePointerCancel())
+    act(() => result.current.handlePointerUp())
+    expect(result.current.isDragging).toBe(false)
+    expect(flip).not.toHaveBeenCalled()
+    expect(grade).not.toHaveBeenCalled()
+  })
+
   it('moving without pressing first is ignored', () => {
     const { result } = renderHook(() => useCardDrag(vi.fn(), vi.fn()))
     act(() => result.current.handlePointerMove(ev(80, 0)))

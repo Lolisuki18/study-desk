@@ -25,14 +25,18 @@ export function useCardDrag(grade: (g: Grade) => void, handleFlip: () => void) {
     setDragOffset({ x: dx, y: dy })
   }
 
+  /** The browser took the gesture over (the finger is scrolling the page): neither a tap nor a swipe. */
+  const handlePointerCancel = () => {
+    dragStartRef.current = null
+    setIsDragging(false)
+    setDragOffset({ x: 0, y: 0 })
+  }
+
   const handlePointerUp = () => {
     if (!dragStartRef.current) return
     const dx = dragOffset.x
     const dy = dragOffset.y
-
-    dragStartRef.current = null
-    setIsDragging(false)
-    setDragOffset({ x: 0, y: 0 })
+    handlePointerCancel()
 
     if (dx > 100) {
       grade('good')
@@ -45,7 +49,7 @@ export function useCardDrag(grade: (g: Grade) => void, handleFlip: () => void) {
     }
   }
 
-  return { dragOffset, isDragging, handlePointerDown, handlePointerMove, handlePointerUp }
+  return { dragOffset, isDragging, handlePointerDown, handlePointerMove, handlePointerUp, handlePointerCancel }
 }
 
 interface HotkeyArgs {

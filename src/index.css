@@ -66,12 +66,15 @@ html {
 }
 
 /* no 300ms delay / double-tap zoom on controls; pull-to-refresh and rubber-banding do not fire in the middle of a card */
-button,
-a,
-[role="button"],
-summary,
-label {
-  touch-action: manipulation;
+/* in the base layer, or it beats the "touch-pan-y" of the flashcard and the browser takes every sideways swipe */
+@layer base {
+  button,
+  a,
+  [role="button"],
+  summary,
+  label {
+    touch-action: manipulation;
+  }
 }
 body {
   overscroll-behavior-y: none;

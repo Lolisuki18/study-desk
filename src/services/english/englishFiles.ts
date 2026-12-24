@@ -123,5 +123,6 @@ ${notes.map((n) => `- ${n}`).join('\n')}`
 /** Read JSON from a file or from an AI answer, which often wraps it in a \`\`\`json block. Throws when it is not JSON. */
 export function parseJsonText(text: string): unknown {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text)
-  return JSON.parse(fenced ? fenced[1] : text)
+  // no code block: drop what the AI wrote before and after the object
+  return JSON.parse(fenced ? fenced[1] : text.slice(Math.max(0, text.search(/[{[]/)), Math.max(text.lastIndexOf('}'), text.lastIndexOf(']')) + 1))
 }

@@ -336,7 +336,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
     toast.info(!p?.review ? 'Đã đánh dấu cần ôn lại' : 'Đã bỏ đánh dấu')
   }, [cur, p?.review, toggleReview, toast])
 
-  const { dragOffset, isDragging, handlePointerDown, handlePointerMove, handlePointerUp } = useCardDrag(grade, handleFlip)
+  const { dragOffset, isDragging, handlePointerDown, handlePointerMove, handlePointerUp, handlePointerCancel } = useCardDrag(grade, handleFlip)
 
   useFlashcardHotkeys({
     done,
@@ -512,7 +512,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
+          onPointerCancel={handlePointerCancel}
           role="button"
           tabIndex={0}
           aria-label="Nhấn để lật thẻ hoặc vuốt để đánh giá"

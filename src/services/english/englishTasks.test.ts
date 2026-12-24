@@ -59,6 +59,8 @@ describe('AI prompt', () => {
   it('reads an answer wrapped in a code block', () => {
     expect(parseJsonText('Đây là bài:\n```json\n{"a":1}\n```\nChúc bạn học tốt')).toEqual({ a: 1 })
     expect(parseJsonText(' {"a":1} ')).toEqual({ a: 1 })
+    expect(parseJsonText('Đây là bài:\n{"a":[1]}\nChúc bạn học tốt')).toEqual({ a: [1] })
+    expect(parseJsonText('[{"a":1}]')).toEqual([{ a: 1 }])
     expect(() => parseJsonText('xin lỗi')).toThrow()
   })
 })

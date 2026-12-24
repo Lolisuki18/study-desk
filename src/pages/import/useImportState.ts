@@ -94,7 +94,7 @@ export function useImportState() {
       }
     } catch (err: unknown) {
       setParsedData(null)
-      setValidationErrors([`Lỗi cú pháp JSON: ${err instanceof Error ? err.message : String(err)}`])
+      setValidationErrors([`Lỗi cú pháp JSON, thường do câu trả lời của AI bị cắt giữa chừng hoặc bị chép thiếu. Chi tiết: ${err instanceof Error ? err.message : String(err)}`])
     }
   }
 
