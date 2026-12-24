@@ -4,24 +4,27 @@ import {
   ArrowLeft,
   Bookmark,
   BookOpen,
+  Download,
   
   
   Layers,
   ListChecks,
   Pencil,
+  Plus,
   RefreshCw,
   RotateCcw,
   Search,
   
   X,
 } from 'lucide-react'
-import { getCollection, itemTitle } from '../data'
+import { getCollection, itemTitle, refreshDataCollections } from '../data'
 import { collectionStats, useProgress } from '../features/learning/ProgressContext'
 import { isMastered, reviewReasons } from '../services/review/srs'
-import { Card, Empty, Stat } from '../components/ui'
+import { Button, Card, ConfirmDialog, Empty, Stat, useToast } from '../components/ui'
 import CramView from '../components/ui/CramView'
 import { ItemEditDialog } from '../components/ui/ItemEditDialog'
-import { MY_WORDS_ID, useCustomCollections } from '../services/storage/customCollections'
+import { canEditDeck, useCustomCollections } from '../services/storage/customCollections'
+import { downloadJsonFile } from '../services/templates/examples'
 import type { Item } from '../types'
 import { cx, pct } from '../utils'
 import { matcher } from '../utils/search'
@@ -32,13 +35,15 @@ type StatusFilter = 'all' | 'need' | 'mastered' | 'unknown' | 'new'
 export default function CollectionDetail() {
   const { id = '' } = useParams()
   const c = getCollection(id)
-  const { progress, get, resetCollection } = useProgress()
+  const { progress, get, resetCollection, forgetProgress } = useProgress()
+  const { toast } = useToast()
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<StatusFilter>('all')
   const [showCram, setShowCram] = useState(false)
-  const [editing, setEditing] = useState<Item | null>(null)
-  // bundled decks keep their source wording; the word book has its own editor (/english?tab=my-words)
-  const editable = useCustomCollections().isCustom(id) && id !== MY_WORDS_ID
+  const [editing, setEditing] = useState<Item | 'new' | null>(null)
+  const [deleting, setDeleting] = useState<Item | null>(null)
+  const { add } = useCustomCollections()
+  const editable = canEditDeck(id)
 
   // Every hook stays above the early returns below: returning early between hooks changes their number from one
   // render to the next, and React then throws and blanks the whole app (that is what the Cram button used to do).
@@ -65,6 +70,14 @@ export default function CollectionDetail() {
   if (showCram) {
     const entries = c.items.map((item) => ({ collection: c, item }))
     return <CramView entries={entries} title={`Lướt nhanh: ${c.title}`} onClose={() => setShowCram(false)} />
+  }
+
+  const deleteItem = (item: Item) => {
+    const res = add({ ...c, items: c.items.filter((i) => i.id !== item.id) })
+    if (!res.ok) return toast.error(res.errors[0])
+    refreshDataCollections()
+    forgetProgress(c.id, item.id)
+    toast.success('Đã xóa câu này.')
   }
 
   const st = collectionStats(c.id, c.items.map((i) => i.id), progress)
@@ -158,6 +171,11 @@ export default function CollectionDetail() {
             <RotateCcw size={15} />
             <span>Học lại từ đầu</span>
           </button>
+          {editable && (
+            <Button onClick={() => downloadJsonFile(`${c.id}.json`, c)} title="Tải file JSON của bộ này, kể cả những câu bạn đã sửa">
+              <Download size={15} /> Tải file về
+            </Button>
+          )}
         </div>
       </div>
 
@@ -229,6 +247,12 @@ export default function CollectionDetail() {
         </div>
       </div>
 
+      {editable && (
+        <Button onClick={() => setEditing('new')} className="mb-4">
+          <Plus size={15} /> Thêm câu
+        </Button>
+      )}
+
       {/* Items Card List */}
       <Card className="divide-y divide-line/70 overflow-hidden">
         {filteredItems.length > 0 ? (
@@ -292,7 +316,23 @@ export default function CollectionDetail() {
         )}
       </Card>
 
-      {editing && <ItemEditDialog collectionId={c.id} item={editing} onClose={() => setEditing(null)} />}
+      {editing && (
+        <ItemEditDialog
+          collection={c}
+          item={editing === 'new' ? undefined : editing}
+          onClose={() => setEditing(null)}
+          onDelete={editing !== 'new' && c.items.length > 1 ? () => setDeleting(editing) : undefined}
+        />
+      )}
+      <ConfirmDialog
+        open={!!deleting}
+        title="Xóa câu này?"
+        description={`"${deleting ? itemTitle(deleting) : ''}"\n\nCâu này và tiến độ của nó sẽ bị xóa khỏi bộ học. Không thể hoàn tác.`}
+        confirmText="Xóa câu"
+        tone="danger"
+        onClose={() => setDeleting(null)}
+        onConfirm={() => deleting && deleteItem(deleting)}
+      />
     </div>
   )
 }

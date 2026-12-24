@@ -53,7 +53,7 @@ export default function ImportPage() {
       <ConfirmDialog
         open={!!deleteTarget}
         title="Xóa bộ học đã tải lên"
-        description={`Bạn có chắc chắn muốn xóa bộ học "${deleteTarget?.title}"? Mọi câu hỏi và tiến độ của bộ này sẽ bị xóa khỏi trình duyệt.`}
+        description={`Bạn có chắc chắn muốn xóa bộ học "${deleteTarget?.title}"? Mọi câu hỏi và tiến độ của bộ này sẽ bị xóa khỏi trình duyệt.\n\nChuỗi ngày học, lịch sử thi và ghi chú riêng của bạn được giữ lại.`}
         confirmText="Xóa vĩnh viễn"
         tone="danger"
         onClose={() => setDeleteTarget(null)}

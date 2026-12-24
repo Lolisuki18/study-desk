@@ -30,6 +30,8 @@ interface Ctx {
   addExam: (e: Omit<ExamRecord, 'id'>) => void
   /** wipe progress, activity and exam history of one collection (notes are kept) */
   resetCollection: (collectionId: string) => Promise<void>
+  /** drop the progress of a deleted deck, or of one deleted question (activity, exam history and notes are kept) */
+  forgetProgress: (collectionId: string, itemId?: string) => void
   get: (collectionId: string, itemId: string) => ProgressRecord | undefined
   /** record a right/wrong outcome (SRS update + activity log); `grade` refines a self-rated flashcard */
   record: (
@@ -269,6 +271,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [reload],
   )
 
+  const forgetProgress = useCallback((collectionId: string, itemId?: string) => {
+    const next = new Map([...ref.current].filter(([, p]) => p.collectionId !== collectionId || (itemId !== undefined && p.itemId !== itemId)))
+    ref.current = next
+    setProgress(next)
+    db.deleteProgress(collectionId, itemId).catch(reportStorageError)
+  }, [])
+
   const summary = useMemo<Summary>(() => {
     const now = new Date()
     let items = 0
@@ -290,8 +299,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, [progress])
 
   const value = useMemo(
-    () => ({ loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, get, record, toggleReview, syncTwinProgress, exportBackup, importBackup, resetAll, summary }),
-    [loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, get, record, toggleReview, syncTwinProgress, exportBackup, importBackup, resetAll, summary],
+    () => ({ loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, forgetProgress, get, record, toggleReview, syncTwinProgress, exportBackup, importBackup, resetAll, summary }),
+    [loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, forgetProgress, get, record, toggleReview, syncTwinProgress, exportBackup, importBackup, resetAll, summary],
   )
   return (
     <ProgressCtx.Provider value={value}>

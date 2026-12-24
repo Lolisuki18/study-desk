@@ -1,4 +1,4 @@
-import type { Collection, Entry, Item } from '../types'
+import type { Collection, Entry, Item, ProgressRecord } from '../types'
 import { validateCollection } from '../utils/validate'
 import { STORAGE_KEY, getCustomCollections } from '../services/storage/customCollections'
 import { onOtherTab } from '../services/storage/otherTab'
@@ -74,6 +74,17 @@ export const examCollections = (subject: string) => collections.filter((c) => c.
 export const standaloneCollections = (subject: string) => collections.filter((c) => c.subject === subject && c.standalone)
 
 export const progressKey = (collectionId: string, itemId: string) => `${collectionId}::${itemId}`
+
+/** Progress of the questions that still exist: a removed deck can leave records behind (an old backup, a merge with another device). */
+export const liveProgress = (progress: Map<string, ProgressRecord>) =>
+  allEntries().flatMap((e) => progress.get(progressKey(e.collection.id, e.item.id)) ?? [])
+
+/** The entry as it reads now: a question can be edited while a session that started earlier is on screen. */
+export function latestEntry(e: Entry): Entry {
+  const collection = getCollection(e.collection.id)
+  const item = collection?.items.find((i) => i.id === e.item.id)
+  return collection && item && item !== e.item ? { collection, item } : e
+}
 
 /** Short human title for any item type. */
 export function itemTitle(item: Item): string {
