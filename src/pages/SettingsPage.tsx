@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, Download, Trash2, Upload, Volume2, Check, X, RefreshCw, Bell, PartyPopper } from 'lucide-react'
 import { collections, loadReports } from '../data'
 import { getTwinIndex, twinStats } from '../services/twins'
-import { formatBytes, requestPersistence, storageStatus, type StorageStatus } from '../services/storage/persistence'
+import { formatBytes, localStoragePercent, requestPersistence, storageStatus, type StorageStatus } from '../services/storage/persistence'
 import { useProgress } from '../features/learning/ProgressContext'
 import { loadSettings, saveSettings } from '../services/storage/settings'
 import BackupNotice from '../components/dashboard/BackupNotice'
@@ -476,6 +476,9 @@ export default function SettingsPage() {
       <div>
         <h2 className="mb-3 text-lg font-semibold text-ink">Bộ nhớ trên máy</h2>
         <Card className="space-y-3 p-5">
+          <p className="text-xs leading-relaxed text-muted">
+            Chỗ chứa bộ học tự tải lên: đã dùng khoảng <b className="text-ink">{localStoragePercent()}%</b>. Phần này có giới hạn riêng, thường đủ cho khoảng 10.000 câu.
+          </p>
           {!store?.supported ? (
             <p className="text-xs text-muted">Trình duyệt này không báo được thông tin bộ nhớ.</p>
           ) : (
@@ -486,7 +489,7 @@ export default function SettingsPage() {
                   : 'Lưu trữ thường: khi máy thiếu chỗ, trình duyệt có thể tự xóa dữ liệu của trang. Hãy xin lưu trữ bền và vẫn nên sao lưu định kỳ.'}
               </p>
               <p className="text-xs text-muted">
-                Đã dùng <b className="text-ink">{formatBytes(store.usage)}</b> trên tối đa khoảng {formatBytes(store.quota)}.
+                Toàn bộ ứng dụng: đã dùng <b className="text-ink">{formatBytes(store.usage)}</b> trên tối đa khoảng {formatBytes(store.quota)}.
               </p>
               {!store.persisted && (
                 <Button

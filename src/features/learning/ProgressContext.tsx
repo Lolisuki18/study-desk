@@ -230,20 +230,33 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     async (b: BackupFile) => {
       const problem = backupProblem(b)
       if (problem) throw new Error(problem)
-      // older backups have no notes: keep the current ones in that case
-      await db.replaceAll(b.progress, b.activity ?? [], b.exams ?? [], Array.isArray(b.notes) ? b.notes : undefined)
+      // The decks go first: they are the part that may not fit, and nothing else has been replaced yet.
+      const oldDecks = getCustomCollections()
+      // same rules as an upload: valid, and never shadowing a bundled deck
+      if (Array.isArray(b.customCollections) && !saveCustomCollections(b.customCollections.filter((c) => validateCollection(c).ok && !isBundledId(c.id)))) {
+        saveCustomCollections(oldDecks)
+        throw new Error('Trình duyệt không đủ chỗ cho các bộ tự tải lên trong file, nên chưa khôi phục gì và dữ liệu trên máy vẫn như cũ. Hãy giữ lại file sao lưu và thử trên trình duyệt khác.')
+      }
+      try {
+        // older backups have no notes: keep the current ones in that case
+        await db.replaceAll(b.progress, b.activity ?? [], b.exams ?? [], Array.isArray(b.notes) ? b.notes : undefined)
+      } catch (e) {
+        saveCustomCollections(oldDecks)
+        throw e
+      }
+      refreshDataCollections()
       // older backups lack the sections below: leave what is on this device alone in that case
       if (b.highlights && typeof b.highlights === 'object') replaceAllHighlights(b.highlights as never)
-      if (Array.isArray(b.customCollections)) {
-        // same rules as an upload: valid, and never shadowing a bundled deck
-        saveCustomCollections(b.customCollections.filter((c) => validateCollection(c).ok && !isBundledId(c.id)))
-        refreshDataCollections()
-      }
-      if (Array.isArray(b.listeningLessons)) saveLessons(validLessons(b.listeningLessons))
+      let complete = !Array.isArray(b.listeningLessons) || saveLessons(validLessons(b.listeningLessons))
       if (typeof b.survivalHighScore === 'number') saveHighScore(b.survivalHighScore)
       if (b.answerFlags && typeof b.answerFlags === 'object') replaceAllAnswerFlags(b.answerFlags)
-      restoreExtras(b.extras)
+      try {
+        restoreExtras(b.extras)
+      } catch {
+        complete = false
+      }
       await reload()
+      if (!complete) throw new Error('Đã khôi phục tiến độ và bộ học, nhưng bộ nhớ trình duyệt đầy nên thiếu bài nghe hoặc cài đặt, bản nháp. Hãy giữ lại file sao lưu, xóa bớt bộ tự tải lên rồi khôi phục lại.')
     },
     [reload],
   )

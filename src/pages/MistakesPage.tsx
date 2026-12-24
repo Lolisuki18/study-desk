@@ -4,6 +4,7 @@ import AppIcon from '../components/ui/AppIcon'
 import { ArrowLeft, ChevronDown, Layers, ListChecks, NotebookPen, Printer, Target, Zap, Tag, Sparkles, X } from 'lucide-react'
 import type { Entry } from '../types'
 import { allEntries, collections, itemTitle, progressKey } from '../data'
+import { reportStorageError } from '../services/storage/errors'
 import { extrasChanged } from '../services/storage/extras'
 import { useCustomCollections } from '../services/storage/customCollections'
 import { useProgress } from '../features/learning/ProgressContext'
@@ -82,19 +83,19 @@ export default function MistakesPage() {
   })
 
   const handleSetTag = (key: string, tagId: string | null) => {
-    setTags((prev) => {
-      const next = { ...prev }
-      if (tagId) {
-        next[key] = tagId
-      } else {
-        delete next[key]
-      }
-      try {
-        localStorage.setItem(STORAGE_TAGS_KEY, JSON.stringify(next))
-        extrasChanged()
-      } catch {}
-      return next
-    })
+    const next = { ...tags }
+    if (tagId) {
+      next[key] = tagId
+    } else {
+      delete next[key]
+    }
+    setTags(next)
+    try {
+      localStorage.setItem(STORAGE_TAGS_KEY, JSON.stringify(next))
+      extrasChanged()
+    } catch (e) {
+      reportStorageError(e)
+    }
   }
 
   const subjects = useMemo(() => subjectsOf(collections), [])
