@@ -8,8 +8,8 @@ import tailwindcss from '@tailwindcss/vite'
 /** Files copied as-is from public/ that the offline cache must also hold. */
 const PUBLIC_FILES = ['manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png']
 
-/** Only needed by the optional Kokoro voice (over 20 MB): cached on first use instead of for everyone. */
-const VOICE_FILE = /kokoro\.worker|ort-wasm/
+/** Only needed by the optional models, Kokoro (voice) and Whisper (speech to text), over 20 MB: cached on first use instead of for everyone. */
+const VOICE_FILE = /(kokoro|whisper)\.worker|ort-wasm/
 
 /** Emits dist/sw.js: the service worker that precaches every built file so the app works offline. */
 function serviceWorker(): Plugin {

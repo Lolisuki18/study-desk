@@ -33,7 +33,7 @@ Bạn đưa nội dung của môn mình học vào (dán câu hỏi hoặc tải
 Nội dung có thể là câu trắc nghiệm, câu đúng/sai, lý thuyết, từ vựng hoặc lập trình. Bộ có sẵn khi cài hiện chỉ có tiếng Anh, kèm một khu luyện nghe, nói, đọc, viết.
 
 > [!NOTE]
-> Hai ngoại lệ có dùng mạng: khi bạn bấm Micro ở phòng Nói, trình duyệt (Chrome, Edge) có thể gửi đoạn ghi âm lên máy chủ của hãng để nhận diện; giọng đọc Kokoro được tải về từ Hugging Face.
+> Hai ngoại lệ có dùng mạng: khi bạn bấm Micro ở phòng Nói, trình duyệt (Chrome, Edge) có thể gửi đoạn ghi âm lên máy chủ của hãng để nhận diện; giọng đọc Kokoro và AI chép lời Whisper được tải về từ Hugging Face.
 
 ## Tính năng
 
@@ -74,6 +74,7 @@ Ngoài các cách học chung ở trên, tiếng Anh có thêm các phòng luy�
 
 - Từ điển tra được cả từ đã biến đổi (`emissions` ra `emission`); bôi đen một từ trong bài để lưu vào sổ từ.
 - Bài thi ngắn Nghe + Đọc ở `/exam`.
+- Phòng Nói có AI chép lời (Whisper, tải khoảng 100 MB, luôn hỏi trước): ghi âm xong thì chép lại bạn đã nói gì, chạy trên máy bạn và không chấm điểm.
 - Ứng dụng **không chấm bài bằng AI**: nút "Sao chép bài để hỏi AI bên ngoài" chỉ sao chép đề, bài làm và yêu cầu nhận xét để bạn tự dán vào AI bạn dùng.
 
 ![Phòng Đọc](docs/images/phong-doc.png)
@@ -83,7 +84,7 @@ Ngoài các cách học chung ở trên, tiếng Anh có thêm các phòng luy�
 - Tải bộ riêng và bài luyện tiếng Anh ở `/import`: dán văn bản (không bao giờ đoán đáp án) hoặc nạp JSON, có sẵn thư viện mẫu.
 - Có giáo trình hoặc đề cương? "Thư viện JSON mẫu" ở `/import` có prompt để bạn tự nhờ ChatGPT, Claude... chuyển tài liệu thành bộ học. Ứng dụng không gọi AI và không gửi tài liệu đi đâu; hãy đối chiếu lại đáp án trước khi học.
 - Sao lưu và khôi phục ở Cài đặt (tiến độ, ghi chú, highlight, bộ tự tải, kỷ lục Sinh tồn, cờ nghi ngờ); tự động sao lưu ra file đã chọn trên Chrome/Edge.
-- Giọng đọc tiếng Anh AI (Kokoro, khoảng 310 MB) chạy trên máy bằng WebGPU; tự tải khi vào phòng Nghe, hoặc tải ở Cài đặt.
+- Giọng đọc tiếng Anh AI (Kokoro, khoảng 310 MB) chạy trên máy bằng WebGPU; phòng Nghe hỏi trước khi tải, hoặc tải ở Cài đặt.
 - Giao diện sáng/tối, cài được như ứng dụng (PWA) và dùng offline.
 
 ## Chạy thử
@@ -190,3 +191,7 @@ Quy ước chi tiết cho người (và AI) sửa code: [`CLAUDE.md`](CLAUDE.md)
 ## Góp ý
 
 Mọi góp ý, báo lỗi hay chỉ ra câu sai đáp án: trang `/feedback` trong ứng dụng, Telegram [@LOLISUKI18](https://t.me/LOLISUKI18) hoặc email leninh2004@gmail.com.
+
+## Giấy phép
+
+Mã nguồn dùng giấy phép [MIT](LICENSE). Giấy phép này không áp dụng cho nội dung lấy từ nơi khác (ngân hàng câu hỏi trong `docs/`, phần tra từ Wiktionary): quyền vẫn thuộc về nguồn gốc của chúng.

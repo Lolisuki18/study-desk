@@ -2,7 +2,7 @@
 // (see the `serviceWorker` plugin in vite.config.ts) and writes the result to dist/sw.js.
 const CACHE = 'psh-__VERSION__'
 const ASSETS = '__ASSETS__'
-// Files of the optional Kokoro voice: kept on first use, in a cache that survives app updates.
+// Files of the optional Kokoro voice and Whisper speech to text: kept on first use, in a cache that survives app updates.
 const VOICE_CACHE = 'kokoro-app'
 const VOICE_FILES = '__VOICE_FILES__'.map((f) => new URL(f, self.location.href).href)
 // Match by URL only. <script crossorigin> / <link crossorigin> requests carry different headers than the
