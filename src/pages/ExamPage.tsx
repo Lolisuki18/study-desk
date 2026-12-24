@@ -13,6 +13,7 @@ import { IeltsMiniTest } from '../components/english/IeltsMiniTest'
 import { clearMiniDraft, loadMiniDraft, MINI_TEST_ID } from '../services/english/miniTest'
 import ExamHistory from '../components/quiz/ExamHistory'
 import { Button, Card, Empty, PageHeader } from '../components/ui'
+import { ExercisePicker } from '../components/english/ExercisePicker'
 import { cx, shuffle, subjectsOf } from '../utils'
 
 const DEFAULT = { count: 40, minutes: 50 }
@@ -224,28 +225,20 @@ export default function ExamPage() {
       )}
 
       {/* Subject Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2">
-        {subjects.map((s) => (
-          <button
-            key={s}
-            onClick={() => {
-              const c = loadCustom(s)
-              setSubject(s)
-              setSelectedChapters(c.chapters)
-              setPoolType(c.pool)
-              setCustomCount(c.count)
-              setCustomMinutes(c.minutes)
-            }}
-            className={cx(
-              'rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
-              s === subject
-                ? 'bg-primary text-white dark:text-indigo-950'
-                : 'border border-line bg-card text-muted hover:text-ink hover:border-primary/50',
-            )}
-          >
-            {s}
-          </button>
-        ))}
+      <div>
+        <ExercisePicker
+          label="Chọn môn"
+          items={subjects.map((s) => ({ id: s, label: s }))}
+          value={subject}
+          onPick={(s) => {
+            const c = loadCustom(s)
+            setSubject(s)
+            setSelectedChapters(c.chapters)
+            setPoolType(c.pool)
+            setCustomCount(c.count)
+            setCustomMinutes(c.minutes)
+          }}
+        />
       </div>
 
       {/* Subject Stats Overview (if has history) */}

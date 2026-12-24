@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Library, RefreshCw } from 'lucide-react'
-import { collections } from '../data'
+import { collections, recentDecks } from '../data'
 import { useProgress } from '../features/learning/ProgressContext'
-import { CollectionsBySubject } from '../components/dashboard/CollectionCard'
+import CollectionCard from '../components/dashboard/CollectionCard'
 import RecentActivity from '../components/dashboard/RecentActivity'
 import ExamPlan from '../components/dashboard/ExamPlan'
 import BackupNotice from '../components/dashboard/BackupNotice'
@@ -16,7 +16,7 @@ import { Button, Empty, Stat } from '../components/ui'
 import { cx, pct } from '../utils'
 
 export default function Dashboard() {
-  const { summary } = useProgress()
+  const { summary, activity } = useProgress()
   const [goalChanges, setGoalChanges] = useState(0)
   const [showAll, setShowAll] = useState(false)
   const overall = pct(summary.mastered, summary.items)
@@ -56,7 +56,7 @@ export default function Dashboard() {
             label="Cần ôn tập"
             value={summary.needReview}
             tone={summary.needReview ? 'err' : undefined}
-            hint={`${summary.dueCount} câu đến hạn SRS`}
+            hint="Đến lịch ôn, từng sai hoặc đã đánh dấu"
             icon={<RefreshCw size={18} className={summary.needReview ? 'text-rose-500' : 'text-muted'} />}
           />
         </Link>
@@ -77,12 +77,12 @@ export default function Dashboard() {
 
       <FeatureLinks />
 
-      {/* 6. Collections by Subject */}
+      {/* 6. The decks studied last; the full list is the page /collections */}
       <section className="pt-2">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Các bộ học đã nạp</h2>
-            <p className="text-sm text-muted">Chọn một bộ môn để bắt đầu học thẻ hoặc trắc nghiệm</p>
+            <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Bộ học gần đây</h2>
+            <p className="text-sm text-muted">Học tiếp bằng thẻ hoặc trắc nghiệm</p>
           </div>
           <Link
             to="/collections"
@@ -91,7 +91,15 @@ export default function Dashboard() {
             Xem tất cả ({collections.length}) <ArrowRight size={12} className="inline -mt-0.5" />
           </Link>
         </div>
-        {collections.length ? <CollectionsBySubject list={collections} /> : <Empty>Chưa có bộ học nào.</Empty>}
+        {collections.length ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {recentDecks(activity).map((c) => (
+              <CollectionCard key={c.id} c={c} />
+            ))}
+          </div>
+        ) : (
+          <Empty>Chưa có bộ học nào.</Empty>
+        )}
       </section>
 
       {/* 7. Recent Activity Feed */}
