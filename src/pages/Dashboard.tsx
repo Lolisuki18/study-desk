@@ -1,24 +1,20 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Library, RefreshCw } from 'lucide-react'
+import { ArrowRight, BookOpen, CheckCircle2, Library, RefreshCw } from 'lucide-react'
 import { collections, recentDecks } from '../data'
 import { useProgress } from '../features/learning/ProgressContext'
 import CollectionCard from '../components/dashboard/CollectionCard'
-import RecentActivity from '../components/dashboard/RecentActivity'
 import ExamPlan from '../components/dashboard/ExamPlan'
 import BackupNotice from '../components/dashboard/BackupNotice'
 import FirstSteps from '../components/dashboard/FirstSteps'
-import FeatureLinks from '../components/dashboard/FeatureLinks'
 import Readiness from '../components/dashboard/Readiness'
-import StudyHeatmap from '../components/dashboard/StudyHeatmap'
 import WelcomeHero from '../components/dashboard/WelcomeHero'
-import { Button, Empty, Stat } from '../components/ui'
-import { cx, pct } from '../utils'
+import { Empty, Stat } from '../components/ui'
+import { pct } from '../utils'
 
 export default function Dashboard() {
   const { summary, activity } = useProgress()
   const [goalChanges, setGoalChanges] = useState(0)
-  const [showAll, setShowAll] = useState(false)
   const overall = pct(summary.mastered, summary.items)
 
   return (
@@ -66,18 +62,7 @@ export default function Dashboard() {
       <ExamPlan />
       <Readiness />
 
-      <Button className="w-full md:hidden" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
-        {showAll ? 'Thu gọn' : 'Xem thêm: lịch học, tính năng, bộ học, hoạt động'}
-        <ChevronDown size={15} className={cx('transition-transform', showAll && 'rotate-180')} />
-      </Button>
-
-      {/* on a phone these wait behind the button above */}
-      <div className={cx('space-y-8', !showAll && 'hidden md:block')}>
-      <StudyHeatmap />
-
-      <FeatureLinks />
-
-      {/* 6. The decks studied last; the full list is the page /collections */}
+      {/* 4. The decks studied last (two on a phone); the full list is the page /collections */}
       <section className="pt-2">
         <div className="mb-4 flex items-center justify-between">
           <div>
@@ -92,7 +77,7 @@ export default function Dashboard() {
           </Link>
         </div>
         {collections.length ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 max-md:[&>:nth-child(n+3)]:hidden md:grid-cols-2">
             {recentDecks(activity).map((c) => (
               <CollectionCard key={c.id} c={c} />
             ))}
@@ -101,13 +86,6 @@ export default function Dashboard() {
           <Empty>Chưa có bộ học nào.</Empty>
         )}
       </section>
-
-      {/* 7. Recent Activity Feed */}
-      <section className="pt-2">
-        <h2 className="mb-4 text-[22px] font-semibold leading-[30px] text-ink">Hoạt động gần đây</h2>
-        <RecentActivity />
-      </section>
-      </div>
     </div>
   )
 }

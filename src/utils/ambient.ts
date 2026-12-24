@@ -5,20 +5,6 @@
 
 export type Soundscape = 'rain' | 'ocean' | 'cafe' | 'whitenoise'
 
-export interface SoundscapeOption {
-  id: Soundscape
-  label: string
-  icon: string
-  description: string
-}
-
-export const SOUNDSCAPES: SoundscapeOption[] = [
-  { id: 'rain', label: 'Tiếng mưa rơi', icon: 'CloudRain', description: 'Mưa rào êm dịu, rửa trôi xao nhãng' },
-  { id: 'ocean', label: 'Sóng biển rì rào', icon: 'Waves', description: 'Nhịp sóng nhấp nhô giúp nhịp tim ổn định' },
-  { id: 'cafe', label: 'Quán cà phê nhẹ', icon: 'Coffee', description: 'Tiếng xì xào ấm áp như đang ngồi cafe' },
-  { id: 'whitenoise', label: 'Tiếng ồn trắng (White noise)', icon: 'Wind', description: 'Triệt tiêu tạp âm xung quanh, tối ưu tập trung' },
-]
-
 let audioCtx: AudioContext | null = null
 let masterGain: GainNode | null = null
 let currentSourceNodes: { stop: () => void } | null = null
