@@ -482,6 +482,8 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
       <SessionHud known={sessionKnownCount} again={sessionAgainCount} streak={sessionStreak} idx={idx} total={order.length} />
 
       <CardMeta
+        known={sessionKnownCount}
+        again={sessionAgainCount}
         oneDeck={mode === 'study' && entries.every((e) => e.collection.id === entries[0].collection.id)}
         cur={cur}
         isRepeat={isRepeat}

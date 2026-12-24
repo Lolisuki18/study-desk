@@ -13,16 +13,7 @@ import { cx } from '../utils'
 
 const LIMIT = 80
 
-const QUICK_TAGS = [
-  'Cương lĩnh 1930',
-  'Sứ mệnh lịch sử',
-  'Thời kỳ quá độ',
-  'Đại hội VI 1986',
-  'Giai cấp công nhân',
-  'Dân chủ XHCN',
-  'Liên minh công nông',
-  'Cách mạng tháng Tám',
-]
+const QUICK_TAGS = ['research', 'health', 'education', 'pollution', 'môi trường', 'đô thị', 'công nghệ', 'nghiên cứu']
 
 type FilterType = 'all' | 'starred' | 'explanation' | 'mistakes' | 'mastered' | 'doubtful'
 
@@ -103,7 +94,8 @@ export default function SearchPage() {
           autoFocus
           value={q}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Nhập từ khóa tìm kiếm (VD: cuong linh 1930, giai cap cong nhan, dai hoi VI…)"
+          placeholder="Từ tiếng Anh hoặc nghĩa (VD: pollution, đô thị)"
+          aria-label="Từ khoá tìm kiếm"
           className="w-full rounded-2xl border border-line bg-card py-3.5 pl-11 pr-11 text-[15px] font-medium text-ink outline-none transition-all focus:border-primary focus:ring-2 focus:ring-indigo-500/10 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none"
         />
         {q && (

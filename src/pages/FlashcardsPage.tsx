@@ -18,10 +18,13 @@ export default function FlashcardsPage() {
     )
   return (
     <div className="mx-auto max-w-3xl">
-      <Link to="/flashcards" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
-        <ArrowLeft size={14} /> Chọn bộ khác
-      </Link>
-      <PageHeader title={id === 'all' ? 'Thẻ ghi nhớ · Tất cả' : getCollection(id)?.title ?? 'Thẻ ghi nhớ'} />
+      {/* one row on a phone, so the card stays high */}
+      <div className="flex items-start sm:block">
+        <Link to="/flashcards" className="inline-flex shrink-0 items-center gap-1 text-sm text-muted hover:text-ink max-sm:-my-1.5 max-sm:-ml-3 max-sm:p-[13px] sm:mb-3">
+          <ArrowLeft size={14} /> <span className="max-sm:sr-only">Chọn bộ khác</span>
+        </Link>
+        <PageHeader title={id === 'all' ? 'Thẻ ghi nhớ · Tất cả' : getCollection(id)?.title ?? 'Thẻ ghi nhớ'} />
+      </div>
       {entries.length ? <FlashcardSession key={id} entries={entries} resumeKey={id} /> : <Empty>Không tìm thấy bộ học.</Empty>}
     </div>
   )

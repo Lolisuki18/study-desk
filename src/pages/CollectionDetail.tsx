@@ -20,6 +20,7 @@ import { isMastered, reviewReasons } from '../services/review/srs'
 import { Card, Empty, Stat } from '../components/ui'
 import CramView from '../components/ui/CramView'
 import { cx, pct } from '../utils'
+import { matcher } from '../utils/search'
 import { getContentTypeBadge, getSubjectColor } from '../components/dashboard/CollectionCard'
 
 type StatusFilter = 'all' | 'need' | 'mastered' | 'unknown' | 'new'
@@ -36,13 +37,11 @@ export default function CollectionDetail() {
   // render to the next, and React then throws and blanks the whole app (that is what the Cram button used to do).
   const filteredItems = useMemo(() => {
     if (!c) return []
+    const match = q.trim() ? matcher(q) : null
     return c.items.map((it, n) => ({ it, originalIdx: n })).filter(({ it }) => {
       const p = get(c.id, it.id)
       const reasons = reviewReasons(p)
-      const title = itemTitle(it).toLowerCase()
-      const matchQ = title.includes(q.toLowerCase())
-
-      if (!matchQ) return false
+      if (match && !match(it.type === 'vocabulary' ? `${it.content.term}\n${it.content.meaning}` : itemTitle(it))) return false
 
       if (filter === 'need') return reasons.length > 0
       if (filter === 'mastered') return isMastered(p)
@@ -199,7 +198,7 @@ export default function CollectionDetail() {
             onClick={() => setFilter('mastered')}
             className={cx(
               'min-h-[36px] rounded-full px-4 py-1 text-xs font-semibold transition-colors',
-              filter === 'mastered' ? 'bg-emerald-600 text-white' : 'border border-line bg-card text-emerald-600 hover:bg-emerald-50',
+              filter === 'mastered' ? 'bg-emerald-600 text-white' : 'border border-line bg-card text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50',
             )}
           >
             Đã thuộc ({st.mastered})
@@ -211,11 +210,12 @@ export default function CollectionDetail() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Tìm câu hỏi…"
+            placeholder="Tìm trong bộ này…"
+            aria-label="Tìm trong bộ học này"
             className="w-52 rounded-lg border border-line bg-card pl-8 pr-7 py-1.5 text-xs outline-none focus:border-primary"
           />
           {q && (
-            <button onClick={() => setQ('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink">
+            <button onClick={() => setQ('')} aria-label="Xoá từ khoá" className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink">
               <X size={12} />
             </button>
           )}
@@ -234,12 +234,13 @@ export default function CollectionDetail() {
                 key={it.id}
                 className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-surface-low transition-colors"
               >
-                <span className="w-8 shrink-0 font-mono text-xs font-semibold text-slate-400">
+                <span className="w-8 shrink-0 font-mono text-xs font-semibold text-muted">
                   {originalIdx + 1}
                 </span>
 
-                <span className="min-w-0 flex-1 font-medium text-ink truncate">
-                  {itemTitle(it)}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-ink">{itemTitle(it)}</span>
+                  {it.type === 'vocabulary' && <span className="mt-0.5 block text-[13px] text-muted">{it.content.meaning}</span>}
                 </span>
 
                 {p?.review && (
@@ -257,7 +258,7 @@ export default function CollectionDetail() {
                 <span
                   className={cx(
                     'w-20 shrink-0 text-right text-xs font-semibold',
-                    p?.status === 'known' ? 'text-emerald-600' : p?.status === 'unknown' ? 'text-rose-600' : 'text-slate-400',
+                    p?.status === 'known' ? 'text-emerald-600' : p?.status === 'unknown' ? 'text-rose-600' : 'text-muted',
                   )}
                 >
                   {p?.status === 'known' ? 'Đã biết' : p?.status === 'unknown' ? 'Chưa biết' : 'Mới'}
