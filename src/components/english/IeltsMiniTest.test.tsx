@@ -10,6 +10,7 @@ import { IeltsMiniTest } from './IeltsMiniTest'
 import { ReadingLab } from './ReadingLab'
 import { BUNDLED_PASSAGES } from '../../services/english/readingReview'
 import { buildMiniTest, loadMiniDraft } from '../../services/english/miniTest'
+import * as speech from '../../utils/speech'
 
 let exams: ReturnType<typeof useProgress>['exams'] = []
 let activity: ReturnType<typeof useProgress>['activity'] = []
@@ -74,12 +75,37 @@ it('marks the short test once: empty answers cost points but are not scheduled',
   expect(screen.queryByText(/Đúng tuyệt đối/)).toBeNull()
   fireEvent.click(screen.getByText('Đọc 2'))
   fireEvent.click(screen.getByText('Nộp bài'))
+  // the passages are drawn at random and differ in length
+  const [n1, n2] = loadMiniDraft()!.test.reading.map((r) => r.questions.map((_, i) => i + 1))
+  expect(screen.getByRole('dialog').textContent).toContain(`Nghe: câu 2, 3, 4, 5\nĐọc 1: câu ${n1.slice(1).join(', ')}\nĐọc 2: câu ${n2.join(', ')}`)
   fireEvent.click(screen.getAllByRole('button', { name: 'Nộp bài' }).at(-1)!)
+  expect(screen.getByText('Mục tiêu hôm nay')).toBeTruthy()
+  expect(screen.queryByText(/Hết giờ/)).toBeNull()
   // the log is written to the database first: wait for it, however busy the machine is
   await waitFor(() => expect(activity.slice(before).map((a) => [a.kind, a.result])).toEqual([['listening', 'incorrect'], ['reading', 'correct']]), { timeout: 5000 })
   await waitFor(() => expect(exams.at(-1)).toMatchObject({ collectionId: 'english-mini-test', correct: 1 }), { timeout: 5000 })
   expect(reviewed()).toEqual([])
   expect(Object.keys(JSON.parse(localStorage.getItem('psh.listening_review')!))).toHaveLength(1)
+})
+
+it('a question being read out cannot be cut off by starting another one', async () => {
+  const speak = vi.spyOn(speech, 'speakEnglishParts').mockImplementation(() => {})
+  await mount(<IeltsMiniTest onExit={() => {}} />)
+  fireEvent.click(screen.getAllByRole('button', { name: 'Nghe' })[1]) // [0] is the part switcher
+  const others = () => screen.getAllByRole<HTMLButtonElement>('button', { name: 'Nghe' }).slice(1)
+  expect(screen.getByText('Đang đọc…')).toBeTruthy()
+  expect(others().map((b) => b.disabled)).toEqual([true, true, true, true])
+  // refused by the browser before a sound came out: the go is given back
+  act(() => speak.mock.calls[0][1]!.onEnd!())
+  expect(others().map((b) => b.disabled)).toEqual([false, false, false, false, false])
+  fireEvent.click(others()[0])
+  act(() => {
+    speak.mock.calls[1][1]!.onPart!(0)
+    speak.mock.calls[1][1]!.onEnd!()
+  })
+  expect(screen.getByText('Đã nghe')).toBeTruthy()
+  expect(others().map((b) => b.disabled)).toEqual([false, false, false, false])
+  speak.mockRestore()
 })
 
 it('hands the short test in when the time is up', async () => {
@@ -92,6 +118,7 @@ it('hands the short test in when the time is up', async () => {
   await ready()
   act(() => void vi.advanceTimersByTime(60 * 60 * 1000))
   expect(screen.getByText('Kết quả bài ngắn Nghe + Đọc')).toBeTruthy()
+  expect(screen.getByText(/Hết giờ/)).toBeTruthy()
   vi.useRealTimers()
   await waitFor(() => expect(exams).toHaveLength(before + 1), { timeout: 5000 })
 })

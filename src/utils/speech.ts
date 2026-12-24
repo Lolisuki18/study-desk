@@ -32,7 +32,7 @@ export function isVietnameseText(text: string): boolean {
   return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text)
 }
 
-function findBestVoice(lang: string, accent?: 'US' | 'UK', voiceName?: string): SpeechSynthesisVoice | undefined {
+function findBestVoice(lang: string, accent?: 'US' | 'UK', voiceName?: string, offline = !navigator.onLine): SpeechSynthesisVoice | undefined {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return undefined
   const voices = window.speechSynthesis.getVoices()
   if (!voices.length) return undefined
@@ -43,8 +43,14 @@ function findBestVoice(lang: string, accent?: 'US' | 'UK', voiceName?: string): 
   }
 
   if (lang.startsWith('en')) {
+    // by language first: Edge also has "Welsh (United Kingdom)" and "Spanish (United States)" voices
+    const all = voices.filter((v) => v.lang.toLowerCase().startsWith('en'))
+    // Edge's "Online (Natural)" voices sound far better but need the network: without it, only voices on this computer can speak
+    const local = all.filter((v) => v.localService)
+    const natural = (v: SpeechSynthesisVoice) => Number(v.name.includes('Natural'))
+    const english = offline && local.length ? local : all.sort((a, b) => natural(b) - natural(a))
     if (accent === 'UK') {
-      const ukVoice = voices.find(
+      const ukVoice = english.find(
         (v) =>
           v.lang.replace('_', '-').toLowerCase() === 'en-gb' ||
           v.name.includes('UK') ||
@@ -56,7 +62,7 @@ function findBestVoice(lang: string, accent?: 'US' | 'UK', voiceName?: string): 
       if (ukVoice) return ukVoice
     }
     // Default or US accent
-    const usVoice = voices.find(
+    const usVoice = english.find(
       (v) =>
         v.lang.replace('_', '-').toLowerCase() === 'en-us' ||
         v.name.includes('US') ||
@@ -68,8 +74,7 @@ function findBestVoice(lang: string, accent?: 'US' | 'UK', voiceName?: string): 
     if (usVoice) return usVoice
 
     // Any English voice
-    const anyEn = voices.find((v) => v.lang.toLowerCase().startsWith('en'))
-    if (anyEn) return anyEn
+    if (english.length) return english[0]
   }
 
   if (lang.startsWith('vi')) {
@@ -151,7 +156,7 @@ export function speakParts(parts: SpeechPart[], options: SpeakOptions & { onPart
   }
 }
 
-function speakNative(parts: SpeechPart[], targetLang: string, options: SpeakOptions & { onPart?: (i: number) => void }, from = 0) {
+function speakNative(parts: SpeechPart[], targetLang: string, options: SpeakOptions & { onPart?: (i: number) => void }, from = 0, offline?: boolean) {
   let ended = false
   const end = () => {
     if (ended) return
@@ -159,7 +164,7 @@ function speakNative(parts: SpeechPart[], targetLang: string, options: SpeakOpti
     options.onEnd?.()
   }
   try {
-    const voice = findBestVoice(targetLang, options.accent, options.voiceName)
+    const voice = findBestVoice(targetLang, options.accent, options.voiceName, offline)
     for (let i = from; i < parts.length; i++) {
       const u = new SpeechSynthesisUtterance(parts[i].text)
       u.rate = options.rate ?? 0.95
@@ -172,7 +177,13 @@ function speakNative(parts: SpeechPart[], targetLang: string, options: SpeakOpti
       }
       u.onstart = () => options.onPart?.(i)
       if (i === parts.length - 1) u.onend = end
-      u.onerror = end
+      u.onerror = (e) => {
+        // an online voice fails now and then: read on with a voice of this computer (being stopped is not a failure)
+        if (ended || offline || !voice || voice.localService || e.error === 'interrupted' || e.error === 'canceled' || e.error === 'not-allowed') return end()
+        ended = true
+        window.speechSynthesis.cancel()
+        speakNative(parts, targetLang, options, i, true)
+      }
       window.speechSynthesis.speak(u)
     }
   } catch {

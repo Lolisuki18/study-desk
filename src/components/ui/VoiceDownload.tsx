@@ -83,7 +83,7 @@ export function VoiceDownload({ suggestion = false }: { suggestion?: boolean }) 
             ? 'Tiếng Anh được đọc bằng giọng Kokoro dưới đây; đổi giọng là nghe thử ngay. Tiếng Việt vẫn dùng giọng của trình duyệt.'
             : supported === false
               ? 'Trình duyệt hoặc máy này không có WebGPU nên chưa dùng được giọng Kokoro. Hãy thử Chrome hoặc Edge bản mới trên máy tính.'
-              : `Tải giọng AI Kokoro (khoảng ${formatBytes(MODEL_BYTES)}, chỉ một lần, nên dùng Wi-Fi). Giọng chạy ngay trên máy bạn, văn bản không gửi đi đâu.`}
+              : `Tải giọng AI Kokoro (khoảng ${formatBytes(MODEL_BYTES)}, chỉ một lần, nên dùng Wi-Fi). Giọng chạy ngay trên máy bạn, văn bản không gửi đi đâu. Còn giọng của trình duyệt có thể cần mạng và gửi câu cần đọc tới hãng làm trình duyệt.`}
         </p>
         {status === 'downloading' && (
           <div role="progressbar" aria-label="Tiến độ tải giọng đọc" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="space-y-1 pt-1">

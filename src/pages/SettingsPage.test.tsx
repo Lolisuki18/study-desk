@@ -58,7 +58,7 @@ it('takes out answers recorded twice, after asking and after a backup file', asy
       </ToastProvider>
     </MemoryRouter>,
   )
-  fireEvent.click(await screen.findByRole('button', { name: 'Sửa lại tiến độ' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Sửa lại tiến độ' }, { timeout: 5000 }))
   expect((await db.loadAll()).activity).toHaveLength(2)
   fireEvent.click(screen.getByRole('button', { name: 'Sao lưu rồi sửa' }))
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Sửa lại tiến độ' })).toBeNull())

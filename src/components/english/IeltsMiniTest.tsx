@@ -8,11 +8,13 @@ import { trackListening } from '../../services/english/listeningReview'
 import { buildMiniTest, clearMiniDraft, loadMiniDraft, MINI_TEST_ID, saveMiniDraft } from '../../services/english/miniTest'
 import { isReadingCorrect } from '../../services/english/readingLab'
 import { allPassages } from '../../services/english/readingReview'
+import { badgeStore } from '../../services/badges'
 import { reportStorageError } from '../../services/storage/errors'
 import { cx } from '../../utils'
 import { speakEnglishParts, stopSpeaking } from '../../utils/speech'
 import { fmtTime } from '../quiz/quizParts'
-import { Button, Card, ConfirmDialog } from '../ui'
+import { Button, Card, ConfirmDialog, useToast } from '../ui'
+import DaySummary from '../ui/DaySummary'
 import { ReadingQuestionCard } from './ReadingQuestionCard'
 import { useCountdown } from '../../utils/useCountdown'
 import { useRecordReading } from './useRecordReading'
@@ -21,6 +23,7 @@ import { useRecordReading } from './useRecordReading'
 export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
   const { record, addExam, activity } = useProgress()
   const recordReading = useRecordReading()
+  const { toast } = useToast()
   const tasks = useTasks()
   const [draft] = useState(loadMiniDraft)
   const [test] = useState(() => draft?.test ?? buildMiniTest(getLessons(), allPassages(tasks), activity))
@@ -34,8 +37,24 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
   const [done, setDone] = useState(false)
   const [ask, setAsk] = useState<'submit' | 'exit' | null>(null)
   const [saved, setSaved] = useState(true)
+  const [badgesBefore] = useState(badgeStore.get)
+  /** the question being read out: starting another one would cut it off, and each is heard only once */
+  const [playing, setPlaying] = useState<number | null>(null)
   const finished = useRef(false)
-  useEffect(() => () => stopSpeaking(), [])
+  const gone = useRef(false)
+  useEffect(() => {
+    gone.current = false
+    return () => {
+      gone.current = true // before the voice is stopped: that also reports an end
+      stopSpeaking()
+    }
+  }, [])
+  useEffect(() => {
+    if (playing === null) return
+    // a browser voice that never reports its end must not lock the other questions for good
+    const t = setTimeout(() => setPlaying(null), 45_000)
+    return () => clearTimeout(t)
+  }, [playing])
 
   // the same question id can exist in two passages
   const answerOf = (passageId: string, questionId: string) => answers[`${passageId}|${questionId}`]
@@ -44,8 +63,11 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
   const readingQuestions = test.reading.flatMap((p) => p.questions.map((question) => ({ p, question })))
   const readingScore = readingQuestions.filter(({ p, question }) => isReadingCorrect(question, answerOf(p.id, question.id))).length
   const total = test.listening.length + readingQuestions.length
-  const empty =
-    test.listening.filter((_, i) => !typed[i]?.trim()).length + readingQuestions.filter(({ p, question }) => !answerOf(p.id, question.id)?.trim()).length
+  /** numbers of the unanswered questions of each part */
+  const empty = [
+    test.listening.flatMap((_, i) => (typed[i]?.trim() ? [] : [i + 1])),
+    ...test.reading.map((p) => p.questions.flatMap((q, i) => (answerOf(p.id, q.id)?.trim() ? [] : [i + 1]))),
+  ]
 
   const finish = () => {
     if (finished.current) return
@@ -84,6 +106,24 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
   // every second too, so the clock goes on from where it was
   useEffect(() => void save())
 
+  const listen = (i: number) => {
+    const { item, accent } = test.listening[i]
+    let started = false
+    setHeard((h) => [...h, i])
+    setPlaying(i)
+    speakEnglishParts(formDialogue(item), {
+      accent,
+      rate: 0.9,
+      onPart: () => (started = true),
+      onEnd: () => {
+        setPlaying(null)
+        if (started || finished.current || gone.current) return
+        // the browser refused to speak: nothing was heard, so the one go is given back
+        setHeard((h) => h.filter((x) => x !== i))
+        toast.error('Không phát được tiếng. Bạn kiểm tra loa rồi bấm Nghe lại nhé.')
+      },
+    })
+  }
   const go = (s: number) => {
     setStep(s)
     window.scrollTo({ top: 0 })
@@ -96,6 +136,7 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
       {done ? (
         <Card className="space-y-3 p-5 sm:p-7">
           <h1 className="text-xl font-bold text-ink">Kết quả bài ngắn Nghe + Đọc</h1>
+          {left <= 0 && <p className="text-sm font-semibold text-err">Hết giờ, bài đã được nộp.</p>}
           <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm text-muted">
             <span>
               Nghe: <b className="text-lg text-ink">{listeningScore}/{test.listening.length}</b>
@@ -105,6 +146,7 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
             </span>
           </div>
           <p className="text-sm text-muted">Bài ít câu nên không quy đổi ra band được. Câu trả lời sai đã vào Sổ câu sai và lịch ôn; câu bỏ trống thì không.</p>
+          <DaySummary badgesBefore={badgesBefore} />
           <Button variant="primary" onClick={onExit}>
             Về trang Thi thử
           </Button>
@@ -139,7 +181,7 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
           <h2 className="text-lg font-semibold text-ink">Phần Nghe</h2>
           {!done && <p className="text-sm text-muted">Mỗi câu chỉ nghe được một lần, như khi thi thật. Nhớ bật loa trước.</p>}
           <ol className="space-y-4">
-            {test.listening.map(({ item, accent }, i) => (
+            {test.listening.map(({ item }, i) => (
               <li key={i} className="space-y-2 border-t border-line pt-4 first:border-t-0 first:pt-0">
                 <label htmlFor={`mini-${i}`} className="block text-sm font-semibold text-ink">
                   {i + 1}. {item.label}
@@ -147,13 +189,10 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
                 <div className="flex flex-wrap gap-2">
                   {!done && (
                     <Button
-                      disabled={heard.includes(i)}
-                      onClick={() => {
-                        setHeard((h) => [...h, i])
-                        speakEnglishParts(formDialogue(item), { accent, rate: 0.9 })
-                      }}
+                      disabled={playing !== null || heard.includes(i)}
+                      onClick={() => listen(i)}
                     >
-                      <Volume2 size={16} /> {heard.includes(i) ? 'Đã nghe' : 'Nghe'}
+                      <Volume2 size={16} /> {playing === i ? 'Đang đọc…' : heard.includes(i) ? 'Đã nghe' : 'Nghe'}
                     </Button>
                   )}
                   <input
@@ -232,7 +271,11 @@ export function IeltsMiniTest({ onExit }: { onExit: () => void }) {
           finish()
         }}
         title="Nộp bài?"
-        description={empty ? `Bạn còn ${empty} câu chưa trả lời.` : 'Bạn đã trả lời hết các câu.'}
+        description={
+          empty.some((e) => e.length)
+            ? `Bạn còn ${empty.flat().length} câu chưa trả lời.\n\n${steps.flatMap((s, i) => (empty[i].length ? [`${s}: câu ${empty[i].join(', ')}`] : [])).join('\n')}`
+            : 'Bạn đã trả lời hết các câu.'
+        }
         confirmText="Nộp bài"
         cancelText="Làm tiếp"
       />

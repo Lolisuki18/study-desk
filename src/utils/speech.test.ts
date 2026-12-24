@@ -11,7 +11,7 @@ it('splits sentences but keeps spelled letters and titles together', () => {
 })
 
 it('reports each part and one end with the browser voice, also when it is cut short', () => {
-  const said: { text: string; onstart?: () => void; onend?: () => void; onerror?: () => void }[] = []
+  const said: { text: string; onstart?: () => void; onend?: () => void; onerror?: (e: { error: string }) => void }[] = []
   vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} })
   vi.stubGlobal('speechSynthesis', { getVoices: () => [], cancel() {}, speak: (u: (typeof said)[0]) => said.push(u) })
   const onPart = vi.fn()
@@ -22,8 +22,44 @@ it('reports each part and one end with the browser voice, also when it is cut sh
   said[0].onend?.()
   expect(onEnd).not.toHaveBeenCalled()
   said[1].onstart!()
-  said[1].onerror!()
+  said[1].onerror!({ error: 'interrupted' })
   said[1].onend!()
   expect(onPart.mock.calls).toEqual([[0], [1]])
   expect(onEnd).toHaveBeenCalledTimes(1)
+})
+
+it('reads English with an English voice, not another language of the same country', () => {
+  const said: { voice?: { name: string }; onend?: () => void; onerror?: (e: { error: string }) => void }[] = []
+  const v = (name: string, lang: string) => ({ name, lang, localService: !name.includes('Online') })
+  const speakBoth = () => {
+    said.length = 0
+    speakEnglishParts([{ text: 'Hi.' }], { accent: 'UK' })
+    speakEnglishParts([{ text: 'Hi.' }], { accent: 'US' })
+    return said.map((u) => u.voice!.name.split(' ')[0])
+  }
+  vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} })
+  vi.stubGlobal('speechSynthesis', {
+    getVoices: () => [v('David - English (United States)', 'en-US'), v('Paloma Online (Natural) - Spanish (United States)', 'es-US'), v('Nia Online (Natural) - Welsh (United Kingdom)', 'cy-GB'), v('Sonia Online (Natural) - English (United Kingdom)', 'en-GB'), v('Ava Online (Natural) - English (United States)', 'en-US')],
+    cancel() {},
+    speak: (u: (typeof said)[0]) => said.push(u),
+  })
+  expect(speakBoth()).toEqual(['Sonia', 'Ava'])
+  // an online voice that fails is replaced once; one that was stopped is not
+  const onEnd = vi.fn()
+  said.length = 0
+  speakEnglishParts([{ text: 'Hi.' }, { text: 'Bye.' }], { accent: 'US', onEnd })
+  said[0].onerror!({ error: 'synthesis-failed' })
+  said[1].onerror!({ error: 'canceled' })
+  expect(said.map((u) => u.voice!.name.split(' ')[0])).toEqual(['Ava', 'Ava', 'David', 'David'])
+  expect(onEnd).not.toHaveBeenCalled()
+  said[3].onend!()
+  expect(onEnd).toHaveBeenCalledTimes(1)
+  said.length = 0
+  speakEnglishParts([{ text: 'Hi.' }], { accent: 'US', onEnd })
+  said[0].onerror!({ error: 'interrupted' })
+  expect(said).toHaveLength(1)
+  // those voices need the network: offline, the one on the computer reads
+  const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+  expect(speakBoth()).toEqual(['David', 'David'])
+  online.mockRestore()
 })
