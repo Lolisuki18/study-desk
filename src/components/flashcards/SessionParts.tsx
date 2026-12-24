@@ -1,13 +1,18 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import {
   ArrowLeftRight, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, Clock, Flame, Headphones, HelpCircle, LayoutGrid, List,
-  Maximize2, Minimize2, Palette, PartyPopper, PauseCircle, PenLine, PlayCircle, Repeat, RotateCcw, Shuffle, SlidersHorizontal, Star, Type, Volume1,
+  Maximize2, Medal, Minimize2, Palette, PartyPopper, PauseCircle, PenLine, PlayCircle, Repeat, RotateCcw, Shuffle, SlidersHorizontal, Star, Type, Volume1,
   Volume2, VolumeX, X, type LucideIcon,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Entry, Grade, ProgressRecord } from '../../types'
 import { Button, Card, ProgressBar } from '../ui'
-import { cx } from '../../utils'
+import { cx, dayKey } from '../../utils'
+import { useProgress } from '../../features/learning/ProgressContext'
+import { useBadges } from '../../features/learning/useBadges'
+import { newlyReached, TIERS } from '../../services/badges'
+import { dailyActivity, streaks } from '../../services/stats'
+import { loadSettings } from '../../services/storage/settings'
 import { toggleZen, useZen } from '../../utils/zen'
 import { speakEnglish } from '../../utils/speech'
 import { isLeech } from '../../services/review/srs'
@@ -145,17 +150,53 @@ export function SessionToolbar({
   )
 }
 
-export function SessionDone({ toolbar, total, repeats, onRestart }: { toolbar: ReactNode; total: number; repeats: number; onRestart: () => void }) {
+/** End of a session: how it went, where today stands, badges just earned and what to do next. */
+export function SessionDone({ toolbar, total, repeats, known, again, badgesBefore, onRestart }: {
+  toolbar: ReactNode
+  total: number
+  repeats: number
+  /** grades given in this session, repeats included */
+  known: number
+  again: number
+  badgesBefore: Record<string, number> | null
+  onRestart: () => void
+}) {
+  const { activity, summary } = useProgress()
+  const days = useMemo(() => dailyActivity(activity), [activity])
+  const today = days.get(dayKey(new Date()))?.items.size ?? 0
+  const goal = loadSettings().dailyGoal
+  const fresh = newlyReached(useBadges(), badgesBefore)
+  const title = again === 0 ? 'Hoàn thành xuất sắc!' : known >= again * 3 ? 'Làm tốt lắm!' : 'Xong một phiên khó!'
+  const tiles = [
+    { label: 'Lượt nhớ', value: known },
+    { label: 'Lượt quên', value: again },
+    { label: 'Mục tiêu hôm nay', value: `${today}/${goal}` },
+    { label: 'Chuỗi ngày học', value: streaks(days.keys()).current },
+  ]
   return (
     <div className="mx-auto w-full max-w-2xl py-4">
       {toolbar}
-      <Card className="p-8 sm:p-12 text-center animate-in zoom-in-95 duration-200">
-        <PartyPopper size={56} className="mx-auto animate-bounce text-amber-500" />
-        <h2 className="mt-4 text-2xl font-extrabold text-ink">Hoàn thành xuất sắc!</h2>
+      <Card className="p-6 sm:p-10 text-center animate-in zoom-in-95 duration-200">
+        <PartyPopper size={48} className="mx-auto text-amber-500" />
+        <h2 className="mt-4 text-2xl font-extrabold text-ink">{title}</h2>
         <p className="mt-2 text-sm text-muted max-w-md mx-auto leading-relaxed">
           Bạn đã hoàn thành toàn bộ {total} thẻ trong phiên học
-          {repeats > 0 ? `, trong đó có ${repeats} lượt ôn lặp lại để ghi nhớ chắc chắn.` : ', không trả lời sai thẻ nào.'}
+          {repeats > 0 ? `, trong đó có ${repeats} lượt ôn lặp lại để ghi nhớ chắc chắn.` : again > 0 ? '. Các thẻ đã quên sẽ có trong phần ôn tập.' : ', không trả lời sai thẻ nào.'}
         </p>
+        <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {tiles.map((t) => (
+            <div key={t.label} className="flex flex-col-reverse rounded-xl bg-surface-low px-2 py-3">
+              <dt className="text-xs text-muted">{t.label}</dt>
+              <dd className="text-xl font-bold tabular-nums text-ink">{t.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {today >= goal && <p className="mt-3 text-sm font-semibold text-emerald-700 dark:text-emerald-400">Bạn đã đạt mục tiêu hôm nay.</p>}
+        {fresh.map((b) => (
+          <p key={b.id} className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full bg-amber-100 px-4 py-1.5 text-sm font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+            <Medal size={16} /> Huy hiệu mới: {b.title} ({TIERS[b.tier]})
+          </p>
+        ))}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button
             onClick={onRestart}
@@ -163,9 +204,14 @@ export function SessionDone({ toolbar, total, repeats, onRestart }: { toolbar: R
           >
             <RotateCcw size={15} /> Học lại bộ thẻ này
           </Button>
-          <Link to="/">
+          {summary.needReview > 0 && (
+            <Link to="/">
+              <Button className="py-2.5 px-6">Về Tổng quan</Button>
+            </Link>
+          )}
+          <Link to={summary.needReview > 0 ? '/review' : '/'}>
             <Button variant="primary" className="py-2.5 px-6">
-              Về Tổng quan
+              {summary.needReview > 0 ? `Ôn tiếp ${summary.needReview} thẻ` : 'Về Tổng quan'}
             </Button>
           </Link>
         </div>

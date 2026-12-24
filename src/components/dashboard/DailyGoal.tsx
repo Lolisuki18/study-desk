@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Flame, PartyPopper } from 'lucide-react'
+import { Check, Coffee, Flame, Medal, PartyPopper } from 'lucide-react'
 import { useProgress } from '../../features/learning/ProgressContext'
-import { dailyActivity, streaks } from '../../services/stats'
+import { useBadges } from '../../features/learning/useBadges'
+import { dailyActivity, REST_EVERY, streaks } from '../../services/stats'
 import { loadSettings, saveSettings } from '../../services/storage/settings'
 import { cx, dayKey } from '../../utils'
 import { Card } from '../ui'
@@ -112,7 +113,8 @@ const WEEKDAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
 export function StreakCard() {
   const { activity } = useProgress()
   const days = useMemo(() => dailyActivity(activity), [activity])
-  const { current, longest } = streaks(days.keys())
+  const { current, longest, rests, restDays } = streaks(days.keys())
+  const badges = useBadges()
   const strip = useMemo(() => {
     const now = new Date()
     return Array.from({ length: 7 }, (_, i) => {
@@ -133,14 +135,18 @@ export function StreakCard() {
       <div className="space-y-1">
         <div className="flex items-baseline gap-1.5">
           <span className="text-4xl font-bold leading-none tracking-tight text-ink tabular-nums">{current}</span>
-          <span className="text-base text-muted">ngày liên tiếp</span>
+          <span className="text-base text-muted">ngày học</span>
         </div>
         <p className="text-sm text-muted tabular-nums">Kỷ lục cá nhân: {longest} ngày</p>
+        <p className="text-xs leading-relaxed text-muted" title={`Mỗi ${REST_EVERY} ngày học được 1 ngày nghỉ. Lỡ một ngày thì ngày nghỉ tự được dùng và chuỗi không mất.`}>
+          {rests > 0 ? `Còn ${rests} ngày nghỉ: lỡ một ngày vẫn giữ chuỗi` : `Học thêm ${REST_EVERY - (current % REST_EVERY)} ngày để có 1 ngày nghỉ giữ chuỗi`}
+        </p>
       </div>
 
       <div className="grid grid-cols-7 gap-1" aria-label="7 ngày gần nhất">
         {strip.map((d) => {
           const studied = days.has(d.key)
+          const rested = restDays.has(d.key)
           return (
             <div key={d.key} className="flex flex-col items-center gap-1">
               <span
@@ -148,19 +154,25 @@ export function StreakCard() {
                   'flex h-6 w-6 items-center justify-center rounded-full',
                   studied
                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
-                    : d.today
+                    : rested
+                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+                      : d.today
                       ? 'border-2 border-primary'
                       : 'bg-surface-hover',
                 )}
-                title={studied ? 'Đã học' : d.today ? 'Hôm nay chưa học' : 'Chưa học'}
+                title={studied ? 'Đã học' : rested ? 'Ngày nghỉ, chuỗi được giữ' : d.today ? 'Hôm nay chưa học' : 'Chưa học'}
               >
                 {studied && <Check size={13} strokeWidth={3} />}
+                {rested && <Coffee size={13} aria-hidden="true" />}
               </span>
               <span className={cx('text-xs', d.today ? 'font-semibold text-primary' : 'text-muted')}>{d.label}</span>
             </div>
           )
         })}
       </div>
+      <Link to="/statistics?muc=huy-hieu" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+        <Medal size={14} /> Huy hiệu: {badges.filter((b) => b.tier > 0).length}/{badges.length}
+      </Link>
     </Card>
   )
 }

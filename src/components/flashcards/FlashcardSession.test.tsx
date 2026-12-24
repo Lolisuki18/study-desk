@@ -188,6 +188,22 @@ describe('flashcard session', () => {
     expect(screen.getByText(/2 thẻ/)).toBeTruthy()
   })
 
+  it('the completion screen tells a hard session from a perfect one, counts afresh after a restart, and offers what is left', async () => {
+    saveSettings({ ...loadSettings(), learnUntilKnown: false })
+    const { entries } = makeDeck('theory', 2)
+    await mount(entries)
+    const tile = (label: string) => screen.getByText(label).parentElement!.textContent
+    key('1')
+    key('1')
+    expect(await screen.findByText('Xong một phiên khó!')).toBeTruthy()
+    expect(tile('Lượt quên')).toContain('2')
+    fireEvent.click(screen.getByText(/Học lại bộ thẻ này/))
+    key('3')
+    key('3')
+    expect(await screen.findByText('Hoàn thành xuất sắc!')).toBeTruthy()
+    expect(tile('Lượt quên')).toContain('0')
+  })
+
   it('arrow keys move between cards without recording anything', async () => {
     const { id, entries } = makeDeck('theory')
     const { api } = await mount(entries)

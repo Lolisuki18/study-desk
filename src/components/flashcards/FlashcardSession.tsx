@@ -32,6 +32,7 @@ import {
 } from './sessionHelpers'
 import { useFlashcardPrefs } from './useFlashcardPrefs'
 import { useCardDrag, useFlashcardHotkeys } from './useFlashcardInput'
+import { badgeStore } from '../../services/badges'
 import { CardGridModal, ShortcutsHelp, ThemeModal } from './SessionDialogs'
 import {
   ActionDock,
@@ -73,6 +74,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
   const [sessionStreak, setSessionStreak] = useState(0)
   const [sessionKnownCount, setSessionKnownCount] = useState(0)
   const [sessionAgainCount, setSessionAgainCount] = useState(0)
+  const [badgesBefore, setBadgesBefore] = useState(badgeStore.get)
   const [peekHint, setPeekHint] = useState(false)
   const [showThemeSettings, setShowThemeSettings] = useState(false)
 
@@ -113,7 +115,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
         if (filter === 'review') return !!p?.review
         return (p?.status ?? 'new') === filter
       })
-    return shuffled ? shuffle(list) : list
+    return shuffled ? shuffle(list) : [...list] // a new array each time, or "study again" would not reset the session
     // `seed` re-shuffles the deck on demand.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries, filter, shuffled, seed, resume])
@@ -154,6 +156,10 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
     setOrder(deck.map((e) => ({ e, repeat: false })))
     setRepeats(0)
     setDone(false)
+    setSessionStreak(0)
+    setSessionKnownCount(0)
+    setSessionAgainCount(0)
+    setBadgesBefore(badgeStore.get())
     // Reset only when the deck changes, not when `resume` does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck])
@@ -428,6 +434,9 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
         toolbar={toolbar}
         total={order.length - repeats}
         repeats={repeats}
+        known={sessionKnownCount}
+        again={sessionAgainCount}
+        badgesBefore={badgesBefore}
         onRestart={() => {
           setResume(null)
           setSeed((x) => x + 1)
