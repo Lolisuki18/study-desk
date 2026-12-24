@@ -111,6 +111,15 @@ export async function addActivity(records: ActivityRecord[]): Promise<ActivityRe
   return out
 }
 
+/** Write corrected progress and delete activity records in one transaction, so a correction is never half done. */
+export async function correctHistory(progress: ProgressRecord[], removeActivity: number[]) {
+  const db = await open()
+  const tx = db.transaction([PROGRESS, ACTIVITY], 'readwrite')
+  progress.forEach((r) => tx.objectStore(PROGRESS).put(r))
+  removeActivity.forEach((id) => tx.objectStore(ACTIVITY).delete(id))
+  await done(tx)
+}
+
 /** Save a note, or delete it when `note` is only a key. */
 export async function putNote(note: NoteRecord | { key: string; text?: undefined }) {
   const db = await open()

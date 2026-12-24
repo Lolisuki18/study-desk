@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, Download, Trash2, Upload, Volume2, Check, X, RefreshCw, Bell, PartyPopper } from 'lucide-react'
 import { collections, loadReports } from '../data'
+import { findDoubles } from '../services/review/doubles'
 import { getTwinIndex, twinStats } from '../services/twins'
 import { formatBytes, localStoragePercent, requestPersistence, storageStatus, type StorageStatus } from '../services/storage/persistence'
 import { useProgress } from '../features/learning/ProgressContext'
@@ -21,13 +22,15 @@ import { isHapticEnabled, setHapticEnabled, haptic } from '../utils/haptic'
 import { getReadingFont, setReadingFont, type ReadingFont } from '../utils/fonts'
 
 export default function SettingsPage() {
-  const { exportBackup, importBackup, resetAll, syncTwinProgress } = useProgress()
+  const { exportBackup, importBackup, resetAll, syncTwinProgress, repairDoubles, activity } = useProgress()
   const twin = twinStats(getTwinIndex(collections))
   const [store, setStore] = useState<StorageStatus | null>(null)
   useEffect(() => {
     void storageStatus().then(setStore)
   }, [])
   const { toast } = useToast()
+  const doubles = useMemo(() => findDoubles(activity).length, [activity])
+  const [askRepair, setAskRepair] = useState(false)
   const backup = useAutoBackup()
   const whisper = useWhisper()
   const [settings, setSettings] = useState(loadSettings)
@@ -472,6 +475,18 @@ export default function SettingsPage() {
         </Card>
       </div>
 
+      {doubles > 0 && (
+        <div>
+          <h2 className="mb-3 text-lg font-semibold text-ink">Lượt trả lời bị ghi trùng</h2>
+          <Card className="space-y-3 p-5">
+            <p className="text-xs leading-relaxed text-muted">
+              Bản cũ của ứng dụng có lỗi ghi câu cuối của bài luyện tập 2 lần, nên vài câu bị hẹn ôn quá muộn hoặc bị tính sai thêm. Tìm thấy <b className="text-ink">{doubles}</b> lượt dư trên máy này.
+            </p>
+            <Button variant="primary" onClick={() => setAskRepair(true)}>Sửa lại tiến độ</Button>
+          </Card>
+        </div>
+      )}
+
       <div>
         <h2 className="mb-3 text-lg font-semibold text-ink">Câu trùng giữa các bộ</h2>
         <Card className="space-y-3 p-5">
@@ -558,6 +573,24 @@ export default function SettingsPage() {
         confirmText="Xoá vĩnh viễn"
         cancelText="Hủy bỏ"
         tone="danger"
+      />
+
+      <ConfirmDialog
+        open={askRepair}
+        onClose={() => setAskRepair(false)}
+        onConfirm={async () => {
+          doExport()
+          try {
+            const n = await repairDoubles()
+            toast.success(`Đã bỏ ${n} lượt ghi trùng và tính lại tiến độ.`)
+          } catch (e) {
+            toast.error(`Chưa sửa được, tiến độ vẫn như cũ: ${(e as Error).message}`)
+          }
+        }}
+        title={`Bỏ ${doubles} lượt ghi trùng?`}
+        description={`Ứng dụng sẽ tải về một file sao lưu trước, rồi xoá lượt dư, trừ lại số lần đúng/sai và lùi hộp ôn của các câu bị nhảy hộp.\n\nCâu bạn đã học tiếp sau đó thì giữ nguyên hộp. Chuỗi ngày học không đổi.`}
+        confirmText="Sao lưu rồi sửa"
+        cancelText="Để sau"
       />
 
       <ConfirmDialog

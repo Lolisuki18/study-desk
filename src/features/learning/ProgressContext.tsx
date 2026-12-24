@@ -15,6 +15,7 @@ import { requestPersistenceOnce } from '../../services/storage/persistence'
 import { reportStorageError } from '../../services/storage/errors'
 import { backupProblem } from '../../services/storage/backupValidate'
 import { loadSettings } from '../../services/storage/settings'
+import { findDoubles, planDoubleRepair } from '../../services/review/doubles'
 import { applyResult, emptyProgress, isMastered, isStudied, reviewReasons } from '../../services/review/srs'
 import { collections, isBundledId, progressKey, refreshDataCollections } from '../../data'
 
@@ -42,6 +43,8 @@ interface Ctx {
   toggleReview: (collectionId: string, itemId: string) => void
   /** give every twin of a studied question the schedule of the furthest-along copy; returns how many records changed */
   syncTwinProgress: () => Promise<number>
+  /** take out answers that an old bug recorded twice (services/review/doubles.ts); returns how many */
+  repairDoubles: () => Promise<number>
   exportBackup: () => BackupFile
   importBackup: (b: BackupFile) => Promise<void>
   resetAll: () => Promise<void>
@@ -226,6 +229,18 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setNotes(noteMap(d.notes))
   }, [])
 
+  const repairDoubles = useCallback(async () => {
+    // from the database, not from the screen's copy: another tab may have repaired them already
+    const saved = await db.loadAll()
+    const doubles = findDoubles(saved.activity)
+    if (!doubles.length) return 0
+    const twins = getTwinIndex(collections)
+    const fixed = planDoubleRepair(new Map(saved.progress.map((p) => [p.key, p])), doubles, (k) => (twins.get(k) ?? []).map(refKey))
+    await db.correctHistory(fixed, doubles.map((d) => d.id!))
+    await reload()
+    return doubles.length
+  }, [reload])
+
   const importBackup = useCallback(
     async (b: BackupFile) => {
       const problem = backupProblem(b)
@@ -308,8 +323,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, [progress])
 
   const value = useMemo(
-    () => ({ loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, forgetProgress, get, record, toggleReview, syncTwinProgress, exportBackup, importBackup, resetAll, summary }),
-    [loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, forgetProgress, get, record, toggleReview, syncTwinProgress, exportBackup, importBackup, resetAll, summary],
+    () => ({ loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, forgetProgress, get, record, toggleReview, syncTwinProgress, repairDoubles, exportBackup, importBackup, resetAll, summary }),
+    [loaded, progress, activity, exams, notes, setNote, addExam, resetCollection, forgetProgress, get, record, toggleReview, syncTwinProgress, repairDoubles, exportBackup, importBackup, resetAll, summary],
   )
   return (
     <ProgressCtx.Provider value={value}>
