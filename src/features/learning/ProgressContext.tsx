@@ -54,7 +54,6 @@ export interface Summary {
   studied: number
   mastered: number
   needReview: number
-  dueCount: number
 }
 
 const ProgressCtx = createContext<Ctx | null>(null)
@@ -284,18 +283,15 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     let studied = 0
     let mastered = 0
     let needReview = 0
-    let dueCount = 0
     for (const c of collections)
       for (const it of c.items) {
         items++
         const p = progress.get(progressKey(c.id, it.id))
         if (isStudied(p)) studied++
         if (isMastered(p)) mastered++
-        const reasons = reviewReasons(p, now)
-        if (reasons.length) needReview++
-        if (reasons.includes('due')) dueCount++
+        if (reviewReasons(p, now).length) needReview++
       }
-    return { collections: collections.length, items, studied, mastered, needReview, dueCount }
+    return { collections: collections.length, items, studied, mastered, needReview }
   }, [progress])
 
   const value = useMemo(

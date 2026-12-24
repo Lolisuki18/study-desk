@@ -59,6 +59,13 @@ onOtherTab(STORAGE_KEY, refreshDataCollections)
 /** The learner's own decks before the bundled ones: what they uploaded is what they came to study. */
 export const uploadedFirst = () => [...collections.filter((c) => !isBundledId(c.id)), ...collections.filter((c) => isBundledId(c.id))]
 
+/** The decks studied last, then the others in their usual order, up to `limit`. `activity` is oldest first. */
+export function recentDecks(activity: { collectionId: string }[], limit = 4): Collection[] {
+  const byId = new Map(collections.map((c) => [c.id, c]))
+  const studied = activity.map((a) => byId.get(a.collectionId)).filter((c) => c !== undefined).reverse()
+  return [...new Set([...studied, ...uploadedFirst()])].slice(0, limit)
+}
+
 export const getCollection = (id: string) => collections.find((c) => c.id === id)
 
 export const allEntries = (list: Collection[] = collections): Entry[] =>

@@ -98,7 +98,7 @@ export default function QuizSetup({
           disabled={max === 0}
           onChange={(e) => setCount(Number(e.target.value))}
           aria-label="Số mục"
-          className="w-full accent-ink"
+          className="w-full accent-primary"
         />
         {active.includes('match') && n >= 4 && <div className="mt-1 text-xs text-muted">Câu nối cặp gộp 4 mục thành một, nên số câu sẽ ít hơn.</div>}
       </div>
@@ -134,14 +134,14 @@ export default function QuizSetup({
             phút <span className="text-xs text-muted">(0 = không giới hạn)</span>
           </label>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={shuffleOptions} onChange={(e) => setShuffleOptions(e.target.checked)} className="accent-ink" />
+            <input type="checkbox" checked={shuffleOptions} onChange={(e) => setShuffleOptions(e.target.checked)} className="accent-primary" />
             Trộn thứ tự đáp án A, B, C, D
           </label>
           <p className="text-xs text-muted">Hết giờ bài sẽ tự nộp. Điểm tính theo thang 10 và được lưu vào lịch sử thi thử.</p>
         </div>
       )}
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={randomize} onChange={(e) => setRandomize(e.target.checked)} className="accent-ink" />
+        <input type="checkbox" checked={randomize} onChange={(e) => setRandomize(e.target.checked)} className="accent-primary" />
         Trộn ngẫu nhiên câu hỏi
       </label>
       <Button variant="primary" disabled={!active.length || n === 0} onClick={start} className="h-12 w-full text-base sm:h-auto sm:w-auto sm:text-sm">

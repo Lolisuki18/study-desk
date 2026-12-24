@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { Search, Upload, X } from 'lucide-react'
 import { collections } from '../data'
 import CollectionCard, { CollectionsBySubject } from '../components/dashboard/CollectionCard'
+import { ExercisePicker } from '../components/english/ExercisePicker'
 import { Button, Card, PageHeader } from '../components/ui'
-import { cx, subjectsOf } from '../utils'
+import { subjectsOf } from '../utils'
 import { matcher } from '../utils/search'
 
 export default function Collections() {
@@ -38,14 +39,15 @@ export default function Collections() {
         title="Bộ học của tôi"
         subtitle={`Quản lý và ôn luyện ${collections.length} bộ học (${totalItems} câu hỏi / mục kiến thức)`}
         actions={
-          <div className="flex items-center gap-2.5">
-            <div className="relative">
+          <div className="flex w-full items-center gap-2.5 sm:w-auto">
+            <div className="relative min-w-0 flex-1 sm:flex-none">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Tìm theo tên, môn, mô tả…"
-                className="w-44 sm:w-60 rounded-xl border border-line bg-card pl-9 pr-8 py-2 text-xs sm:text-sm outline-none transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10"
+                placeholder="Tìm bộ học…"
+                aria-label="Tìm bộ học theo tên, môn, mô tả"
+                className="w-full sm:w-60 rounded-xl border border-line bg-card pl-9 pr-8 py-2 text-xs sm:text-sm outline-none transition-all focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10"
               />
               {q && (
                 <button
@@ -66,37 +68,13 @@ export default function Collections() {
       />
 
       {/* Subject Filter Pills */}
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        <button
-          onClick={() => setSelectedSubject('all')}
-          className={cx(
-            'rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer',
-            selectedSubject === 'all'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'border border-slate-200 dark:border-line bg-white dark:bg-card text-slate-600 dark:text-muted hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800',
-          )}
-        >
-          Tất cả môn ({collections.length})
-        </button>
-
-        {subjects.map((sub) => {
-          const count = subjectCounts[sub] ?? 0
-          const active = selectedSubject === sub
-          return (
-            <button
-              key={sub}
-              onClick={() => setSelectedSubject(sub)}
-              className={cx(
-                'rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer',
-                active
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'border border-slate-200 dark:border-line bg-white dark:bg-card text-slate-600 dark:text-muted hover:border-indigo-200 dark:hover:border-indigo-800 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/40 hover:text-indigo-700 dark:hover:text-indigo-300',
-              )}
-            >
-              {sub} ({count})
-            </button>
-          )
-        })}
+      <div className="mb-6">
+        <ExercisePicker
+          label="Chọn môn"
+          items={[{ id: 'all', label: `Tất cả môn (${collections.length})` }, ...subjects.map((s) => ({ id: s, label: `${s} (${subjectCounts[s] ?? 0})` }))]}
+          value={selectedSubject}
+          onPick={setSelectedSubject}
+        />
       </div>
 
       {/* Collections Grid or Grouped list */}

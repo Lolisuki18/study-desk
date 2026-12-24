@@ -64,7 +64,7 @@ export default function WelcomeHero() {
                 }
               >
                 <Clock size={13} />
-                {due > 0 ? `${due} thẻ đến hạn hôm nay` : 'Không có thẻ đến hạn'}
+                {due > 0 ? `${due} thẻ cần ôn hôm nay` : 'Không có thẻ cần ôn'}
               </span>
               <span className="text-[13px] font-medium text-muted tabular-nums">
                 Hôm nay: {doneToday} / {goal} câu

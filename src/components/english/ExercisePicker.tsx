@@ -1,6 +1,6 @@
 import { cx } from '../../utils'
 
-/** The exercises of a room: one select on a phone, so the exercise itself starts on the first screen; buttons from `sm` up. */
+/** The exercises of a room, or the subjects of a page: one select on a phone, so the exercise itself starts on the first screen; buttons from `sm` up. */
 export function ExercisePicker({ label, items, value, onPick }: { label: string; items: { id: string; label: string }[]; value: string; onPick: (id: string) => void }) {
   return (
     <>
