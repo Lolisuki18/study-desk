@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
-import { speakEnglishParts, splitSentences } from './speech'
+import { browserVoices, chooseBrowserVoice, currentBrowserVoice, speakEnglishParts, speakSequence, splitSentences, stopSpeaking } from './speech'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -71,4 +71,34 @@ it('reads English with an English voice, not another language of the same countr
   expect(speakBoth()).toEqual(['David', 'David'])
   expect(dialogue('UK')).toEqual(['David', 'David'])
   online.mockRestore()
+})
+
+it('uses the browser voice the learner chose, while this browser has it', () => {
+  const v = (name: string, lang: string) => ({ name, lang, localService: true })
+  vi.stubGlobal('speechSynthesis', { getVoices: () => [v('David', 'en-US'), v('Zira', 'en-US'), v('Sonia', 'en-GB'), v('Nia', 'cy-GB')], cancel() {} })
+  expect(browserVoices('UK').map((x) => x.name)).toEqual(['Sonia'])
+  expect(currentBrowserVoice('US')).toBe('David')
+  chooseBrowserVoice('US', 'Zira')
+  expect([currentBrowserVoice('US'), currentBrowserVoice('UK')]).toEqual(['Zira', 'Sonia'])
+  chooseBrowserVoice('US', 'Gone')
+  expect(currentBrowserVoice('US')).toBe('David')
+  localStorage.clear()
+})
+
+it('reads a sequence to its end, but does not go on after being stopped', () => {
+  const said: { text: string; lang: string; onend?: () => void; onerror?: (e: { error: string }) => void }[] = []
+  vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} })
+  vi.stubGlobal('speechSynthesis', { getVoices: () => [], cancel() {}, speak: (u: (typeof said)[0]) => said.push(u) })
+  const onEnd = vi.fn()
+  const texts = [{ text: 'cao', lang: 'vi' as const }, { text: 'He is tall.', lang: 'en' as const }]
+  speakSequence(texts, onEnd)
+  said[0].onend!()
+  expect(said.map((u) => [u.text, u.lang])).toEqual([['cao', 'vi-VN'], ['He is tall.', 'en-US']])
+  said[1].onend!()
+  expect(onEnd).toHaveBeenCalledTimes(1)
+  speakSequence(texts, onEnd)
+  stopSpeaking()
+  said[2].onerror!({ error: 'interrupted' })
+  expect(said).toHaveLength(3)
+  expect(onEnd).toHaveBeenCalledTimes(2)
 })

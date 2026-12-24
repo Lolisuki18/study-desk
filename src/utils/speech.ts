@@ -20,7 +20,11 @@ export function isSpeaking(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking
 }
 
+/** counts every start and stop, so a sequence can tell the end of its text from being cut off */
+let run = 0
+
 export function stopSpeaking() {
+  run++
   stopKokoro()
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel()
@@ -31,6 +35,29 @@ export function stopSpeaking() {
 export function isVietnameseText(text: string): boolean {
   return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text)
 }
+
+const CHOSEN_KEY = 'psh.browser_voices'
+const chosenNames = (): Partial<Record<'US' | 'UK', string>> => {
+  try {
+    return JSON.parse(localStorage.getItem(CHOSEN_KEY) ?? '{}') ?? {}
+  } catch {
+    return {}
+  }
+}
+/** Per device, like the Kokoro voice: another browser has other voices, so it is not in the backup. */
+export function chooseBrowserVoice(accent: 'US' | 'UK', name: string) {
+  try {
+    localStorage.setItem(CHOSEN_KEY, JSON.stringify({ ...chosenNames(), [accent]: name }))
+  } catch {
+    /* the usual voice reads */
+  }
+}
+export function browserVoices(accent: 'US' | 'UK'): SpeechSynthesisVoice[] {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return []
+  const lang = accent === 'UK' ? 'en-gb' : 'en-us'
+  return window.speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-').toLowerCase() === lang)
+}
+export const currentBrowserVoice = (accent: 'US' | 'UK') => findBestVoice('en', accent)?.name
 
 function findBestVoice(lang: string, accent?: 'US' | 'UK', voiceName?: string, offline = !navigator.onLine): SpeechSynthesisVoice | undefined {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return undefined
@@ -49,6 +76,9 @@ function findBestVoice(lang: string, accent?: 'US' | 'UK', voiceName?: string, o
     const local = all.filter((v) => v.localService)
     const natural = (v: SpeechSynthesisVoice) => Number(v.name.includes('Natural'))
     const english = offline && local.length ? local : all.sort((a, b) => natural(b) - natural(a))
+    const chosenName = chosenNames()[accent ?? 'US']
+    const chosen = english.find((v) => v.name === chosenName)
+    if (chosen) return chosen
     if (accent === 'UK') {
       const ukVoice = english.find(
         (v) =>
@@ -86,7 +116,7 @@ function findBestVoice(lang: string, accent?: 'US' | 'UK', voiceName?: string, o
 }
 
 // browsers do not tell the gender of a voice; these are the usual English ones of Windows, Edge, Chrome and Apple
-const FEMALE = /\b(Female|Sonia|Libby|Ava|Emma|Jenny|Aria|Michelle|Zira|Hazel|Susan|Samantha|Kate|Serena)\b/
+const FEMALE = /\b(Female|Sonia|Libby|Ava|Emma|Jenny|Aria|Michelle|Zira|Hazel|Susan|Samantha|Kate|Serena|Maisie|Ana)\b/
 const MALE = /\b(Male|Ryan|Thomas|Andrew|Brian|Guy|Christopher|Eric|Roger|Steffan|David|Mark|George|Daniel|Alex)\b/
 
 /** The other person of a dialogue: same accent, other gender. The same voice when this browser has no such pair. */
@@ -107,6 +137,19 @@ export function speakText(
       : optionsOrOnEnd ?? (legacyOnEnd ? { onEnd: legacyOnEnd } : {})
 
   speakParts(splitSentences(cleanText(text)).map((t) => ({ text: t })), options)
+}
+
+/** Texts in different languages, one after the other. Stopping, or starting to read something else, ends the sequence. */
+export function speakSequence(texts: { text: string; lang?: 'en' | 'vi' }[], onEnd: () => void) {
+  const step = (i: number) => {
+    if (i === texts.length) return onEnd()
+    const { text, lang } = texts[i]
+    const mine = run + 1 // the start below counts once
+    const next = () => (run === mine ? step(i + 1) : onEnd())
+    if (lang === 'en') speakEnglish(text, { accent: 'US', onEnd: next })
+    else speakText(text, { lang: lang && 'vi-VN', onEnd: next })
+  }
+  step(0)
 }
 
 export interface SpeechPart {
