@@ -126,7 +126,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
   const [done, setDone] = useState(false)
 
   /** answers of this session that can be taken back, the latest last, each with the screen as it was before it */
-  const [undos, setUndos] = useState<{ takeBack: () => boolean; restore: () => void }[]>([])
+  const [undos, setUndos] = useState<{ takeBack: () => boolean; restore: () => void; pick?: string }[]>([])
 
   // Chế độ tự động phát (Auto-Play Slideshow)
   useEffect(() => {
@@ -246,18 +246,20 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
     } catch {}
   }, [useResume, done, curKey, filter, shuffled, deck])
 
-  const rememberUndo = (takeBack: () => boolean) =>
+  /** `pick`: the choice (its `pickKey`) that was recorded; `unpick`: the choice this answer replaced, undone with it */
+  const rememberUndo = (takeBack: () => boolean, { pick, unpick }: { pick?: string; unpick?: string } = {}) =>
     setUndos((u) => [
-      ...u,
+      ...u.filter((x) => !unpick || x.pick !== unpick),
       {
         takeBack,
+        pick,
         restore: () => {
           setIdx(idx)
           setOrder(order)
           setRepeats(repeats)
           setDone(false)
-          setPicks(picks)
-          setFlipped(flipped)
+          setPicks(unpick ? Object.fromEntries(Object.entries(picks).filter(([k]) => k !== unpick)) : picks)
+          setFlipped(!unpick && flipped)
           setSessionStreak(sessionStreak)
           setSessionKnownCount(sessionKnownCount)
           setSessionAgainCount(sessionAgainCount)
@@ -278,7 +280,6 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
     setUndos(undos.slice(0, -1))
     last.restore()
     playSound('click')
-    toast.info('Đã hoàn tác lượt chấm')
   }
 
   const pickKey = cur ? `${idx}::${cur.collection.id}::${cur.item.id}` : ''
@@ -304,7 +305,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
         [{ collectionId: cur.collection.id, itemId: cur.item.id, correct, grade: correct && isRepeat ? 'hard' : undefined }],
         mode === 'review' ? 'review' : 'flashcard',
         { clearReview: mode === 'review' },
-      ))
+      ), { pick: pickKey })
       if (!correct) requeue()
     },
     [cur, pickKey, record, mode, isRepeat, requeue],
@@ -333,8 +334,12 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
   )
 
   const grade = useCallback(
-    (g: Grade) => {
+    (rated: Grade) => {
       if (!cur) return
+      // A choice made on the front is already recorded. One look at a card is one answer: a wrong choice stands whatever
+      // the learner rates, a right one is replaced by the rating.
+      const pickedWrong = picked !== undefined && cur.item.type === 'multiple-choice' && !sameKeys(picked, cur.item.content.answer)
+      const g = pickedWrong ? 'again' : rated
       const last = idx >= order.length - 1
       if (g === 'again') {
         playSound('wrong')
@@ -349,12 +354,15 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
       }
       playMechSound('keydown')
 
-      rememberUndoRef.current(record(
-        [{ collectionId: cur.collection.id, itemId: cur.item.id, correct: g !== 'again', grade: g !== 'again' && isRepeat ? 'hard' : g }],
-        mode === 'review' ? 'review' : 'flashcard',
-        { clearReview: mode === 'review' },
-      ))
-      const grew = g === 'again' && requeue()
+      if (!pickedWrong) {
+        const replaced = undos.find((x) => x.pick === pickKey)?.takeBack()
+        rememberUndoRef.current(record(
+          [{ collectionId: cur.collection.id, itemId: cur.item.id, correct: g !== 'again', grade: g !== 'again' && isRepeat ? 'hard' : g }],
+          mode === 'review' ? 'review' : 'flashcard',
+          { clearReview: mode === 'review' },
+        ), { unpick: replaced ? pickKey : undefined })
+      }
+      const grew = g === 'again' && !pickedWrong && requeue()
       setFlipped(false)
       setPeekHint(false)
       if (last && !grew) {
@@ -365,7 +373,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
         setIdx((i) => i + 1)
       }
     },
-    [cur, record, mode, idx, order.length, isRepeat, requeue],
+    [cur, record, mode, idx, order.length, isRepeat, requeue, picked, pickKey, undos],
   )
 
   const handleFlip = useCallback(() => {

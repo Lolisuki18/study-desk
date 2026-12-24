@@ -37,7 +37,7 @@ interface Ctx {
   get: (collectionId: string, itemId: string) => ProgressRecord | undefined
   /**
    * record a right/wrong outcome (SRS update + activity log); `grade` refines a self-rated flashcard.
-   * Returns a function that takes the answer back; it does nothing and returns false when the card has changed since.
+   * Returns a function that takes the answer back; it does nothing and returns false when the card was answered again since (a bookmark set meanwhile is kept).
    */
   record: (
     results: { collectionId: string; itemId: string; correct: boolean; grade?: Grade }[],
@@ -150,13 +150,20 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     saved.catch(reportStorageError)
 
     return () => {
-      if (changed.some((c) => ref.current.get(c.key) !== c)) return false
+      const answers = (p?: ProgressRecord) => p && `${p.lastStudied} ${p.correct} ${p.incorrect}`
+      if (changed.some((c) => answers(ref.current.get(c.key)) !== answers(c))) return false
       const back = new Map(ref.current)
-      before.forEach(([k, p]) => (p ? back.set(k, p) : back.delete(k)))
+      const restored = changed.map((c, n) => {
+        const now = ref.current.get(c.key)!
+        const p = before[n][1]
+        if (now.review === c.review) return p
+        return { ...(p ?? emptyProgress(c.collectionId, c.itemId)), review: now.review }
+      })
+      changed.forEach((c, n) => (restored[n] ? back.set(c.key, restored[n]) : back.delete(c.key)))
       ref.current = back
       setProgress(back)
       // the cards at once, so an answer given right after this is written later; the log entry once it has its id
-      db.correctHistory(before.flatMap(([, p]) => p ?? []), [], before.filter(([, p]) => !p).map(([k]) => k)).catch(reportStorageError)
+      db.correctHistory(restored.flatMap((p) => p ?? []), [], changed.filter((_, n) => !restored[n]).map((c) => c.key)).catch(reportStorageError)
       saved
         .then(async (s) => {
           const ids = new Set(s.map((a) => a.id!))

@@ -238,6 +238,34 @@ describe('flashcard session', () => {
     expect(api().get(id, 't2')).toMatchObject({ correct: 1, incorrect: 0, level: 2 })
   })
 
+  it('a choice and its rating are one answer', async () => {
+    const { id, entries } = makeDeck('mc')
+    const { api } = await mount(entries)
+    const log = () => api().activity.filter((a) => a.collectionId === id).map((a) => `${a.itemId} ${a.result}`)
+    key('b') // right, already recorded
+    await waitFor(() => expect(log()).toEqual(['q1 correct']))
+    key('r') // a bookmark in between must not get in the way
+    key('3')
+    expect(api().get(id, 'q1')).toMatchObject({ correct: 1, incorrect: 0, level: 1, review: true })
+    key('a') // wrong: stays wrong, and comes back once
+    key('3')
+    expect(api().get(id, 'q2')).toMatchObject({ correct: 0, incorrect: 1, status: 'unknown' })
+    expect(position()).toBe('3 / 4')
+    key('b') // right by luck
+    key('1')
+    expect(api().get(id, 'q3')).toMatchObject({ correct: 0, incorrect: 1 })
+    await waitFor(() => expect(log()).toEqual(['q1 correct', 'q2 incorrect', 'q3 incorrect']))
+    // one undo takes back both the rating and the choice
+    key('z', { ctrlKey: true })
+    expect(api().get(id, 'q3')).toBeUndefined()
+    key('z', { ctrlKey: true })
+    expect(position()).toBe('2 / 3')
+    expect(api().get(id, 'q2')).toBeUndefined()
+    await waitFor(() => expect(log()).toEqual(['q1 correct']))
+    key('b')
+    expect(api().get(id, 'q2')).toMatchObject({ correct: 1, incorrect: 0 })
+  })
+
   it('arrow keys move between cards without recording anything', async () => {
     const { id, entries } = makeDeck('theory')
     const { api } = await mount(entries)
