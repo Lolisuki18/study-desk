@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Collection, Entry } from '../../types'
-import { LISTENING_TEMPLATE, TEMPLATES } from './examples'
+import { LISTENING_TEMPLATE, TEMPLATES, deckPrompt } from './examples'
+import { parseJsonText } from '../english/englishFiles'
 import { looksLikeLesson, parseLesson } from '../english/listeningLessons'
 import { SLUG, validateCollection } from '../../utils/validate'
 import { availableKinds, buildQuiz } from '../quiz/generate'
@@ -25,6 +26,14 @@ describe('JSON template library', () => {
     expect(looksLikeLesson(LISTENING_TEMPLATE.data)).toBe(true)
     expect(parseLesson(LISTENING_TEMPLATE.data).errors).toEqual([])
     for (const t of TEMPLATES) expect(looksLikeLesson(t.data), t.id).toBe(false)
+  })
+
+  it.each(TEMPLATES.map((t) => [t.id, t] as const))('the AI prompt for %s shows a format the importer accepts, and keeps to the material', (_, t) => {
+    const prompt = deckPrompt(t)
+    const shown = parseJsonText(prompt.slice(prompt.indexOf('{\n'), prompt.lastIndexOf('\n}') + 2))
+    expect(validateCollection(shown).errors).toEqual([])
+    expect(prompt).toContain('Chỉ dùng thông tin có trong tài liệu')
+    expect(prompt).not.toMatch(/enrichment|undefined/)
   })
 
   it('uses unique, well-formed ids that never clash with a bundled collection', () => {

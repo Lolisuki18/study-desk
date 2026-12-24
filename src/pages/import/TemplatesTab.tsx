@@ -45,12 +45,10 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-              {english && (
-                <Button onClick={() => handleCopyPrompt(english)} className="py-1.5 px-3 text-xs font-semibold cursor-pointer">
-                  <Sparkles size={14} />
-                  <span>Sao chép prompt cho AI</span>
-                </Button>
-              )}
+              <Button onClick={() => handleCopyPrompt(selectedTemplate)} className="py-1.5 px-3 text-xs font-semibold cursor-pointer">
+                <Sparkles size={14} />
+                <span>Sao chép prompt cho AI</span>
+              </Button>
               <Button
                 onClick={() => handleCopyTemplate(selectedTemplate.data)}
                 className="py-1.5 px-3 text-xs font-semibold cursor-pointer"
@@ -68,6 +66,13 @@ export default function TemplatesTab({ s }: { s: ImportState }) {
               </Button>
             </div>
           </div>
+
+          {!english && (
+            <p className="text-xs leading-relaxed text-muted">
+              Có sẵn giáo trình hoặc đề cương? Sao chép prompt, dán vào ChatGPT hoặc Claude cùng tài liệu của bạn, rồi dán kết quả vào mục "Tải lên file JSON".
+              Study Hub không có AI và không gửi tài liệu đi đâu. AI có thể sai, bạn nên đối chiếu đáp án với tài liệu trước khi học.
+            </p>
+          )}
 
           {/* Code Display */}
           <div className="relative">

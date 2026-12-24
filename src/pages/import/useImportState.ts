@@ -3,11 +3,11 @@ import type { Collection } from '../../types'
 import { validateCollection } from '../../utils/validate'
 import { isBundledId, refreshDataCollections } from '../../data'
 import { useCustomCollections } from '../../services/storage/customCollections'
-import { TEMPLATES, downloadJsonFile, type JsonTemplate } from '../../services/templates/examples'
+import { TEMPLATES, deckPrompt, downloadJsonFile, type JsonTemplate } from '../../services/templates/examples'
 import { addLesson, deleteLesson, lessonSize, looksLikeLesson, parseLesson, useLessons, type ListeningLesson } from '../../services/english/listeningLessons'
 import { addTask, deleteTask, looksLikeTask, parseTask, taskSummary, useTasks, type EnglishTask } from '../../services/english/englishTasks'
 import { getIeltsTargetBand } from '../../services/english/ielts'
-import { KIND_NAME, aiPrompt, parseJsonText, type FileKind } from '../../services/english/englishFiles'
+import { KIND_NAME, aiPrompt, parseJsonText } from '../../services/english/englishFiles'
 import { useToast } from '../../components/ui'
 import { parseRawText } from '../../services/templates/rawParser'
 
@@ -199,10 +199,10 @@ export function useImportState() {
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const handleCopyPrompt = async (kind: FileKind) => {
+  const handleCopyPrompt = async (tmpl: JsonTemplate) => {
     try {
-      await navigator.clipboard.writeText(aiPrompt(kind, '', getIeltsTargetBand()))
-      toast.info('Đã sao chép prompt. Dán vào ChatGPT hoặc Claude, rồi dán kết quả vào mục "Tải lên file JSON".')
+      await navigator.clipboard.writeText(tmpl.english ? aiPrompt(tmpl.english, '', getIeltsTargetBand()) : deckPrompt(tmpl))
+      toast.info(`Đã sao chép prompt. Dán vào ChatGPT hoặc Claude${tmpl.english ? '' : ' cùng tài liệu của bạn'}, rồi dán kết quả vào mục "Tải lên file JSON".`)
     } catch {
       toast.error('Trình duyệt không cho sao chép tự động.')
     }

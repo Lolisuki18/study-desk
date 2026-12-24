@@ -129,6 +129,7 @@ Synonyms: practical, realistic`
                 type="button"
                 onClick={() => {
                   const prompt = `Hãy soạn 15 câu trắc nghiệm về môn [TÊN MÔN HỌC, CHỦ ĐỀ CỦA BẠN].
+Chỉ dùng thông tin trong tài liệu tôi dán ở cuối, không thêm kiến thức bên ngoài.
 Định dạng mỗi câu như sau:
 Câu [Số]: [Nội dung câu hỏi]
 A. [Phương án A]
@@ -136,7 +137,10 @@ B. [Phương án B]
 C. [Phương án C]
 D. [Phương án D]
 Đáp án: [Chữ cái đáp án đúng]
-Giải thích: [Giải thích ngắn gọn súc tích lý do chọn]`
+Giải thích: [Giải thích ngắn gọn súc tích lý do chọn]
+
+TÀI LIỆU CỦA TÔI:
+[Dán tài liệu vào đây]`
                   navigator.clipboard
                     .writeText(prompt)
                     .then(() => toast.info('Đã sao chép prompt mẫu vào clipboard!'))
@@ -148,7 +152,7 @@ Giải thích: [Giải thích ngắn gọn súc tích lý do chọn]`
               </button>
             </div>
             <p className="text-muted leading-relaxed text-[11px]">
-              Copy prompt trên gửi cho AI, sau đó dán toàn bộ kết quả trả về vào khung trên. Ứng dụng sẽ nạp đề vào máy chỉ trong 1 click!
+              Gửi prompt cùng tài liệu của bạn cho AI, sau đó dán toàn bộ kết quả trả về vào khung trên. AI có thể sai, bạn nên đối chiếu đáp án với tài liệu.
             </p>
           </div>
 

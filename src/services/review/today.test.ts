@@ -1,4 +1,7 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
+import { allEntries, refreshDataCollections, uploadedFirst } from '../../data'
+import { saveCustomCollections } from '../storage/customCollections'
 import type { Collection, Entry, Item, ProgressRecord } from '../../types'
 import { applyResult, emptyProgress } from './srs'
 import { BONUS_NEW, buildToday, REVIEW_CAP } from './today'
@@ -29,6 +32,16 @@ const store = (records: ProgressRecord[]) => {
 const ids = (list: Entry[]) => list.map((e) => e.item.id)
 
 describe("today's session", () => {
+  it('starts with the decks the learner uploaded, not with the bundled ones', () => {
+    saveCustomCollections([col('my-deck', 'Triết học', 'Triết học', 3)])
+    refreshDataCollections()
+    const plan = buildToday({ entries: allEntries(uploadedFirst()), progress: store([]), goalLeft: 4, now })
+    expect(ids(plan.fresh).slice(0, 3)).toEqual(['my-deck-1', 'my-deck-2', 'my-deck-3'])
+    expect(plan.fresh[3].collection.id).not.toBe('my-deck')
+    saveCustomCollections([])
+    refreshDataCollections()
+  })
+
   const a = col('a', 'History', 'History – Chương 1', 6)
   const b = col('b', 'Politics', 'Politics – Chương 1', 6)
 
