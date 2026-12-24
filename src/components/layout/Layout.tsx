@@ -89,6 +89,11 @@ const navGroups: NavGroup[] = [
 
 export default function Layout() {
   const { summary, loaded } = useProgress()
+
+  // the number on the icon of the installed app; browsers without it have no setAppBadge
+  useEffect(() => {
+    if (loaded) navigator.setAppBadge?.(summary.needReview).catch(() => {})
+  }, [loaded, summary.needReview])
   const [cmdOpen, setCmdOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [telegramOpen, setTelegramOpen] = useState(false)

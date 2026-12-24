@@ -21,6 +21,7 @@ import { exitZen, isZenMode, toggleZen, useZen } from '../../utils/zen'
 import { useStarred } from '../../services/storage/starred'
 import { canEditDeck, useCustomCollections } from '../../services/storage/customCollections'
 import { getCollection } from '../../data'
+import { badgeStore } from '../../services/badges'
 
 /** fewest questions for which a 100% result gets the perfect-score fanfare */
 const PERFECT_MIN_QUESTIONS = 5
@@ -33,6 +34,7 @@ export default function QuizRunner({
   exam,
   draft,
   onExit,
+  exitLabel = 'Bài mới',
   onRetry,
 }: {
   questions: Question[]
@@ -41,8 +43,11 @@ export default function QuizRunner({
   /** an unfinished exam to continue */
   draft?: ExamDraft
   onExit: () => void
+  /** the exit button of the results screen, named after the page `onExit` returns to */
+  exitLabel?: string
   onRetry: (qs: Question[]) => void
 }) {
+  const [badgesBefore] = useState(badgeStore.get)
   const { record, addExam } = useProgress()
   const { customCollections } = useCustomCollections()
   // practice only: that is where a question can be edited, and an exam must be marked as it was set
@@ -328,6 +333,8 @@ export default function QuizRunner({
         limit={limit}
         onRetry={onRetry}
         onExit={onExit}
+        exitLabel={exitLabel}
+        badgesBefore={badgesBefore}
       />
     )
   }

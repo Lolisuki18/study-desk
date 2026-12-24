@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Clock, RotateCcw, Sparkles, Turtle, X, Zap } from 'lucide-react'
 import type { Answer, Question } from '../../services/quiz/generate'
 import { Button, Card } from '../ui'
+import DaySummary from '../ui/DaySummary'
 import NoteBox from '../ui/NoteBox'
 import { cx, pct } from '../../utils'
 import { getCollection } from '../../data'
@@ -20,10 +21,13 @@ interface Props {
   limit?: number
   onRetry: (wrong: Question[]) => void
   onExit: () => void
+  /** says where `onExit` leads */
+  exitLabel: string
+  badgesBefore: Record<string, number> | null
 }
 
 /** The screen shown after a quiz or exam is finished. */
-export default function QuizResults({ questions, answers, result, score, elapsed, timeSpent, isExam, limit, onRetry, onExit }: Props) {
+export default function QuizResults({ questions, answers, result, score, elapsed, timeSpent, isExam, limit, onRetry, onExit, exitLabel, badgesBefore }: Props) {
   const [resultFilter, setResultFilter] = useState<'all' | 'wrong' | 'correct'>('all')
   const wrong = questions.filter((x) => !result(x))
   const score10 = Math.round((score / questions.length) * 100) / 10
@@ -118,14 +122,16 @@ export default function QuizResults({ questions, answers, result, score, elapsed
           </div>
         )}
 
+        <DaySummary badgesBefore={badgesBefore} />
+
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
           {wrong.length > 0 && (
             <Button variant="primary" onClick={() => onRetry(wrong)} className="py-2.5 px-5">
               <RotateCcw size={15} /> Làm lại câu sai ({wrong.length})
             </Button>
           )}
-          <Button onClick={onExit} className="py-2.5 px-5">
-            Bài mới
+          <Button variant={wrong.length ? undefined : 'primary'} onClick={onExit} className="py-2.5 px-5">
+            {exitLabel}
           </Button>
         </div>
       </Card>

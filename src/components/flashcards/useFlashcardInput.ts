@@ -78,18 +78,29 @@ interface HotkeyArgs {
   pick: (key: string) => void
   setInverted: (f: (v: boolean) => boolean) => void
   setShowHelp: (f: (v: boolean) => boolean) => void
+  undo: () => void
 }
 
 /** Keyboard shortcuts of the flashcard session (see the "Phím tắt" dialog). */
 export function useFlashcardHotkeys({
-  done, showCram, flipped, cur, picks, pickKey, go, grade, handleFlip, handleToggleBookmark, handleSpeak, pick, setInverted, setShowHelp,
+  done, showCram, flipped, cur, picks, pickKey, go, grade, handleFlip, handleToggleBookmark, handleSpeak, pick, setInverted, setShowHelp, undo,
 }: HotkeyArgs) {
+  const undoRef = useRef(undo)
+  undoRef.current = undo
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // while the Cram list is on screen the hidden card must not react (it would silently record answers)
-      if (done || showCram || (e.target as HTMLElement | null)?.closest?.('input,textarea,select')) return
+      if (showCram || (e.target as HTMLElement | null)?.closest?.('input,textarea,select')) return
       // same for the card behind an open dialog; only "?" still closes the shortcuts dialog
       if (e.key !== '?' && document.querySelector('[role="dialog"]')) return
+
+      // also on the closing screen: the last card can be graded by mistake too
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        undoRef.current()
+        return
+      }
+      if (done) return
 
       if (e.key === 'ArrowRight') {
         e.preventDefault()

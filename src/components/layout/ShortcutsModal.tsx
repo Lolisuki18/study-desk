@@ -24,10 +24,11 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     items: [
       { keys: ['Space'], desc: 'Lật mặt trước / mặt sau của thẻ' },
       { keys: ['1'], desc: 'Đánh giá: Quên (Hộp 1 - Học lại ngay)' },
-      { keys: ['2'], desc: 'Đánh giá: Được (Tăng hộp Leitner)' },
-      { keys: ['3'], desc: 'Đánh giá: Dễ (Tăng khoảng cách ôn tập)' },
-      { keys: ['A'], desc: 'Tăng cỡ chữ nội dung thẻ' },
-      { keys: ['S'], desc: 'Thu nhỏ cỡ chữ nội dung thẻ' },
+      { keys: ['2'], desc: 'Đánh giá: Khó (Giữ hộp, ôn sớm hơn)' },
+      { keys: ['3'], desc: 'Đánh giá: Được (Lên 1 hộp)' },
+      { keys: ['4'], desc: 'Đánh giá: Dễ (Lên 2 hộp)' },
+      { keys: ['Ctrl', 'Z'], desc: 'Hoàn tác lượt chấm vừa rồi' },
+      { keys: ['S'], desc: 'Đọc to nội dung thẻ' },
     ],
   },
   {
