@@ -26,3 +26,9 @@ it('does not mix up questions that share their wording', () => {
   expect(r.deck.contentType).toBe('multiple-choice')
   expect(mergeDeck(old, [word('w', 'tall', 'cao')]).deck.contentType).toBe('mixed')
 })
+
+it('keeps the two meanings of a word apart', () => {
+  const old = deck([word('1', 'bank', 'ngân hàng'), word('2', 'bank', 'bờ sông')])
+  const r = mergeDeck(old, [word('n', 'bank', 'bờ sông', 'On the bank.'), word('m', 'bank', 'dãy')], 'x')
+  expect(r.deck.items.map((i) => [i.id, i.type === 'vocabulary' && i.content.meaning])).toEqual([['1', 'ngân hàng'], ['2', 'bờ sông'], ['them-x-2', 'dãy']])
+})

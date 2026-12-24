@@ -25,6 +25,7 @@ import { Button, Card, ConfirmDialog, Empty, Stat, useToast } from '../component
 import CramView from '../components/ui/CramView'
 import { ItemEditDialog } from '../components/ui/ItemEditDialog'
 import { canEditDeck, useCustomCollections } from '../services/storage/customCollections'
+import { DeckEditDialog } from '../components/ui/DeckEditDialog'
 import { DeckDownload } from '../components/ui/DeckDownload'
 import type { Item } from '../types'
 import { cx, pct } from '../utils'
@@ -44,6 +45,7 @@ export default function CollectionDetail() {
   const [editing, setEditing] = useState<Item | 'new' | null>(null)
   const [deleting, setDeleting] = useState<Item | null>(null)
   const [exporting, setExporting] = useState(false)
+  const [renaming, setRenaming] = useState(false)
   const [resetting, setResetting] = useState(false)
   const { add } = useCustomCollections()
   const editable = canEditDeck(id)
@@ -170,6 +172,11 @@ export default function CollectionDetail() {
           <Button onClick={() => setExporting(true)}>
             <Download size={15} /> Tải file về
           </Button>
+          {editable && (
+            <Button onClick={() => setRenaming(true)}>
+              <Pencil size={15} /> Sửa tên, môn
+            </Button>
+          )}
         </div>
       </div>
 
@@ -332,6 +339,7 @@ export default function CollectionDetail() {
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && deleteItem(deleting)}
       />
+      {renaming && <DeckEditDialog deck={c} onClose={() => setRenaming(false)} />}
       <DeckDownload deck={exporting ? c : null} onClose={() => setExporting(false)} />
       <ConfirmDialog
         open={resetting}

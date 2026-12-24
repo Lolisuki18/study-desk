@@ -221,7 +221,7 @@ export function parseRawText(
   const lines = text.split('\n')
   // copied from Excel or Quizlet: cells are separated by tabs
   const tabbed = lines.filter((l) => l.includes('\t')).length
-  if (tabbed && (headerOf(lines[0].split('\t')) || (tabbed * 2 >= lines.filter((l) => l.trim()).length && !lines.some((l) => OPTION.test(clean(l)) || ANSWER_LINE.test(clean(l)))))) {
+  if (tabbed && (lines.slice(0, 10).some((l) => headerOf(l.split('\t'))) || (tabbed * 2 >= lines.filter((l) => l.trim()).length && !lines.some((l) => OPTION.test(clean(l)) || ANSWER_LINE.test(clean(l)))))) {
     const res = rowsToItems(parseCsv(text, '\t'))
     if (!res.items.length) throw new Error(`Không nhập được dòng nào. ${res.warnings.slice(0, 3).join(' ')}`)
     return finish(res.items, res.warnings, res.items.length, res.skipped)

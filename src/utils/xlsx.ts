@@ -1,5 +1,5 @@
 /**
- * The first sheet of an Excel file as rows of text, and back. An .xlsx is a zip of XML files, and the browser unpacks both,
+ * The sheets of an Excel file as rows of text, and back. An .xlsx is a zip of XML files, and the browser unpacks both,
  * so no spreadsheet library is needed. Only text is read: no formulas (their last result is used), no formatting.
  */
 
@@ -49,20 +49,17 @@ const column = (ref: string) => [...ref.replace(/\d+/g, '')].reduce((n, c) => n 
 export const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 export interface Sheet {
+  name: string
   rows: string[][]
   /** cells Excel had turned into dates, for example "3/2": what the learner typed is lost, so they must check them */
   dates: string[]
 }
 
-export async function readXlsx(bytes: Uint8Array): Promise<Sheet> {
+export async function readXlsx(bytes: Uint8Array): Promise<Sheet[]> {
   const file = unzip(bytes)
   const book = await file('xl/workbook.xml')
   const rels = await file('xl/_rels/workbook.xml.rels')
-  const first = book && all(book, 'sheet')[0]
-  const relId = first && [...first.attributes].find((a) => a.localName === 'id' && a.name !== 'id')?.value
-  const target = rels && all(rels, 'Relationship').find((r) => r.getAttribute('Id') === relId)?.getAttribute('Target')
-  const sheet = target && (await file(target.startsWith('/') ? target.slice(1) : `xl/${target}`))
-  if (!book || !sheet) throw new Error('no sheet')
+  if (!book || !rels) throw new Error('no sheet')
 
   const strings = await file('xl/sharedStrings.xml')
   const shared = strings ? all(strings, 'si').map(textOf) : []
@@ -76,26 +73,41 @@ export async function readXlsx(bytes: Uint8Array): Promise<Sheet> {
   })
   const old1904 = ['1', 'true'].includes(all(book, 'workbookPr')[0]?.getAttribute('date1904') ?? '')
 
-  const dates: string[] = []
-  const rows = all(sheet, 'row').map((row) => {
-    const out: string[] = []
-    all(row, 'c').forEach((c, i) => {
-      const ref = c.getAttribute('r')
-      const type = c.getAttribute('t')
-      const value = all(c, 'v')[0]?.textContent ?? ''
-      let s = type === 's' ? (shared[Number(value)] ?? '') : type === 'inlineStr' ? textOf(c) : type === 'b' ? (value === '1' ? 'TRUE' : 'FALSE') : value
-      if (value && (!type || type === 'n')) {
-        s = String(Number(Number(value).toPrecision(15))) // 0.1 + 0.2 is stored as 0.30000000000000004
-        if (isDate[Number(c.getAttribute('s'))]) {
-          dates.push(ref ?? '?')
-          s = new Date(Date.UTC(old1904 ? 1904 : 1899, old1904 ? 0 : 11, old1904 ? 1 : 30) + Number(value) * 86_400_000).toLocaleDateString('vi-VN', { timeZone: 'UTC' })
+  const sheets: Sheet[] = []
+  for (const s of all(book, 'sheet')) {
+    if (s.getAttribute('state')?.toLowerCase().includes('hidden')) continue // the learner does not see it either
+    const relId = [...s.attributes].find((a) => a.localName === 'id' && a.name !== 'id')?.value
+    const target = all(rels, 'Relationship').find((r) => r.getAttribute('Id') === relId)?.getAttribute('Target')
+    const xml = target && (await file(target.startsWith('/') ? target.slice(1) : `xl/${target}`))
+    if (xml) sheets.push({ name: s.getAttribute('name') ?? '', ...readRows(xml) })
+  }
+  if (!sheets.length) throw new Error('no sheet')
+  return sheets
+
+  function readRows(sheet: Document): Omit<Sheet, 'name'> {
+    const dates: string[] = []
+    const rows: string[][] = []
+    all(sheet, 'row').forEach((row, n) => {
+      const out: string[] = []
+      all(row, 'c').forEach((c, i) => {
+        const ref = c.getAttribute('r')
+        const type = c.getAttribute('t')
+        const value = all(c, 'v')[0]?.textContent ?? ''
+        let s = type === 's' ? (shared[Number(value)] ?? '') : type === 'inlineStr' ? textOf(c) : type === 'b' ? (value === '1' ? 'TRUE' : 'FALSE') : value
+        if (value && (!type || type === 'n')) {
+          s = String(Number(Number(value).toPrecision(15))) // 0.1 + 0.2 is stored as 0.30000000000000004
+          if (isDate[Number(c.getAttribute('s'))]) {
+            dates.push(ref ?? '?')
+            s = new Date(Date.UTC(old1904 ? 1904 : 1899, old1904 ? 0 : 11, old1904 ? 1 : 30) + Number(value) * 86_400_000).toLocaleDateString('vi-VN', { timeZone: 'UTC' })
+          }
         }
-      }
-      out[ref ? column(ref) : i] = s.trim()
+        out[ref ? column(ref) : i] = s.trim()
+      })
+      // empty cells and empty rows are not in the file; the row number is what the learner sees in Excel
+      if (out.some(Boolean)) rows[Number(row.getAttribute('r') ?? n + 1) - 1] = Array.from(out, (s) => s ?? '')
     })
-    return Array.from(out, (s) => s ?? '') // empty cells are not in the file
-  })
-  return { rows, dates }
+    return { rows: Array.from(rows, (r) => r ?? []), dates }
+  }
 }
 
 const CRC = Array.from({ length: 256 }, (_, n) => {

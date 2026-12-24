@@ -40,7 +40,7 @@ it('writes every type of item and reads the same thing back', async () => {
     { id: '5', type: 'programming', content: { concept: 'for', definition: 'lặp', code: 'for (;;) {\n  a;\n}', language: 'c' } },
   ]
   const rows = itemsToRows(items)
-  expect(contents(rowsToItems((await readXlsx(writeXlsx(rows))).rows).items)).toEqual(contents(items))
+  expect(contents(rowsToItems((await readXlsx(writeXlsx(rows)))[0].rows).items)).toEqual(contents(items))
   expect(contents(rowsToItems(parseCsv(toCsv(rows))).items)).toEqual(contents(items))
 })
 
@@ -51,6 +51,37 @@ it('leaves out what it cannot read for certain, and says which row', () => {
   expect(res.skipped).toBe(3)
   expect(res.warnings.map((w) => w.split(':')[0])).toEqual(['Dòng 2', 'Dòng 3', 'Dòng 5'])
   expect(rowsToItems([['Thủ đô là gì?', 'Huế', 'Hà Nội', 'B']]).items).toEqual([]) // no column names: not a word list
+})
+
+it('reads the tables people already have', async () => {
+  const read = (...rows: string[][]) => rowsToItems(rows)
+  // a title above the names, a second part with its own names
+  const parts = read(['Unit 1: Family'], [], ['Từ', 'Nghĩa'], ['tall', 'cao'], ['Unit 2'], ['STT', 'Nghĩa', 'Từ'], ['1', 'gầy', 'thin'])
+  expect(contents(parts.items)).toEqual([{ term: 'tall', meaning: 'cao' }, { term: 'thin', meaning: 'gầy' }])
+  expect(parts.warnings).toEqual(['Bỏ qua dòng 1 nằm trên dòng tên cột.', 'Dòng 5: "Unit 2" thiếu nghĩa.'])
+  // numbered options; "2" is refused when it could also be the text of another option
+  const quiz = read(['Question', 'Option 1', 'Option 2', 'Option 3', 'Correct answer'], ['Q1', 'x', 'y', 'z', '2'], ['Q2', 'x', 'y', 'z', '1, 3'], ['Q3', '2', '3', '4', '2'], ['Q4', 'x', 'y', '', '3'])
+  expect(quiz.items.map((i) => i.type === 'multiple-choice' && i.content.answer)).toEqual(['B', 'AC'])
+  expect(quiz.skipped).toBe(2)
+  // row numbers without a name; one number that is really a word stays
+  expect(contents(read(['1', 'tall', 'cao'], ['2', 'thin', 'gầy']).items)).toEqual([{ term: 'tall', meaning: 'cao' }, { term: 'thin', meaning: 'gầy' }])
+  expect(contents(read(['7', 'seven', 'bảy'], ['9', 'nine', 'chín']).items)[0]).toMatchObject({ term: '7' })
+  expect(read(['Thủ đô', 'Huế', 'Hà Nội', 'B']).items).toEqual([]) // a question without names, not a word
+  // the same line twice is one card, another meaning is another card
+  const bank = read(['Từ', 'Nghĩa'], ['bank', 'ngân hàng'], ['bank', 'bờ sông'], ['bank', 'ngân hàng'])
+  expect(bank.items).toHaveLength(2)
+  expect(bank.warnings).toEqual(['Bỏ 1 dòng lặp lại y hệt một dòng khác: 4.'])
+})
+
+it('reads every visible sheet of a file saved by Excel', async () => {
+  const res = await readSheetFile('a.xlsx', new Uint8Array(readFileSync('src/test/sheets-from-excel.xlsx')))
+  expect(contents(res.items)).toEqual([{ term: 'tall', meaning: 'cao' }, { term: 'thin', meaning: 'gầy' }])
+  expect(new Set(res.items.map((i) => i.id)).size).toBe(2)
+  expect(res.warnings).toEqual([
+    'File có 3 trang tính. Số mục đọc được: "Unit 1" (1), "Unit 2" (1), "Ghi chú" (0).',
+    'Trang "Unit 2": Bỏ 1 dòng lặp lại y hệt một dòng khác: 3.',
+    'Trang "Ghi chú": không có dòng tên cột nên không đọc.',
+  ])
 })
 
 it('says what to do with a file it cannot open', async () => {

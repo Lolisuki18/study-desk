@@ -11,7 +11,12 @@ export interface MergeResult {
 
 const plain = (s: string) => s.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
 const nameOf = (i: Item) => `${i.type}|${plain(itemTitle(i))}`
-const fullOf = (i: Item) => (i.type === 'multiple-choice' ? `${nameOf(i)}|${i.content.options.map((o) => plain(o.text)).sort().join('|')}` : nameOf(i))
+/** name plus what tells two of the same name apart: the options, or the meaning ("bank" is on two cards) */
+const fullOf = (i: Item) => {
+  if (i.type === 'multiple-choice') return `${nameOf(i)}|${i.content.options.map((o) => plain(o.text)).sort().join('|')}`
+  if (i.type === 'true-false') return nameOf(i)
+  return `${nameOf(i)}|${plain(i.type === 'vocabulary' ? i.content.meaning : i.content.definition)}`
+}
 
 const group = (items: Item[], key: (i: Item) => string) => {
   const map = new Map<string, Item[]>()
@@ -21,8 +26,8 @@ const group = (items: Item[], key: (i: Item) => string) => {
 
 /**
  * Puts items into a deck. One that is already there (same word or question) keeps its id, so its progress stays, and takes the new
- * content; what the new version leaves empty is kept. Nothing is removed. Questions with the same wording but other options
- * ("Chọn câu đúng") are matched only when there is no doubt which one is meant.
+ * content; what the new version leaves empty is kept. Nothing is removed. Cards of the same name but with other options or another meaning
+ * ("Chọn câu đúng", "bank") are matched only when there is no doubt which one is meant.
  */
 export function mergeDeck(deck: Collection, incoming: Item[], stamp = Date.now().toString(36)): MergeResult {
   const byFull = group(deck.items, fullOf)

@@ -49,7 +49,7 @@ export default function UploadTab({ s }: { s: ImportState }) {
           <div className="mt-6 space-y-3 border-t border-line pt-5">
             <h3 className="text-sm font-semibold text-ink">File mẫu để điền</h3>
             <p className="text-xs leading-relaxed text-muted">
-              Giữ nguyên dòng đầu ghi tên cột, xoá các dòng ví dụ rồi điền nội dung của bạn, mỗi dòng một từ hoặc một câu. Cột nào không cần thì bỏ trống. Chỉ trang tính đầu tiên được đọc.
+              Giữ nguyên dòng đầu ghi tên cột, xoá các dòng ví dụ rồi điền nội dung của bạn, mỗi dòng một từ hoặc một câu. Cột nào không cần thì bỏ trống. File có nhiều trang tính thì app đọc hết các trang có dòng tên cột.
             </p>
             <ul className="grid gap-3 sm:grid-cols-2">
               {SHEET_SAMPLES.map((m) => (
