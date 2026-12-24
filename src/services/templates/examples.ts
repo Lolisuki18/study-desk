@@ -1,3 +1,4 @@
+import { downloadFile } from './sheet'
 import { SAMPLES, type FileKind } from '../english/englishFiles'
 
 export interface JsonTemplate {
@@ -359,14 +360,5 @@ export const ENGLISH_TEMPLATES: JsonTemplate[] = [
 ]
 
 export function downloadJsonFile(filename: string, data: object): void {
-  const jsonStr = JSON.stringify(data, null, 2)
-  const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
+  downloadFile(filename, JSON.stringify(data, null, 2), 'application/json;charset=utf-8')
 }

@@ -11,6 +11,7 @@
  */
 
 import type { Collection, Item, McOption } from '../../types'
+import { headerOf, parseCsv, rowsToItems } from './sheet'
 
 export interface ParseResult {
   collection: Collection
@@ -218,6 +219,13 @@ export function parseRawText(
   const description = options.description?.trim() || 'Bộ câu hỏi được tạo từ văn bản thô / AI'
 
   const lines = text.split('\n')
+  // copied from Excel or Quizlet: cells are separated by tabs
+  const tabbed = lines.filter((l) => l.includes('\t')).length
+  if (tabbed && (headerOf(lines[0].split('\t')) || (tabbed * 2 >= lines.filter((l) => l.trim()).length && !lines.some((l) => OPTION.test(clean(l)) || ANSWER_LINE.test(clean(l)))))) {
+    const res = rowsToItems(parseCsv(text, '\t'))
+    if (!res.items.length) throw new Error(`Không nhập được dòng nào. ${res.warnings.slice(0, 3).join(' ')}`)
+    return finish(res.items, res.warnings, res.items.length, res.skipped)
+  }
   // "1." / "2)" only start a question when the text has no "Câu N" markers (otherwise they are list items)
   const hasCau = lines.some((l) => /^\s*(?:[-*•]\s*)?(?:\*\*)?(?:Câu|Question|Q|Bài)(?:\s*hỏi)?\s*\d+/i.test(l))
   const toks = tokenize(lines, !hasCau)
@@ -377,20 +385,22 @@ export function parseRawText(
   return finish(items, warnings, items.length, skipped)
 
   function finish(list: Item[], w: string[], count: number, skip: number): ParseResult {
-    const mc = list.filter((i) => i.type === 'multiple-choice').length
-    const tf = list.filter((i) => i.type === 'true-false').length
-    const vocab = list.filter((i) => i.type === 'vocabulary').length
-    const contentType = mc === list.length ? 'multiple-choice' : tf === list.length ? 'true-false' : vocab === list.length ? 'vocabulary' : 'mixed'
-    const collection: Collection = {
-      id: `custom-${slugify(title)}-${Date.now().toString(36).slice(-4)}`,
-      title,
-      subject,
-      contentType,
-      description,
-      source: { note: 'Tự động tạo từ văn bản thô / AI' },
-      items: list,
-    }
-    return { collection, warnings: w, itemCount: count, skipped: skip }
+    return { collection: toDeck(list, { title, subject, description, note: 'Tự động tạo từ văn bản thô / AI' }), warnings: w, itemCount: count, skipped: skip }
+  }
+}
+
+/** A new deck with an id of its own; the content type follows the items. */
+export function toDeck(items: Item[], about: { title: string; subject: string; description: string; note: string }): Collection {
+  const { title, subject, description, note } = about
+  const types = new Set(items.map((i) => i.type))
+  return {
+    id: `custom-${slugify(title)}-${Date.now().toString(36).slice(-4)}`,
+    title,
+    subject,
+    contentType: types.size === 1 ? items[0].type : 'mixed',
+    description,
+    source: { note },
+    items,
   }
 }
 
@@ -474,47 +484,39 @@ function parseVocabulary(lines: string[], warnings: string[]): Item[] {
       }
     } else {
       // Inline formats
-      const tabParts = firstLine.split('\t').map((s) => s.trim()).filter(Boolean)
-      if (tabParts.length >= 2) {
-        term = tabParts[0]
-        if (tabParts.length === 2) {
-          meaning = tabParts[1]
-        } else if (tabParts.length === 3) {
-          if (tabParts[1].startsWith('/') || tabParts[1].startsWith('[')) {
-            pronunciation = tabParts[1]
-            meaning = tabParts[2]
-          } else {
-            partOfSpeech = tabParts[1]
-            meaning = tabParts[2]
-          }
-        } else {
-          pronunciation = tabParts[1]
-          partOfSpeech = tabParts[2]
-          meaning = tabParts[3]
-        }
-      } else {
-        const m = firstLine.match(/^(.{1,70}?)\s*(?::|\s[-–—]\s|\t)\s*(.+)$/)
-        if (!m || /\?\s*$/.test(m[1])) {
-          warnings.push(`Mục ${i + 1} (${snippet(firstLine)}): không có dạng "Thuật ngữ: giải nghĩa", đã bỏ qua.`)
-          return
-        }
+      const m = firstLine.match(/^(.{1,70}?)\s*(?::|\s[-–—]\s)\s*(.+)$/)
+      if (!m || /\?\s*$/.test(m[1])) {
+        warnings.push(`Mục ${i + 1} (${snippet(firstLine)}): không có dạng "Thuật ngữ: giải nghĩa", đã bỏ qua.`)
+        return
+      }
 
-        let rawTerm = m[1].trim()
-        meaning = m[2].trim()
+      let rawTerm = m[1].trim()
+      meaning = m[2].trim()
 
-        const ipaMatch = rawTerm.match(/[/[]([^/\]]+)[/\]]/)
-        if (ipaMatch) {
-          pronunciation = `/${ipaMatch[1].trim()}/`
-          rawTerm = rawTerm.replace(ipaMatch[0], '').trim()
-        }
+      const ipaMatch = rawTerm.match(/[/[]([^/\]]+)[/\]]/)
+      if (ipaMatch) {
+        pronunciation = `/${ipaMatch[1].trim()}/`
+        rawTerm = rawTerm.replace(ipaMatch[0], '').trim()
+      }
 
-        const posMatch = rawTerm.match(/\(([^)]+)\)/)
-        if (posMatch) {
-          partOfSpeech = posMatch[1].trim()
-          rawTerm = rawTerm.replace(posMatch[0], '').trim()
-        }
+      const posMatch = rawTerm.match(/\(([^)]+)\)/)
+      if (posMatch) {
+        partOfSpeech = posMatch[1].trim()
+        rawTerm = rawTerm.replace(posMatch[0], '').trim()
+      }
 
-        term = rawTerm
+      term = rawTerm
+
+      // "word - meaning - example": the last part is an example only when it holds the word, otherwise it stays in the meaning
+      const parts = meaning.split(/\s[-–—]\s/)
+      if (parts.length > 1 && /^[/[].+[/\]]$/.test(parts[0].trim())) {
+        pronunciation = parts.shift()!.trim()
+        meaning = parts.join(' - ')
+      }
+      const last = parts.length > 1 ? parts[parts.length - 1].trim() : ''
+      if (last && fold(last).includes(fold(term))) {
+        example = last
+        meaning = parts.slice(0, -1).join(' - ').trim()
       }
 
       // Remaining lines in block for additional fields
