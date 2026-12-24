@@ -136,6 +136,7 @@ export default function ExamPage() {
           key={run.n}
           questions={run.qs}
           mode="exam"
+          exitLabel="Về trang Thi thử"
           exam={run.exam}
           draft={run.draft}
           onExit={() => {

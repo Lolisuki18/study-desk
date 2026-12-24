@@ -202,6 +202,7 @@ export default function MistakesPage() {
             key={run.n}
             questions={run.qs}
             mode="practice"
+            exitLabel="Về Sổ câu sai"
             onExit={() => setRun(null)}
             onRetry={(qs) => setRun({ kind: 'quiz', qs: qs.map((q) => ({ ...q, id: `${q.id}r` })), n: run.n + 1 })}
           />

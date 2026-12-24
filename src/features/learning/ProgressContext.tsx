@@ -35,12 +35,15 @@ interface Ctx {
   /** drop the progress of a deleted deck, or of one deleted question (activity, exam history and notes are kept) */
   forgetProgress: (collectionId: string, itemId?: string) => void
   get: (collectionId: string, itemId: string) => ProgressRecord | undefined
-  /** record a right/wrong outcome (SRS update + activity log); `grade` refines a self-rated flashcard */
+  /**
+   * record a right/wrong outcome (SRS update + activity log); `grade` refines a self-rated flashcard.
+   * Returns a function that takes the answer back; it does nothing and returns false when the card has changed since.
+   */
   record: (
     results: { collectionId: string; itemId: string; correct: boolean; grade?: Grade }[],
     kind: ActivityKind,
     opts?: { clearReview?: boolean },
-  ) => void
+  ) => () => boolean
   toggleReview: (collectionId: string, itemId: string) => void
   /** give every twin of a studied question the schedule of the furthest-along copy; returns how many records changed */
   syncTwinProgress: () => Promise<number>
@@ -136,12 +139,33 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       })
     }
     requestPersistenceOnce()
+    const before = changed.map((c) => [c.key, ref.current.get(c.key)] as const)
     ref.current = next
     setProgress(next)
     db.putProgress(changed).catch(reportStorageError)
-    db.addActivity(acts)
-      .then((saved) => mounted.current && setActivity((a) => [...a, ...saved]))
-      .catch(reportStorageError)
+    const saved = db.addActivity(acts).then((s) => {
+      if (mounted.current) setActivity((a) => [...a, ...s])
+      return s
+    })
+    saved.catch(reportStorageError)
+
+    return () => {
+      if (changed.some((c) => ref.current.get(c.key) !== c)) return false
+      const back = new Map(ref.current)
+      before.forEach(([k, p]) => (p ? back.set(k, p) : back.delete(k)))
+      ref.current = back
+      setProgress(back)
+      // the cards at once, so an answer given right after this is written later; the log entry once it has its id
+      db.correctHistory(before.flatMap(([, p]) => p ?? []), [], before.filter(([, p]) => !p).map(([k]) => k)).catch(reportStorageError)
+      saved
+        .then(async (s) => {
+          const ids = new Set(s.map((a) => a.id!))
+          if (mounted.current) setActivity((a) => a.filter((x) => !ids.has(x.id!)))
+          await db.correctHistory([], [...ids])
+        })
+        .catch(reportStorageError)
+      return true
+    }
   }, [])
 
   const syncTwinProgress = useCallback(async () => {
