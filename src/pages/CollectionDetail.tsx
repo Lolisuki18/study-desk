@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -11,6 +11,7 @@ import {
   ListChecks,
   Pencil,
   Plus,
+  Printer,
   RefreshCw,
   RotateCcw,
   Search,
@@ -26,11 +27,15 @@ import CramView from '../components/ui/CramView'
 import { ItemEditDialog } from '../components/ui/ItemEditDialog'
 import { canEditDeck, useCustomCollections } from '../services/storage/customCollections'
 import { DeckEditDialog } from '../components/ui/DeckEditDialog'
+import { DeckPrint } from '../components/ui/DeckPrint'
 import { DeckDownload } from '../components/ui/DeckDownload'
 import type { Item } from '../types'
 import { cx, pct } from '../utils'
 import { matcher } from '../utils/search'
 import { getContentTypeBadge, getSubjectColor } from '../components/dashboard/CollectionCard'
+
+/** rows shown at first and added by each "Hiện thêm" */
+const PAGE = 100
 
 type StatusFilter = 'all' | 'need' | 'mastered' | 'unknown' | 'new'
 
@@ -46,6 +51,10 @@ export default function CollectionDetail() {
   const [deleting, setDeleting] = useState<Item | null>(null)
   const [exporting, setExporting] = useState(false)
   const [renaming, setRenaming] = useState(false)
+  const [printing, setPrinting] = useState(false)
+  const [limit, setLimit] = useState(PAGE)
+  // another deck, search or filter starts from the top of its list again
+  useEffect(() => setLimit(PAGE), [id, q, filter])
   const [resetting, setResetting] = useState(false)
   const { add } = useCustomCollections()
   const editable = canEditDeck(id)
@@ -92,7 +101,8 @@ export default function CollectionDetail() {
   const subjectStyle = getSubjectColor(c.subject)
 
   return (
-    <div>
+    <>
+    <div className="print:hidden">
       <Link
         to="/collections"
         className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink transition-colors"
@@ -171,6 +181,9 @@ export default function CollectionDetail() {
           </button>
           <Button onClick={() => setExporting(true)}>
             <Download size={15} /> Tải file về
+          </Button>
+          <Button onClick={() => setPrinting(true)}>
+            <Printer size={15} /> In
           </Button>
           {editable && (
             <Button onClick={() => setRenaming(true)}>
@@ -262,7 +275,7 @@ export default function CollectionDetail() {
       {/* Items Card List */}
       <Card className="divide-y divide-line/70 overflow-hidden">
         {filteredItems.length > 0 ? (
-          filteredItems.map(({ it, originalIdx }) => {
+          filteredItems.slice(0, limit).map(({ it, originalIdx }) => {
             const p = get(c.id, it.id)
             const reasons = reviewReasons(p)
 
@@ -321,6 +334,13 @@ export default function CollectionDetail() {
           </div>
         )}
       </Card>
+      {filteredItems.length > limit && (
+        <div className="mt-4 flex justify-center">
+          <Button variant="outline" onClick={() => setLimit((n) => n + PAGE)}>
+            Hiện thêm {Math.min(PAGE, filteredItems.length - limit)} câu (còn {filteredItems.length - limit})
+          </Button>
+        </div>
+      )}
 
       {editing && (
         <ItemEditDialog
@@ -354,5 +374,7 @@ export default function CollectionDetail() {
         }}
       />
     </div>
+      <DeckPrint open={printing} title={c.title} items={filteredItems.map((r) => r.it)} onClose={() => setPrinting(false)} />
+    </>
   )
 }

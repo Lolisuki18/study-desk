@@ -54,6 +54,13 @@ export type SoundType = 'correct' | 'wrong' | 'flip' | 'fanfare' | 'click' | 'be
 
 export function playSound(type: SoundType) {
   if (!isSoundEnabled()) return
+  // opening the speaker blocks the page (up to 0.4 s measured): let it answer the tap first, this once
+  if (!audioCtx && typeof window !== 'undefined') {
+    setTimeout(() => {
+      if (getAudioContext()) playSound(type)
+    }, 100)
+    return
+  }
   const ctx = getAudioContext()
   if (!ctx) return
 
