@@ -6,6 +6,7 @@ import { useProgress } from '../features/learning/ProgressContext'
 import { useStarred } from '../services/storage/starred'
 import { getAnswerFlag, useAnswerFlagsVersion } from '../services/storage/answerFlags'
 import { conflictFor } from '../data/conflicts'
+import { ExercisePicker } from '../components/english/ExercisePicker'
 import ItemSummary from '../components/ui/ItemSummary'
 import { Card, Empty, PageHeader } from '../components/ui'
 import { matcher, searchText } from '../utils/search'
@@ -189,8 +190,8 @@ export default function SearchPage() {
         </button>
       </div>
 
-      {/* Quick Search Suggestions */}
-      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+      {/* Suggestions, only until something is typed: the results come first */}
+      {!q.trim() && <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="inline-flex items-center gap-1 font-semibold text-muted mr-1">
           <Sparkles size={13} className="text-amber-500" />
           <span>Gợi ý:</span>
@@ -204,35 +205,16 @@ export default function SearchPage() {
             {tag}
           </button>
         ))}
-      </div>
+      </div>}
 
       {/* Subject Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2 pt-1 border-b border-line pb-3">
-        <button
-          onClick={() => setSelectedSubject('all')}
-          className={cx(
-            'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
-            selectedSubject === 'all'
-              ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-              : 'border border-line bg-card text-muted hover:text-ink',
-          )}
-        >
-          Tất cả môn
-        </button>
-        {subjects.map((sub) => (
-          <button
-            key={sub}
-            onClick={() => setSelectedSubject(sub)}
-            className={cx(
-              'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
-              selectedSubject === sub
-                ? 'bg-primary text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none'
-                : 'border border-line bg-card text-muted hover:text-ink',
-            )}
-          >
-            {sub}
-          </button>
-        ))}
+      <div className="border-b border-line pt-1 pb-3">
+        <ExercisePicker
+          label="Chọn môn"
+          items={[{ id: 'all', label: 'Tất cả môn' }, ...subjects.map((s) => ({ id: s, label: s }))]}
+          value={selectedSubject}
+          onPick={setSelectedSubject}
+        />
       </div>
 
       {/* Results View */}

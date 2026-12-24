@@ -12,7 +12,7 @@ const CATS: { id: ReviewReason | 'all' | 'leech'; label: string; hint: string; i
   { id: 'unknown', label: 'Chưa biết', hint: 'Mục bạn đánh dấu chưa biết', icon: CircleHelp },
   { id: 'incorrect', label: 'Làm sai', hint: 'Lần gần nhất trả lời sai', icon: XCircle },
   { id: 'marked', label: 'Đã đánh dấu', hint: 'Mục bạn đã đánh dấu', icon: Bookmark },
-  { id: 'due', label: 'Đến hạn', hint: 'Đến hạn theo Leitner', icon: CalendarClock },
+  { id: 'due', label: 'Đến hạn', hint: 'Đã đến lịch ôn, không tính câu làm sai', icon: CalendarClock },
   { id: 'leech', label: 'Thẻ ngoan cố', hint: 'Sai từ 4 lần mà vẫn chưa nhớ: hãy học bằng mẹo riêng', icon: Skull },
 ]
 

@@ -145,7 +145,7 @@ export default function ExamPlan() {
                       </span>
                       <span>
                         Chưa thuộc {r.notMastered}/{r.total}
-                        {r.due > 0 ? ` · ${r.due} cần ôn` : ''}
+                        {r.needReview > 0 ? ` · ${r.needReview} cần ôn` : ''}
                       </span>
                     </div>
                   </>

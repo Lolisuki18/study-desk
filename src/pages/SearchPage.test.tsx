@@ -32,10 +32,12 @@ it('only suggests words that the bundled decks contain', async () => {
   mount('/search')
   const tags = within((await screen.findByText('Gợi ý:')).closest('div')!).getAllByRole('button')
   expect(tags.length).toBeGreaterThan(0)
-  for (const tag of tags) {
-    fireEvent.click(tag)
-    expect(screen.queryByText(/Không tìm thấy/), tag.textContent!).toBeNull()
+  for (const word of tags.map((t) => t.textContent!)) {
+    fireEvent.click(screen.getByRole('button', { name: word }))
+    expect(screen.queryByText(/Không tìm thấy/), word).toBeNull()
     expect(screen.getByText(/Tìm thấy/)).toBeTruthy()
+    expect(screen.queryByText('Gợi ý:')).toBeNull()
+    fireEvent.click(screen.getByLabelText('Xoá từ khoá'))
   }
 })
 

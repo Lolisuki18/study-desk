@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AppIcon from '../components/ui/AppIcon'
-import { ArrowLeft, Layers, ListChecks, NotebookPen, Printer, Target, Zap, Tag, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, Layers, ListChecks, NotebookPen, Printer, Target, Zap, Tag, Sparkles, X } from 'lucide-react'
 import type { Entry } from '../types'
 import { allEntries, collections, itemTitle, progressKey } from '../data'
 import { extrasChanged } from '../services/storage/extras'
@@ -70,6 +70,7 @@ export default function MistakesPage() {
   const [tagFilter, setTagFilter] = useState('')
   const [min, setMin] = useState(1)
   const [onlyOpen, setOnlyOpen] = useState(false)
+  const [showFilters, setShowFilters] = useState(false)
   const [run, setRun] = useState<Run | null>(null)
 
   const [tags, setTags] = useState<Record<string, string>>(() => {
@@ -208,10 +209,11 @@ export default function MistakesPage() {
     )
 
   const entries = rows.map((x) => x.e)
+  const activeFilters = [tagFilter, min > 1, onlyOpen].filter(Boolean).length
 
   const pill = (active: boolean) =>
     cx(
-      'min-h-[36px] rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer select-none',
+      'min-h-[36px] max-sm:min-h-10 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer select-none',
       active
         ? 'bg-primary text-white dark:text-indigo-950'
         : 'border border-line bg-card text-muted hover:border-primary/50 hover:text-ink',
@@ -335,15 +337,21 @@ export default function MistakesPage() {
 
         {/* nothing to filter or redo yet */}
         {subjectMistakes.length > 0 && (<>
+        {/* on a phone the filters wait behind this button, so the list starts on the first screens */}
+        <Button className="w-full sm:hidden" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
+          Bộ lọc{activeFilters > 0 && ` (đang dùng ${activeFilters})`}
+          <ChevronDown size={15} className={cx('transition-transform', showFilters && 'rotate-180')} />
+        </Button>
+
         {/* Reason Tag Filters */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+        <div className={cx('flex flex-wrap items-center gap-1.5 pt-1', !showFilters && 'max-sm:hidden')}>
           <span className="text-xs text-muted font-medium mr-1 flex items-center gap-1">
             <Tag size={12} /> Lọc lý do sai:
           </span>
           <button
             onClick={() => setTagFilter('')}
             className={cx(
-              'min-h-[32px] rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer select-none',
+              'min-h-[32px] max-sm:min-h-10 rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer select-none',
               tagFilter === ''
                 ? 'bg-primary text-white dark:text-indigo-950'
                 : 'border border-line bg-card text-muted hover:border-primary/50 hover:text-ink',
@@ -359,7 +367,7 @@ export default function MistakesPage() {
                 key={t.id}
                 onClick={() => setTagFilter(active ? '' : t.id)}
                 className={cx(
-                  'min-h-[32px] rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer select-none flex items-center gap-1',
+                  'min-h-[32px] max-sm:min-h-10 rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer select-none flex items-center gap-1',
                   active
                     ? 'bg-primary text-white dark:text-indigo-950'
                     : 'border border-line bg-card text-muted hover:border-primary/50 hover:text-ink',
@@ -374,7 +382,7 @@ export default function MistakesPage() {
           <button
             onClick={() => setTagFilter(tagFilter === '__none__' ? '' : '__none__')}
             className={cx(
-              'min-h-[32px] rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer select-none flex items-center gap-1',
+              'min-h-[32px] max-sm:min-h-10 rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer select-none flex items-center gap-1',
               tagFilter === '__none__'
                 ? 'bg-primary text-white dark:text-indigo-950'
                 : 'border border-line bg-card text-muted hover:border-primary/50 hover:text-ink',
@@ -387,7 +395,7 @@ export default function MistakesPage() {
 
         {/* Filter Pills & Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className={cx('flex flex-wrap items-center gap-1.5', !showFilters && 'max-sm:hidden')}>
             {MINS.map((n) => (
               <button key={n} onClick={() => setMin(n)} className={pill(min === n)}>
                 Sai từ {n} lần
@@ -422,7 +430,7 @@ export default function MistakesPage() {
               variant="primary"
               disabled={!rows.length}
               onClick={() => startQuizWithEntries(entries)}
-              className="py-2 px-4 text-xs font-semibold cursor-pointer"
+              className="py-2 px-4 text-xs font-semibold cursor-pointer max-sm:order-first max-sm:w-full"
             >
               <ListChecks size={14} /> Làm lại {rows.length} câu này
             </Button>
