@@ -9,6 +9,7 @@ import { addTask, deleteTask, looksLikeTask, parseTask, taskSummary, useTasks, t
 import { getIeltsTargetBand } from '../../services/english/ielts'
 import { KIND_NAME, aiPrompt, parseJsonText } from '../../services/english/englishFiles'
 import { useToast } from '../../components/ui'
+import { useProgress } from '../../features/learning/ProgressContext'
 import { parseRawText } from '../../services/templates/rawParser'
 
 export type ImportTab = 'raw' | 'upload' | 'templates' | 'manage'
@@ -17,6 +18,7 @@ export type ImportTab = 'raw' | 'upload' | 'templates' | 'manage'
 export function useImportState() {
   const { toast } = useToast()
   const { customCollections, add, deleteCollection } = useCustomCollections()
+  const { forgetProgress } = useProgress()
 
   const [activeTab, setActiveTab] = useState<ImportTab>('raw')
   const [selectedTemplate, setSelectedTemplate] = useState<JsonTemplate>(TEMPLATES[0])
@@ -199,6 +201,7 @@ export function useImportState() {
   const handleDelete = (id: string) => {
     deleteCollection(id)
     refreshDataCollections()
+    forgetProgress(id)
     toast.info('Đã xóa bộ học tự tải lên')
     setDeleteTarget(null)
   }

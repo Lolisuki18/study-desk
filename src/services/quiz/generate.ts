@@ -21,7 +21,7 @@ interface Base {
   enrichment?: string
 }
 export type Question =
-  | (Base & { kind: 'mc'; prompt: string; options: { key: string; text: string }[]; answer: string; answerText: string; /** English read aloud instead of shown */ say?: string })
+  | (Base & { kind: 'mc'; prompt: string; options: { key: string; text: string; /** key in the deck, when the options were shuffled */ from?: string }[]; answer: string; answerText: string; /** English read aloud instead of shown */ say?: string })
   | (Base & { kind: 'tf'; prompt: string; answer: boolean })
   | (Base & { kind: 'fill'; prompt: string; answer: string })
   | (Base & { kind: 'short'; prompt: string; answer: string })
@@ -89,6 +89,26 @@ export function canShuffle(options: { text: string }[]): boolean {
   return !options.some((o) => /đều\s+(đúng|sai)|tất cả (các )?(ý|phương án|đáp án)|(cả|và|hoặc)\s+[A-D](?![\p{L}])/iu.test(o.text))
 }
 
+/**
+ * `q` with the wording and the right answer its item has now (the learner can correct a question in the middle of a
+ * quiz). The letters on screen stay, so an answer already given keeps its meaning. A question made from a word or a
+ * concept only gets the new explanation: its wording follows at the next quiz.
+ */
+export function withItem(q: Question, item: Item): Question {
+  const explanation = explanationOf(item)
+  if (q.kind === 'tf' && item.type === 'true-false') return { ...q, prompt: item.content.statement, answer: item.content.answer, explanation }
+  if (q.kind !== 'mc' || item.type !== 'multiple-choice') return q.kind === 'match' ? q : { ...q, explanation }
+  const now = item.content.options
+  const options = q.options.flatMap((o) => {
+    const text = now.find((n) => n.key === (o.from ?? o.key))?.text
+    return text === undefined ? [] : [{ ...o, text }]
+  })
+  let next = Math.max(...q.options.map((o) => o.key.charCodeAt(0))) + 1
+  for (const n of now) if (!q.options.some((o) => (o.from ?? o.key) === n.key)) options.push({ key: String.fromCharCode(next++), text: n.text, from: n.key })
+  const right = options.filter((o) => item.content.answer.includes(o.from ?? o.key))
+  return { ...q, prompt: item.content.question, options, answer: right.map((o) => o.key).join(''), answerText: right.map((o) => o.text).join(' · '), explanation }
+}
+
 export interface BuildOptions {
   count: number
   kinds: QuizKind[]
@@ -149,11 +169,11 @@ export function buildQuiz(entries: Entry[], opts: BuildOptions): Question[] {
     if (it.type === 'multiple-choice') {
       const keysC = [...it.content.answer]
       const correctText = keysC.map((k) => it.content.options.find((o) => o.key === k)!.text).join(' · ')
-      let options = it.content.options
+      let options: { key: string; text: string; from?: string }[] = it.content.options
       let answer = it.content.answer
       if (opts.shuffleOptions && canShuffle(options)) {
         const mixed = shuffle(options)
-        options = mixed.map((o, i) => ({ key: String.fromCharCode(65 + i), text: o.text }))
+        options = mixed.map((o, i) => ({ key: String.fromCharCode(65 + i), text: o.text, from: o.key }))
         answer = keysC.map((k) => options[mixed.findIndex((o) => o.key === k)].key).sort().join('')
       }
       questions.push({ ...b, kind: 'mc', prompt: it.content.question, options, answer, answerText: correctText })

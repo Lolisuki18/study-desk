@@ -35,6 +35,9 @@ export function isCustomCollection(id: string): boolean {
   return getCustomCollections().some((c) => c.id === id)
 }
 
+/** Bundled decks keep their source wording; the word book has its own editor (/english?tab=my-words). */
+export const canEditDeck = (id: string) => id !== MY_WORDS_ID && isCustomCollection(id)
+
 /** Returns false when the browser refused to store the list (quota full, storage blocked). */
 export function saveCustomCollections(list: Collection[]): boolean {
   customCache = list

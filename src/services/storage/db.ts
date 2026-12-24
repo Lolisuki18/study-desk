@@ -164,6 +164,21 @@ export async function deleteCollectionData(collectionId: string) {
   await done(tx)
 }
 
+/** Delete the progress of one collection, or of one item of it. The activity log stays: the streak and daily goal are built on it. */
+export async function deleteProgress(collectionId: string, itemId?: string) {
+  const db = await open()
+  const tx = db.transaction(PROGRESS, 'readwrite')
+  const cursorReq = tx.objectStore(PROGRESS).openCursor()
+  cursorReq.onsuccess = () => {
+    const cursor = cursorReq.result
+    if (!cursor) return
+    const p = cursor.value as ProgressRecord
+    if (p.collectionId === collectionId && (itemId === undefined || p.itemId === itemId)) cursor.delete()
+    cursor.continue()
+  }
+  await done(tx)
+}
+
 /** Wipe progress, activity and exam history. Personal notes are kept. */
 export const clearAll = () => replaceAll([], [], [])
 

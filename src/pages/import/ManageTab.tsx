@@ -1,10 +1,11 @@
-import { BookOpen, Headphones, Layers, ListChecks, Trash2, Upload } from 'lucide-react'
+import { BookOpen, Download, Headphones, Layers, ListChecks, Trash2, Upload } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, Card, Empty } from '../../components/ui'
 import { getContentTypeBadge, getSubjectColor } from '../../components/dashboard/CollectionCard'
 import { lessonSize } from '../../services/english/listeningLessons'
 import { taskSummary } from '../../services/english/englishTasks'
 import { KIND_NAME } from '../../services/english/englishFiles'
+import { downloadJsonFile } from '../../services/templates/examples'
 import { cx } from '../../utils'
 import type { ImportState } from './useImportState'
 
@@ -64,13 +65,24 @@ export default function ManageTab({ s }: { s: ImportState }) {
                       </Link>
                     </div>
 
-                    <button
-                      onClick={() => setDeleteTarget(c)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                      title="Xóa bộ học này"
-                    >
-                      <Trash2 size={15} />
-                    </button>
+                    <div className="flex items-center">
+                      <button
+                        onClick={() => downloadJsonFile(`${c.id}.json`, c)}
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-surface-hover hover:text-ink dark:text-slate-400"
+                        title="Tải file JSON của bộ này về máy"
+                        aria-label={`Tải về bộ ${c.title}`}
+                      >
+                        <Download size={15} />
+                      </button>
+                      <button
+                        onClick={() => setDeleteTarget(c)}
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/40"
+                        title="Xóa bộ học này"
+                        aria-label={`Xóa bộ ${c.title}`}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
                   </div>
                 </Card>
               )

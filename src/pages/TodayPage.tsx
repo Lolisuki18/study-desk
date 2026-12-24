@@ -4,7 +4,7 @@ import { useDueListening } from '../services/english/listeningReview'
 import { useDueReading } from '../services/english/readingReview'
 import { ArrowLeft, BookOpen, CalendarClock, Headphones, CheckCircle2, Layers, ListChecks, Sparkles, XCircle, PartyPopper, Lightbulb } from 'lucide-react'
 import type { Entry } from '../types'
-import { allEntries, uploadedFirst } from '../data'
+import { allEntries, liveProgress, uploadedFirst } from '../data'
 import NewFromSelect from '../components/dashboard/NewFromSelect'
 import { useExamRows } from '../components/dashboard/useExamRows'
 import { useProgress } from '../features/learning/ProgressContext'
@@ -43,7 +43,7 @@ export default function TodayPage() {
   )
   const examRows = useExamRows(settings.examDates).filter((r) => r.daysLeft >= 0)
   // cards that fall due tomorrow or the day after: a short revision now keeps them from lapsing
-  const soon = useMemo(() => dueForecast(progress.values(), 3), [progress])
+  const soon = useMemo(() => dueForecast(liveProgress(progress), 3), [progress])
   const total = plan.due.length + plan.wrong.length + plan.fresh.length
   const todayEntries = useMemo(() => [...plan.due, ...plan.wrong, ...plan.fresh], [plan])
 

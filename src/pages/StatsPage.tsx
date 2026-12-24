@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import AppIcon from '../components/ui/AppIcon'
 import { ArrowRight, Check, Medal } from 'lucide-react'
-import { collections } from '../data'
+import { collections, liveProgress } from '../data'
 import { collectionStats, useProgress } from '../features/learning/ProgressContext'
 import { accuracyByCollection, addDays, dailyActivity, dueForecast, fmtMinutes, streaks, studyMinutesByDay } from '../services/stats'
 import { pomodoroLog } from '../services/pomodoro'
@@ -27,7 +27,7 @@ export default function StatsPage() {
   const byDay = useMemo(() => dailyActivity(activity), [activity])
   const streak = useMemo(() => streaks(byDay.keys()), [byDay])
   const accuracy = useMemo(() => accuracyByCollection(activity), [activity])
-  const forecast = useMemo(() => dueForecast(progress.values(), 7), [progress])
+  const forecast = useMemo(() => dueForecast(liveProgress(progress), 7), [progress])
   const minutes = useMemo(() => studyMinutesByDay(activity, exams), [activity, exams])
   const pomo = pomodoroLog()
   const goal = loadSettings().dailyGoal
