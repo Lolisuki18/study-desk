@@ -180,11 +180,11 @@ export function SessionHud({ known, again, streak, idx, total }: { known: number
     {/* Live Session HUD; on a phone the counts sit in CardMeta */}
     <div className="mb-2.5 hidden sm:flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-card px-3.5 py-2 text-[13px] font-medium">
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400" title="Số thẻ đã đánh giá thuộc trong phiên này">
+        <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400" title="Số thẻ đã đánh giá thuộc trong phiên này">
           <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
           <span>{known} Thuộc</span>
         </div>
-        <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400" title="Số thẻ cần ôn lại trong phiên này">
+        <div className="flex items-center gap-1.5 text-rose-700 dark:text-rose-400" title="Số thẻ cần ôn lại trong phiên này">
           <span className="flex h-2 w-2 rounded-full bg-rose-500" />
           <span>{again} Cần ôn</span>
         </div>
@@ -224,10 +224,10 @@ export function CardMeta({ known, again, cur, oneDeck, isRepeat, p, starred, onT
       <span className={cx('min-w-0 basis-full truncate font-bold text-ink sm:block sm:flex-1 sm:basis-auto sm:pr-2', oneDeck && 'hidden')}>{cur.collection.title}</span>
       <span className="flex items-center gap-2.5 text-[13px] font-semibold sm:hidden">
         <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400"><Check size={14} aria-hidden="true" /> {known}<span className="sr-only"> Thuộc</span></span>
-        <span className="flex items-center gap-1 text-rose-600 dark:text-rose-400"><RotateCcw size={13} aria-hidden="true" /> {again}<span className="sr-only"> Cần ôn</span></span>
+        <span className="flex items-center gap-1 text-rose-700 dark:text-rose-400"><RotateCcw size={13} aria-hidden="true" /> {again}<span className="sr-only"> Cần ôn</span></span>
       </span>
       <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-        {isRepeat && <span className="rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 px-2.5 py-0.5 font-bold text-rose-600 dark:text-rose-400">Ôn lại</span>}
+        {isRepeat && <span className="rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 px-2.5 py-0.5 font-bold text-rose-700 dark:text-rose-400">Ôn lại</span>}
         {isLeech(p) && (
           <span
             className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
@@ -417,7 +417,7 @@ export function SpellingTray({ term, value, status, onChange, onCheck }: { term:
         </p>
       )}
       {status === 'incorrect' && (
-        <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1 animate-in fade-in">
+        <p className="mt-2 text-xs font-medium text-rose-700 dark:text-rose-400 flex items-center gap-1 animate-in fade-in">
           <X size={14} strokeWidth={2.5} /> Chưa đúng chính tả. Hãy thử lại hoặc lật thẻ để xem từ chuẩn!
         </p>
       )}

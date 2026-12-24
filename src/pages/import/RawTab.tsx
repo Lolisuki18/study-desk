@@ -99,7 +99,7 @@ Synonyms: practical, realistic`
                     setRawTitle('Từ vựng Tiếng Anh Cốt lõi (Mẫu thử)')
                     setRawSubject('Tiếng Anh')
                   }}
-                  className="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline font-semibold cursor-pointer"
+                  className="text-[11px] text-emerald-700 dark:text-emerald-400 hover:underline font-semibold cursor-pointer"
                 >
                   Mẫu từ vựng Tiếng Anh
                 </button>

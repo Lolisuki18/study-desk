@@ -213,7 +213,7 @@ export default function CollectionDetail() {
               onClick={() => setFilter('need')}
               className={cx(
                 'min-h-[36px] rounded-full px-4 py-1 text-xs font-semibold transition-colors',
-                filter === 'need' ? 'bg-rose-600 text-white' : 'border border-line bg-card text-rose-600 hover:bg-rose-50',
+                filter === 'need' ? 'bg-rose-600 text-white' : 'border border-line bg-card text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40',
               )}
             >
               Cần ôn ({st.need})
@@ -281,7 +281,7 @@ export default function CollectionDetail() {
                 )}
 
                 {reasons.length > 0 && (
-                  <span className="shrink-0 rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-600">
+                  <span className="shrink-0 rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
                     {{ unknown: 'chưa biết', incorrect: 'làm sai', marked: 'đã đánh dấu', due: 'đến hạn' }[reasons[0]]}
                   </span>
                 )}
@@ -289,7 +289,7 @@ export default function CollectionDetail() {
                 <span
                   className={cx(
                     'shrink-0 text-right text-xs font-semibold sm:w-20',
-                    p?.status === 'known' ? 'text-emerald-600' : p?.status === 'unknown' ? 'text-rose-600' : 'text-muted',
+                    p?.status === 'known' ? 'text-emerald-700 dark:text-emerald-400' : p?.status === 'unknown' ? 'text-rose-700 dark:text-rose-400' : 'text-muted',
                   )}
                 >
                   {p?.status === 'known' ? 'Đã biết' : p?.status === 'unknown' ? 'Chưa biết' : 'Mới'}
