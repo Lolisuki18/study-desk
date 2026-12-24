@@ -16,6 +16,7 @@ import { reportStorageError } from '../../services/storage/errors'
 import { backupProblem } from '../../services/storage/backupValidate'
 import { loadSettings } from '../../services/storage/settings'
 import { findDoubles, planDoubleRepair } from '../../services/review/doubles'
+import { badgeStore } from '../../services/badges'
 import { applyResult, emptyProgress, isMastered, isStudied, reviewReasons } from '../../services/review/srs'
 import { collections, isBundledId, progressKey, refreshDataCollections } from '../../data'
 
@@ -278,6 +279,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const resetAll = useCallback(async () => {
     await db.clearAll()
+    badgeStore.set(null)
     ref.current = new Map()
     setProgress(new Map())
     setActivity([])

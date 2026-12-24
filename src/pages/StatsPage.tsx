@@ -1,13 +1,14 @@
-import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useRef } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import AppIcon from '../components/ui/AppIcon'
-import { ArrowRight, Check, Medal } from 'lucide-react'
+import { ArrowRight, Medal } from 'lucide-react'
 import { collections, liveProgress } from '../data'
 import { collectionStats, useProgress } from '../features/learning/ProgressContext'
 import { accuracyByCollection, addDays, dailyActivity, dueForecast, fmtMinutes, streaks, studyMinutesByDay } from '../services/stats'
 import { pomodoroLog } from '../services/pomodoro'
 import { loadSettings } from '../services/storage/settings'
-import { computeBadges } from '../services/badges'
+import { TIERS } from '../services/badges'
+import { useBadges } from '../features/learning/useBadges'
 import RecentActivity from '../components/dashboard/RecentActivity'
 import SkillCards from '../components/dashboard/SkillCards'
 import WeaknessCards from '../components/dashboard/WeaknessCards'
@@ -17,6 +18,13 @@ import { cx, dayKey, pct } from '../utils'
 
 const WEEKS = 18
 const heat = (n: number) => (n === 0 ? 'bg-surface-hover' : n < 10 ? 'bg-primary/25' : n < 30 ? 'bg-primary/55' : 'bg-primary')
+
+const TIER_CLS = [
+  'bg-surface-hover text-slate-500 dark:text-slate-400',
+  'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-200',
+  'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-100',
+  'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
+]
 
 export default function StatsPage() {
   const { summary, progress, activity, exams } = useProgress()
@@ -56,19 +64,14 @@ export default function StatsPage() {
   })
   const maxDue = Math.max(1, ...forecast)
 
-  const badges = useMemo(
-    () =>
-      computeBadges({
-        progress,
-        activity,
-        exams,
-        longestStreak: streak.longest,
-        studiedCount: summary.studied,
-        masteredCount: summary.mastered,
-      }),
-    [progress, activity, exams, streak.longest, summary.studied, summary.mastered],
-  )
-  const unlockedBadges = badges.filter((b) => b.unlocked).length
+  const badges = useBadges()
+  const unlockedBadges = badges.filter((b) => b.tier > 0).length
+  const toBadges = useSearchParams()[0].get('muc') === 'huy-hieu'
+  const badgesRef = useRef<HTMLDivElement>(null)
+  // an effect, not a ref callback: the Layout first puts a new page at its top
+  useEffect(() => {
+    if (toBadges) badgesRef.current?.scrollIntoView()
+  }, [toBadges])
 
   if (!activity.length && !exams.length && !progress.size)
     return (
@@ -91,7 +94,7 @@ export default function StatsPage() {
         <Stat label="Đã thuộc" value={summary.mastered} tone="ok" />
         <Stat label="Cần ôn" value={summary.needReview} tone={summary.needReview ? 'err' : undefined} />
         <Stat label="Độ chính xác quiz" value={acc} hint={`${quizOk}/${quiz.length} câu đúng`} />
-        <Stat label="Chuỗi ngày học" value={streak.current} hint="ngày liên tiếp" tone={streak.current ? 'ok' : undefined} />
+        <Stat label="Chuỗi ngày học" value={streak.current} hint="ngày học" tone={streak.current ? 'ok' : undefined} />
         <Stat label="Chuỗi dài nhất" value={streak.longest} hint="ngày" />
         <Stat label="Số ngày đã học" value={byDay.size} />
         <Stat label="Ngày đạt mục tiêu" value={goalDays} hint={`mục tiêu ${goal} câu/ngày`} />
@@ -196,7 +199,7 @@ export default function StatsPage() {
       <RecentActivity limit={15} />
 
       {/* Huy hiệu & Cột mốc */}
-      <div className="mb-3 mt-10 flex items-center justify-between">
+      <div ref={badgesRef} className="mb-3 mt-10 flex scroll-mt-20 items-center justify-between">
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink flex items-center gap-2">
           <Medal size={20} className="text-primary" />
           <span>Huy hiệu & Cột mốc học tập</span>
@@ -205,35 +208,33 @@ export default function StatsPage() {
           </span>
         </h2>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {badges.map((b) => (
           <Card
             key={b.id}
             className={cx(
               'p-4 transition-all relative overflow-hidden',
-              b.unlocked
-                ? 'border-primary/40 bg-primary/5'
-                : 'opacity-70',
+              b.tier > 0 && 'border-primary/40 bg-primary/5',
             )}
           >
             <div className="flex items-start gap-3">
-              <span className={cx('shrink-0 rounded-2xl p-2.5', b.unlocked ? 'bg-primary/10 text-primary' : 'bg-surface-hover text-slate-500 dark:text-slate-400')}>
+              <span className={cx('shrink-0 rounded-2xl p-2.5', TIER_CLS[b.tier])}>
                 <AppIcon name={b.icon} size={22} />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span className={cx('font-semibold text-sm', 'text-ink')}>
                     {b.title}
                   </span>
-                  {b.unlocked && <Check size={14} className="text-primary" />}
+                  {b.tier > 0 && <span className={cx('rounded-full px-2 py-0.5 text-xs font-semibold', TIER_CLS[b.tier])}>{TIERS[b.tier]}</span>}
                 </div>
                 <p className="mt-0.5 text-xs text-muted leading-snug">{b.desc}</p>
                 <div className="mt-2.5">
                   <div className="flex justify-between text-xs text-muted mb-1 font-semibold">
-                    <span>{b.unlocked ? 'Hoàn thành' : 'Tiến độ'}</span>
-                    <span className="font-mono">{b.progressText}</span>
+                    <span>{b.tier === 3 ? 'Đã đủ 3 mốc' : `Mốc ${TIERS[b.tier + 1]}`}</span>
+                    <span className="font-mono">{Math.min(b.value, b.target)}/{b.target} {b.unit}</span>
                   </div>
-                  <ProgressBar value={b.progressPct} className="h-1.5" />
+                  <ProgressBar value={b.tier === 3 ? 100 : Math.min(100, Math.floor((b.value / b.target) * 100))} className="h-1.5" />
                 </div>
               </div>
             </div>
