@@ -28,7 +28,7 @@ import { LISTENING_SECTIONS, type ListeningSection } from '../../services/englis
 import { REVIEW_ID, reviewLesson, trackListening } from '../../services/english/listeningReview'
 import { reportStorageError } from '../../services/storage/errors'
 import { RoomTabs } from './RoomTabs'
-import { LessonBar } from './LessonBar'
+import { LessonBar, LessonPicker } from './LessonBar'
 import { ListeningSections } from './ListeningSections'
 import { useReportOpen, type OnOpen } from './useReportOpen'
 
@@ -57,18 +57,19 @@ export function ListeningLab({ lessonId, review, onOpen }: { lessonId?: string; 
     open(left)
   }
   return (
-    <div className="space-y-6">
-      <header>
+    <div className="space-y-4 sm:space-y-6">
+      <header className="max-sm:sr-only">
         <h2 className="text-[22px] font-semibold leading-[30px] text-ink">Phòng Nghe IELTS</h2>
         <p className="text-sm text-muted">Luyện nghe điền biểu mẫu, nghe đoạn dài có câu hỏi & chép chính tả câu học thuật</p>
       </header>
-      <LessonBar lesson={lesson} onChange={open} />
+      <LessonPicker lesson={lesson} onChange={open} />
       {lesson?.id === REVIEW_ID && (
         <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-ink">
           Đang ôn {lesson.form.length + lesson.dictation.length} câu từng nghe sai. Làm đúng thì câu đó hẹn lại sau 3, 7, 14 rồi 30 ngày; làm sai thì câu đó quay lại ngay trong lượt sau.
         </p>
       )}
       <ListeningPractice key={version} lesson={lesson ? { ...lesson, sections: toSections(lesson) } : BUILT_IN} onEnd={lesson?.id === REVIEW_ID ? nextRound : undefined} />
+      <LessonBar lesson={lesson} onChange={open} />
     </div>
   )
 }
@@ -227,7 +228,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, sectio
   }, [])
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Top Mode Segmented Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-2 rounded-2xl border border-line">
         <RoomTabs
@@ -247,7 +248,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, sectio
         />
 
         {/* Audio Visualizer Status Pill */}
-        <div hidden={mode === 'long'} className="flex items-center gap-2 px-3 py-1">
+        <div hidden={mode === 'long'} className="flex items-center gap-2 px-3 py-1 max-sm:hidden">
           <div className="flex items-center gap-1 h-4">
             <span
               className={cx(
@@ -284,10 +285,10 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, sectio
       {/* MODE 1: IELTS SECTION 1 FORM FILLING */}
       {/* ------------------------------------------------------------- */}
       {mode === 'section1' && (
-        <div className="space-y-5">
+        <div className="space-y-4 sm:space-y-5">
           {/* Audio player bar */}
-          <section className="rounded-2xl border border-line bg-card p-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+          <section className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
               <div className="flex min-w-[240px] flex-1 items-center gap-4">
                 <button
                   type="button"
@@ -318,7 +319,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, sectio
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-lg border border-line bg-surface-low px-3 py-2 font-mono text-xs text-muted">
+                <span className="rounded-lg border border-line bg-surface-low px-3 py-2 font-mono text-xs text-muted max-sm:hidden">
                   Giọng {lessonAccent} · 0.9x
                 </span>
                 <button
@@ -345,13 +346,13 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, sectio
             )}
           </section>
 
-          {/* Authentic Cambridge Exam Form Container */}
-          <div className="relative overflow-hidden rounded-2xl border border-line bg-card p-6 sm:p-8 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
+          {/* Form in the style of IELTS Listening part 1 */}
+          <div className="relative overflow-hidden rounded-2xl border border-line bg-card p-4 sm:p-8 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none">
             {/* Top Exam Header Banner */}
-            <div className="border-b-2 border-slate-900/10 dark:border-line pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="border-b-2 border-slate-900/10 dark:border-line pb-3 sm:pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
               <div>
                 <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary">
-                  INTERNATIONAL ENGLISH LANGUAGE TESTING SYSTEM
+                  Bài luyện theo dạng IELTS
                 </div>
                 <h3 className="text-sm font-bold text-ink uppercase tracking-tight mt-0.5">
                   Listening Section 1: Notes Completion
@@ -361,12 +362,12 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, sectio
             </div>
 
             {/* Instruction Banner */}
-            <div className="my-4 rounded-xl bg-surface-low px-4 py-2 text-xs font-semibold text-ink font-serif italic border-l-4 border-primary">
+            <div className="my-3 sm:my-4 rounded-xl bg-surface-low px-4 py-2 text-xs font-semibold text-ink font-serif italic border-l-4 border-primary">
               Complete the notes below. Write <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> for each answer.
             </div>
 
             {/* Simulated Official Form Fields */}
-            <div className="rounded-2xl border border-line bg-surface-low p-5 space-y-3.5 font-sans">
+            <div className="rounded-2xl border border-line bg-surface-low p-4 space-y-3 sm:p-5 sm:space-y-3.5 font-sans">
               <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-muted">
                 Application & Booking Form
               </div>
@@ -550,7 +551,7 @@ function ListeningPractice({ lesson: { title, accent: lessonAccent, form, sectio
                 <button
                   type="button"
                   onClick={sdStatus === 'unsubmitted' ? handleSdCheck : handleSdNext}
-                  className="rounded-2xl bg-primary hover:opacity-90 active:scale-95 px-6 py-3 text-sm font-bold text-white shadow-md transition-all cursor-pointer"
+                  className="rounded-2xl bg-primary hover:opacity-90 active:scale-95 px-6 py-3 text-sm font-bold text-white dark:text-indigo-950 shadow-md transition-all cursor-pointer"
                 >
                   {sdStatus === 'unsubmitted' ? 'So sánh kết quả' : 'Câu tiếp theo »'}
                 </button>

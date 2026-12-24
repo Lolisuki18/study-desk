@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import { Copy, FileJson, Sparkles, Trash2, Upload } from 'lucide-react'
 import { KIND_NAME, SAMPLES, aiPrompt, parseJsonText, type FileKind } from '../../services/english/englishFiles'
 import { getIeltsTargetBand } from '../../services/english/ielts'
@@ -20,20 +20,21 @@ function Errors({ kind, errors }: { kind: FileKind; errors: string[] }) {
   )
 }
 
+/** The bar is at the foot of the room and the exercise at its top. Later, because a closing dialog gives the focus back to the bar. */
+const showExercise = () => setTimeout(() => globalThis.window?.scrollTo({ top: 0 })) // no window left when a test ends first
+
 /** Add an exercise from a JSON file or from an AI answer. `onJson` saves it and returns the problems found. */
 export function JsonBar({
   kind,
   selectedTitle,
   onJson,
   onDelete,
-  children,
 }: {
   kind: FileKind
   /** title of the uploaded exercise on screen: it can be deleted */
   selectedTitle?: string
   onJson: (raw: unknown) => string[]
   onDelete: () => void
-  children?: ReactNode
 }) {
   const file = useRef<HTMLInputElement>(null)
   const [errors, setErrors] = useState<string[]>([])
@@ -48,7 +49,9 @@ export function JsonBar({
     } catch (e) {
       return [`Nội dung không phải JSON hợp lệ: ${(e as Error).message}`]
     }
-    return onJson(raw)
+    const problems = onJson(raw)
+    if (!problems.length) showExercise()
+    return problems
   }
   const upload = async (f?: File) => {
     if (!f) return
@@ -59,7 +62,7 @@ export function JsonBar({
   return (
     <Card className="space-y-3 p-4">
       <div className="flex flex-wrap items-center gap-2">
-        {children ?? <span className="min-w-0 flex-1 basis-60 text-sm text-muted">Thêm {name} của bạn bằng file JSON, hoặc nhờ AI soạn.</span>}
+        <span className="min-w-0 flex-1 basis-60 text-sm text-muted">Thêm {name} của bạn bằng file JSON, hoặc nhờ AI soạn.</span>
         {selectedTitle && (
           <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
             <Trash2 size={15} /> Xoá bài
@@ -81,7 +84,10 @@ export function JsonBar({
       <ConfirmDialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
-        onConfirm={onDelete}
+        onConfirm={() => {
+          onDelete()
+          showExercise()
+        }}
         title={`Xoá ${name} này?`}
         description={`"${selectedTitle}" sẽ bị xoá khỏi trình duyệt. Muốn dùng lại, bạn phải tải file JSON lên lần nữa.`}
         confirmText="Xoá"

@@ -330,7 +330,7 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
                 <button
                   type="button"
                   onClick={handleCheckTfng}
-                  className="w-full rounded-2xl bg-primary hover:opacity-90 active:scale-95 py-3.5 text-sm font-bold text-white transition-all cursor-pointer"
+                  className="w-full rounded-2xl bg-primary hover:opacity-90 active:scale-95 py-3.5 text-sm font-bold text-white dark:text-indigo-950 transition-all cursor-pointer"
                 >
                   Nộp bài & Xem đối chiếu chi tiết
                 </button>
@@ -396,7 +396,7 @@ export function ReadingLab({ taskId, review, onOpen }: { taskId?: string; review
                   <button
                     type="button"
                     onClick={startSpeedReading}
-                    className="flex items-center gap-1.5 rounded-2xl bg-primary hover:opacity-90 px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-2xl bg-primary hover:opacity-90 px-5 py-2.5 text-xs font-bold text-white dark:text-indigo-950 shadow-md transition-all cursor-pointer"
                   >
                     <Clock size={15} />
                     <span>Bắt đầu đọc</span>

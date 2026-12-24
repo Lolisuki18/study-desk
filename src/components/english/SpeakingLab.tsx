@@ -618,7 +618,7 @@ export function SpeakingLab({ taskId: opened, onOpen }: { taskId?: string; onOpe
                 <button
                   type="button"
                   onClick={() => setShowP1Model((m) => !m)}
-                  className="rounded-xl bg-primary hover:opacity-90 px-4 py-2 text-xs font-bold text-white shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none transition-all cursor-pointer"
+                  className="rounded-xl bg-primary hover:opacity-90 px-4 py-2 text-xs font-bold text-white dark:text-indigo-950 shadow-[0_1px_3px_rgba(11,28,48,0.05)] dark:shadow-none transition-all cursor-pointer"
                 >
                   {showP1Model ? 'Ẩn câu trả lời mẫu' : 'Xem câu trả lời mẫu'}
                 </button>
