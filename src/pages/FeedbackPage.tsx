@@ -98,7 +98,7 @@ export default function FeedbackPage() {
                 aria-pressed={kind === id}
                 className={cx(
                   'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-semibold transition-colors',
-                  kind === id ? 'border-ink bg-ink text-white' : 'border-line bg-card text-muted hover:text-ink',
+                  kind === id ? 'border-ink bg-ink text-card' : 'border-line bg-card text-muted hover:text-ink',
                 )}
               >
                 <Icon size={14} /> {l}
@@ -135,7 +135,7 @@ export default function FeedbackPage() {
             aria-disabled={!text.trim()}
             className={cx(
               'inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-colors',
-              text.trim() ? 'cursor-pointer border-ink bg-ink text-white hover:opacity-90' : 'pointer-events-none border-line bg-slate-100 text-muted opacity-60 dark:bg-slate-800',
+              text.trim() ? 'cursor-pointer border-ink bg-ink text-card hover:opacity-90' : 'pointer-events-none border-line bg-slate-100 text-muted opacity-60 dark:bg-slate-800',
             )}
           >
             <Mail size={16} /> Mở thư để gửi

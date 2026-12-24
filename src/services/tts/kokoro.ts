@@ -9,7 +9,7 @@ import { MODEL_BYTES, MODEL_URL, VOICES, type Accent, type VoiceId, type WorkerR
  */
 export interface KokoroState {
   status: 'none' | 'downloading' | 'installed'
-  /** download progress, 0-100; above 0 with status 'none': an unfinished download that can continue */
+  /** download progress, 0-100; above 0 with status 'none': an unfinished download that can continue; 100: all there, but not started */
   pct: number
   error?: string
 }
@@ -170,6 +170,7 @@ export async function downloadKokoro(): Promise<boolean> {
     set({ status: 'installed', pct: 100 })
     return true
   } catch (e) {
+    console.warn('Kokoro voice did not start', e)
     shutDown()
     set({ status: 'none', pct: 0, error: (e as Error).message })
     await checkPartial()

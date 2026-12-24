@@ -3,6 +3,8 @@ export const MODEL_ID = 'onnx-community/Kokoro-82M-v1.0-ONNX'
 const REPO_URL = `https://huggingface.co/${MODEL_ID}/resolve/main`
 // The full-precision file, on WebGPU: the 92 MB q8 file took 3 s for a single word (WebAssembly and WebGPU alike), this one under 1 s.
 export const MODEL_URL = `${REPO_URL}/onnx/model.onnx`
+/** Shown when every byte is here (status 'none' at 100%) but the model did not start: usually too little free memory. */
+export const NOT_OPENED = 'Giọng đã tải đủ nhưng máy chưa mở được. Hãy đóng bớt tab hoặc ứng dụng khác, kiểm tra mạng rồi bấm "Mở lại".'
 export const MODEL_BYTES = 325_532_232
 
 export type Accent = 'US' | 'UK'
