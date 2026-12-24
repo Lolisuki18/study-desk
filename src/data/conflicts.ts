@@ -21,5 +21,3 @@ for (const p of pairs) {
 
 /** The other deck's version of this question, when the two disagree about the answer. */
 export const conflictFor = (collectionId: string, itemId: string): ConflictSide | undefined => other.get(`${collectionId}::${itemId}`)
-
-export const conflictCount = pairs.length

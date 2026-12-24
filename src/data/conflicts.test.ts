@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import raw from './answer-conflicts.json'
-import { conflictCount, conflictFor } from './conflicts'
+import { conflictFor } from './conflicts'
 import { collections } from './index'
 
 const find = (collectionId: string, itemId: string) => collections.find((c) => c.id === collectionId)?.items.find((i) => i.id === itemId)
@@ -9,7 +9,6 @@ describe('answer conflicts data', () => {
   const pairs = raw as { a: { collectionId: string; itemId: string; answers: string[] }; b: { collectionId: string; itemId: string; answers: string[] } }[]
 
   it('lists real questions, with the answers the decks currently have (re-run import:mln131-full if this fails)', () => {
-    expect(pairs.length).toBe(conflictCount)
     // decks the learner has taken out of src/data/collections cannot be checked; the rest must still agree
     const present = pairs.filter((p) => [p.a, p.b].every((s) => collections.some((c) => c.id === s.collectionId)))
     for (const p of present) {
