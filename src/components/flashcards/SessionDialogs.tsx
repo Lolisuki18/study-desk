@@ -65,6 +65,7 @@ const SHORTCUTS: { label: string; keys: string; cls: string }[] = [
   { label: 'Đánh giá 3: Được (lên 1 hộp)', keys: '3 hoặc K', cls: 'emerald' },
   { label: 'Đánh giá 4: Dễ (lên 2 hộp)', keys: '4 hoặc E', cls: 'sky' },
   { label: 'Chọn đáp án trắc nghiệm ở mặt trước', keys: 'A, B, C, D (hoặc 1-4)', cls: '' },
+  { label: 'Hoàn tác lượt chấm vừa rồi', keys: 'Ctrl + Z', cls: '' },
   { label: 'Đọc to câu hỏi (Text-to-Speech)', keys: 'S', cls: '' },
   { label: 'Đánh dấu sao / Cần ôn lại', keys: 'R', cls: '' },
   { label: 'Đảo mặt trước / sau', keys: 'F', cls: '' },

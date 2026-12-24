@@ -125,6 +125,9 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
   const [repeats, setRepeats] = useState(0)
   const [done, setDone] = useState(false)
 
+  /** answers of this session that can be taken back, the latest last, each with the screen as it was before it */
+  const [undos, setUndos] = useState<{ takeBack: () => boolean; restore: () => void }[]>([])
+
   // Chế độ tự động phát (Auto-Play Slideshow)
   useEffect(() => {
     if (!autoPlay || done) {
@@ -160,6 +163,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
     setSessionKnownCount(0)
     setSessionAgainCount(0)
     setBadgesBefore(badgeStore.get())
+    setUndos([])
     // Reset only when the deck changes, not when `resume` does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck])
@@ -242,6 +246,41 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
     } catch {}
   }, [useResume, done, curKey, filter, shuffled, deck])
 
+  const rememberUndo = (takeBack: () => boolean) =>
+    setUndos((u) => [
+      ...u,
+      {
+        takeBack,
+        restore: () => {
+          setIdx(idx)
+          setOrder(order)
+          setRepeats(repeats)
+          setDone(false)
+          setPicks(picks)
+          setFlipped(flipped)
+          setSessionStreak(sessionStreak)
+          setSessionKnownCount(sessionKnownCount)
+          setSessionAgainCount(sessionAgainCount)
+        },
+      },
+    ])
+  const rememberUndoRef = useRef(rememberUndo)
+  rememberUndoRef.current = rememberUndo
+
+  const undo = () => {
+    const last = undos.at(-1)
+    if (!last) return
+    if (!last.takeBack()) {
+      setUndos([])
+      toast.error('Thẻ này đã thay đổi sau lượt chấm nên không hoàn tác được.')
+      return
+    }
+    setUndos(undos.slice(0, -1))
+    last.restore()
+    playSound('click')
+    toast.info('Đã hoàn tác lượt chấm')
+  }
+
   const pickKey = cur ? `${idx}::${cur.collection.id}::${cur.item.id}` : ''
   const picked = picks[pickKey]
 
@@ -261,11 +300,11 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
       const correct = sameKeys(keys, cur.item.content.answer)
       playSound(correct ? 'correct' : 'wrong')
       setPicks((s) => ({ ...s, [pickKey]: keys }))
-      record(
+      rememberUndoRef.current(record(
         [{ collectionId: cur.collection.id, itemId: cur.item.id, correct, grade: correct && isRepeat ? 'hard' : undefined }],
         mode === 'review' ? 'review' : 'flashcard',
         { clearReview: mode === 'review' },
-      )
+      ))
       if (!correct) requeue()
     },
     [cur, pickKey, record, mode, isRepeat, requeue],
@@ -310,11 +349,11 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
       }
       playMechSound('keydown')
 
-      record(
+      rememberUndoRef.current(record(
         [{ collectionId: cur.collection.id, itemId: cur.item.id, correct: g !== 'again', grade: g !== 'again' && isRepeat ? 'hard' : g }],
         mode === 'review' ? 'review' : 'flashcard',
         { clearReview: mode === 'review' },
-      )
+      ))
       const grew = g === 'again' && requeue()
       setFlipped(false)
       setPeekHint(false)
@@ -359,6 +398,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
     pick,
     setInverted,
     setShowHelp,
+    undo,
   })
 
 
@@ -437,6 +477,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
         known={sessionKnownCount}
         again={sessionAgainCount}
         badgesBefore={badgesBefore}
+        onUndo={undos.length ? undo : undefined}
         onRestart={() => {
           setResume(null)
           setSeed((x) => x + 1)
@@ -493,7 +534,7 @@ export default function FlashcardSession({ entries, mode = 'study', resumeKey }:
     <div className={cx('mx-auto w-full max-w-3xl', fontClass)}>
       {toolbar}
 
-      <SessionHud known={sessionKnownCount} again={sessionAgainCount} streak={sessionStreak} idx={idx} total={order.length} />
+      <SessionHud known={sessionKnownCount} again={sessionAgainCount} streak={sessionStreak} idx={idx} total={order.length} onUndo={undos.length ? undo : undefined} />
 
       <CardMeta
         known={sessionKnownCount}

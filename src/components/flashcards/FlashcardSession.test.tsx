@@ -12,6 +12,7 @@ import { ProgressProvider, useProgress } from '../../features/learning/ProgressC
 import { ToastProvider } from '../ui'
 import { ItemEditHost } from '../ui/ItemEditDialog'
 import { refreshDataCollections } from '../../data'
+import * as db from '../../services/storage/db'
 import { saveCustomCollections } from '../../services/storage/customCollections'
 import { saveSettings, loadSettings } from '../../services/storage/settings'
 import type { Collection, Entry, Item } from '../../types'
@@ -202,6 +203,39 @@ describe('flashcard session', () => {
     key('3')
     expect(await screen.findByText('Hoàn thành xuất sắc!')).toBeTruthy()
     expect(tile('Lượt quên')).toContain('0')
+  })
+
+  it('undo gives back the card, its progress and its log entry, also on the closing screen', async () => {
+    const { id, entries } = makeDeck('theory', 2)
+    const { api } = await mount(entries)
+    const log = () => api().activity.filter((a) => a.collectionId === id).map((a) => a.itemId)
+    expect(screen.queryByRole('button', { name: 'Hoàn tác' })).toBeNull()
+    key('3')
+    key('1') // forgotten: it is queued again
+    expect(position()).toBe('3 / 3')
+    await waitFor(() => expect(log()).toEqual(['t1', 't2']))
+    const first = api().get(id, 't1')
+    key('3')
+    await screen.findByText(/thẻ trong phiên học/)
+    await waitFor(() => expect(log()).toHaveLength(3))
+
+    key('z', { ctrlKey: true })
+    expect(position()).toBe('3 / 3')
+    expect(api().get(id, 't2')).toMatchObject({ correct: 0, incorrect: 1 })
+    fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }))
+    expect(position()).toBe('2 / 2')
+    expect(api().get(id, 't2')).toBeUndefined()
+    expect(api().get(id, 't1')).toBe(first)
+    await waitFor(() => expect(log()).toEqual(['t1']))
+    // and what is stored says the same
+    await waitFor(async () => {
+      const saved = await db.loadAll()
+      expect(saved.progress.filter((p) => p.collectionId === id).map((p) => p.itemId)).toEqual(['t1'])
+      expect(saved.activity.filter((a) => a.collectionId === id)).toHaveLength(1)
+    })
+    // the card can be graded again at once
+    key('4')
+    expect(api().get(id, 't2')).toMatchObject({ correct: 1, incorrect: 0, level: 2 })
   })
 
   it('arrow keys move between cards without recording anything', async () => {

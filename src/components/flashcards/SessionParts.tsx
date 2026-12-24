@@ -1,18 +1,15 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   ArrowLeftRight, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, Clock, Flame, Headphones, HelpCircle, LayoutGrid, List,
-  Maximize2, Medal, Minimize2, Palette, PartyPopper, PauseCircle, PenLine, PlayCircle, Repeat, RotateCcw, Shuffle, SlidersHorizontal, Star, Type, Volume1,
+  Maximize2, Minimize2, Palette, PartyPopper, PauseCircle, PenLine, PlayCircle, Repeat, RotateCcw, Shuffle, SlidersHorizontal, Star, Type, Undo2, Volume1,
   Volume2, VolumeX, X, type LucideIcon,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Entry, Grade, ProgressRecord } from '../../types'
 import { Button, Card, ProgressBar } from '../ui'
-import { cx, dayKey } from '../../utils'
+import { cx } from '../../utils'
 import { useProgress } from '../../features/learning/ProgressContext'
-import { useBadges } from '../../features/learning/useBadges'
-import { newlyReached, TIERS } from '../../services/badges'
-import { dailyActivity, streaks } from '../../services/stats'
-import { loadSettings } from '../../services/storage/settings'
+import DaySummary from '../ui/DaySummary'
 import { toggleZen, useZen } from '../../utils/zen'
 import { speakEnglish } from '../../utils/speech'
 import { isLeech } from '../../services/review/srs'
@@ -151,7 +148,7 @@ export function SessionToolbar({
 }
 
 /** End of a session: how it went, where today stands, badges just earned and what to do next. */
-export function SessionDone({ toolbar, total, repeats, known, again, badgesBefore, onRestart }: {
+export function SessionDone({ toolbar, total, repeats, known, again, badgesBefore, onRestart, onUndo }: {
   toolbar: ReactNode
   total: number
   repeats: number
@@ -160,19 +157,10 @@ export function SessionDone({ toolbar, total, repeats, known, again, badgesBefor
   again: number
   badgesBefore: Record<string, number> | null
   onRestart: () => void
+  onUndo?: () => void
 }) {
-  const { activity, summary } = useProgress()
-  const days = useMemo(() => dailyActivity(activity), [activity])
-  const today = days.get(dayKey(new Date()))?.items.size ?? 0
-  const goal = loadSettings().dailyGoal
-  const fresh = newlyReached(useBadges(), badgesBefore)
+  const { summary } = useProgress()
   const title = again === 0 ? 'Hoàn thành xuất sắc!' : known >= again * 3 ? 'Làm tốt lắm!' : 'Xong một phiên khó!'
-  const tiles = [
-    { label: 'Lượt nhớ', value: known },
-    { label: 'Lượt quên', value: again },
-    { label: 'Mục tiêu hôm nay', value: `${today}/${goal}` },
-    { label: 'Chuỗi ngày học', value: streaks(days.keys()).current },
-  ]
   return (
     <div className="mx-auto w-full max-w-2xl py-4">
       {toolbar}
@@ -183,20 +171,12 @@ export function SessionDone({ toolbar, total, repeats, known, again, badgesBefor
           Bạn đã hoàn thành toàn bộ {total} thẻ trong phiên học
           {repeats > 0 ? `, trong đó có ${repeats} lượt ôn lặp lại để ghi nhớ chắc chắn.` : again > 0 ? '. Các thẻ đã quên sẽ có trong phần ôn tập.' : ', không trả lời sai thẻ nào.'}
         </p>
-        <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {tiles.map((t) => (
-            <div key={t.label} className="flex flex-col-reverse rounded-xl bg-surface-low px-2 py-3">
-              <dt className="text-xs text-muted">{t.label}</dt>
-              <dd className="text-xl font-bold tabular-nums text-ink">{t.value}</dd>
-            </div>
-          ))}
-        </dl>
-        {today >= goal && <p className="mt-3 text-sm font-semibold text-emerald-700 dark:text-emerald-400">Bạn đã đạt mục tiêu hôm nay.</p>}
-        {fresh.map((b) => (
-          <p key={b.id} className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full bg-amber-100 px-4 py-1.5 text-sm font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
-            <Medal size={16} /> Huy hiệu mới: {b.title} ({TIERS[b.tier]})
-          </p>
-        ))}
+        <DaySummary badgesBefore={badgesBefore} tiles={[{ label: 'Lượt nhớ', value: known }, { label: 'Lượt quên', value: again }]} />
+        {onUndo && (
+          <div className="mt-3 flex justify-center">
+            <UndoButton onClick={onUndo} />
+          </div>
+        )}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button
             onClick={onRestart}
@@ -220,7 +200,19 @@ export function SessionDone({ toolbar, total, repeats, known, again, badgesBefor
   )
 }
 
-export function SessionHud({ known, again, streak, idx, total }: { known: number; again: number; streak: number; idx: number; total: number }) {
+const UndoButton = ({ onClick }: { onClick: () => void }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    title="Trả thẻ vừa chấm về như trước khi chấm (Ctrl + Z)"
+    className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold text-primary hover:bg-primary/10"
+  >
+    <Undo2 size={15} /> Hoàn tác
+  </button>
+)
+
+/** `onUndo` is left out when there is nothing to take back. */
+export function SessionHud({ known, again, streak, idx, total, onUndo }: { known: number; again: number; streak: number; idx: number; total: number; onUndo?: () => void }) {
   return (
     <>
     {/* Live Session HUD; on a phone the counts sit in CardMeta */}
@@ -255,8 +247,9 @@ export function SessionHud({ known, again, streak, idx, total }: { known: number
     </div>
 
     {/* Thanh tiến độ */}
-    <div className="mb-3 px-1">
-      <ProgressBar value={((idx + 1) / total) * 100} className="h-2" />
+    <div className={cx('flex items-center gap-2 px-1', onUndo ? 'mb-1.5' : 'mb-3')}>
+      <ProgressBar value={((idx + 1) / total) * 100} className="h-2 flex-1" />
+      {onUndo && <UndoButton onClick={onUndo} />}
     </div>
     </>
   )
