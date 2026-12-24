@@ -38,9 +38,7 @@ export function buildToday(opts: {
   for (const e of opts.entries) {
     const p = opts.progress(e.collection.id, e.item.id)
     const reasons = reviewReasons(p, now)
-    // a card answered wrong is "due" at once, but it belongs with the wrong ones, not with scheduled reviews
-    const missed = p?.lastResult === 'incorrect' || p?.status === 'unknown'
-    if (p && reasons.includes('due') && !missed) due.push({ e, p })
+    if (p && reasons.includes('due')) due.push({ e, p })
     else if (p && reasons.length) wrong.push({ e, p })
     else if (!isStudied(p)) unseen.push(e)
   }

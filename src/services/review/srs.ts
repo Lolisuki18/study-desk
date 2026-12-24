@@ -107,7 +107,8 @@ export function reviewReasons(p?: ProgressRecord, now = new Date()): ReviewReaso
   if (p.lastResult === 'incorrect') r.push('incorrect')
   if (p.review) r.push('marked')
   // Mastered cards come back too once their box interval has passed; otherwise boxes 3–5 would never be reviewed.
-  if (isDue(p, now)) r.push('due')
+  // A card answered wrong is technically due at once, but 'due' means "its scheduled day has come"; it already has its own reason.
+  if (isDue(p, now) && p.status !== 'unknown' && p.lastResult !== 'incorrect') r.push('due')
   return r
 }
 

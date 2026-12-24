@@ -10,7 +10,7 @@ export interface ExamPlanRow {
   /** items not yet mastered (the work left before the exam) */
   notMastered: number
   /** items whose SRS interval has passed */
-  due: number
+  needReview: number
   /** whole days from today to the exam; negative once it has passed */
   daysLeft: number
   /** items to study per day to cover `notMastered` before the exam */
@@ -41,20 +41,20 @@ export function buildExamPlan(opts: {
     const cols = opts.collections.filter((c) => c.subject === subject)
     let total = 0
     let notMastered = 0
-    let due = 0
+    let needReview = 0
     let doneToday = 0
     for (const c of cols)
       for (const it of c.items) {
         total++
         const p = opts.progress(c.id, it.id)
         if (!isMastered(p)) notMastered++
-        if (reviewReasons(p, opts.now).includes('due')) due++
+        if (reviewReasons(p, opts.now).length) needReview++
         if (opts.doneToday.has(`${c.id}::${it.id}`)) doneToday++
       }
     const [y, m, d] = date.split('-').map(Number)
     const daysLeft = Math.round((new Date(y, m - 1, d).getTime() - today.getTime()) / DAY)
     const perDay = daysLeft > 0 ? Math.ceil(notMastered / daysLeft) : notMastered
-    rows.push({ subject, total, notMastered, due, daysLeft, perDay, doneToday, left: Math.max(0, perDay - doneToday) })
+    rows.push({ subject, total, notMastered, needReview, daysLeft, perDay, doneToday, left: Math.max(0, perDay - doneToday) })
   }
   return rows.sort((a, b) => a.daysLeft - b.daysLeft)
 }

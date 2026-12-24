@@ -20,7 +20,7 @@ describe('Leitner SRS', () => {
     expect(p.level).toBe(1)
     expect(p.incorrect).toBe(1)
     expect(isDue(p, now)).toBe(true)
-    expect(reviewReasons(p, now)).toEqual(expect.arrayContaining(['unknown', 'incorrect', 'due']))
+    expect(reviewReasons(p, now)).toEqual(['unknown', 'incorrect']) // not 'due': that is for scheduled reviews only
   })
   it('counts as mastered after two correct rounds in a row', () => {
     let p = emptyProgress('c', 'i')
