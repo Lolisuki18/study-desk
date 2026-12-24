@@ -76,7 +76,7 @@ describe('importer validation rules', () => {
   it('requires a hyphenated lowercase collection id', () => {
     for (const bad of ['Triết học 1', 'triet hoc', 'Triet-Hoc', '-x', 'x-', 'a--b']) {
       const c = { ...base(), id: bad }
-      expect(validateCollection(c).errors.join(' '), bad).toContain('"id" must use lowercase')
+      expect(validateCollection(c).errors.join(' '), bad).toContain('chỉ gồm chữ thường không dấu')
     }
     expect(validateCollection({ ...base(), id: 'triet-hoc-chuong-1' }).ok).toBe(true)
   })
@@ -84,7 +84,14 @@ describe('importer validation rules', () => {
   it('rejects an item id containing "::" (progress keys are collectionId::itemId)', () => {
     const c = base()
     c.items[0] = { ...c.items[0], id: 'a::b' }
-    expect(validateCollection(c).errors.join(' ')).toContain('must not contain "::"')
+    expect(validateCollection(c).errors.join(' ')).toContain('không được chứa "::"')
+  })
+
+  it('says in Vietnamese which question is wrong, and how', () => {
+    const c = base()
+    const q = c.items[1].content as { options: unknown[]; answer: string }
+    expect(validateCollection({ ...c, items: [c.items[0], { ...c.items[1], content: { ...q, options: q.options.slice(0, 1) } }] }).errors).toEqual(['Câu 2 (mã "th-c1-02"): cần ít nhất 2 phương án ("options")'])
+    expect(validateCollection({ ...c, items: [{ ...c.items[0], content: { ...c.items[0].content, answer: 'E' } }] }).errors[0]).toContain('đáp án "E" không khớp')
   })
 
   it('knows which ids ship with the app', () => {
