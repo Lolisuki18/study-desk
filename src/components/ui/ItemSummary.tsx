@@ -2,10 +2,12 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, Star } from 'lucide-react'
 import type { Entry } from '../../types'
-import { itemTitle } from '../../data'
+import { itemTitle, latestEntry, progressKey } from '../../data'
 import { cx } from '../../utils'
 import { CardBack, Enrichment } from '../flashcards/CardContent'
+import AnswerNote from './AnswerNote'
 import NoteBox from './NoteBox'
+import { useCustomCollections } from '../../services/storage/customCollections'
 import { useStarred } from '../../services/storage/starred'
 
 /** One item as an expandable row: title + collection, opening to the answer, explanation and personal note. */
@@ -21,7 +23,8 @@ export default function ItemSummary({
   extra?: ReactNode
 }) {
   const [open, setOpen] = useState(defaultOpen)
-  const { collection, item } = entry
+  useCustomCollections() // draws the row again when its question is edited
+  const { collection, item } = latestEntry(entry)
   const { isStarred, toggle: toggleStar } = useStarred()
   const starred = isStarred(collection.id, item.id)
 
@@ -99,6 +102,7 @@ export default function ItemSummary({
             <CardBack item={item} />
           )}
           {extra}
+          <AnswerNote itemKey={progressKey(collection.id, item.id)} />
           <NoteBox collectionId={collection.id} itemId={item.id} />
           <Link to={`/collections/${collection.id}`} className="inline-block text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
             Mở bộ học này

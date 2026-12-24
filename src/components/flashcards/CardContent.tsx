@@ -116,10 +116,10 @@ export function CardFront({
 
           {done && (
             <div
-              className={cx('mt-4 rounded-2xl p-4 text-sm', allRight ? 'bg-emerald-50' : 'bg-rose-50')}
+              className={cx('mt-4 rounded-2xl p-4 text-sm', allRight ? 'bg-emerald-50 dark:bg-emerald-950/40' : 'bg-rose-50 dark:bg-rose-950/40')}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className={cx('text-base font-extrabold', allRight ? 'text-emerald-700' : 'text-rose-700')}>
+              <div className={cx('text-base font-extrabold', allRight ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300')}>
                 {allRight ? 'Chính xác!' : `Chưa đúng — đáp án đúng là ${[...item.content.answer].join(', ')}`}
               </div>
               {item.content.explanation ? (
@@ -190,7 +190,7 @@ export function CardBack({ item, itemKey }: { item: Item; itemKey?: string }) {
             <div className="mt-2.5 space-y-2">
               {correctOptions.map((o) => (
                 <div key={o!.key} className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-sm font-extrabold text-white shadow-sm">
+                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-sm font-extrabold text-white shadow-sm">
                     {o!.key}
                   </span>
                   <span className="text-lg font-bold leading-snug text-emerald-950 dark:text-emerald-200 md:text-xl">{o!.text}</span>

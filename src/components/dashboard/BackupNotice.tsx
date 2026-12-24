@@ -65,7 +65,7 @@ export default function BackupNotice() {
         </span>
         <button
           onClick={() => void grantAutoBackup(exportBackup())}
-          className="rounded-xl bg-amber-500 hover:bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-all active:scale-95 cursor-pointer"
+          className="rounded-xl bg-amber-500 hover:bg-amber-600 px-4 py-2 text-xs font-bold text-amber-950 shadow-xs transition-all active:scale-95 cursor-pointer"
         >
           Cấp quyền
         </button>
@@ -83,7 +83,7 @@ export default function BackupNotice() {
       </span>
       <Link
         to="/settings"
-        className="rounded-xl bg-amber-500 hover:bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-all active:scale-95 cursor-pointer"
+        className="rounded-xl bg-amber-500 hover:bg-amber-600 px-4 py-2 text-xs font-bold text-amber-950 shadow-xs transition-all active:scale-95 cursor-pointer"
       >
         Sao lưu ngay
       </Link>

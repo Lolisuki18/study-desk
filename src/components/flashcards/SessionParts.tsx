@@ -256,7 +256,7 @@ export function CardMeta({ known, again, cur, oneDeck, isRepeat, p, starred, onT
           className={cx(
             'inline-flex h-9 items-center justify-center gap-1 rounded-full px-3 font-bold transition-colors cursor-pointer border sm:h-auto sm:px-2.5 sm:py-0.5',
             starred
-              ? 'bg-amber-500 border-amber-600 text-white'
+              ? 'bg-amber-500 border-amber-600 text-amber-950'
               : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900 text-amber-700 dark:text-amber-300 hover:bg-amber-100',
           )}
           title="Đánh dấu sao câu hỏi trọng tâm (Ôn tủ)"
