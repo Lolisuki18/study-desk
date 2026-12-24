@@ -38,7 +38,7 @@ export function DeckNames({ s: { rawTitle, setRawTitle, rawSubject, setRawSubjec
 }
 
 /** What was read, with the warnings, before it is saved. */
-export function ParsedPreview({ s: { rawParsedResult, rawWarnings, rawSkipped, rawTitle, handleSaveRawCollection } }: { s: ImportState }) {
+export function ParsedPreview({ s: { rawParsedResult, rawWarnings, rawSkipped, rawTitle, handleSaveRawCollection, targets, into, setIntoId, merged } }: { s: ImportState }) {
   if (!rawParsedResult) return null
   return (
     <Card className="p-6 sm:p-8 space-y-4 animate-in fade-in duration-200">
@@ -49,13 +49,43 @@ export function ParsedPreview({ s: { rawParsedResult, rawWarnings, rawSkipped, r
               <Check size={13} /> Đọc được {rawParsedResult.items.length} {rawParsedResult.contentType === 'vocabulary' ? 'từ' : 'câu'}
             </span>
           </div>
-          <h3 className="text-lg font-extrabold text-ink mt-1.5">{rawTitle.trim() || rawParsedResult.title}</h3>
+          <h3 className="text-lg font-extrabold text-ink mt-1.5">{into?.title ?? (rawTitle.trim() || rawParsedResult.title)}</h3>
         </div>
 
-        <Button variant="ok" onClick={handleSaveRawCollection} className="py-2.5 px-6 font-semibold">
-          <Check size={16} /> Lưu thành bộ học mới
+        <Button variant="ok" disabled={merged && !merged.added && !merged.updated} onClick={handleSaveRawCollection} className="py-2.5 px-6 font-semibold">
+          <Check size={16} /> {into ? 'Lưu vào bộ này' : 'Lưu thành bộ học mới'}
         </Button>
       </div>
+
+      {targets.length > 0 && (
+        <div className="space-y-2 text-sm text-ink">
+          <label className="flex flex-wrap items-center gap-2 font-semibold">
+            Lưu vào:
+            <select
+              value={into?.id ?? ''}
+              onChange={(e) => setIntoId(e.target.value)}
+              className="min-h-11 min-w-0 max-w-full flex-1 basis-56 cursor-pointer rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink outline-none focus:border-primary"
+            >
+              <option value="">Bộ mới</option>
+              {targets.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title} ({c.items.length})
+                </option>
+              ))}
+            </select>
+          </label>
+          {merged && (
+            <div role="status" className="space-y-1 rounded-xl border border-line bg-surface-low p-3 text-xs leading-relaxed">
+              <p className="text-sm">
+                <b>{merged.added}</b> mục mới, <b>{merged.updated}</b> mục được cập nhật, <b>{merged.same}</b> mục đã có sẵn y hệt.
+              </p>
+              <p className="text-muted">
+                Từ hoặc câu hỏi đã có trong bộ được giữ tiến độ. Ô bỏ trống không xoá nội dung cũ, và mục không có trong lần nhập này vẫn được giữ lại. Nếu bạn sửa chữ của chính từ hoặc câu hỏi, app coi đó là mục mới.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       {rawWarnings.length > 0 && (
         <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-300 space-y-1">

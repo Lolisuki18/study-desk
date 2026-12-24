@@ -7,7 +7,7 @@ import { DeckNames, ParsedPreview } from './ParsedPreview'
 import type { ImportState } from './useImportState'
 
 export default function UploadTab({ s }: { s: ImportState }) {
-  const { jsonInput, setJsonInput, fileName, setFileName, rawParsedResult, handleDownloadSheet, parsedData, parsedLesson, handleSaveLesson, parsedTask, handleSaveTask, validationErrors, handleFileChange, validateRawJson, handleSaveCollection, replaces, handleCopyErrors } = s
+  const { jsonInput, setJsonInput, fileName, setFileName, rawParsedResult, into, handleDownloadSheet, parsedData, parsedLesson, handleSaveLesson, parsedTask, handleSaveTask, validationErrors, handleFileChange, validateRawJson, handleSaveCollection, replaces, handleCopyErrors } = s
   return (
       <div className="space-y-6">
         <Card className="p-6 sm:p-8">
@@ -120,7 +120,7 @@ export default function UploadTab({ s }: { s: ImportState }) {
 
         {rawParsedResult && isSheetFile(fileName) && (
           <>
-            <Card className="p-5 sm:p-6"><DeckNames s={s} /></Card>
+            {!into && <Card className="p-5 sm:p-6"><DeckNames s={s} /></Card>}
             <ParsedPreview s={s} />
           </>
         )}

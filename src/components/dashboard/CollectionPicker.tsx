@@ -127,7 +127,7 @@ export default function CollectionPicker({ base, allowAll = true }: Props) {
   const isFlashcard = base.includes('flashcard')
 
   if (!collections.length) {
-    return <Empty>Chưa có bộ học nào. Hãy nhờ AI Agent thêm một file JSON vào src/data/collections.</Empty>
+    return <Empty>Chưa có bộ học nào. Bạn thêm bộ của mình ở mục Tải lên & Mẫu.</Empty>
   }
 
   return (

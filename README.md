@@ -29,7 +29,7 @@ Chạy **hoàn toàn trên máy bạn**: không có máy chủ, không tài kho�
 
 <p align="center"><sub>Các môn ngoài tiếng Anh trong ảnh là bộ tự tải lên, không đi kèm ứng dụng.</sub></p>
 
-Bạn đưa nội dung của môn mình học vào (dán câu hỏi hoặc tải file JSON ở `/import`); ứng dụng lo phần học, ôn tập và theo dõi tiến độ.
+Bạn đưa nội dung của môn mình học vào (dán câu hỏi, từ vựng, hoặc tải file Excel, CSV, JSON ở `/import`); ứng dụng lo phần học, ôn tập và theo dõi tiến độ.
 Nội dung có thể là câu trắc nghiệm, câu đúng/sai, lý thuyết, từ vựng hoặc lập trình. Bộ có sẵn khi cài hiện chỉ có tiếng Anh, kèm một khu luyện nghe, nói, đọc, viết.
 
 > [!NOTE]
@@ -40,6 +40,7 @@ Nội dung có thể là câu trắc nghiệm, câu đúng/sai, lý thuyết, t�
 ### Học
 
 - **Flashcard** tự chấm 4 mức (Quên / Khó / Được / Dễ), thẻ sai được hỏi lại sau vài thẻ cho đến khi nhớ.
+- **Nghe rảnh tay**: đọc từ, chờ bạn nhớ, đọc nghĩa và ví dụ rồi tự sang thẻ sau (không tính vào tiến độ).
 - **Trắc nghiệm** (kể cả câu chọn nhiều đáp án), điền chỗ trống, ghép cặp, đúng/sai, trả lời ngắn, nghe chọn nghĩa, tự sinh từ nội dung bộ.
 - **Thi thử theo môn** (`/exam`): trộn các chương theo tỷ lệ, kèm ước lượng mức sẵn sàng thi.
 - **Luyện chương yếu** (`/drill`) từ thẻ "Mức sẵn sàng thi" ở Tổng quan.
@@ -50,6 +51,7 @@ Nội dung có thể là câu trắc nghiệm, câu đúng/sai, lý thuyết, t�
 
 - Lặp lại ngắn quãng kiểu Leitner, 5 hộp (1, 3, 7, 14, 30 ngày). Đúng thì lên hộp, sai thì về hộp 1. Có thể đổi sang FSRS (thử nghiệm) ở Cài đặt.
 - **Học hôm nay** (`/today`): thẻ đến hạn, rồi câu từng sai, rồi thẻ mới theo mục tiêu mỗi ngày (bộ bạn tải lên được học trước).
+- **Học nhanh 5 phút**: nút ở Tổng quan, lấy tối đa 12 thẻ cần nhất.
 - **Sổ tay câu sai** (`/mistakes`), có bản in; mục **thẻ "leech"** gom các thẻ cứ sai mãi.
 - **Câu dễ nhầm** (`/confusing`): các cặp câu có lời văn gần giống nhau.
 - Câu trùng giữa các bộ dùng chung tiến độ.
@@ -57,7 +59,7 @@ Nội dung có thể là câu trắc nghiệm, câu đúng/sai, lý thuyết, t�
 
 ### Theo dõi
 
-Chuỗi ngày học, mục tiêu hằng ngày, bản đồ nhiệt, dự báo số thẻ đến hạn, thống kê (`/statistics`), tìm kiếm toàn bộ (`/search`).
+Chuỗi ngày học, mục tiêu hằng ngày, bản đồ nhiệt, dự báo số thẻ đến hạn, thống kê (`/statistics`), tìm kiếm toàn bộ (`/search`), tổng kết 7 ngày qua kèm một việc nên làm tiếp.
 
 ### Khu riêng cho tiếng Anh (`/english`)
 
@@ -74,6 +76,7 @@ Ngoài các cách học chung ở trên, tiếng Anh có thêm các phòng luy�
 
 - Từ điển tra được cả từ đã biến đổi (`emissions` ra `emission`); bôi đen một từ trong bài để lưu vào sổ từ.
 - Bài thi ngắn Nghe + Đọc ở `/exam`.
+- Thi Nói trọn bài (Part 1, 2, 3) ở `/exam`: giọng đọc hỏi, có tính giờ và ghi âm để nghe lại, không chấm điểm.
 - Phòng Nói có AI chép lời (Whisper, tải khoảng 100 MB, luôn hỏi trước): ghi âm xong thì chép lại bạn đã nói gì, chạy trên máy bạn và không chấm điểm.
 - Ứng dụng **không chấm bài bằng AI**: nút "Sao chép bài để hỏi AI bên ngoài" chỉ sao chép đề, bài làm và yêu cầu nhận xét để bạn tự dán vào AI bạn dùng.
 
@@ -81,7 +84,8 @@ Ngoài các cách học chung ở trên, tiếng Anh có thêm các phòng luy�
 
 ### Dữ liệu của bạn
 
-- Tải bộ riêng và bài luyện tiếng Anh ở `/import`: dán văn bản (không bao giờ đoán đáp án) hoặc nạp JSON, có sẵn thư viện mẫu.
+- Tải bộ riêng ở `/import`: điền file mẫu Excel hoặc CSV, dán văn bản (không bao giờ đoán đáp án), hoặc nạp JSON. Bài luyện nghe, đọc, nói, viết tiếng Anh dùng JSON, có sẵn thư viện mẫu.
+- Thêm tiếp vào bộ đã tải lên mà vẫn giữ tiến độ; tải bộ bất kỳ về dạng Excel hoặc CSV.
 - Có giáo trình hoặc đề cương? "Thư viện JSON mẫu" ở `/import` có prompt để bạn tự nhờ ChatGPT, Claude... chuyển tài liệu thành bộ học. Ứng dụng không gọi AI và không gửi tài liệu đi đâu; hãy đối chiếu lại đáp án trước khi học.
 - Sao lưu và khôi phục ở Cài đặt (tiến độ, ghi chú, highlight, bộ tự tải, kỷ lục Sinh tồn, cờ nghi ngờ); tự động sao lưu ra file đã chọn trên Chrome/Edge.
 - Giọng đọc tiếng Anh AI (Kokoro, khoảng 310 MB) chạy trên máy bằng WebGPU; phòng Nghe hỏi trước khi tải, hoặc tải ở Cài đặt.

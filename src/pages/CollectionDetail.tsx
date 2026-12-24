@@ -14,19 +14,18 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Upload,
   
   X,
 } from 'lucide-react'
 import { getCollection, itemTitle, refreshDataCollections } from '../data'
 import { collectionStats, useProgress } from '../features/learning/ProgressContext'
 import { isMastered, reviewReasons } from '../services/review/srs'
-import { Button, Card, ConfirmDialog, Empty, Modal, Stat, useToast } from '../components/ui'
+import { Button, Card, ConfirmDialog, Empty, Stat, useToast } from '../components/ui'
 import CramView from '../components/ui/CramView'
 import { ItemEditDialog } from '../components/ui/ItemEditDialog'
 import { canEditDeck, useCustomCollections } from '../services/storage/customCollections'
-import { downloadJsonFile } from '../services/templates/examples'
-import { downloadFile, itemsToRows, toCsv } from '../services/templates/sheet'
-import { writeXlsx, XLSX_TYPE } from '../utils/xlsx'
+import { DeckDownload } from '../components/ui/DeckDownload'
 import type { Item } from '../types'
 import { cx, pct } from '../utils'
 import { matcher } from '../utils/search'
@@ -243,9 +242,14 @@ export default function CollectionDetail() {
       </div>
 
       {editable && (
-        <Button onClick={() => setEditing('new')} className="mb-4">
-          <Plus size={15} /> Thêm câu
-        </Button>
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <Button onClick={() => setEditing('new')}>
+            <Plus size={15} /> Thêm câu
+          </Button>
+          <Link to="/import" state={{ into: c.id }} className="inline-flex min-h-10 items-center gap-2 px-2 text-sm font-semibold text-primary hover:underline">
+            <Upload size={15} /> Thêm từ file Excel, CSV
+          </Link>
+        </div>
       )}
 
       {/* Items Card List */}
@@ -328,23 +332,7 @@ export default function CollectionDetail() {
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && deleteItem(deleting)}
       />
-      <Modal open={exporting} onClose={() => setExporting(false)} title="Tải bộ học về máy">
-        <div className="space-y-3 text-sm text-ink">
-          <p className="text-muted">Bộ này có {c.items.length} mục. File không kèm tiến độ học của bạn.</p>
-          <Button onClick={() => downloadFile(`${c.id}.xlsx`, writeXlsx(itemsToRows(c.items)) as BlobPart, XLSX_TYPE)} className="w-full justify-start text-left">
-            <Download size={15} /> Excel (.xlsx): xem, sửa, thêm câu rồi tải lên lại
-          </Button>
-          <Button onClick={() => downloadFile(`${c.id}.csv`, toCsv(itemsToRows(c.items)), 'text/csv;charset=utf-8')} className="w-full justify-start text-left">
-            <Download size={15} /> CSV: dùng cho Anki, Quizlet, Google Trang tính
-          </Button>
-          {editable && (
-            <Button onClick={() => downloadJsonFile(`${c.id}.json`, c)} className="w-full justify-start text-left">
-              <Download size={15} /> JSON: đủ mọi thông tin, cập nhật được bộ cũ
-            </Button>
-          )}
-          <p className="text-xs text-muted">Tải file Excel hoặc CSV lên lại sẽ tạo thành bộ mới. Anki coi dòng đầu (tên cột) là một thẻ, bạn xoá thẻ đó sau khi nhập.</p>
-        </div>
-      </Modal>
+      <DeckDownload deck={exporting ? c : null} onClose={() => setExporting(false)} />
       <ConfirmDialog
         open={resetting}
         title="Học lại bộ này từ đầu?"

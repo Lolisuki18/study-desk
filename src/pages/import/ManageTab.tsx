@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { BookOpen, Download, Headphones, Layers, ListChecks, Trash2, Upload } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, Card, Empty } from '../../components/ui'
@@ -5,19 +6,22 @@ import { getContentTypeBadge, getSubjectColor } from '../../components/dashboard
 import { lessonSize } from '../../services/english/listeningLessons'
 import { taskSummary } from '../../services/english/englishTasks'
 import { KIND_NAME } from '../../services/english/englishFiles'
-import { downloadJsonFile } from '../../services/templates/examples'
+import { DeckDownload } from '../../components/ui/DeckDownload'
+import type { Collection } from '../../types'
 import { cx } from '../../utils'
 import type { ImportState } from './useImportState'
 
 export default function ManageTab({ s }: { s: ImportState }) {
   const { setDeleteTarget, customCollections, setActiveTab, lessons, setDeleteLessonTarget, tasks, setDeleteTaskTarget } = s
+  const [downloading, setDownloading] = useState<Collection | null>(null)
   return (
       <div className="space-y-4">
+        <DeckDownload deck={downloading} onClose={() => setDownloading(null)} />
         {customCollections.length + lessons.length + tasks.length === 0 ? (
           <Empty icon={<BookOpen size={36} />}>
             <div className="font-semibold text-ink text-base mb-1">Chưa có bộ học hay bài tiếng Anh tự tải lên nào</div>
             <p className="text-xs text-muted max-w-sm mx-auto leading-relaxed mb-4">
-              Bạn có thể nạp file JSON bài học của riêng mình để học Flashcard, Trắc nghiệm và Thi thử hoàn toàn offline.
+              Điền từ vựng hoặc câu hỏi vào file Excel mẫu, dán văn bản, hoặc nạp file JSON để học bằng thẻ, trắc nghiệm và thi thử, không cần mạng.
             </p>
             <Button variant="primary" onClick={() => setActiveTab('upload')} className="py-2 px-4 text-xs font-semibold">
               <Upload size={14} /> Tải lên bộ học đầu tiên
@@ -67,9 +71,9 @@ export default function ManageTab({ s }: { s: ImportState }) {
 
                     <div className="flex items-center">
                       <button
-                        onClick={() => downloadJsonFile(`${c.id}.json`, c)}
+                        onClick={() => setDownloading(c)}
                         className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-surface-hover hover:text-ink dark:text-slate-400"
-                        title="Tải file JSON của bộ này về máy"
+                        title="Tải bộ này về máy (Excel, CSV, JSON)"
                         aria-label={`Tải về bộ ${c.title}`}
                       >
                         <Download size={15} />

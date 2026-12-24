@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import type { Collection } from '../../types'
 import { validateCollection } from '../../utils/validate'
 import { isBundledId, refreshDataCollections } from '../../data'
-import { useCustomCollections } from '../../services/storage/customCollections'
+import { canEditDeck, useCustomCollections } from '../../services/storage/customCollections'
 import { TEMPLATES, deckPrompt, downloadJsonFile, type JsonTemplate } from '../../services/templates/examples'
 import { addLesson, deleteLesson, lessonSize, looksLikeLesson, parseLesson, useLessons, type ListeningLesson } from '../../services/english/listeningLessons'
 import { addTask, deleteTask, looksLikeTask, parseTask, taskSummary, useTasks, type EnglishTask } from '../../services/english/englishTasks'
@@ -11,6 +12,7 @@ import { KIND_NAME, aiPrompt, parseJsonText } from '../../services/english/engli
 import { useToast } from '../../components/ui'
 import { useProgress } from '../../features/learning/ProgressContext'
 import { parseRawText, toDeck } from '../../services/templates/rawParser'
+import { mergeDeck } from '../../services/templates/mergeDeck'
 import { SHEET_SAMPLES, downloadFile, isSheetFile, readSheetFile, toCsv } from '../../services/templates/sheet'
 import { writeXlsx, XLSX_TYPE } from '../../utils/xlsx'
 
@@ -22,7 +24,9 @@ export function useImportState() {
   const { customCollections, add, deleteCollection } = useCustomCollections()
   const { forgetProgress } = useProgress()
 
-  const [activeTab, setActiveTab] = useState<ImportTab>('raw')
+  // the deck page sends the learner here to add to that deck
+  const wanted = (useLocation().state as { into?: string } | null)?.into ?? ''
+  const [activeTab, setActiveTab] = useState<ImportTab>(wanted ? 'upload' : 'raw')
   const [selectedTemplate, setSelectedTemplate] = useState<JsonTemplate>(TEMPLATES[0])
   const [copied, setCopied] = useState(false)
 
@@ -33,6 +37,11 @@ export function useImportState() {
   const [rawParsedResult, setRawParsedResult] = useState<Collection | null>(null)
   const [rawWarnings, setRawWarnings] = useState<string[]>([])
   const [rawSkipped, setRawSkipped] = useState(0)
+  /** id of the uploaded deck to add to; empty = make a new deck */
+  const [intoId, setIntoId] = useState(wanted)
+  const targets = customCollections.filter((c) => canEditDeck(c.id))
+  const into = targets.find((c) => c.id === intoId)
+  const merged = into && rawParsedResult ? mergeDeck(into, rawParsedResult.items) : undefined
 
   // Upload state
   const [jsonInput, setJsonInput] = useState('')
@@ -68,6 +77,9 @@ export function useImportState() {
       if (!items.length) return setValidationErrors(warnings.length ? warnings : ['File không có dòng nào để đọc.'])
       const title = file.name.replace(/\.\w+$/, '')
       setRawTitle(title)
+      // a deck downloaded from here comes back under its id; the browser may have added " (1)"
+      const own = targets.find((c) => c.id === title.replace(/ \(\d+\)$/, ''))
+      setIntoId(own?.id ?? wanted)
       setRawParsedResult(toDeck(items, { title, subject: rawSubject.trim() || 'Bộ tự nhập', description: `Tạo từ file ${file.name}`, note: `Nhập từ file ${file.name}` }))
       setRawWarnings(warnings)
       setRawSkipped(skipped)
@@ -210,11 +222,12 @@ export function useImportState() {
 
   const handleSaveRawCollection = () => {
     if (!rawParsedResult) return
-    const deck = { ...rawParsedResult, title: rawTitle.trim() || rawParsedResult.title, subject: rawSubject.trim() || rawParsedResult.subject }
+    const deck = merged?.deck ?? { ...rawParsedResult, title: rawTitle.trim() || rawParsedResult.title, subject: rawSubject.trim() || rawParsedResult.subject }
     const res = add(deck)
     if (res.ok) {
       refreshDataCollections()
-      toast.info(`Đã tạo bộ học "${deck.title}" với ${deck.items.length} câu!`)
+      toast.info(merged ? `Đã lưu vào bộ "${deck.title}": thêm ${merged.added}, cập nhật ${merged.updated}.` : `Đã tạo bộ học "${deck.title}" với ${deck.items.length} câu!`)
+      setIntoId('')
       setFileName('')
       setRawContent('')
       setRawTitle('')
@@ -284,6 +297,10 @@ Hãy sửa đúng các lỗi này, giữ nguyên nội dung và "id" của nhữ
     setRawParsedResult,
     rawWarnings,
     rawSkipped,
+    targets,
+    into,
+    setIntoId,
+    merged,
     jsonInput,
     setJsonInput,
     fileName,
