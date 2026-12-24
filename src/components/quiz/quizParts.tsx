@@ -101,16 +101,12 @@ export function QuizInput({
   onChange,
   locked,
   onEnter,
-  eliminated,
-  onToggleEliminate,
 }: {
   q: Question
   value: Answer
   onChange: (a: Answer) => void
   locked: boolean
   onEnter?: () => void
-  eliminated?: Set<string>
-  onToggleEliminate?: (key: string) => void
 }) {
   if (q.kind === 'mc') {
     const multi = isMulti(q.answer)
@@ -126,7 +122,6 @@ export function QuizInput({
           {q.options.map((o) => {
             const sel = picked.includes(o.key)
             const showRes = locked
-            const isElim = eliminated?.has(o.key) && !locked
             return (
               <li key={o.key}>
                 <button
@@ -136,14 +131,9 @@ export function QuizInput({
                     playMechSound('keydown')
                     onChange(multi ? toggleKey(picked, o.key) : o.key)
                   }}
-                  onContextMenu={(e) => {
-                    e.preventDefault()
-                    if (!locked && onToggleEliminate) onToggleEliminate(o.key)
-                  }}
                   className={cx(
                     'group flex w-full min-h-[60px] items-center rounded-xl border-2 px-4 py-3 text-left text-base transition-colors duration-[120ms] cursor-pointer relative active:scale-[0.99]',
-                    isElim && 'line-through opacity-45 bg-slate-100/50 dark:bg-slate-800/20 border-dashed border-line',
-                    !showRes && !isElim && (sel ? 'border-primary bg-primary/5 font-medium' : 'border-line bg-card hover:border-primary/50 hover:bg-surface-low'),
+                    !showRes && (sel ? 'border-primary bg-primary/5 font-medium' : 'border-line bg-card hover:border-primary/50 hover:bg-surface-low'),
                     showRes && q.answer.includes(o.key) && 'border-emerald-600 bg-emerald-100/60 dark:bg-emerald-900/30 text-ink font-semibold',
                     showRes && sel && !q.answer.includes(o.key) && 'border-red-600 bg-red-100/60 dark:bg-red-900/30 text-ink',
                     showRes && !sel && !q.answer.includes(o.key) && 'border-line bg-card/60 opacity-60 text-muted',
@@ -159,7 +149,6 @@ export function QuizInput({
                           : sel
                             ? 'border-primary bg-primary text-white dark:text-indigo-950'
                             : 'border-line bg-surface-low text-ink group-hover:border-primary/50',
-                      isElim && 'line-through opacity-50'
                     )}
                   >
                     {o.key}
@@ -170,21 +159,6 @@ export function QuizInput({
                   </kbd>
                   {showRes && q.answer.includes(o.key) && <Check size={22} className="ml-2 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />}
                   {showRes && sel && !q.answer.includes(o.key) && <X size={22} className="ml-2 shrink-0 text-red-600 dark:text-red-400" aria-hidden />}
-                  {!locked && onToggleEliminate && (
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onToggleEliminate(o.key)
-                      }}
-                      title={isElim ? 'Bỏ gạch đáp án' : 'Gạch bỏ đáp án loại trừ (hoặc chuột phải)'}
-                      className={cx(
-                        'opacity-0 group-hover:opacity-100 transition-opacity ml-2 px-2 py-0.5 rounded-lg text-xs font-bold text-muted hover:text-ink hover:bg-surface-hover',
-                        isElim && 'opacity-100 text-rose-500 font-normal line-through'
-                      )}
-                    >
-                      {isElim ? 'Bỏ gạch' : 'Loại trừ'}
-                    </span>
-                  )}
                 </button>
               </li>
             )

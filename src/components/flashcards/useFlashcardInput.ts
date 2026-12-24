@@ -7,14 +7,17 @@ import { exitZen, isZenMode, toggleZen } from '../../utils/zen'
 export function useCardDrag(grade: (g: Grade) => void, handleFlip: () => void) {
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
-  const dragStartRef = useRef<{ x: number; y: number } | null>(null)
+  const dragStartRef = useRef<{ x: number; y: number; onControl: boolean } | null>(null)
+  const swipedRef = useRef(false)
 
   const handlePointerDown = (e: React.PointerEvent) => {
+    swipedRef.current = false
     if (window.getSelection()?.toString()) return
     const target = e.target as HTMLElement | null
-    if (target?.closest('button, a, input, textarea, select, [data-no-drag]')) return
+    if (target?.closest('a, input, textarea, select, [data-no-drag]')) return
 
-    dragStartRef.current = { x: e.clientX, y: e.clientY }
+    // a swipe may start on an answer option (they fill half the card); a tap there belongs to the option
+    dragStartRef.current = { x: e.clientX, y: e.clientY, onControl: !!target?.closest('button, mark, [role="toolbar"]') }
     setIsDragging(true)
   }
 
@@ -36,7 +39,9 @@ export function useCardDrag(grade: (g: Grade) => void, handleFlip: () => void) {
     if (!dragStartRef.current) return
     const dx = dragOffset.x
     const dy = dragOffset.y
+    const { onControl } = dragStartRef.current
     handlePointerCancel()
+    swipedRef.current = Math.abs(dx) >= 8 || Math.abs(dy) >= 8
 
     if (dx > 100) {
       grade('good')
@@ -44,12 +49,18 @@ export function useCardDrag(grade: (g: Grade) => void, handleFlip: () => void) {
       grade('again')
     } else if (dy < -90) {
       grade('easy')
-    } else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+    } else if (!swipedRef.current && !onControl) {
       handleFlip()
     }
   }
 
-  return { dragOffset, isDragging, handlePointerDown, handlePointerMove, handlePointerUp, handlePointerCancel }
+  /** A mouse still sends a click after a swipe that began on a button: it must not pick an answer on the next card. */
+  const handleClickCapture = (e: React.MouseEvent) => {
+    if (swipedRef.current) e.stopPropagation()
+    swipedRef.current = false
+  }
+
+  return { dragOffset, isDragging, handlePointerDown, handlePointerMove, handlePointerUp, handlePointerCancel, handleClickCapture }
 }
 
 interface HotkeyArgs {

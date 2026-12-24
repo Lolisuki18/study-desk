@@ -23,6 +23,9 @@ interface Props {
   as?: 'p' | 'span' | 'div' | 'h1' | 'h2' | 'h3'
 }
 
+/** Phones move the ends of a selection with their own handles, which send the page no touch events. */
+const TOUCH = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0
+
 interface Pending {
   start: number
   end: number
@@ -81,8 +84,8 @@ export default function HighlightableText({ text, itemKey, field = 'q', classNam
   const place = (rect: DOMRect): Pick<Pending, 'x' | 'y' | 'below'> => {
     const wrap = wrapRef.current!.getBoundingClientRect()
     const x = Math.min(Math.max(rect.left - wrap.left + rect.width / 2, 100), Math.max(wrap.width - 100, 100))
-    // above the selection, where it hides no text; underneath only when the selection is at the very top of the screen
-    return rect.top > 64 ? { x, y: rect.top - wrap.top, below: false } : { x, y: rect.bottom - wrap.top, below: true }
+    // above the selection, where it hides no text; underneath at the very top of the screen and on phones, whose own copy menu is above
+    return rect.top > 64 && !TOUCH ? { x, y: rect.top - wrap.top, below: false } : { x, y: rect.bottom - wrap.top, below: true }
   }
 
   /** Read the current selection as a character range of `text`. */
@@ -108,6 +111,25 @@ export default function HighlightableText({ text, itemKey, field = 'q', classNam
 
   // after a touch the browser needs a moment to finish the selection
   const onSelectEnd = () => setTimeout(readSelection, 30)
+
+  const readRef = useRef(readSelection)
+  useEffect(() => {
+    readRef.current = readSelection
+  })
+  useEffect(() => {
+    if (!TOUCH) return
+    let timer: ReturnType<typeof setTimeout>
+    // wait until the selection stops growing
+    const onSelection = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => readRef.current(), 250)
+    }
+    document.addEventListener('selectionchange', onSelection)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('selectionchange', onSelection)
+    }
+  }, [])
 
   const apply = (color: HighlightColor) => {
     if (!pending) return
@@ -173,7 +195,7 @@ export default function HighlightableText({ text, itemKey, field = 'q', classNam
               type="button"
               onClick={() => apply(c.id)}
               className={cx(
-                'h-5 w-5 cursor-pointer rounded-full border border-white shadow-xs transition-transform hover:scale-125 dark:border-slate-900',
+                'h-5 min-h-0 w-5 max-sm:h-8 max-sm:w-8 cursor-pointer rounded-full border border-white shadow-xs transition-transform hover:scale-125 dark:border-slate-900',
                 c.dotClass,
                 pending.active?.color === c.id && 'ring-2 ring-indigo-500 ring-offset-1',
               )}

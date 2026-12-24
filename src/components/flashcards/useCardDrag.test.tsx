@@ -55,11 +55,27 @@ describe('card swipe gestures', () => {
     expect(result.current.dragOffset).toEqual({ x: 0, y: 0 })
   })
 
-  it('starting on a button does not start a drag', () => {
-    const { grade, flip, result } = swipe(200, 0, document.createElement('button'))
-    expect(result.current.isDragging).toBe(false)
+  it('a swipe may start on an answer option, and its click then picks nothing', () => {
+    const { grade, result } = swipe(200, 0, document.createElement('button'))
+    expect(grade).toHaveBeenCalledExactlyOnceWith('good')
+    const stopPropagation = vi.fn()
+    act(() => result.current.handleClickCapture({ stopPropagation } as never))
+    expect(stopPropagation).toHaveBeenCalledOnce()
+    act(() => result.current.handleClickCapture({ stopPropagation } as never)) // the next click is a real one
+    expect(stopPropagation).toHaveBeenCalledOnce()
+  })
+
+  it.each(['button', 'mark'])('a tap on a <%s> is left to it: no flip, and the click goes through', (tag) => {
+    const { grade, flip, result } = swipe(2, 1, document.createElement(tag))
     expect(grade).not.toHaveBeenCalled()
     expect(flip).not.toHaveBeenCalled()
+    const stopPropagation = vi.fn()
+    act(() => result.current.handleClickCapture({ stopPropagation } as never))
+    expect(stopPropagation).not.toHaveBeenCalled()
+  })
+
+  it('a text field does not start a drag', () => {
+    expect(swipe(200, 0, document.createElement('textarea')).grade).not.toHaveBeenCalled()
   })
 
   it('scrolling the page with a finger on the card neither flips nor grades it', () => {
