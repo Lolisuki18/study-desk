@@ -21,9 +21,10 @@ export default function RawTab({ s }: { s: ImportState }) {
           {/* Title & Subject Inputs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1.5">Tên bộ câu hỏi:</label>
+              <label htmlFor="raw-title" className="block text-xs font-semibold text-ink mb-1.5">Tên bộ câu hỏi:</label>
               <input
                 type="text"
+                id="raw-title"
                 value={rawTitle}
                 onChange={(e) => setRawTitle(e.target.value)}
                 placeholder="Ví dụ: Ôn thi Lịch sử Đảng chương 2"
@@ -32,11 +33,12 @@ export default function RawTab({ s }: { s: ImportState }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1.5">
+              <label htmlFor="raw-subject" className="block text-xs font-semibold text-ink mb-1.5">
                 Môn học / Chủ đề: <span className="font-normal text-muted">(để trống = "Bộ tự nhập")</span>
               </label>
               <input
                 type="text"
+                id="raw-subject"
                 value={rawSubject}
                 onChange={(e) => setRawSubject(e.target.value)}
                 placeholder="Ví dụ: Lịch sử Đảng, Triết học, Tiếng Anh..."
@@ -107,6 +109,7 @@ Synonyms: practical, realistic`
             </div>
 
             <textarea
+              aria-label="Nội dung câu hỏi cần dán"
               rows={10}
               value={rawContent}
               onChange={(e) => {

@@ -241,6 +241,7 @@ export function WritingLab({ taskId, onOpen }: { taskId?: string; onOpen?: OnOpe
                 {/* Main Textarea */}
                 <div className="space-y-3">
                   <textarea
+                    aria-label="Bài viết của bạn"
                     rows={isZenMode ? 18 : 14}
                     value={essayText}
                     onChange={(e) => setEssayText(e.target.value)}

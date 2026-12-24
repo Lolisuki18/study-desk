@@ -44,7 +44,7 @@ export default function ItemSummary({
           onClick={() => setOpen((o) => !o)}
           className="min-w-0 flex-1 text-left cursor-pointer"
         >
-          <span className={cx('block font-medium text-slate-800 dark:text-slate-100', !open && 'line-clamp-2')}>{itemTitle(item)}</span>
+          <span className={cx('font-medium text-slate-800 dark:text-slate-100', open ? 'block' : 'line-clamp-2')}>{itemTitle(item)}</span>
           <span className="mt-0.5 block truncate text-xs text-muted">
             {collection.title}
             {item.source?.ref ? ` · ${item.source.ref}` : ''}
